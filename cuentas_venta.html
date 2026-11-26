@@ -291,11 +291,6 @@ tr.total td{font-weight:600;border-top:1.5px solid var(--verde-border);backgroun
           <input id="f-pmg" type="number" step="0.0001" min="0" oninput="cv._pmgMon = cv.moneda; cambioCabecera()"></div>
         <div class="fld" id="fld-kgar"><label>Kilos garantizados <span style="text-transform:none;letter-spacing:0">(vacío = kilos vendidos)</span></label>
           <input id="f-kgar" type="number" step="1" min="0" oninput="cambioCabecera()"></div>
-        <div class="fld"><label>Base de la comisión</label>
-          <select id="f-base" onchange="cambioCabecera()">
-            <option value="BRUTA">Venta bruta</option>
-            <option value="NETA">Venta neta de gastos del cliente</option>
-          </select></div>
       </div>
       <div class="grid g2">
         <div class="fld"><label>Buque / viaje</label><input id="f-buque" oninput="cambioCabecera()"></div>
@@ -434,7 +429,7 @@ let cv = null;                                  // liquidación abierta (cabecer
 let lin = {VENTA:[], GASTO:[], ANTICIPO:[]};    // sus líneas
 let avisosSistema = [];                         // notas de la última lectura del sistema
 let sucio = false;                              // cambios sin guardar
-let clientes = [], docsCont = [], docPend = null;   // clientes, documentos del contenedor, documento en revisión
+let clientes = [], docsCont = [], docPend = null, refVenta = '';   // clientes, documentos del contenedor, documento en revisión
 
 /* ── utilidades ─────────────────────────────────────────────── */
 const $ = id => document.getElementById(id);
@@ -745,41 +740,74 @@ function lineasDesdeSistema(s){
   const docsVenta = s.docs.filter(d => !conLiq.has(d.cliente_id));
   const docPorId = Object.fromEntries(docsVenta.map(d => [d.id, d]));
 
-  /* 1 · Venta a través de un cliente o comisionista: su liquidación da las ventas y lo que descuenta */
+  /* 1 · Venta a través de un cliente o comisionista. Nuestra venta es el neto que paga según su liquidación:
+         su comisión se reparte entre las líneas según el importe y sus gastos según los kilos. Al proveedor
+         solo le llega el precio neto de cada línea; nunca el cliente, su comisión, sus gastos ni su precio. */
   liqs.forEach(lq => {
     const cli = clienteDe(lq.cliente_id);
     const nom = nombreCorto(cli ? cli.razon_social : 'cliente');
     const ref = lq.codigo + (lq.referencia_cliente ? ' · ' + lq.referencia_cliente : '');
     const tc = lq.moneda === 'EUR' ? 1 : (Number(lq.tipo_cambio) || 0);
-    s.liqLineas.filter(x => x.liquidacion_id === lq.id).sort((a, b) => a.posicion - b.posicion).forEach(x => {
-      const imp = Number(x.importe) || 0;
-      if (x.tipo === 'VENTA'){
-        const kg = !vacio(x.kilos) ? Number(x.kilos)
-          : (Number(x.cajas) > 0 && Number(x.peso_caja) > 0 ? Number(x.cajas) * Number(x.peso_caja) : null);
-        out.VENTA.push({tipo:'VENTA', fuente:'LIQ_CLIENTE', fuente_ref:ref, concepto: x.concepto || 'Aguacate Hass',
-          origen: String(x.origen || '').toUpperCase(), calibre: x.calibre || '', categoria: x.categoria || '',
-          envase: x.envase || '', notas: '', peso_caja: numOrNull(x.peso_caja), cajas: numOrNull(x.cajas), kilos: kg,
-          precio_origen: kg ? imp / kg : null, moneda_origen: lq.moneda, tipo_cambio_origen: tc, importe_origen: imp});
-      } else {
-        const c = String(x.concepto || (x.tipo === 'COMISION' ? 'Comisión de venta' : 'Gasto de venta')).trim();
-        out.GASTO.push({tipo:'GASTO', fuente:'LIQ_CLIENTE', fuente_ref:ref,
-          concepto: soloLetras(c).includes(soloLetras(nom)) ? c : c + ' · ' + nom,
-          moneda_origen: lq.moneda, tipo_cambio_origen: tc, importe_origen: x.tipo === 'AJUSTE' ? -imp : imp});
-      }
+    const ls = s.liqLineas.filter(x => x.liquidacion_id === lq.id).sort((x, y) => x.posicion - y.posicion);
+    const ventas = ls.filter(x => x.tipo === 'VENTA').map(x => ({x, g: Number(x.importe) || 0, b: numOrNull(x.cajas),
+      kg: !vacio(x.kilos) ? Number(x.kilos) : (Number(x.cajas) > 0 && Number(x.peso_caja) > 0 ? Number(x.cajas) * Number(x.peso_caja) : 0)}));
+    const G = ventas.reduce((t, v) => t + v.g, 0), K = ventas.reduce((t, v) => t + v.kg, 0);
+    const C = ls.filter(x => x.tipo === 'COMISION').reduce((t, x) => t + (Number(x.importe) || 0), 0);
+    const D = ls.filter(x => ['DEDUCCION','RECLAMACION','AJUSTE'].includes(x.tipo))
+                .reduce((t, x) => t + (x.tipo === 'AJUSTE' ? -1 : 1) * (Number(x.importe) || 0), 0);
+    const N = r2(G - C - D);
+    const exactos = ventas.map(v => v.g - (G ? C * v.g / G : 0) - (K ? D * v.kg / K : (G ? D * v.g / G : 0)));
+    // Precio neto por bulto (por kg si no hay peso por bulto) con 4 decimales e importe = precio × unidades a céntimos,
+    // para que el proveedor pueda comprobar cada línea. Si la suma no da el neto exacto, se mueven precios de 0,0001
+    // en 0,0001 en las líneas que menos se apartan del reparto exacto hasta cuadrarlo.
+    const filas = ventas.map((v, i) => {
+      const pc = Number(v.x.peso_caja) > 0 ? Number(v.x.peso_caja) : 0;
+      const porBulto = pc > 0 && v.b > 0, u = porBulto ? v.b : v.kg;
+      const p = u > 0 ? Math.round(exactos[i] / u * 1e4) / 1e4 : null;
+      return {v, pc, porBulto, u, p, e: exactos[i], imp: p !== null ? r2(p * u) : r2(exactos[i])};
     });
-    notas.push('Ventas según la liquidación ' + ref + ' de ' + (cli ? cli.razon_social : 'el cliente') + ': venta bruta '
-      + fmt(lq.venta_bruta) + ' ' + lq.moneda + ', neto ' + fmt(lq.neto) + ' ' + lq.moneda + '.');
+    let R = Math.round((N - filas.reduce((t, f) => t + f.imp, 0)) * 100);
+    for (let k = 0; R !== 0 && k < 1000; k++){
+      const sg = Math.sign(R);
+      let mejor = null;
+      filas.forEach(f => {
+        if (f.p === null) return;
+        for (let n = 1; n <= 200; n++){
+          const p2 = Math.round((f.p + sg * n * 1e-4) * 1e4) / 1e4, i2 = r2(p2 * f.u);
+          const d = Math.round((i2 - f.imp) * 100);
+          if (d === 0) continue;
+          if (d * sg > 0 && Math.abs(d) <= Math.abs(R)){
+            const c = (Math.abs(d) === 1 ? 0 : 1e6) + Math.abs(i2 - f.e);
+            if (!mejor || c < mejor.c) mejor = {f, p2, i2, d, c};
+          }
+          break;
+        }
+      });
+      if (!mejor) break;
+      mejor.f.p = mejor.p2; mejor.f.imp = mejor.i2; R -= mejor.d;
+    }
+    if (R !== 0 && filas.length){            // sin solución con 4 decimales: el resto va a la línea de mayor importe
+      const f = filas.reduce((m, x) => Math.abs(x.imp) > Math.abs(m.imp) ? x : m, filas[0]);
+      f.imp = r2(f.imp + R / 100); f.p = null;
+    }
+    filas.forEach(({v, pc, porBulto, p, imp}) => out.VENTA.push({tipo:'VENTA', fuente:'LIQ_CLIENTE', fuente_ref:ref, concepto: v.x.concepto || 'Aguacate Hass',
+      origen: String(v.x.origen || '').toUpperCase(), calibre: v.x.calibre || '', categoria: v.x.categoria || '',
+      envase: '', notas: '', peso_caja: numOrNull(v.x.peso_caja), cajas: v.b, kilos: v.kg || null,
+      precio_origen: p !== null ? (porBulto ? p / pc : p) : (v.kg ? imp / v.kg : null), moneda_origen: lq.moneda, tipo_cambio_origen: tc, importe_origen: imp}));
+    notas.push('Venta a ' + nom + ' por ' + fmt(N) + ' ' + lq.moneda + ' según su liquidación ' + ref + ' (venta ' + fmt(G)
+      + ', su comisión ' + fmt(C) + ', sus gastos ' + fmt(D) + '). Su comisión se reparte entre las líneas según el importe y sus gastos según los kilos: '
+      + 'el documento al proveedor solo lleva el precio neto, sin ningún dato del cliente.');
     const fac = s.docs.filter(d => d.cliente_id === lq.cliente_id);
-    const netoEur = r2(Number(lq.neto) * tc);
+    const netoEur = r2(N * tc);
     if (fac.length){
-      const facEur = r2(fac.reduce((a, d) => a + (Number(d.total) || 0) * (d.moneda === 'EUR' ? 1 : (Number(d.tipo_cambio) || 0)), 0));
-      const dif = r2(netoEur - facEur);
+      const facEur = r2(fac.reduce((t, d) => t + (Number(d.total) || 0) * (d.moneda === 'EUR' ? 1 : (Number(d.tipo_cambio) || 0)), 0));
+      const dd = r2(netoEur - facEur);
       const cods = fac.map(d => d.codigo).filter(Boolean).join(', ');
-      if (Math.abs(dif) > 0.05) notas.push(['ambar', 'Facturado a ' + nom + ': ' + fmt(facEur) + ' EUR (' + cods + '); según su liquidación hay que facturarle '
-        + fmt(netoEur) + ' EUR. Emite una factura ' + (dif < 0 ? 'rectificativa por ' : 'complementaria por ') + fmt(dif)
+      if (Math.abs(dd) > 0.05) notas.push(['ambar', 'Facturado a ' + nom + ': ' + fmt(facEur) + ' EUR (' + cods + '); según su liquidación hay que facturarle '
+        + fmt(netoEur) + ' EUR. Emite una factura ' + (dd < 0 ? 'rectificativa por ' : 'complementaria por ') + fmt(dd)
         + ' EUR. Esas facturas no cuentan como venta en esta liquidación: la venta es la de su cuenta de venta.']);
       else notas.push('La facturación a ' + nom + ' (' + cods + ') cuadra con su liquidación.');
-    } else notas.push(['ambar', 'Falta facturar a ' + nom + ' el neto de su liquidación: ' + fmt(lq.neto) + ' ' + lq.moneda + '.']);
+    } else notas.push(['ambar', 'Falta facturar a ' + nom + ' el neto de su liquidación: ' + fmt(N) + ' ' + lq.moneda + '.']);
   });
   s.liqs.filter(l => l.estado === 'DISPUTADA').forEach(l => notas.push(['ambar', 'La liquidación ' + l.codigo + ' del cliente está en disputa y no se usa.']));
 
@@ -927,9 +955,6 @@ function construirDatos(s, prov, co, previo){
   const c = s.cont;
   const fcProv = s.fcs.filter(f => prov && f.proveedor_id === prov.id && f.estado !== 'ANULADA').map(f => f.numero);
   const liqs = s.liqs.filter(l => l.estado !== 'DISPUTADA');
-  const refVenta = liqs.length
-    ? liqs.map(l => { const k = clienteDe(l.cliente_id); return (k ? nombreCorto(k.razon_social) + ' ' : '') + (l.referencia_cliente || l.codigo); }).join(', ')
-    : s.docs.map(d => d.codigo).filter(Boolean).join(', ');
   return {
     emisor: emisor(),
     proveedor: {
@@ -948,12 +973,19 @@ function construirDatos(s, prov, co, previo){
       productor: [...new Set(s.lotes.map(l => l.productor).filter(Boolean))].join(', '),
       pedido: co ? (co.codigo || '') : '',
       incoterm: co ? [co.incoterm, co.lugar_incoterm].filter(Boolean).join(' ') : '',
-      facturas_proveedor: fcProv.join(', '),
-      ref_venta: refVenta
+      facturas_proveedor: fcProv.join(', ')
     },
     fuentes: {facturas: s.docs.map(d => d.codigo).filter(Boolean), albaranes: s.albaranes.map(a => a.codigo).filter(Boolean),
               liquidaciones: liqs.map(l => l.codigo)}
   };
+}
+
+/* Referencia de la venta al cliente: solo para la pantalla, nunca se guarda ni se imprime */
+function refVentaDe(s){
+  const liqs = s.liqs.filter(l => l.estado !== 'DISPUTADA');
+  return liqs.length
+    ? liqs.map(l => { const k = clienteDe(l.cliente_id); return (k ? nombreCorto(k.razon_social) + ' ' : '') + (l.referencia_cliente || l.codigo); }).join(', ')
+    : s.docs.map(d => d.codigo).filter(Boolean).join(', ');
 }
 
 /* Vuelca en la liquidación abierta lo leído del sistema (conservando, si se pide, las líneas añadidas a mano) */
@@ -969,6 +1001,7 @@ function aplicarSistema(s, conservarManual){
     buque: cv.datos && cv.datos.contenedor && cv.datos.contenedor.buque
   });
   docsCont = docsDe(s);
+  refVenta = refVentaDe(s);
 }
 
 /* ── nueva liquidación / abrir una guardada ─────────────────── */
@@ -994,7 +1027,7 @@ async function nuevaCuenta(contId){
   // mientras se lee el contenedor no queda a la vista nada de la liquidación anterior
   lin = {VENTA:[], GASTO:[], ANTICIPO:[]};
   cv.datos = {contenedor:{}, proveedor:{}};
-  docsCont = [];
+  docsCont = []; refVenta = '';
   avisosSistema = ['Leyendo ventas, gastos y anticipos del contenedor…'];
   sucio = false;
   pintarEditor();
@@ -1033,7 +1066,7 @@ async function abrirCuenta(id){
     lin[x.tipo].push(o);
   });
   avisosSistema = [];
-  docsCont = [];
+  docsCont = []; refVenta = '';
   sucio = false;
   aviso('msg-docs', '');
   tab('editor');
@@ -1050,7 +1083,9 @@ async function comprobarNovedades(){
     const s = await leerSistema(cv.contenedor_id);
     if (!cv || cv.id !== id) return;
     docsCont = docsDe(s);
+    refVenta = refVentaDe(s);
     pintarDocs();
+    pintarContenedor();
     if (cv.estado !== 'BORRADOR') return;
     const guardadas = avisosSistema;
     const nuevas = lineasDesdeSistema(s);
@@ -1074,7 +1109,6 @@ function pintarEditor(){
   $('f-fecha').value = cv.fecha || hoy();
   $('f-modalidad').value = cv.modalidad || 'CONSIGNACION';
   $('f-comision').value = vacio(cv.comision_pct) ? 8 : Number(cv.comision_pct);
-  $('f-base').value = cv.comision_base === 'NETA' ? 'NETA' : 'BRUTA';
   $('f-moneda').value = cv.moneda || 'EUR';
   $('f-tc').value = cv.moneda === 'EUR' ? '' : (vacio(cv.tipo_cambio) ? '' : Number(cv.tipo_cambio));
   $('f-pmg').value = vacio(cv.pmg_kg) ? '' : Number(cv.pmg_kg);
@@ -1082,7 +1116,7 @@ function pintarEditor(){
   $('f-buque').value = (cv.datos.contenedor && cv.datos.contenedor.buque) || '';
   $('f-dir').value = (cv.datos.proveedor && cv.datos.proveedor.direccion) || '';
   $('f-notas').value = cv.notas || '';
-  ['f-fecha','f-modalidad','f-comision','f-base','f-moneda','f-tc','f-pmg','f-kgar','f-buque','f-dir','f-notas']
+  ['f-fecha','f-modalidad','f-comision','f-moneda','f-tc','f-pmg','f-kgar','f-buque','f-dir','f-notas']
     .forEach(i => { $(i).disabled = ro; });
   visibilidadCampos();
   pintarEstado();
@@ -1139,7 +1173,7 @@ function pintarContenedor(){
     ['Fecha de carga', fecha(c.fecha_carga)], [c.llegada_estimada ? 'Llegada estimada' : 'Fecha de llegada', fecha(c.fecha_llegada)],
     ['Lote', c.lotes], ['Productor', c.productor], ['Pedido · incoterm', [c.pedido, c.incoterm].filter(Boolean).join(' · ')],
     ['Peso neto · pallets', [c.peso_neto_kg ? fmtKg(c.peso_neto_kg) + ' kg' : '', c.pallets ? c.pallets + ' pallets' : ''].filter(Boolean).join(' · ')],
-    ['Proveedor', p.nombre], [idl, p.nif], ['Facturas del proveedor', c.facturas_proveedor], ['Referencia de venta', c.ref_venta]
+    ['Proveedor', p.nombre], [idl, p.nif], ['Facturas del proveedor', c.facturas_proveedor], ['Venta · uso interno', refVenta]
   ];
   $('dl-cont').innerHTML = filas.map(f => '<div><div class="k">' + esc(f[0]) + '</div><div class="v">' + (f[1] ? esc(f[1]) : '—') + '</div></div>').join('');
   const fu = cv.datos.fuentes || {};
@@ -1287,7 +1321,7 @@ function leerCabecera(){
   cv.fecha = $('f-fecha').value || hoy();
   cv.modalidad = $('f-modalidad').value;
   cv.comision_pct = vacio($('f-comision').value) ? 0 : Number($('f-comision').value);
-  cv.comision_base = $('f-base').value === 'NETA' ? 'NETA' : 'BRUTA';
+  cv.comision_base = 'BRUTA';
   cv.moneda = $('f-moneda').value;
   cv.tipo_cambio = cv.moneda === 'EUR' ? 1 : numOrNull($('f-tc').value);
   cv.pmg_kg = numOrNull($('f-pmg').value);
@@ -1361,8 +1395,7 @@ function pintarTotales(){
   const caja = (lbl, val, sub, clase) => '<div class="box' + (clase ? ' ' + clase : '') + '"><div class="lbl">' + esc(lbl)
     + '</div><div class="val">' + val + '</div>' + (sub ? '<div class="sublbl">' + esc(sub) + '</div>' : '') + '</div>';
   let h = caja('Venta bruta', fmt(t.venta), (t.kilos ? fmtKg(t.kilos) + ' kg · ' + fmtP(t.venta / t.kilos) + ' ' + m + '/kg' : m))
-    + caja('Comisión ' + fmt(t.pct) + ' %', fmt(t.comision),
-           cv.comision_base === 'NETA' ? 'Sobre la venta neta del cliente: ' + fmt(t.baseCom) : 'Sobre la venta bruta')
+    + caja('Comisión ' + fmt(t.pct) + ' %', fmt(t.comision), 'Ingreso de Tropical Báez')
     + caja('Gastos repercutidos', fmt(t.gastos), t.gastosCli ? 'Del cliente ' + fmt(t.gastosCli) + ' · de TB ' + fmt(t.gastos - t.gastosCli) : '')
     + caja('Neto liquidable', fmt(t.neto), t.kilos ? fmtP(t.neto / t.kilos) + ' ' + m + '/kg' : '');
   if (cv.modalidad === 'PMG'){
@@ -2457,6 +2490,13 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 `;
 
 const fmtPct = v => fmt(Number(v) || 0, (Number(v) || 0) % 1 ? 2 : 0);
+/* Decimales de la columna de precio: los que pida el precio más fino (2 a 4), iguales en toda la columna */
+function decimalesPrecio(vals){
+  return vals.reduce((d, x) => {
+    const n = Math.round(Math.abs(Number(x) || 0) * 1e4);
+    return Math.max(d, n % 100 === 0 ? 2 : (n % 10 === 0 ? 3 : 4));
+  }, 2);
+}
 
 function tituloDocumento(){
   const c = (cv.datos && cv.datos.contenedor) || {};
@@ -2495,7 +2535,6 @@ function documentoHTML(){
     + ref('Fecha', fecha(cv.fecha))
     + ref('Moneda', m + (m !== 'EUR' && Number(cv.tipo_cambio) > 0 ? ' · 1 ' + m + ' = ' + fmt(cv.tipo_cambio, 4) + ' EUR' : ''))
     + ref('Contenedor', c.matricula || c.codigo)
-    + ref('Referencia de venta', c.ref_venta)
     + '</table></td></tr></table>';
 
   const dato = (k, v) => '<td class="k">' + esc(k) + '</td><td class="v">' + esc(v || '—') + '</td>';
@@ -2504,30 +2543,33 @@ function documentoHTML(){
     [['Pedido', [c.pedido, c.incoterm].filter(Boolean).join(' · ')], ['Buque / viaje', c.buque], ['Pallets', pal ? String(pal) : '']],
     [['Productor', c.productor], ['Naviera', c.naviera], ['Peso neto', c.peso_neto_kg ? fmtKg(c.peso_neto_kg) + ' kg' : '']],
     [['Origen', pais(c.origen)], [c.llegada_estimada ? 'Llegada est.' : 'Llegada', fecha(c.fecha_llegada)],
-     ['Comisión', fmtPct(cv.comision_pct) + ' %' + (cv.comision_base === 'NETA' ? ' s/ neto' : '')]]
+     ['Comisión', fmtPct(cv.comision_pct) + ' %']]
   ];
   const datos = '<table class="cvd-dat">' + filasDatos.map(f => '<tr>' + f.map(x => dato(x[0], x[1])).join('') + '</tr>').join('') + '</table>';
 
   const v = lin.VENTA;
-  const precioTxt = l => vacio(l.precio) ? '' : (Number(l.peso_caja) > 0 ? fmt(Number(l.precio) * Number(l.peso_caja)) : fmtP(l.precio) + '/kg');
+  const precioDe = l => vacio(l.precio) ? null : (Number(l.peso_caja) > 0 ? Number(l.precio) * Number(l.peso_caja) : Number(l.precio));
+  const dp = decimalesPrecio(v.map(precioDe).filter(x => x !== null));
+  const precioTxt = l => { const x = precioDe(l); return x === null ? '' : fmt(x, dp) + (Number(l.peso_caja) > 0 ? '' : '/kg'); };
+  const conEnv = v.some(l => String(l.envase || '').trim());
   const descTxt = l => [String(l.concepto || '') + (l.calibre ? ' ' + l.calibre : ''), l.origen, l.categoria].filter(Boolean).join(', ');
-  const lineas = '<table class="cvd-lin"><thead><tr><th>Línea</th><th>Descripción</th><th>Envase</th><th class="n">Kg/bulto</th>'
+  const lineas = '<table class="cvd-lin"><thead><tr><th>Línea</th><th>Descripción</th>' + (conEnv ? '<th>Envase</th>' : '') + '<th class="n">Kg/bulto</th>'
     + '<th class="n">Bultos</th><th class="n">Kilos</th><th class="n">Precio</th><th class="n">Com. %</th><th class="n">Importe</th></tr></thead><tbody>'
-    + (v.length ? v.map((l, i) => '<tr><td>' + ((i + 1) * 10) + '</td><td>' + esc(descTxt(l)) + '</td><td>' + esc(l.envase || '') + '</td>'
+    + (v.length ? v.map((l, i) => '<tr><td>' + ((i + 1) * 10) + '</td><td>' + esc(descTxt(l)) + '</td>' + (conEnv ? '<td>' + esc(l.envase || '') + '</td>' : '')
         + '<td class="n">' + (Number(l.peso_caja) > 0 ? fmt(l.peso_caja) : '') + '</td>'
         + '<td class="n">' + (vacio(l.cajas) ? '' : fmtKg(l.cajas)) + '</td>'
         + '<td class="n">' + (vacio(l.kilos) ? '' : fmtKg(l.kilos)) + '</td>'
         + '<td class="n">' + precioTxt(l) + '</td><td class="n">' + fmt(cv.comision_pct, 1) + '</td>'
         + '<td class="n">' + fmt(l.importe) + '</td></tr>').join('')
-      : '<tr><td colspan="9" style="color:#7A827E">Sin líneas de venta.</td></tr>')
-    + '</tbody><tfoot><tr><td colspan="4">Total ventas</td>'
+      : '<tr><td colspan="' + (conEnv ? 9 : 8) + '" style="color:#7A827E">Sin líneas de venta.</td></tr>')
+    + '</tbody><tfoot><tr><td colspan="' + (conEnv ? 4 : 3) + '">Total ventas</td>'
     + '<td class="n">' + (t.cajas ? fmtKg(t.cajas) : '') + '</td><td class="n">' + (t.kilos ? fmtKg(t.kilos) : '') + '</td>'
     + '<td colspan="2"></td><td class="n">' + fmt(t.venta) + '</td></tr></tfoot></table>';
 
   const fila = (clase, a, b, x) => '<tr' + (clase ? ' class="' + clase + '"' : '') + '><td>' + a + '</td><td class="n p">' + (b || '') + '</td><td class="n i">' + x + '</td></tr>';
   const signo = imp => Number(imp) < 0 ? fmt(-Number(imp)) : menos(imp);
   let cos = '<table class="cvd-cos"><thead><tr><th>Descripción</th><th class="n">Coste/pallet</th><th class="n">Costes</th></tr></thead><tbody>';
-  cos += fila('', 'Comisión de venta Tropical Báez ' + fmtPct(t.pct) + ' %' + (cv.comision_base === 'NETA' ? ' sobre ' + fmt(t.baseCom) : ''), '', menos(t.comision));
+  cos += fila('', 'Comisión de venta Tropical Báez ' + fmtPct(t.pct) + ' %', '', menos(t.comision));
   lin.GASTO.forEach(g => {
     const pp = pal && !/^comisi/i.test(g.concepto || '') ? signo((Number(g.importe) || 0) / pal) : '';
     cos += fila(g.fuente === 'LIQ_CLIENTE' ? 'cli' : '', esc(g.concepto), pp, signo(g.importe));
