@@ -154,6 +154,41 @@ tr.total td{font-weight:600;border-top:1.5px solid var(--verde-border);backgroun
 .status-bar.ambar{background:#FFF8E1 !important;color:#6B5400 !important}
 .res .box.fin.ancho{grid-column:2 / -1}
 .card > :last-child{padding-bottom:14px}
+/* ── DOCUMENTOS DEL CONTENEDOR ── */
+.upload-zone{border:2px dashed var(--verde-border);background:var(--verde-pale);border-radius:var(--radio);
+  padding:14px 14px 12px;cursor:pointer;transition:background .15s,border-color .15s;min-height:112px;
+  display:flex;flex-direction:column;gap:4px}
+.upload-zone:hover,.upload-zone.drag{border-style:solid;border-color:var(--verde-claro);background:#F1F8E9}
+.upload-zone .uz-tit{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--verde)}
+.upload-zone .uz-txt{font-size:12.5px;color:var(--texto-suave);flex:1}
+.upload-zone .uz-btn{align-self:flex-start;font-size:12px;font-weight:600;color:var(--verde);background:#fff;
+  border:1.5px solid var(--verde-border);border-radius:6px;padding:4px 10px}
+#zonas-docs{margin-bottom:12px}
+#t-docs .ref{font-size:11px;color:var(--texto-suave)}
+.via{display:inline-block;font-family:'DM Sans',sans-serif;font-size:10.5px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.05em;padding:2px 8px;border-radius:20px;margin-left:10px;vertical-align:middle}
+.via-IA{background:#E3F2FD;color:#0D47A1}
+.via-LECTOR{background:var(--verde-pale);color:var(--verde);border:1px solid var(--verde-border)}
+.via-MANUAL{background:#FFF8E1;color:#8D6E00}
+#ov-doc{position:fixed;inset:0;background:rgba(20,30,20,.55);z-index:100000;display:none;overflow:auto;padding:24px 12px}
+#ov-doc.on{display:block}
+.odv-panel{background:var(--fondo);max-width:1240px;margin:0 auto;border-radius:var(--radio);
+  box-shadow:0 10px 40px rgba(0,0,0,.25);padding:18px 20px 16px}
+.odv-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.odv-head h2{font-size:20px;margin:0;color:var(--verde)}
+.odv-head .fich{font-size:12px;color:var(--texto-suave);overflow-wrap:anywhere}
+.odv-head button{margin-left:auto}
+.odv-sec{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--verde);margin:14px 0 6px}
+.odv-tot{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;margin:10px 0 4px}
+.odv-tot b{font-variant-numeric:tabular-nums}
+.cuadra{color:var(--verde);font-weight:600}
+.no-cuadra{color:var(--error);font-weight:600}
+.ed td input[type=checkbox]{width:auto}
+.ed td select{padding:5px 6px;font-size:12.5px;width:auto;min-width:78px}
+.ed .w-env{min-width:150px}
+.ed .w-prod{min-width:120px}
+.ed .w-n{width:74px}
+.leyendo{padding:34px 10px;text-align:center;color:var(--texto-suave)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="estilo.css?v=4">
@@ -204,14 +239,34 @@ tr.total td{font-weight:600;border-top:1.5px solid var(--verde-border);backgroun
     <div class="grid g2" style="align-items:end">
       <div class="fld"><label>Contenedor</label>
         <select id="sel-cont" onchange="elegirContenedor()"></select></div>
-      <div class="fld nota" style="margin:0 0 10px">Ventas, gastos y anticipos se leen solos del contenedor:
-        facturas de venta, costes imputados y pagos al proveedor. Todo es editable mientras sea borrador.</div>
+      <div class="fld nota" style="margin:0 0 10px">Ventas, gastos y anticipos se leen solos del contenedor y de los
+        documentos que subas: liquidación del cliente, facturas de gastos y factura de la fruta. Todo es editable mientras sea borrador.</div>
     </div>
   </div>
 
   <div id="editor" class="oculto">
     <div class="estado-linea" id="estado-linea"></div>
     <div id="avisos"></div>
+
+    <div class="card" id="card-docs">
+      <div class="card-title">Documentos del contenedor <span class="aside" id="aside-docs"></span></div>
+      <div class="grid g3" id="zonas-docs">
+        <div class="upload-zone" data-tipo="LIQ"><input type="file" accept="application/pdf,image/*" hidden>
+          <div class="uz-tit">Liquidación del cliente</div>
+          <div class="uz-txt">Cuenta de venta del comprador o comisionista (p. ej. Kraaijeveld): da las ventas y lo que descuenta.</div>
+          <div class="uz-btn">Subir PDF</div></div>
+        <div class="upload-zone" data-tipo="GASTO"><input type="file" accept="application/pdf,image/*" multiple hidden>
+          <div class="uz-tit">Facturas de gastos</div>
+          <div class="uz-txt">Flete, despacho, almacenaje, transporte, análisis… Puedes subir varias a la vez.</div>
+          <div class="uz-btn">Subir PDF</div></div>
+        <div class="upload-zone" data-tipo="FRUTA"><input type="file" accept="application/pdf,image/*" hidden>
+          <div class="uz-tit">Factura de la fruta</div>
+          <div class="uz-txt">Factura del proveedor por la fruta: es el anticipo a cuenta que se descuenta.</div>
+          <div class="uz-btn">Subir PDF</div></div>
+      </div>
+      <div id="msg-docs"></div>
+      <div class="tabla-scroll"><table id="t-docs"></table></div>
+    </div>
 
     <div class="card">
       <div class="card-title">Datos de la liquidación</div>
@@ -236,6 +291,11 @@ tr.total td{font-weight:600;border-top:1.5px solid var(--verde-border);backgroun
           <input id="f-pmg" type="number" step="0.0001" min="0" oninput="cv._pmgMon = cv.moneda; cambioCabecera()"></div>
         <div class="fld" id="fld-kgar"><label>Kilos garantizados <span style="text-transform:none;letter-spacing:0">(vacío = kilos vendidos)</span></label>
           <input id="f-kgar" type="number" step="1" min="0" oninput="cambioCabecera()"></div>
+        <div class="fld"><label>Base de la comisión</label>
+          <select id="f-base" onchange="cambioCabecera()">
+            <option value="BRUTA">Venta bruta</option>
+            <option value="NETA">Venta neta de gastos del cliente</option>
+          </select></div>
       </div>
       <div class="grid g2">
         <div class="fld"><label>Buque / viaje</label><input id="f-buque" oninput="cambioCabecera()"></div>
@@ -287,6 +347,20 @@ tr.total td{font-weight:600;border-top:1.5px solid var(--verde-border);backgroun
 </div>
 </div>
 
+<!-- ═══ REVISIÓN DE UN DOCUMENTO SUBIDO ═══ -->
+<div id="ov-doc">
+  <div class="odv-panel">
+    <div class="odv-head"><h2 class="serif" id="od-tit">Documento</h2><span class="fich" id="od-fich"></span>
+      <button class="btn btn-outline btn-sm" onclick="cerrarDoc()">Cerrar</button></div>
+    <div id="od-aviso"></div>
+    <div id="od-cuerpo"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="od-registrar" onclick="registrarDoc()">Registrar</button>
+      <button class="btn btn-outline" onclick="cerrarDoc()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
 <!-- ═══ VISTA PREVIA / IMPRESIÓN ═══ -->
 <div id="prev">
   <div class="prev-bar">
@@ -294,7 +368,7 @@ tr.total td{font-weight:600;border-top:1.5px solid var(--verde-border);backgroun
     <button class="btn btn-gold btn-sm" onclick="imprimir()">Imprimir o guardar en PDF</button>
     <button class="btn btn-outline btn-sm" onclick="cerrarPrev()">Cerrar</button>
   </div>
-  <iframe id="hoja-frame" title="Cuenta de venta"></iframe>
+  <iframe id="hoja-frame" title="Liquidación de ventas"></iframe>
 </div>
 
 <script>
@@ -337,9 +411,21 @@ const ID_FISCAL = {PE:'RUC', MX:'RFC', CO:'NIT', CL:'RUT', EC:'RUC', ES:'NIF'};
 const MODALIDADES = {CONSIGNACION:'Consignación', PMG:'Precio mínimo garantizado'};
 const ESTADOS = {BORRADOR:['chip-gris','Borrador'], EMITIDA:['chip-verde','Emitida'], ANULADA:['chip-rojo','Anulada']};
 const TIPOS = ['VENTA','GASTO','ANTICIPO'];
-const DOC_CAMPOS = 'id,codigo,serie,numero,fecha,estado,moneda,tipo_cambio,contenedor_id,refs_contenedores,tipo';
-const COSTE_CAMPOS = 'id,concepto,descripcion,proveedor,importe,moneda,tipo_cambio,importe_eur,fecha,albaran_id,contenedor_id';
+const DOC_CAMPOS = 'id,codigo,serie,numero,fecha,estado,moneda,tipo_cambio,total,cliente_id,contenedor_id,refs_contenedores,tipo';
+const COSTE_CAMPOS = 'id,concepto,descripcion,proveedor,importe,moneda,tipo_cambio,importe_eur,fecha,albaran_id,contenedor_id,factura_numero,archivo_id';
 const PAGO_CAMPOS = 'id,codigo,proveedor_id,moneda,importe,tipo_cambio,importe_eur,fecha_ejecucion,fecha_prevista,estado,factura_compra_id,contenedor_id';
+const LIQ_CAMPOS = 'id,codigo,cliente_id,referencia_cliente,fecha_recepcion,moneda,tipo_cambio,venta_bruta,deducciones,comision,reclamaciones,neto,kilos,estado,archivo_id';
+/* Documentos: archivo privado y lectura automática (el mismo proxy seguro de IA que usa Viáticos) */
+const BUCKET = 'erp-documentos';
+const AI_PROXY_URL = 'https://viaticos-ia.gjr-viaticos-jm.workers.dev';
+const AI_MODELOS = ['claude-sonnet-4-6', 'claude-sonnet-5-5'];
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const TIPO_DOC = {LIQ:'Liquidación del cliente', GASTO:'Factura de gasto', FRUTA:'Factura de la fruta'};
+const VIAS = {IA:'Leída con IA', LECTOR:'Lectura exacta', MANUAL:'Revisión manual'};
+const CAT_LIQ = {FLETE:'Flete', PUERTO:'Puerto y terminal', TRANSPORTE:'Transporte terrestre', ALMACEN:'Almacenamiento',
+  DEMORAS:'Demoras', CALIDAD:'Calidad e inspección', SEGURO:'Seguro', ADUANAS:'Aduanas', FINANCIERO:'Financieros', OTROS:'Otros'};
+const REGIMENES = {IMPORTACION:'Importación', INTRACOMUNITARIO:'Intracomunitario', NACIONAL:'Nacional',
+  INVERSION_SUJETO_PASIVO:'Inversión del sujeto pasivo', NO_SUJETA:'No sujeta', EXENTA:'Exenta'};
 
 let sesion = null, yo = null;
 let contenedores = [], proveedores = [], compras = [], cuentas = [];
@@ -348,6 +434,7 @@ let cv = null;                                  // liquidación abierta (cabecer
 let lin = {VENTA:[], GASTO:[], ANTICIPO:[]};    // sus líneas
 let avisosSistema = [];                         // notas de la última lectura del sistema
 let sucio = false;                              // cambios sin guardar
+let clientes = [], docsCont = [], docPend = null;   // clientes, documentos del contenedor, documento en revisión
 
 /* ── utilidades ─────────────────────────────────────────────── */
 const $ = id => document.getElementById(id);
@@ -413,6 +500,7 @@ async function enTrozos(tabla, campos, col, ids, extra){
 /* ── arranque y sesión ──────────────────────────────────────── */
 async function boot(){
   $('logo-top').src = LOGO_TB;
+  prepararZonas();
   const {data} = await sb.auth.getSession();
   if (!data || !data.session){ location.replace('index.html?volver=cuentas_venta.html'); return; }
   sesion = data.session;
@@ -447,12 +535,14 @@ async function cargarMaestros(){
       .order('fecha'),
     sb.from('erp_empresa').select('*').eq('codigo', 'TB').maybeSingle(),
     sb.from('erp_cuenta_bancaria').select('empresa_id,etiqueta,banco,moneda,iban,swift,predeterminada,activa,orden')
-      .eq('activa', true).order('orden')
+      .eq('activa', true).order('orden'),
+    sb.from('erp_cliente').select('id,codigo,razon_social,nombre_comercial,pais').order('razon_social')
   ]);
   for (const r of res) if (r.error) throw r.error;
   contenedores = res[0].data || [];
   proveedores  = res[1].data || [];
   compras      = res[2].data || [];
+  clientes     = res[5].data || [];
   empresaTB    = res[3].data || null;
   const cb = (res[4].data || []).filter(x => !empresaTB || !x.empresa_id || x.empresa_id === empresaTB.id);
   cuentaBanco = cb.find(x => x.predeterminada && x.moneda === 'EUR') || cb.find(x => x.moneda === 'EUR') || cb[0] || null;
@@ -563,24 +653,29 @@ async function leerSistema(contId){
   const r = await Promise.all([
     sb.from('erp_contenedor').select('*').eq('id', contId).single(),
     sb.from('erp_lote').select('codigo,productor,origen_pais,variedad,campana').eq('contenedor_id', contId),
-    sb.from('erp_pallet').select('id,kilos_inicial,cajas_inicial').eq('contenedor_id', contId),
+    sb.from('erp_pallet').select('id,kilos_inicial,cajas_inicial,padre_id').eq('contenedor_id', contId),
     sb.from('erp_documento').select(DOC_CAMPOS).eq('tipo', 'FACTURA').eq('contenedor_id', contId),
-    sb.from('erp_factura_compra').select('id,numero,fecha,moneda,total,total_eur,tipo_cambio,estado,proveedor_id').eq('contenedor_id', contId),
+    sb.from('erp_factura_compra').select('id,numero,fecha,moneda,total,total_eur,tipo_cambio,estado,proveedor_id,archivo_id').eq('contenedor_id', contId),
     sb.from('erp_coste').select(COSTE_CAMPOS).eq('contenedor_id', contId),
-    sb.from('erp_pago').select(PAGO_CAMPOS).eq('contenedor_id', contId)
+    sb.from('erp_pago').select(PAGO_CAMPOS).eq('contenedor_id', contId),
+    sb.from('erp_liquidacion').select(LIQ_CAMPOS).eq('contenedor_id', contId).order('creado_en'),
+    sb.from('erp_archivo').select('id,tipo,nombre,storage_path,tamano_bytes,descripcion,created_at')
+      .eq('entidad', 'contenedor').eq('entidad_id', contId).order('created_at')
   ]);
   for (const x of r) if (x.error) throw x.error;
   const cont = r[0].data, lotes = r[1].data || [], pallets = r[2].data || [];
   let docs = r[3].data || [];
   const fcs = r[4].data || [], costes = r[5].data || [];
   let pagos = r[6].data || [];
+  const liqs = r[7].data || [], archivos = r[8].data || [];
+  const liqLineas = liqs.length ? await enTrozos('erp_liquidacion_linea', '*', 'liquidacion_id', liqs.map(l => l.id)) : [];
 
   // Albaranes que llevan pallets de este contenedor (venta desde almacén)
   const palIds = pallets.map(p => p.id);
   const albLin = palIds.length ? await enTrozos('erp_albaran_linea', 'albaran_id,pallet_id,kilos', 'pallet_id', palIds) : [];
   const albIds = [...new Set(albLin.map(l => l.albaran_id))];
   const albaranes = albIds.length
-    ? (await enTrozos('erp_albaran', 'id,codigo,documento_id,estado,fecha', 'id', albIds)).filter(a => !/^ANULAD/i.test(a.estado || ''))
+    ? (await enTrozos('erp_albaran', 'id,codigo,documento_id,estado,fecha,cliente_id', 'id', albIds)).filter(a => !/^ANULAD/i.test(a.estado || ''))
     : [];
   const vivos = albaranes.map(a => a.id);
   const kgAlb = {};
@@ -620,7 +715,7 @@ async function leerSistema(contId){
   const vp = new Set();
   pagos = pagos.filter(p => vp.has(p.id) ? false : (vp.add(p.id), true));
 
-  return {cont, lotes, pallets, docs, lineasDoc, albaranes, kgAlb, costes, costesAlb, fcs, pagos};
+  return {cont, lotes, pallets, docs, lineasDoc, albaranes, kgAlb, costes, costesAlb, fcs, pagos, liqs, liqLineas, archivos};
 }
 
 /* Conversión a la moneda de la liquidación. tcEur = euros por 1 unidad de la moneda de origen */
@@ -645,9 +740,50 @@ function lineasDesdeSistema(s){
   const notas = [];
   const cont = s.cont;
   const lotes = new Set([...s.lotes.map(l => norm(l.codigo)), norm(cont.codigo), norm(cont.matricula)].filter(Boolean));
-  const docPorId = Object.fromEntries(s.docs.map(d => [d.id, d]));
+  const liqs = s.liqs.filter(l => l.estado !== 'DISPUTADA');
+  const conLiq = new Set(liqs.map(l => l.cliente_id));
+  const docsVenta = s.docs.filter(d => !conLiq.has(d.cliente_id));
+  const docPorId = Object.fromEntries(docsVenta.map(d => [d.id, d]));
 
-  /* Ventas: líneas de mercancía de las facturas, agrupadas como en una cuenta de venta */
+  /* 1 · Venta a través de un cliente o comisionista: su liquidación da las ventas y lo que descuenta */
+  liqs.forEach(lq => {
+    const cli = clienteDe(lq.cliente_id);
+    const nom = nombreCorto(cli ? cli.razon_social : 'cliente');
+    const ref = lq.codigo + (lq.referencia_cliente ? ' · ' + lq.referencia_cliente : '');
+    const tc = lq.moneda === 'EUR' ? 1 : (Number(lq.tipo_cambio) || 0);
+    s.liqLineas.filter(x => x.liquidacion_id === lq.id).sort((a, b) => a.posicion - b.posicion).forEach(x => {
+      const imp = Number(x.importe) || 0;
+      if (x.tipo === 'VENTA'){
+        const kg = !vacio(x.kilos) ? Number(x.kilos)
+          : (Number(x.cajas) > 0 && Number(x.peso_caja) > 0 ? Number(x.cajas) * Number(x.peso_caja) : null);
+        out.VENTA.push({tipo:'VENTA', fuente:'LIQ_CLIENTE', fuente_ref:ref, concepto: x.concepto || 'Aguacate Hass',
+          origen: String(x.origen || '').toUpperCase(), calibre: x.calibre || '', categoria: x.categoria || '',
+          envase: x.envase || '', notas: '', peso_caja: numOrNull(x.peso_caja), cajas: numOrNull(x.cajas), kilos: kg,
+          precio_origen: kg ? imp / kg : null, moneda_origen: lq.moneda, tipo_cambio_origen: tc, importe_origen: imp});
+      } else {
+        const c = String(x.concepto || (x.tipo === 'COMISION' ? 'Comisión de venta' : 'Gasto de venta')).trim();
+        out.GASTO.push({tipo:'GASTO', fuente:'LIQ_CLIENTE', fuente_ref:ref,
+          concepto: soloLetras(c).includes(soloLetras(nom)) ? c : c + ' · ' + nom,
+          moneda_origen: lq.moneda, tipo_cambio_origen: tc, importe_origen: x.tipo === 'AJUSTE' ? -imp : imp});
+      }
+    });
+    notas.push('Ventas según la liquidación ' + ref + ' de ' + (cli ? cli.razon_social : 'el cliente') + ': venta bruta '
+      + fmt(lq.venta_bruta) + ' ' + lq.moneda + ', neto ' + fmt(lq.neto) + ' ' + lq.moneda + '.');
+    const fac = s.docs.filter(d => d.cliente_id === lq.cliente_id);
+    const netoEur = r2(Number(lq.neto) * tc);
+    if (fac.length){
+      const facEur = r2(fac.reduce((a, d) => a + (Number(d.total) || 0) * (d.moneda === 'EUR' ? 1 : (Number(d.tipo_cambio) || 0)), 0));
+      const dif = r2(netoEur - facEur);
+      const cods = fac.map(d => d.codigo).filter(Boolean).join(', ');
+      if (Math.abs(dif) > 0.05) notas.push(['ambar', 'Facturado a ' + nom + ': ' + fmt(facEur) + ' EUR (' + cods + '); según su liquidación hay que facturarle '
+        + fmt(netoEur) + ' EUR. Emite una factura ' + (dif < 0 ? 'rectificativa por ' : 'complementaria por ') + fmt(dif)
+        + ' EUR. Esas facturas no cuentan como venta en esta liquidación: la venta es la de su cuenta de venta.']);
+      else notas.push('La facturación a ' + nom + ' (' + cods + ') cuadra con su liquidación.');
+    } else notas.push(['ambar', 'Falta facturar a ' + nom + ' el neto de su liquidación: ' + fmt(lq.neto) + ' ' + lq.moneda + '.']);
+  });
+  s.liqs.filter(l => l.estado === 'DISPUTADA').forEach(l => notas.push(['ambar', 'La liquidación ' + l.codigo + ' del cliente está en disputa y no se usa.']));
+
+  /* 2 · Ventas facturadas por Tropical Báez a clientes sin liquidación */
   const grupos = new Map();
   let servicios = 0;
   for (const l of s.lineasDoc){
@@ -676,7 +812,7 @@ function lineasDesdeSistema(s){
     if (!g){
       g = {tipo:'VENTA', fuente:'FACTURA', concepto: global ? (l.descripcion || prod) : prod,
            origen: (l.pais_origen || '').toUpperCase(), calibre: global ? '' : (l.calibre || ''),
-           categoria: l.categoria || '', notas:'', peso_caja: vacio(l.peso_caja_kg) ? null : Number(l.peso_caja_kg),
+           categoria: l.categoria || '', notas:'', envase:'', peso_caja: vacio(l.peso_caja_kg) ? null : Number(l.peso_caja_kg),
            cajas:null, kilos:null, precio_origen: pkg, moneda_origen: d.moneda, tipo_cambio_origen: tc,
            importe_origen:0, refs:new Set(), global};
       grupos.set(clave, g);
@@ -686,33 +822,36 @@ function lineasDesdeSistema(s){
     g.importe_origen += imp;
     if (d.codigo) g.refs.add(d.codigo);
   }
-  const cal = c => { const n = parseInt(c, 10); return isNaN(n) ? 999 : n; };
-  out.VENTA = [...grupos.values()].sort((a, b) =>
+  const cal = c => { const n = parseInt(String(c).replace(/^\D+/, ''), 10); return isNaN(n) ? 999 : n; };
+  out.VENTA = out.VENTA.concat([...grupos.values()].sort((a, b) =>
       (a.global - b.global) || (cal(a.calibre) - cal(b.calibre)) || String(a.categoria).localeCompare(String(b.categoria))
       || ((b.precio_origen || 0) - (a.precio_origen || 0)))
     .map(g => {
       const x = Object.assign({}, g, {importe_origen: r2(g.importe_origen), fuente_ref: [...g.refs].join(', ')});
       delete x.refs; delete x.global;
       return x;
-    });
-  if (s.docs.length) notas.push('Ventas tomadas de ' + s.docs.length + ' factura(s): ' + s.docs.map(d => d.codigo).filter(Boolean).join(', ') + '.');
-  else notas.push(['ambar', 'El contenedor aún no tiene facturas de venta emitidas: las ventas se pueden añadir a mano o actualizar cuando se facturen.']);
+    }));
+  if (docsVenta.length) notas.push('Ventas tomadas de ' + docsVenta.length + ' factura(s): ' + docsVenta.map(d => d.codigo).filter(Boolean).join(', ') + '.');
+  if (!liqs.length && !docsVenta.length)
+    notas.push(['ambar', 'El contenedor aún no tiene ventas: sube la liquidación del cliente o emite las facturas de venta.']);
   if (servicios) notas.push(servicios + ' línea(s) de servicio de esas facturas no cuentan como venta de fruta y no se incluyen.');
 
-  /* Gastos: costes imputados al contenedor (sin la compra de fruta) más la parte de los gastos de sus albaranes */
+  /* 3 · Gastos de Tropical Báez: costes del contenedor (sin la compra de fruta) y parte de los de sus albaranes */
   const gg = new Map();
   const sumar = (c, factor, prorrateo) => {
     let k = String(c.concepto || 'OTRO').toUpperCase();
     if (k === 'COMPRA') return;
     if (!CONCEPTOS[k]) k = 'OTRO';
     let g = gg.get(k);
-    if (!g){ g = {k, eur:0, nat:{}, n:0, descs:new Set(), prorrateo:false}; gg.set(k, g); }
+    if (!g){ g = {k, eur:0, nat:{}, n:0, descs:new Set(), refs:new Set(), prorrateo:false}; gg.set(k, g); }
     const mon = c.moneda || 'EUR';
     const eur = !vacio(c.importe_eur) ? Number(c.importe_eur) : Number(c.importe) * (mon === 'EUR' ? 1 : (Number(c.tipo_cambio) || 0));
     g.eur += eur * factor;
     g.nat[mon] = (g.nat[mon] || 0) + Number(c.importe) * factor;
     g.n++;
-    if (c.descripcion) g.descs.add(String(c.descripcion).trim());
+    if (c.descripcion) g.descs.add(String(c.descripcion).replace(/\s·\sfra\.\s.*$/, '').trim());
+    if (c.factura_numero) g.refs.add((c.proveedor ? nombreCorto(c.proveedor) + ' ' : '') + 'fra. ' + c.factura_numero);
+    else g.refs.add(c.proveedor ? nombreCorto(c.proveedor) : 'registro manual');
     if (prorrateo) g.prorrateo = true;
   };
   s.costes.forEach(c => sumar(c, 1, false));
@@ -720,19 +859,19 @@ function lineasDesdeSistema(s){
     const k = s.kgAlb[c.albaran_id];
     if (k && k.total > 0 && k.propio > 0) sumar(c, k.propio / k.total, true);
   });
-  out.GASTO = [...gg.values()].sort((a, b) => ORDEN_CONCEPTO.indexOf(a.k) - ORDEN_CONCEPTO.indexOf(b.k)).map(g => {
+  out.GASTO = out.GASTO.concat([...gg.values()].sort((a, b) => ORDEN_CONCEPTO.indexOf(a.k) - ORDEN_CONCEPTO.indexOf(b.k)).map(g => {
     const mons = Object.keys(g.nat);
     const una = mons.length === 1 ? mons[0] : null;
     const concepto = (g.k === 'OTRO' && g.descs.size === 1) ? [...g.descs][0] : CONCEPTOS[g.k];
     return {tipo:'GASTO', fuente:'COSTE', concepto,
-      fuente_ref: g.n + (g.n === 1 ? ' coste' : ' costes') + (g.prorrateo ? ' · incluye prorrateo de albaranes' : ''),
+      fuente_ref: [...g.refs].join(', ') + (g.prorrateo ? ' · incluye prorrateo de albaranes' : ''),
       moneda_origen: una || 'EUR',
       importe_origen: r2(una ? g.nat[una] : g.eur),
       tipo_cambio_origen: una && una !== 'EUR' && g.nat[una] ? g.eur / g.nat[una] : 1};
-  });
-  if (!out.GASTO.length) notas.push(['ambar', 'No hay costes registrados para este contenedor (Almacén → Costes). Los gastos se pueden añadir a mano.']);
+  }));
+  if (!gg.size) notas.push(['ambar', 'No hay facturas de gastos registradas para este contenedor: súbelas en Documentos (flete, despacho, almacenaje…).']);
 
-  /* Anticipos: pagos ejecutados al proveedor y facturas suyas ya pagadas */
+  /* 4 · Anticipos: pagos ejecutados al proveedor y facturas suyas ya pagadas */
   const provId = cv.proveedor_id;
   const co = compras.find(x => x.id === cv.compra_id) || null;
   const porKilo = imp => {          // «0,86 EUR/kg × 20.800 kg» si el anticipo es el importe del pedido
@@ -787,10 +926,14 @@ function emisor(){
 function construirDatos(s, prov, co, previo){
   const c = s.cont;
   const fcProv = s.fcs.filter(f => prov && f.proveedor_id === prov.id && f.estado !== 'ANULADA').map(f => f.numero);
+  const liqs = s.liqs.filter(l => l.estado !== 'DISPUTADA');
+  const refVenta = liqs.length
+    ? liqs.map(l => { const k = clienteDe(l.cliente_id); return (k ? nombreCorto(k.razon_social) + ' ' : '') + (l.referencia_cliente || l.codigo); }).join(', ')
+    : s.docs.map(d => d.codigo).filter(Boolean).join(', ');
   return {
     emisor: emisor(),
     proveedor: {
-      nombre: prov ? prov.razon_social : '', nif: prov ? (prov.identificacion || '') : '',
+      nombre: prov ? prov.razon_social : '', nif: prov ? (prov.identificacion || '') : '', codigo: prov ? (prov.codigo || '') : '',
       pais: prov ? (prov.pais || '') : '', ciudad: prov ? (prov.ciudad || '') : '',
       direccion: (previo && previo.direccion) || ''
     },
@@ -800,19 +943,38 @@ function construirDatos(s, prov, co, previo){
       origen: c.origen_pais || '', destino: c.destino || '', fecha_carga: c.fecha_carga || '',
       fecha_llegada: c.fecha_descarga || c.fecha_eta || '', llegada_estimada: !c.fecha_descarga && !!c.fecha_eta,
       peso_neto_kg: c.peso_neto_kg || null,
+      pallets: s.pallets.filter(p => !p.padre_id).length || null,
       lotes: [...new Set(s.lotes.map(l => l.codigo).filter(Boolean))].join(', '),
       productor: [...new Set(s.lotes.map(l => l.productor).filter(Boolean))].join(', '),
       pedido: co ? (co.codigo || '') : '',
       incoterm: co ? [co.incoterm, co.lugar_incoterm].filter(Boolean).join(' ') : '',
-      facturas_proveedor: fcProv.join(', ')
+      facturas_proveedor: fcProv.join(', '),
+      ref_venta: refVenta
     },
-    fuentes: {facturas: s.docs.map(d => d.codigo).filter(Boolean), albaranes: s.albaranes.map(a => a.codigo).filter(Boolean)}
+    fuentes: {facturas: s.docs.map(d => d.codigo).filter(Boolean), albaranes: s.albaranes.map(a => a.codigo).filter(Boolean),
+              liquidaciones: liqs.map(l => l.codigo)}
   };
+}
+
+/* Vuelca en la liquidación abierta lo leído del sistema (conservando, si se pide, las líneas añadidas a mano) */
+function aplicarSistema(s, conservarManual){
+  const co = compras.find(x => x.id === cv.compra_id) || compraDe(cv.contenedor_id);
+  const prov = proveedorDe(cv.proveedor_id);
+  const previa = cuentas.find(x => x.proveedor_id === cv.proveedor_id && x.datos && x.datos.proveedor && x.datos.proveedor.direccion);
+  const nuevas = lineasDesdeSistema(s);
+  TIPOS.forEach(t => { lin[t] = conservarManual ? nuevas[t].concat(lin[t].filter(l => l.fuente === 'MANUAL')) : nuevas[t]; });
+  cv.datos = construirDatos(s, prov, co, {
+    direccion: (cv.datos && cv.datos.proveedor && cv.datos.proveedor.direccion) || (prov && prov.direccion)
+               || (previa ? previa.datos.proveedor.direccion : ''),
+    buque: cv.datos && cv.datos.contenedor && cv.datos.contenedor.buque
+  });
+  docsCont = docsDe(s);
 }
 
 /* ── nueva liquidación / abrir una guardada ─────────────────── */
 async function nuevaCuenta(contId){
   aviso('msg-acciones', '');
+  aviso('msg-docs', '');
   const c = contenedores.find(x => x.id === contId);
   const co = compraDe(contId);
   const prov = proveedorDe(c.proveedor_id) || proveedorDe(co && co.proveedor_id);
@@ -823,7 +985,7 @@ async function nuevaCuenta(contId){
     modalidad: co && co.modalidad_precio === 'PMG' ? 'PMG' : 'CONSIGNACION',
     moneda, tipo_cambio: moneda === 'EUR' ? 1
       : (co && co.moneda === 'USD' && Number(co.tipo_cambio) > 0 && Number(co.tipo_cambio) !== 1 ? Number(co.tipo_cambio) : null),
-    comision_pct: 8, pmg_kg: null, kilos_garantia: null, notas: '', datos: {}
+    comision_pct: 8, comision_base: 'BRUTA', pmg_kg: null, kilos_garantia: null, notas: '', datos: {}
   };
   cv._pmgMon = cv.moneda;
   if (co && co.modalidad_precio === 'PMG' && Number(co.precio_minimo) > 0)
@@ -832,15 +994,15 @@ async function nuevaCuenta(contId){
   // mientras se lee el contenedor no queda a la vista nada de la liquidación anterior
   lin = {VENTA:[], GASTO:[], ANTICIPO:[]};
   cv.datos = {contenedor:{}, proveedor:{}};
+  docsCont = [];
   avisosSistema = ['Leyendo ventas, gastos y anticipos del contenedor…'];
   sucio = false;
   pintarEditor();
   let s;
   try { s = await leerSistema(contId); }
   catch (e){ avisosSistema = [['error', 'No se pudieron leer los datos del contenedor: ' + (e.message || e)]]; pintarAvisos(); return; }
-  const previa = cuentas.find(x => x.proveedor_id === cv.proveedor_id && x.datos && x.datos.proveedor && x.datos.proveedor.direccion);
-  cv.datos = construirDatos(s, prov, co, {direccion: (prov && prov.direccion) || (previa ? previa.datos.proveedor.direccion : '')});
-  lin = lineasDesdeSistema(s);
+  if (!cv || cv.contenedor_id !== contId) return;
+  aplicarSistema(s, false);
   if (co && co.modalidad_precio === 'FIJO')
     avisosSistema.unshift(['ambar', 'El pedido ' + (co.codigo || '') + ' está registrado a precio fijo. Si este contenedor se vende en consignación o con PMG, la liquidación es correcta igualmente; revisa la modalidad.']);
   if (!cv.proveedor_id) avisosSistema.unshift(['ambar', 'El contenedor no tiene proveedor asignado.']);
@@ -857,6 +1019,7 @@ async function abrirCuenta(id){
   if (h.error){ aviso('aviso-global', 'No se pudo abrir la liquidación: ' + h.error.message, true); return; }
   cv = h.data;
   cv._pmgMon = cv.moneda;
+  cv.comision_base = cv.comision_base || 'BRUTA';
   cv.datos = cv.datos || {};
   cv.datos.emisor = cv.datos.emisor || emisor();
   cv.datos.proveedor = cv.datos.proveedor || {};
@@ -870,20 +1033,25 @@ async function abrirCuenta(id){
     lin[x.tipo].push(o);
   });
   avisosSistema = [];
+  docsCont = [];
   sucio = false;
+  aviso('msg-docs', '');
   tab('editor');
   pintarSelector();
   $('sel-cont').value = cv.contenedor_id;
   pintarEditor();
-  if (cv.estado === 'BORRADOR') comprobarNovedades();
+  comprobarNovedades();
 }
 
-/* Al abrir un borrador se compara con lo que hay hoy en el sistema */
+/* Al abrir una liquidación se cargan sus documentos y, si es borrador, se compara con lo que hay hoy en el sistema */
 async function comprobarNovedades(){
   const id = cv.id;
   try {
     const s = await leerSistema(cv.contenedor_id);
     if (!cv || cv.id !== id) return;
+    docsCont = docsDe(s);
+    pintarDocs();
+    if (cv.estado !== 'BORRADOR') return;
     const guardadas = avisosSistema;
     const nuevas = lineasDesdeSistema(s);
     avisosSistema = guardadas;
@@ -906,6 +1074,7 @@ function pintarEditor(){
   $('f-fecha').value = cv.fecha || hoy();
   $('f-modalidad').value = cv.modalidad || 'CONSIGNACION';
   $('f-comision').value = vacio(cv.comision_pct) ? 8 : Number(cv.comision_pct);
+  $('f-base').value = cv.comision_base === 'NETA' ? 'NETA' : 'BRUTA';
   $('f-moneda').value = cv.moneda || 'EUR';
   $('f-tc').value = cv.moneda === 'EUR' ? '' : (vacio(cv.tipo_cambio) ? '' : Number(cv.tipo_cambio));
   $('f-pmg').value = vacio(cv.pmg_kg) ? '' : Number(cv.pmg_kg);
@@ -913,11 +1082,12 @@ function pintarEditor(){
   $('f-buque').value = (cv.datos.contenedor && cv.datos.contenedor.buque) || '';
   $('f-dir').value = (cv.datos.proveedor && cv.datos.proveedor.direccion) || '';
   $('f-notas').value = cv.notas || '';
-  ['f-fecha','f-modalidad','f-comision','f-moneda','f-tc','f-pmg','f-kgar','f-buque','f-dir','f-notas']
+  ['f-fecha','f-modalidad','f-comision','f-base','f-moneda','f-tc','f-pmg','f-kgar','f-buque','f-dir','f-notas']
     .forEach(i => { $(i).disabled = ro; });
   visibilidadCampos();
   pintarEstado();
   pintarAvisos();
+  pintarDocs();
   pintarContenedor();
   pintarTablas();
   pintarTotales();
@@ -968,8 +1138,8 @@ function pintarContenedor(){
     ['Naviera', c.naviera], ['Origen → destino', [pais(c.origen), c.destino].filter(Boolean).join(' → ')],
     ['Fecha de carga', fecha(c.fecha_carga)], [c.llegada_estimada ? 'Llegada estimada' : 'Fecha de llegada', fecha(c.fecha_llegada)],
     ['Lote', c.lotes], ['Productor', c.productor], ['Pedido · incoterm', [c.pedido, c.incoterm].filter(Boolean).join(' · ')],
-    ['Peso neto', c.peso_neto_kg ? fmtKg(c.peso_neto_kg) + ' kg' : ''],
-    ['Proveedor', p.nombre], [idl, p.nif], ['País', pais(p.pais)], ['Facturas del proveedor', c.facturas_proveedor]
+    ['Peso neto · pallets', [c.peso_neto_kg ? fmtKg(c.peso_neto_kg) + ' kg' : '', c.pallets ? c.pallets + ' pallets' : ''].filter(Boolean).join(' · ')],
+    ['Proveedor', p.nombre], [idl, p.nif], ['Facturas del proveedor', c.facturas_proveedor], ['Referencia de venta', c.ref_venta]
   ];
   $('dl-cont').innerHTML = filas.map(f => '<div><div class="k">' + esc(f[0]) + '</div><div class="v">' + (f[1] ? esc(f[1]) : '—') + '</div></div>').join('');
   const fu = cv.datos.fuentes || {};
@@ -978,9 +1148,9 @@ function pintarContenedor(){
 
 /* Tablas editables */
 const COLS = {
-  VENTA: '<thead><tr><th>Producto</th><th>Origen</th><th>Calibre</th><th>Categoría</th><th>Notas</th>'
-       + '<th class="num">Cajas</th><th class="num">Kilos</th><th class="num">Precio/kg</th><th class="num">Importe</th><th>Factura</th><th></th></tr></thead>',
-  GASTO: '<thead><tr><th>Concepto</th><th>Detalle</th><th class="num">Importe</th><th></th></tr></thead>',
+  VENTA: '<thead><tr><th>Producto</th><th>Origen</th><th>Calibre</th><th>Categoría</th><th>Envase</th>'
+       + '<th class="num">Bultos</th><th class="num">Kilos</th><th class="num">Precio/kg</th><th class="num">Importe</th><th>Origen del dato</th><th></th></tr></thead>',
+  GASTO: '<thead><tr><th>Concepto</th><th>Detalle</th><th class="num">Coste/pallet</th><th class="num">Importe</th><th></th></tr></thead>',
   ANTICIPO: '<thead><tr><th>Concepto</th><th>Fecha</th><th class="num">Importe</th><th></th></tr></thead>'
 };
 const TABLA = {VENTA:'t-venta', GASTO:'t-gasto', ANTICIPO:'t-anticipo'};
@@ -991,9 +1161,12 @@ function inp(t, i, campo, valor, clase, tipo, extra){
     + ' oninput="editarCelda(this)">';
 }
 const quitarBtn = (t, i) => '<td><button class="btn btn-danger btn-sm" onclick="quitarLinea(\'' + t + '\',' + i + ')">Quitar</button></td>';
+const palletsCont = () => Number((cv && cv.datos && cv.datos.contenedor && cv.datos.contenedor.pallets) || 0);
+const refDato = l => esc(l.fuente_ref || (l.fuente === 'MANUAL' ? 'a mano' : ''));
 
 function pintarTablas(){
   const ro = !editable();
+  const pal = palletsCont();
   TIPOS.forEach(t => {
     const filas = lin[t];
     const tab = $(TABLA[t]);
@@ -1007,23 +1180,24 @@ function pintarTablas(){
       if (t === 'VENTA'){
         cuerpo += ro
           ? '<tr><td>' + esc(l.concepto) + '</td><td>' + esc(l.origen) + '</td><td>' + esc(l.calibre) + '</td><td>'
-            + esc(l.categoria) + '</td><td>' + esc(l.notas) + '</td><td class="num">' + (vacio(l.cajas) ? '' : fmtKg(l.cajas))
+            + esc(l.categoria) + '</td><td>' + esc(l.envase) + '</td><td class="num">' + (vacio(l.cajas) ? '' : fmtKg(l.cajas))
             + '</td><td class="num">' + (vacio(l.kilos) ? '' : fmtKg(l.kilos)) + '</td><td class="num">' + fmtP(l.precio)
-            + '</td><td class="num">' + fmt(l.importe) + '</td><td class="ref">' + esc(l.fuente_ref) + '</td><td></td></tr>'
+            + '</td><td class="num">' + fmt(l.importe) + '</td><td class="ref">' + refDato(l) + '</td><td></td></tr>'
           : '<tr><td>' + inp(t, i, 'concepto', l.concepto) + '</td>'
             + '<td>' + inp(t, i, 'origen', l.origen, 'w-xs', '', ' maxlength="2"') + '</td>'
             + '<td>' + inp(t, i, 'calibre', l.calibre, 'w-xs') + '</td>'
             + '<td>' + inp(t, i, 'categoria', l.categoria, 'w-s') + '</td>'
-            + '<td>' + inp(t, i, 'notas', l.notas) + '</td>'
+            + '<td>' + inp(t, i, 'envase', l.envase, 'w-env') + '</td>'
             + '<td>' + inp(t, i, 'cajas', l.cajas, 'num w-s', 'number', ' step="1"') + '</td>'
             + '<td>' + inp(t, i, 'kilos', vacio(l.kilos) ? '' : r2(l.kilos), 'num w-s', 'number', ' step="0.01"') + '</td>'
             + '<td>' + inp(t, i, 'precio', vacio(l.precio) ? '' : Math.round(l.precio * 10000) / 10000, 'num w-s', 'number', ' step="0.001"') + '</td>'
             + '<td>' + inp(t, i, 'importe', l.importe, 'num w-m', 'number', ' step="0.01"') + '</td>'
-            + '<td class="ref">' + esc(l.fuente_ref || (l.fuente === 'MANUAL' ? 'a mano' : '')) + '</td>' + quitarBtn(t, i) + '</tr>';
+            + '<td class="ref">' + refDato(l) + '</td>' + quitarBtn(t, i) + '</tr>';
       } else if (t === 'GASTO'){
+        const pp = pal && !/^comisi/i.test(l.concepto || '') ? fmt((Number(l.importe) || 0) / pal) : '';
         cuerpo += ro
-          ? '<tr><td>' + esc(l.concepto) + '</td><td class="ref">' + esc(l.fuente_ref) + '</td><td class="num">' + fmt(l.importe) + '</td><td></td></tr>'
-          : '<tr><td>' + inp(t, i, 'concepto', l.concepto) + '</td><td class="ref">' + esc(l.fuente_ref || (l.fuente === 'MANUAL' ? 'a mano' : '')) + '</td>'
+          ? '<tr><td>' + esc(l.concepto) + '</td><td class="ref">' + refDato(l) + '</td><td class="num">' + pp + '</td><td class="num">' + fmt(l.importe) + '</td><td></td></tr>'
+          : '<tr><td>' + inp(t, i, 'concepto', l.concepto) + '</td><td class="ref">' + refDato(l) + '</td><td class="num">' + pp + '</td>'
             + '<td>' + inp(t, i, 'importe', l.importe, 'num w-m', 'number', ' step="0.01"') + '</td>' + quitarBtn(t, i) + '</tr>';
       } else {
         cuerpo += ro
@@ -1039,6 +1213,8 @@ function pintarTablas(){
       const cj = filas.reduce((a, l) => a + (Number(l.cajas) || 0), 0), kg = filas.reduce((a, l) => a + (Number(l.kilos) || 0), 0);
       pie = '<tr class="total"><td colspan="5">Venta bruta</td><td class="num">' + fmtKg(cj) + '</td><td class="num">' + fmtKg(kg)
         + '</td><td class="num">' + (kg ? fmtP(suma / kg) : '') + '</td><td class="num" id="sum-' + t + '">' + fmt(suma) + '</td><td colspan="2"></td></tr>';
+    } else if (t === 'GASTO'){
+      pie = '<tr class="total"><td colspan="2">Total</td><td class="num">' + (pal ? fmt(suma / pal) : '') + '</td><td class="num" id="sum-' + t + '">' + fmt(suma) + '</td><td></td></tr>';
     } else {
       pie = '<tr class="total"><td colspan="2">Total</td><td class="num" id="sum-' + t + '">' + fmt(suma) + '</td><td></td></tr>';
     }
@@ -1046,7 +1222,7 @@ function pintarTablas(){
   });
   const nv = lin.VENTA.length, ng = lin.GASTO.length, na = lin.ANTICIPO.length;
   $('aside-ventas').textContent = nv ? nv + ' línea(s) · ' + cv.moneda : cv.moneda;
-  $('aside-gastos').textContent = ng ? ng + ' concepto(s)' : '';
+  $('aside-gastos').textContent = ng ? ng + ' concepto(s)' + (pal ? ' · ' + pal + ' pallets' : '') : '';
   $('aside-anticipos').textContent = na ? na + ' anticipo(s)' : '';
 }
 
@@ -1084,7 +1260,7 @@ function nuevaLinea(t){
   if (t === 'VENTA'){
     const ref = lin.VENTA[0] || {};
     Object.assign(base, {concepto: ref.concepto || 'Palta Hass', origen: ref.origen || '', calibre:'', categoria: ref.categoria || 'CAT 1',
-      notas:'', cajas:null, kilos:null, precio:null});
+      envase: ref.envase || '', notas:'', cajas:null, kilos:null, precio:null});
   }
   if (t === 'ANTICIPO') Object.assign(base, {concepto:'Anticipo a cuenta', fecha: hoy()});
   lin[t].push(base);
@@ -1111,6 +1287,7 @@ function leerCabecera(){
   cv.fecha = $('f-fecha').value || hoy();
   cv.modalidad = $('f-modalidad').value;
   cv.comision_pct = vacio($('f-comision').value) ? 0 : Number($('f-comision').value);
+  cv.comision_base = $('f-base').value === 'NETA' ? 'NETA' : 'BRUTA';
   cv.moneda = $('f-moneda').value;
   cv.tipo_cambio = cv.moneda === 'EUR' ? 1 : numOrNull($('f-tc').value);
   cv.pmg_kg = numOrNull($('f-pmg').value);
@@ -1154,10 +1331,12 @@ function cambioMoneda(){
 function totales(){
   const s = t => r2(lin[t].reduce((a, l) => a + (Number(l.importe) || 0), 0));
   const venta = s('VENTA'), gastos = s('GASTO'), anticipos = s('ANTICIPO');
+  const gastosCli = r2(lin.GASTO.filter(l => l.fuente === 'LIQ_CLIENTE').reduce((a, l) => a + (Number(l.importe) || 0), 0));
   const kilos = lin.VENTA.reduce((a, l) => a + (Number(l.kilos) || 0), 0);
   const cajas = lin.VENTA.reduce((a, l) => a + (Number(l.cajas) || 0), 0);
   const pct = Number(cv.comision_pct) || 0;
-  const comision = r2(venta * pct / 100);
+  const baseCom = cv.comision_base === 'NETA' ? r2(venta - gastosCli) : venta;
+  const comision = r2(baseCom * pct / 100);
   const neto = r2(venta - comision - gastos);
   let garantia = 0, ajuste = 0;
   const kgGar = vacio(cv.kilos_garantia) ? kilos : Number(cv.kilos_garantia);
@@ -1166,13 +1345,14 @@ function totales(){
     ajuste = Math.max(r2(garantia - neto), 0);
   }
   const saldo = r2(neto + ajuste - anticipos);
-  return {venta, comision, gastos, neto, garantia, ajuste, anticipos, saldo, kilos, cajas, kgGar, pct};
+  return {venta, comision, baseCom, gastos, gastosCli, neto, garantia, ajuste, anticipos, saldo, kilos, cajas, kgGar, pct};
 }
+
 function totalesDocumento(){
   if (!cv.id || cv.estado === 'BORRADOR') return totales();
   const t = totales();   // kilos y cajas de las líneas; importes, los grabados
-  return Object.assign(t, {venta:Number(cv.venta_bruta), comision:Number(cv.comision), gastos:Number(cv.gastos),
-    neto:Number(cv.neto), garantia:Number(cv.garantia), ajuste:Number(cv.ajuste_pmg),
+  return Object.assign(t, {venta:Number(cv.venta_bruta), comision:Number(cv.comision), baseCom: Number(cv.base_comision) || t.baseCom,
+    gastos:Number(cv.gastos), neto:Number(cv.neto), garantia:Number(cv.garantia), ajuste:Number(cv.ajuste_pmg),
     anticipos:Number(cv.anticipos), saldo:Number(cv.saldo)});
 }
 
@@ -1181,8 +1361,9 @@ function pintarTotales(){
   const caja = (lbl, val, sub, clase) => '<div class="box' + (clase ? ' ' + clase : '') + '"><div class="lbl">' + esc(lbl)
     + '</div><div class="val">' + val + '</div>' + (sub ? '<div class="sublbl">' + esc(sub) + '</div>' : '') + '</div>';
   let h = caja('Venta bruta', fmt(t.venta), (t.kilos ? fmtKg(t.kilos) + ' kg · ' + fmtP(t.venta / t.kilos) + ' ' + m + '/kg' : m))
-    + caja('Comisión ' + fmt(t.pct) + ' %', fmt(t.comision), 'Ingreso de Tropical Báez')
-    + caja('Gastos repercutidos', fmt(t.gastos), '')
+    + caja('Comisión ' + fmt(t.pct) + ' %', fmt(t.comision),
+           cv.comision_base === 'NETA' ? 'Sobre la venta neta del cliente: ' + fmt(t.baseCom) : 'Sobre la venta bruta')
+    + caja('Gastos repercutidos', fmt(t.gastos), t.gastosCli ? 'Del cliente ' + fmt(t.gastosCli) + ' · de TB ' + fmt(t.gastos - t.gastosCli) : '')
     + caja('Neto liquidable', fmt(t.neto), t.kilos ? fmtP(t.neto / t.kilos) + ' ' + m + '/kg' : '');
   if (cv.modalidad === 'PMG'){
     h += caja('Garantía mínima', fmt(t.garantia), Number(cv.pmg_kg) > 0 ? fmtP(cv.pmg_kg) + ' ' + m + '/kg × ' + fmtKg(t.kgGar) + ' kg' : 'Falta el PMG por kg')
@@ -1191,14 +1372,14 @@ function pintarTotales(){
   const neg = t.saldo < 0;
   h += caja('Anticipos a cuenta', fmt(t.anticipos), '')
     + caja(neg ? 'Saldo a favor de Tropical Báez' : 'Saldo a favor del proveedor', fmt(Math.abs(t.saldo)) + ' ' + m,
-           neg ? 'El proveedor debe devolver la diferencia' : 'Pendiente de pago al proveedor',
+           neg ? 'El proveedor lo regulariza con una nota de crédito' : 'Importe a facturar por el proveedor',
            'fin' + (neg ? ' neg' : '') + (cv.modalidad === 'PMG' ? '' : ' ancho'));
   $('res').innerHTML = h;
 }
 
 /* ── guardar / emitir / anular / borrar ─────────────────────── */
 function paquete(){
-  const campos = ['concepto','origen','calibre','categoria','notas','peso_caja','cajas','kilos','precio','importe',
+  const campos = ['concepto','origen','calibre','categoria','notas','envase','peso_caja','cajas','kilos','precio','importe',
                   'fecha','fuente','fuente_ref','moneda_origen','importe_origen','tipo_cambio_origen'];
   const lineas = [];
   TIPOS.forEach(t => lin[t].forEach((l, i) => {
@@ -1211,7 +1392,7 @@ function paquete(){
   return {
     id: cv.id || null, contenedor_id: cv.contenedor_id, proveedor_id: cv.proveedor_id, compra_id: cv.compra_id,
     fecha: cv.fecha, modalidad: cv.modalidad, moneda: cv.moneda,
-    tipo_cambio: cv.moneda === 'EUR' ? 1 : cv.tipo_cambio, comision_pct: cv.comision_pct,
+    tipo_cambio: cv.moneda === 'EUR' ? 1 : cv.tipo_cambio, comision_pct: cv.comision_pct, comision_base: cv.comision_base || 'BRUTA',
     pmg_kg: cv.modalidad === 'PMG' ? cv.pmg_kg : null,
     kilos_garantia: cv.modalidad === 'PMG' ? cv.kilos_garantia : null,
     datos: cv.datos, notas: cv.notas, lineas
@@ -1251,7 +1432,7 @@ async function emitir(){
   if (!lin.VENTA.length){ aviso('msg-acciones', 'Sin líneas de venta no se puede emitir.', true); return; }
   if (cv.modalidad === 'PMG' && !(Number(cv.pmg_kg) > 0)){ aviso('msg-acciones', 'Falta el precio mínimo garantizado por kg.', true); return; }
   const t = totales();
-  if (!confirm('Se emitirá la cuenta de venta con el siguiente número de la serie LTB y quedará cerrada.\n\n'
+  if (!confirm('Se emitirá la liquidación de ventas con el siguiente número de la serie LTB y quedará cerrada.\n\n'
       + 'Venta bruta: ' + fmt(t.venta) + ' ' + cv.moneda + '\n'
       + 'Comisión ' + fmt(t.pct) + ' %: ' + fmt(t.comision) + '\n'
       + 'Gastos: ' + fmt(t.gastos) + '\nAnticipos: ' + fmt(t.anticipos) + '\n'
@@ -1265,7 +1446,7 @@ async function emitir(){
     if (!data || !data.ok){ aviso('msg-acciones', (data && data.motivo) || 'No se pudo emitir.', true); return; }
     await cargarCuentas();
     await abrirCuenta(cv.id);
-    aviso('msg-acciones', 'Cuenta de venta ' + data.codigo + ' emitida.');
+    aviso('msg-acciones', 'Liquidación de ventas ' + data.codigo + ' emitida.');
     vistaPrevia();
   } finally { $('b-emitir').disabled = false; }
 }
@@ -1308,21 +1489,905 @@ async function actualizarDesdeSistema(){
   leerCabecera();
   try {
     const s = await leerSistema(cv.contenedor_id);
-    const co = compras.find(x => x.id === cv.compra_id) || compraDe(cv.contenedor_id);
-    const prov = proveedorDe(cv.proveedor_id);
-    const nuevas = lineasDesdeSistema(s);
-    TIPOS.forEach(t => { lin[t] = nuevas[t].concat(lin[t].filter(l => l.fuente === 'MANUAL')); });
-    cv.datos = construirDatos(s, prov, co, {
-      direccion: (cv.datos.proveedor && cv.datos.proveedor.direccion) || (prov && prov.direccion) || '',
-      buque: cv.datos.contenedor && cv.datos.contenedor.buque
-    });
+    aplicarSistema(s, true);
     sucio = true;
     pintarEditor();
     aviso('msg-acciones', 'Datos actualizados desde el sistema. Revisa y guarda.');
   } catch (e){ aviso('msg-acciones', 'No se pudieron leer los datos: ' + (e.message || e), true); }
 }
 
+
+/* ── documentos: subir, leer, revisar y registrar ──────────────
+   Liquidación del cliente  → erp_liquidacion (ventas y deducciones)
+   Facturas de gastos       → erp_coste del contenedor
+   Factura de la fruta      → erp_factura_compra (anticipo)
+   El PDF queda archivado en el almacén privado de documentos.     */
+const soloLetras = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const str = v => (v === null || v === undefined) ? '' : String(v).trim();
+const arr = v => Array.isArray(v) ? v.map(x => (typeof x === 'string' ? x.trim() : x)).filter(x => x !== '' && x !== null && x !== undefined) : [];
+const up = v => str(v).toUpperCase();
+const clienteDe = id => clientes.find(c => c.id === id) || null;
+
+/* Importes en formato europeo o anglosajón: 1.768,00 · 1,768.00 · -26,75 · 104 */
+function aNum(v){
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  let s = String(v ?? '').replace(/−/g, '-').replace(/[^\d,.\-]/g, '');
+  if (!/\d/.test(s)) return null;
+  const neg = /^-|-$/.test(s);
+  s = s.replace(/-/g, '');
+  const c = s.lastIndexOf(','), p = s.lastIndexOf('.');
+  if (c > -1 && p > -1) s = c > p ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  else if (c > -1) s = ((s.match(/,/g) || []).length > 1 || /,\d{3}$/.test(s)) ? s.replace(/,/g, '') : s.replace(',', '.');
+  else if (p > -1 && ((s.match(/\./g) || []).length > 1 || /\.\d{3}$/.test(s))) s = s.replace(/\./g, '');
+  const n = Number(s);
+  return isFinite(n) ? (neg ? -n : n) : null;
+}
+function fechaISO(v){
+  const t = str(v);
+  let m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+  m = t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+  if (m){
+    const a = m[3].length === 2 ? '20' + m[3] : m[3];
+    if (Number(m[2]) > 12 || Number(m[1]) > 31) return '';
+    return a + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  }
+  return '';
+}
+function fechaDeNombre(n){            // p. ej. …_202611231021_… → 2026-11-23
+  const m = String(n || '').match(/(20\d{2})(\d{2})(\d{2})\d{4}/);
+  if (!m || Number(m[2]) < 1 || Number(m[2]) > 12 || Number(m[3]) < 1 || Number(m[3]) > 31) return '';
+  return m[1] + '-' + m[2] + '-' + m[3];
+}
+const monedaDe = v => { const t = up(v); return /^[A-Z]{3}$/.test(t) ? t : (t === '€' ? 'EUR' : (t === '$' ? 'USD' : '')); };
+
+function nombreCorto(n){
+  let t = String(n || '').trim()
+    .replace(/[,.]?\s*(S\.?\s?P\.?\s?R\.?\b.*|B\.?\s?V\.?|N\.?\s?V\.?|S\.?\s?L\.?|S\.?\s?A\.?\s?C\.?|S\.?\s?A\.?|GmbH|Ltd\.?|LLC|Inc\.?)\s*$/i, '').trim();
+  const corte = t.search(/\s(groente|fruit|frutas?|europe|trading|import|export|international|holding|logistics)\b/i);
+  if (corte > 2) t = t.slice(0, corte);
+  return t || String(n || '');
+}
+function clientePorNombre(n){
+  const a = soloLetras(n);
+  if (!a) return '';
+  let c = clientes.find(k => soloLetras(k.razon_social) === a || (k.nombre_comercial && soloLetras(k.nombre_comercial) === a));
+  if (!c) c = clientes.find(k => { const b = soloLetras(k.razon_social); return b.length > 4 && (b.includes(a) || a.includes(b)); });
+  if (!c){ const w = soloLetras(nombreCorto(n)); if (w.length > 4) c = clientes.find(k => soloLetras(k.razon_social).includes(w)); }
+  return c ? c.id : '';
+}
+function coincideCont(ref){
+  const c = (cv && cv.datos && cv.datos.contenedor) || {};
+  const r = norm(ref);
+  return !!r && [c.matricula, c.codigo, c.bl, c.booking].filter(Boolean).some(x => norm(x) === r);
+}
+
+/* Clasificación y traducción de conceptos */
+function conceptoGasto(t){
+  t = String(t || '').toLowerCase();
+  if (/freight|flete|vracht|\bbaf\b|ocean/.test(t)) return 'FLETE';
+  if (/transport|truck|cami[oó]n|vervoer|carretera/.test(t)) return 'TRANSPORTE';
+  if (/\bthc\b|terminal|port charge|\bhaven|isps|portuari/.test(t)) return 'THC';
+  if (/customs|douane|aduana|clearance|despacho|declaration|declaraci/.test(t)) return 'DESPACHO';
+  if (/\bdut(y|ies)\b|arancel|invoerrecht/.test(t)) return 'ARANCEL';
+  if (/storage|opslag|almacenaje|cold ?store|koel|c[aá]mara/.test(t)) return 'ALMACEN_FRIO';
+  if (/inbound|unload|lossen|descarga|entrada/.test(t)) return 'ALMACEN_ENTRADA';
+  if (/outbound|loading|laden|salida|carga/.test(t)) return 'ALMACEN_SALIDA';
+  if (/inspect|keuring|nvwa|\bkcb\b|qima|an[aá]lisis|analysis|\bpca\b/.test(t)) return 'INSPECCION';
+  if (/insurance|seguro|verzeker/.test(t)) return 'SEGURO';
+  if (/interest|inter[eé]s|bank|banco/.test(t)) return 'FINANCIACION';
+  return 'OTRO';
+}
+function categoriaDeduccion(t){
+  t = String(t || '').toLowerCase();
+  if (/transport|vervoer|truck|cami[oó]n/.test(t)) return 'TRANSPORTE';
+  if (/handling|manipulaci|terminal|\bhaven\b|puerto|\bport\b|\bthc\b/.test(t)) return 'PUERTO';
+  if (/storage|opslag|almac[eé]n|almacenaje|cold|koel|fr[ií]o/.test(t)) return 'ALMACEN';
+  if (/inspect|keuring|control|calidad|quality|an[aá]lisis|qima/.test(t)) return 'CALIDAD';
+  if (/freight|vracht|flete/.test(t)) return 'FLETE';
+  if (/customs|douane|aduana|clearance/.test(t)) return 'ADUANAS';
+  if (/insurance|verzeker|seguro/.test(t)) return 'SEGURO';
+  if (/demurrage|detention|demora/.test(t)) return 'DEMORAS';
+  if (/interest|financ|bank|valuta/.test(t)) return 'FINANCIERO';
+  return 'OTROS';
+}
+function traducirProducto(t){
+  const m = {avocado:'Aguacate', mango:'Mango', blueberr:'Arándano', grape:'Uva', mandarin:'Mandarina', lime:'Lima', lemon:'Limón', ginger:'Jengibre'};
+  let s = str(t);
+  for (const k in m){ const re = new RegExp('^' + k + '[a-z]*', 'i'); if (re.test(s)){ s = s.replace(re, m[k]); break; } }
+  return s;
+}
+function traducirEnvase(t){
+  return str(t).replace(/plastic\s*(krat|crate|kist)/i, 'Caja de plástico')
+               .replace(/(karton|carton|cardboard)\s*(doos|box)?/i, 'Caja de cartón')
+               .replace(/^(box|doos)\b/i, 'Caja');
+}
+function traducirConcepto(o, emisor){
+  const t = str(o), n = nombreCorto(emisor);
+  let m;
+  if (/^(commission|commissie)/i.test(t)) return 'Comisión de venta ' + n;
+  if ((m = t.match(/import transport from (?:the )?harbou?r to (.+)$/i))) return 'Transporte del puerto a ' + m[1].trim();
+  if (/logistic handling/i.test(t)) return 'Manipulación logística';
+  if (/handling/i.test(t)) return 'Manipulación';
+  if (/transport/i.test(t)) return 'Transporte';
+  if (/storage|opslag/i.test(t)) return 'Almacenaje en frío';
+  if (/inspection|keuring/i.test(t)) return 'Inspección de calidad';
+  if (/freight|vracht/i.test(t)) return 'Flete';
+  if (/customs|douane/i.test(t)) return 'Despacho de aduanas';
+  if (/insurance|verzekering/i.test(t)) return 'Seguro';
+  return t;
+}
+
+/* ── lector de PDF (pdf.js, carga diferida) ───────────────────── */
+let pdfjsPromesa = null;
+function cargarPdfJs(){
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (!pdfjsPromesa) pdfjsPromesa = new Promise((ok, ko) => {
+    const s = document.createElement('script');
+    s.src = PDFJS + 'pdf.min.js';
+    s.onload = () => {
+      if (!window.pdfjsLib){ pdfjsPromesa = null; ko(new Error('el lector de PDF no se ha cargado')); return; }
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
+      ok(window.pdfjsLib);
+    };
+    s.onerror = () => { pdfjsPromesa = null; ko(new Error('no se pudo cargar el lector de PDF')); };
+    document.head.appendChild(s);
+  });
+  return pdfjsPromesa;
+}
+
+/* Texto por renglones, con las columnas separadas por tres espacios */
+async function renglonesPdf(pdf, maxPag){
+  const out = [];
+  for (let n = 1; n <= Math.min(pdf.numPages, maxPag || 8); n++){
+    const page = await pdf.getPage(n);
+    const tc = await page.getTextContent();
+    const items = tc.items.filter(i => i.str && i.str.trim())
+      .map(i => ({x: i.transform[4], y: i.transform[5], w: i.width, h: Math.abs(i.transform[3]) || i.height || 8, s: i.str}));
+    items.sort((a, b) => b.y - a.y || a.x - b.x);
+    const filas = [];
+    for (const it of items){
+      const tol = Math.max(2, it.h * 0.45);
+      let f = filas.find(r => Math.abs(r.y - it.y) <= tol);
+      if (!f){ f = {y: it.y, items: []}; filas.push(f); }
+      f.items.push(it);
+    }
+    filas.sort((a, b) => b.y - a.y);
+    for (const f of filas){
+      f.items.sort((a, b) => a.x - b.x);
+      let s = '', fin = null;
+      for (const it of f.items){
+        if (fin !== null){
+          const gap = it.x - fin;
+          s += gap > 10 ? '   ' : (gap > 0.8 && !/\s$/.test(s) && !/^\s/.test(it.s) ? ' ' : '');
+        }
+        s += it.s; fin = it.x + it.w;
+      }
+      out.push(s.replace(/\s+$/, ''));
+    }
+  }
+  return out;
+}
+
+/* Páginas como imagen (PDF escaneado) */
+async function imagenesPdf(pdf, max){
+  const out = [];
+  for (let n = 1; n <= Math.min(pdf.numPages, max); n++){
+    const page = await pdf.getPage(n);
+    const v1 = page.getViewport({scale: 1});
+    const vp = page.getViewport({scale: Math.min(2.2, 1800 / Math.max(v1.width, v1.height))});
+    const cv2 = document.createElement('canvas');
+    cv2.width = Math.round(vp.width); cv2.height = Math.round(vp.height);
+    const ctx = cv2.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv2.width, cv2.height);
+    await page.render({canvasContext: ctx, viewport: vp}).promise;
+    out.push(cv2.toDataURL('image/jpeg', 0.85).split(',')[1]);
+  }
+  return out;
+}
+function imagenJpeg(file, maxDim){
+  maxDim = maxDim || 1800;
+  return new Promise((ok, ko) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      let w = img.naturalWidth, h = img.naturalHeight;
+      if (!w || !h){ URL.revokeObjectURL(url); ko(new Error('imagen vacía')); return; }
+      if (w > maxDim || h > maxDim){ const k = maxDim / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ko(new Error('el navegador no puede abrir esta imagen')); };
+    img.src = url;
+  });
+}
+
+async function leerDocumento(file){
+  const out = {lineas: [], texto: '', imagenes: []};
+  const esPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
+  if (esPdf){
+    const lib = await cargarPdfJs();
+    const pdf = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false}).promise;
+    out.lineas = await renglonesPdf(pdf, 8);
+    out.texto = out.lineas.join('\n');
+    if (out.texto.replace(/\s+/g, '').length < 60) out.imagenes = await imagenesPdf(pdf, 3);
+  } else {
+    out.imagenes = [await imagenJpeg(file)];
+  }
+  return out;
+}
+
+/* ── lectura exacta de las liquidaciones de Kraaijeveld ───────── */
+function leerKraaijeveld(lineas, nombre){
+  const txt = (lineas || []).join('\n');
+  if (!/settlement of sales/i.test(txt) || !/commission order/i.test(txt)) return null;
+  const busca = re => { const m = txt.match(re); return m ? m[1].trim() : ''; };
+  const emisor = ((lineas.find(l => /kraaijeveld/i.test(l)) || lineas[0] || '').split(/\s{3,}/)[0] || '').trim();
+  const x = {emisor, referencia: busca(/commission order\s+(\S+)/i), documento: busca(/document no\.?\s+(\S+)/i),
+             moneda: busca(/currency\s+([A-Z]{3})/i) || 'EUR', fecha: fechaDeNombre(nombre),
+             contenedores: [...new Set(txt.match(/\b[A-Z]{4}\d{7}\b/g) || [])],
+             lineas: [], deducciones: [], total_ventas: null, neto: null};
+  let zona = 'cab', pct = null;
+  for (const raw of lineas){
+    const cols = raw.split(/\s{3,}/).map(c => c.trim()).filter(Boolean);
+    if (!cols.length) continue;
+    if (/^line no/i.test(cols[0])){ zona = 'lin'; continue; }
+    if (zona === 'lin'){
+      if (/^\d{3,6}$/.test(cols[0]) && cols.length >= 7){
+        const [netoHE, precio, cant, com, imp] = cols.slice(-5).map(aNum);
+        if ([netoHE, precio, cant, imp].some(v => v === null)) continue;
+        const partes = String(cols[1] || '').split(/\s*,\s*/);
+        const mc = (partes[0] || '').match(/^(.*?)\s+((?:MIX\s+)?\d{1,2}(?:\s*[-\/+]\s*\d{1,2})?)$/i);
+        x.lineas.push({
+          producto: traducirProducto(mc ? mc[1] : partes[0]),
+          calibre: mc ? mc[2].toUpperCase().replace(/\s+/g, ' ') : '',
+          origen: partes.find((q, i) => i > 0 && /^[A-Z]{2}$/.test(q)) || '',
+          categoria: (partes.find(q => /^CAT\b/i.test(q)) || partes[2] || '').toUpperCase(),
+          envase: traducirEnvase(cols.slice(2, cols.length - 5).join(' ')),
+          kg_bulto: netoHE, bultos: cant, precio, precio_por: 'BULTO', importe: imp});
+        if (com !== null) pct = com;
+        continue;
+      }
+      if (cols.length === 1 && aNum(cols[0]) !== null && x.lineas.length){ x.total_ventas = aNum(cols[0]); continue; }
+      if (/^description$/i.test(cols[0])){ zona = 'ded'; continue; }
+    }
+    if (zona === 'ded'){
+      if (/^subtotal/i.test(cols[0])){ x.neto = Math.abs(aNum(cols[cols.length - 1]) || 0); continue; }
+      if (/invoiced by supplier|te factureren/i.test(cols[0])){ x.neto = Math.abs(aNum(cols[cols.length - 1]) || 0); zona = 'fin'; continue; }
+      const nums = cols.slice(1).map(aNum).filter(v => v !== null);
+      if (!nums.length) continue;
+      const esCom = /^(commission|commissie)/i.test(cols[0]);
+      x.deducciones.push({
+        concepto: traducirConcepto(cols[0], emisor) + (esCom && pct !== null ? ' ' + fmt(pct, pct % 1 ? 1 : 0) + ' %' : ''),
+        tipo: esCom ? 'COMISION' : 'DEDUCCION', categoria: esCom ? '' : categoriaDeduccion(cols[0]),
+        por_pallet: nums.length > 1 ? Math.abs(nums[0]) : null, importe: Math.abs(nums[nums.length - 1])});
+    }
+  }
+  return x.lineas.length ? x : null;
+}
+
+/* ── lectura con IA (mismo proxy seguro que Viáticos) ─────────── */
+const IA_COMUN = 'Eres el asistente de administración de Tropical Báez S.L., importador de fruta en España. '
+  + 'Lee el documento y responde SOLO con un objeto JSON válido, sin texto adicional, sin markdown ni comillas invertidas. '
+  + 'Importes como números con punto decimal y sin separador de miles. Fechas en formato AAAA-MM-DD. '
+  + 'Si un dato no aparece, pon null. No inventes líneas ni importes.\n\n';
+const IA_PROMPT = {
+  LIQ: IA_COMUN + 'Documento: liquidación de ventas (cuenta de venta, «settlement of sales», «afrekening») que emite el cliente o comisionista que ha vendido fruta de Tropical Báez.\n'
+    + 'Forma exacta:\n{"emisor":"razón social de quien emite la liquidación","referencia":"número de orden de comisión o de liquidación que pide citar en la factura","documento":"otro número de documento o null","fecha":"fecha del documento o null","moneda":"EUR o USD","contenedores":["matrículas de contenedor y referencias externas que aparezcan"],'
+    + '"lineas":[{"producto":"producto en español, p. ej. Aguacate Hass","calibre":"calibre tal como figura o null","categoria":"categoría tal como figura (CAT 1, CAT 2, CAT IND…)","origen":"país de origen en código ISO de 2 letras o null","envase":"envase en español","kg_bulto":0,"bultos":0,"precio":0,"precio_por":"BULTO o KG","importe":0}],'
+    + '"total_ventas":0,"deducciones":[{"concepto":"concepto en español","tipo":"COMISION o DEDUCCION","categoria":"FLETE, PUERTO, TRANSPORTE, ALMACEN, DEMORAS, CALIDAD, SEGURO, ADUANAS, FINANCIERO u OTROS","por_pallet":0,"importe":0}],"neto":0}\n'
+    + 'Reglas: una entrada en «lineas» por cada línea de venta, en el mismo orden; «importe» es el importe de venta de la línea; las deducciones siempre en positivo aunque figuren con signo menos; '
+    + 'la comisión del cliente es una deducción con tipo COMISION; manipulación logística o portuaria = PUERTO; transporte por carretera = TRANSPORTE; almacenaje o frío = ALMACEN; inspección o análisis = CALIDAD; '
+    + '«neto» es el importe final que liquida el cliente (lo que hay que facturarle); «por_pallet» solo si el documento da un importe por pallet.',
+  GASTO: IA_COMUN + 'Documento: factura de un gasto de la importación de fruta (flete, despacho de aduanas, almacenaje, manipulación, transporte, inspección, seguro…).\n'
+    + 'Forma exacta:\n{"proveedor":"razón social del emisor de la factura","nif":"NIF o número de IVA del emisor o null","numero":"número de factura","fecha":"fecha de la factura","moneda":"código ISO de la moneda (EUR, USD…)","base":0,"iva":0,"total":0,"contenedores":["matrículas de contenedor que aparezcan"],"bl":["números de B/L que aparezcan"],'
+    + '"lineas":[{"descripcion":"concepto breve en español","concepto":"FLETE, SEGURO, THC, DESPACHO, ARANCEL, TRANSPORTE, ALMACEN_ENTRADA, ALMACEN_FRIO, ALMACEN_SALIDA, INSPECCION, FINANCIACION u OTRO","contenedor":"matrícula si la línea es de un contenedor concreto o null","importe":0}]}\n'
+    + 'Reglas: importes de las líneas SIN IVA (el IVA no es gasto); «base» es la suma sin IVA y «total» el importe con IVA. '
+    + 'Flete marítimo o aéreo, ocean freight, BAF y recargos de la naviera = FLETE; THC, terminal handling, gastos portuarios, ISPS = THC; despacho de aduanas, customs clearance, declaración, douane = DESPACHO; '
+    + 'derechos arancelarios = ARANCEL; transporte por carretera = TRANSPORTE; inbound handling, descarga o entrada en almacén = ALMACEN_ENTRADA; storage, opslag, almacenaje o cámara = ALMACEN_FRIO; '
+    + 'outbound handling, carga de camión o salida = ALMACEN_SALIDA; inspección, análisis, PCA, NVWA, KCB, QIMA = INSPECCION; seguro = SEGURO; intereses o comisiones bancarias = FINANCIACION; lo demás = OTRO. '
+    + 'Agrupa en una línea los conceptos del mismo tipo y del mismo contenedor.',
+  FRUTA: IA_COMUN + 'Documento: factura del proveedor (exportador) por la fruta vendida a Tropical Báez; puede ser un CFDI mexicano o una factura colombiana o peruana.\n'
+    + 'Forma exacta:\n{"proveedor":"razón social del emisor","nif":"RFC, NIT, RUC o NIF del emisor o null","numero":"número de factura; si hay serie y folio, SERIE-FOLIO","fecha":"fecha de emisión","vencimiento":"fecha de vencimiento o null","moneda":"código ISO (EUR, USD, MXN…)",'
+    + '"kilos":0,"precio_kg":0,"base":0,"iva_pct":0,"iva":0,"total":0,"contenedores":["matrículas de contenedor"],"bl":["números de B/L"],"concepto":"descripción breve en español de lo facturado"}'
+};
+
+function jsonDeTexto(t){
+  let s = String(t || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+  const m = s.match(/\{[\s\S]*\}/);
+  if (m) s = m[0];
+  return JSON.parse(s);
+}
+
+async function iaExtraer(tipo, lect){
+  const contenido = lect.imagenes.map(b => ({type: 'image', source: {type: 'base64', media_type: 'image/jpeg', data: b}}));
+  contenido.push({type: 'text', text: (lect.texto
+    ? 'Texto del documento, extraído del PDF (un renglón por línea; las columnas van separadas por tres espacios):\n\n' + lect.texto.slice(0, 60000) + '\n\n'
+    : '') + 'Devuelve solo el JSON.'});
+  let ultimo = '';
+  for (let i = 0; i < AI_MODELOS.length; i++){
+    const ctrl = new AbortController();
+    const reloj = setTimeout(() => ctrl.abort(), 90000);
+    let res;
+    try {
+      res = await fetch(AI_PROXY_URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: ctrl.signal,
+        body: JSON.stringify({model: AI_MODELOS[i], max_tokens: 4096, system: IA_PROMPT[tipo],
+                              messages: [{role: 'user', content: contenido}]})});
+    } catch (e){
+      clearTimeout(reloj);
+      throw new Error(e.name === 'AbortError' ? 'el servicio de lectura tardó demasiado' : 'sin conexión con el servicio de lectura');
+    }
+    clearTimeout(reloj);
+    if (res.ok){
+      const data = await res.json();
+      const b = (data.content || []).find(x => x.type === 'text');
+      if (!b) throw new Error('el servicio de lectura no devolvió datos');
+      return jsonDeTexto(b.text);
+    }
+    let det = '';
+    try { const e = await res.json(); det = (e.error && e.error.message) || ''; } catch (_){ }
+    ultimo = 'el servicio respondió ' + res.status + (det ? ': ' + det.slice(0, 120) : '');
+    if (!/model/i.test(det)) break;        // solo se prueba otro modelo si el problema es el modelo
+  }
+  throw new Error(ultimo || 'lectura no disponible');
+}
+
+/* ── normalización y valores por defecto ──────────────────────── */
+function normalizarLIQ(j, nombre){
+  j = j || {};
+  const x = {emisor: str(j.emisor), referencia: str(j.referencia), documento: str(j.documento),
+    fecha: fechaDeNombre(nombre) || fechaISO(j.fecha) || hoy(), moneda: monedaDe(j.moneda) || 'EUR', tipo_cambio: aNum(j.tipo_cambio),
+    contenedores: arr(j.contenedores).map(String), total_ventas: aNum(j.total_ventas), neto: aNum(j.neto),
+    lineas: arr(j.lineas).map(l => {
+      const kg = aNum(l.kg_bulto), b = aNum(l.bultos), pr = aNum(l.precio);
+      const por = up(l.precio_por) === 'KG' ? 'KG' : 'BULTO';
+      let imp = aNum(l.importe);
+      if (imp === null && b !== null && pr !== null) imp = r2(por === 'KG' ? b * (kg || 0) * pr : b * pr);
+      return {producto: str(l.producto) || 'Aguacate Hass', calibre: str(l.calibre), categoria: str(l.categoria),
+              origen: up(l.origen).slice(0, 2), envase: str(l.envase), kg_bulto: kg, bultos: b, precio: pr, precio_por: por, importe: imp};
+    }),
+    deducciones: arr(j.deducciones).map(d => ({concepto: str(d.concepto), tipo: up(d.tipo) === 'COMISION' ? 'COMISION' : 'DEDUCCION',
+      categoria: up(d.tipo) === 'COMISION' ? '' : (CAT_LIQ[up(d.categoria)] ? up(d.categoria) : categoriaDeduccion(d.concepto)),
+      por_pallet: aNum(d.por_pallet) === null ? null : Math.abs(aNum(d.por_pallet)), importe: Math.abs(aNum(d.importe) || 0)}))};
+  x.cliente_id = clientePorNombre(x.emisor);
+  if (x.moneda !== 'EUR' && !(x.tipo_cambio > 0) && cv.moneda === x.moneda && Number(cv.tipo_cambio) > 0) x.tipo_cambio = Number(cv.tipo_cambio);
+  return x;
+}
+function tcPorDefecto(mon){
+  if (mon === 'EUR') return 1;
+  if (cv.moneda === mon && Number(cv.tipo_cambio) > 0) return Number(cv.tipo_cambio);
+  return null;
+}
+function normalizarGasto(j){
+  j = j || {};
+  const x = {proveedor: str(j.proveedor), nif: str(j.nif), numero: str(j.numero), fecha: fechaISO(j.fecha) || hoy(),
+    moneda: monedaDe(j.moneda) || 'EUR', tipo_cambio: null, base: aNum(j.base), iva: aNum(j.iva), total: aNum(j.total),
+    contenedores: arr(j.contenedores).map(String), bl: arr(j.bl).map(String),
+    lineas: arr(j.lineas).map(l => ({descripcion: str(l.descripcion), concepto: CONCEPTOS[up(l.concepto)] && up(l.concepto) !== 'COMPRA' ? up(l.concepto) : conceptoGasto(l.descripcion),
+      contenedor: str(l.contenedor), importe: aNum(l.importe)}))};
+  x.tipo_cambio = tcPorDefecto(x.moneda);
+  if (!x.lineas.length && (x.base !== null || x.total !== null))
+    x.lineas = [{descripcion: 'Factura ' + x.numero, concepto: 'OTRO', contenedor: '', importe: x.base !== null ? x.base : x.total}];
+  x.lineas.forEach(l => { l.incluir = !l.contenedor || coincideCont(l.contenedor); });
+  return x;
+}
+function normalizarFruta(j){
+  j = j || {};
+  const x = {proveedor: str(j.proveedor), nif: str(j.nif), numero: str(j.numero), fecha: fechaISO(j.fecha) || hoy(),
+    vencimiento: fechaISO(j.vencimiento), moneda: monedaDe(j.moneda) || 'EUR', tipo_cambio: null, kilos: aNum(j.kilos),
+    precio_kg: aNum(j.precio_kg), base: aNum(j.base), iva_pct: aNum(j.iva_pct) || 0, iva: aNum(j.iva), total: aNum(j.total),
+    contenedores: arr(j.contenedores).map(String), bl: arr(j.bl).map(String), concepto: str(j.concepto), estado: '', regimen: 'IMPORTACION'};
+  x.tipo_cambio = tcPorDefecto(x.moneda);
+  if (x.base === null && x.total !== null) x.base = r2(x.total - (x.iva || 0));
+  if (x.total === null && x.base !== null) x.total = r2(x.base + (x.iva || 0));
+  return x;
+}
+function normalizar(tipo, j, nombre){
+  return tipo === 'LIQ' ? normalizarLIQ(j, nombre) : tipo === 'GASTO' ? normalizarGasto(j) : normalizarFruta(j);
+}
+
+/* Sin IA: lo que se reconoce en el texto */
+function heuristica(texto){
+  const t = String(texto || '');
+  const lineas = t.split('\n').map(x => x.trim()).filter(Boolean);
+  const mNum = t.match(/(?:factuurnummer|factuur\s*(?:nr|no)\.?|invoice\s*(?:no|number|nr|#)\.?|n[ºo°]\s*(?:de\s*)?factura|factura\s*(?:n[ºo°.]*|n[uú]m(?:ero)?\.?)?|folio)\s*[:#]?\s*([A-Z0-9][A-Z0-9\-\/.]{2,})/i);
+  const mIso = t.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
+  const mFec = t.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](20\d{2}|\d{2})\b/);
+  const ultimoImporte = re => {
+    let v = null;
+    lineas.forEach(l => { if (re.test(l)){ const n = (l.match(/-?\d[\d.,]*\d|\d/g) || []).map(aNum).filter(x => x !== null); if (n.length) v = n[n.length - 1]; } });
+    return v;
+  };
+  return {
+    proveedor: (lineas[0] || '').split(/\s{3,}/)[0],
+    numero: mNum ? mNum[1].replace(/[.:]$/, '') : '',
+    fecha: mIso ? mIso[0] : (mFec ? fechaISO(mFec[0]) : '') || hoy(),
+    moneda: (/\bUSD\b|US\$/.test(t) && !/€|\bEUR\b/.test(t)) ? 'USD' : 'EUR',
+    total: ultimoImporte(/\b(total|totaal|te betalen|amount due|importe total)\b/i),
+    base: ultimoImporte(/\b(subtotaal|subtotal|base imponible|net amount|netto|excl\.?\s*(btw|vat|iva)|totaal excl)\b/i),
+    contenedores: [...new Set(t.match(/\b[A-Z]{4}\d{7}\b/g) || [])],
+    kilos: aNum((t.match(/([\d.,]+)\s*(?:kg|kgs|kilos)\b/i) || [])[1])
+  };
+}
+function heuristicaGasto(texto){
+  const h = heuristica(texto);
+  const imp = h.base !== null ? h.base : h.total;
+  return normalizarGasto({proveedor: h.proveedor, numero: h.numero, fecha: h.fecha, moneda: h.moneda, base: h.base, total: h.total,
+    contenedores: h.contenedores, lineas: [{descripcion: h.numero ? 'Factura ' + h.numero : 'Factura', concepto: conceptoGasto(texto), contenedor: null, importe: imp}]});
+}
+function heuristicaFruta(texto){
+  const h = heuristica(texto);
+  return normalizarFruta({proveedor: h.proveedor, numero: h.numero, fecha: h.fecha, moneda: h.moneda, base: h.base, total: h.total,
+    kilos: h.kilos, contenedores: h.contenedores});
+}
+
+async function extraerDatos(tipo, file, lect){
+  if (tipo === 'LIQ'){
+    const k = leerKraaijeveld(lect.lineas, file.name);
+    if (k) return {via: 'LECTOR', nota: 'Formato de Kraaijeveld reconocido: datos leídos tal cual del PDF.', datos: normalizarLIQ(k, file.name)};
+  }
+  let motivo = '';
+  if (lect.texto || lect.imagenes.length){
+    try {
+      const j = await iaExtraer(tipo, lect);
+      return {via: 'IA', nota: 'Datos leídos con IA: revísalos antes de registrar.', datos: normalizar(tipo, j, file.name)};
+    } catch (e){ motivo = e.message || String(e); }
+  } else motivo = 'el archivo no tiene texto legible';
+  const datos = tipo === 'LIQ' ? normalizarLIQ({}, file.name) : (tipo === 'GASTO' ? heuristicaGasto(lect.texto) : heuristicaFruta(lect.texto));
+  return {via: 'MANUAL', datos, nota: 'No se ha podido leer con IA (' + motivo + '). '
+    + (lect.texto && tipo !== 'LIQ' ? 'Se han rellenado los datos que se reconocen en el texto; ' : '') + 'completa o corrige antes de registrar.'};
+}
+
+/* ── zonas de carga ───────────────────────────────────────────── */
+function prepararZonas(){
+  document.querySelectorAll('.upload-zone').forEach(z => {
+    const tipo = z.dataset.tipo, inp = z.querySelector('input[type=file]');
+    z.addEventListener('click', e => { if (e.target !== inp) inp.click(); });
+    inp.addEventListener('change', () => { const f = [...inp.files]; inp.value = ''; if (f.length) procesarArchivos(tipo, f); });
+    z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('drag'); });
+    z.addEventListener('dragleave', () => z.classList.remove('drag'));
+    z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('drag'); const f = [...e.dataTransfer.files]; if (f.length) procesarArchivos(tipo, f); });
+  });
+}
+
+let ocupadoDocs = false;
+async function procesarArchivos(tipo, files){
+  if (!cv || !editable()){ aviso('msg-docs', 'La liquidación está cerrada: no se pueden añadir documentos.', true); return; }
+  if (ocupadoDocs){ aviso('msg-docs', 'Termina antes con el documento que estás revisando.', 'ambar'); return; }
+  const validos = files.filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf' || /^image\//.test(f.type));
+  if (!validos.length){ aviso('msg-docs', 'Solo se admiten PDF o fotos (JPG, PNG).', true); return; }
+  const lista = tipo === 'GASTO' ? validos : validos.slice(0, 1);
+  aviso('msg-docs', '');
+  ocupadoDocs = true;
+  try {
+    for (let i = 0; i < lista.length; i++){
+      const f = lista[i];
+      if (f.size > 20 * 1024 * 1024){ aviso('msg-docs', f.name + ' pesa más de 20 MB y no se puede archivar.', true); continue; }
+      const r = await revisarArchivo(tipo, f, lista.length > 1 ? (i + 1) + ' de ' + lista.length : '');
+      if (r === 'parar') break;
+    }
+  } finally { ocupadoDocs = false; }
+}
+
+let resolverDoc = null;
+function revisarArchivo(tipo, file, posicion){
+  return new Promise(resolve => {
+    resolverDoc = resolve;
+    docPend = {tipo, file, posicion, datos: null, via: '', nota: '', leyendo: true, existente: null};
+    $('ov-doc').classList.add('on');
+    document.body.style.overflow = 'hidden';
+    pintarRevision();
+    (async () => {
+      let ex;
+      try { ex = await extraerDatos(tipo, file, await leerDocumento(file)); }
+      catch (e){
+        ex = {via: 'MANUAL', nota: 'No se ha podido leer el archivo (' + (e.message || e) + '): completa los datos a mano.',
+              datos: tipo === 'LIQ' ? normalizarLIQ({}, file.name) : (tipo === 'GASTO' ? normalizarGasto({}) : normalizarFruta({}))};
+      }
+      if (!docPend || docPend.file !== file) return;
+      Object.assign(docPend, ex, {leyendo: false});
+      if (tipo === 'FRUTA') await buscarFacturaFruta();
+      pintarRevision();
+    })();
+  });
+}
+function terminarDoc(resultado){
+  docPend = null;
+  $('ov-doc').classList.remove('on');
+  document.body.style.overflow = '';
+  const r = resolverDoc; resolverDoc = null;
+  if (r) r(resultado);
+}
+function cerrarDoc(){ terminarDoc('cancelado'); }
+
+async function buscarFacturaFruta(){
+  const x = docPend.datos;
+  docPend.existente = null;
+  if (!cv.proveedor_id || !x.numero) return;
+  const {data} = await sb.from('erp_factura_compra').select('id,numero,estado,total,moneda,fecha,archivo_id').eq('proveedor_id', cv.proveedor_id);
+  const k = soloLetras(x.numero);
+  docPend.existente = (data || []).find(f => soloLetras(f.numero) === k) || null;
+}
+
+/* ── pantalla de revisión ─────────────────────────────────────── */
+const NUM_DOC = ['tipo_cambio','kg_bulto','bultos','precio','importe','por_pallet','total_ventas','neto','base','iva','total','kilos','precio_kg','iva_pct'];
+const fld = (lbl, html, cls) => '<div class="fld' + (cls ? ' ' + cls : '') + '"><label>' + esc(lbl) + '</label>' + html + '</div>';
+function odInp(ruta, valor, tipo, clase, extra){
+  return '<input' + (tipo ? ' type="' + tipo + '"' : '') + ' class="' + (clase || '') + '" data-k="' + ruta + '" value="'
+    + esc(vacio(valor) ? '' : valor) + '" oninput="odEditar(this)"' + (extra || '') + '>';
+}
+function odSel(ruta, valor, opciones, extra){
+  return '<select data-k="' + ruta + '" onchange="odEditar(this)"' + (extra || '') + '>' + opciones.map(o =>
+    '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(valor ?? '') ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>';
+}
+const odChk = (ruta, v) => '<input type="checkbox" data-k="' + ruta + '"' + (v ? ' checked' : '') + ' onchange="odEditar(this)">';
+const tdq = (lista, i) => '<td><button class="btn btn-danger btn-sm" onclick="odQuitar(\'' + lista + '\',' + i + ')">Quitar</button></td>';
+
+function odEditar(el){
+  if (!docPend || !docPend.datos) return;
+  const k = el.dataset.k.split('.');
+  let o = docPend.datos;
+  for (let i = 0; i < k.length - 1; i++) o = o[k[i]];
+  const c = k[k.length - 1];
+  o[c] = el.type === 'checkbox' ? el.checked : (NUM_DOC.includes(c) ? aNum(el.value) : el.value);
+  if (c === 'origen') o.origen = String(el.value || '').toUpperCase();
+  if (docPend.tipo === 'LIQ' && k[0] === 'lineas' && ['bultos','precio','kg_bulto','precio_por'].includes(c)){
+    if (o.bultos !== null && o.precio !== null){
+      o.importe = r2(o.precio_por === 'KG' ? o.bultos * (o.kg_bulto || 0) * o.precio : o.bultos * o.precio);
+      const ei = el.closest('tr').querySelector('[data-k$=".importe"]');
+      if (ei) ei.value = o.importe;
+    }
+  }
+  if (docPend.tipo === 'FRUTA' && ['base','iva_pct'].includes(c) && o.base !== null){
+    o.iva = r2(o.base * (o.iva_pct || 0) / 100); o.total = r2(o.base + o.iva);
+    ['iva','total'].forEach(n => { const e2 = document.querySelector('#od-cuerpo [data-k="' + n + '"]'); if (e2) e2.value = o[n]; });
+  }
+  if (c === 'moneda'){ o.tipo_cambio = tcPorDefecto(o.moneda); pintarRevision(); return; }
+  if (k[0] === 'deducciones' && c === 'tipo'){ if (o.tipo !== 'COMISION' && !o.categoria) o.categoria = categoriaDeduccion(o.concepto); pintarRevision(); return; }
+  if (docPend.tipo === 'FRUTA' && c === 'numero'){ buscarFacturaFruta().then(pintarRevision); return; }
+  pintarCuadre();
+}
+function odQuitar(lista, i){ docPend.datos[lista].splice(i, 1); pintarRevision(); }
+function odAnadir(lista){
+  const x = docPend.datos;
+  if (lista === 'lineas' && docPend.tipo === 'LIQ'){
+    const r = x.lineas[x.lineas.length - 1] || {};
+    x.lineas.push({producto: r.producto || 'Aguacate Hass', calibre: '', categoria: r.categoria || '', origen: r.origen || '', envase: r.envase || '',
+                   kg_bulto: r.kg_bulto || null, bultos: null, precio: null, precio_por: r.precio_por || 'BULTO', importe: null});
+  } else if (lista === 'lineas') x.lineas.push({incluir: true, descripcion: '', concepto: 'OTRO', contenedor: '', importe: null});
+  else x.deducciones.push({concepto: '', tipo: 'DEDUCCION', categoria: 'OTROS', por_pallet: null, importe: null});
+  pintarRevision();
+}
+
+function avisoContenedor(refs){
+  const c = (cv.datos && cv.datos.contenedor) || {};
+  const vistos = [...new Set((refs || []).map(String).filter(Boolean))];
+  const mio = c.matricula || c.codigo || '';
+  if (!vistos.length) return '<div class="status-bar ambar">El documento no cita ningún contenedor: comprueba que es de ' + esc(mio) + '.</div>';
+  if (vistos.some(coincideCont)) return '<div class="status-bar">El documento cita ' + esc(vistos.join(', ')) + ': coincide con este contenedor.</div>';
+  return '<div class="status-bar error">El documento cita ' + esc(vistos.join(', ')) + ' y este contenedor es ' + esc(mio) + '. Revisa que sea el documento correcto.</div>';
+}
+
+function pintarRevision(){
+  const d = docPend;
+  if (!d) return;
+  $('od-tit').innerHTML = esc(TIPO_DOC[d.tipo]) + (d.via ? '<span class="via via-' + d.via + '">' + esc(VIAS[d.via]) + '</span>' : '');
+  $('od-fich').textContent = d.file.name + (d.posicion ? ' · ' + d.posicion : '');
+  $('od-registrar').classList.toggle('oculto', d.leyendo);
+  if (d.leyendo){
+    aviso('od-aviso', '');
+    $('od-cuerpo').innerHTML = '<div class="leyendo">Leyendo el documento…</div>';
+    return;
+  }
+  aviso('od-aviso', d.nota, d.via === 'MANUAL' ? 'ambar' : '');
+  $('od-cuerpo').innerHTML = d.tipo === 'LIQ' ? revisionLIQ(d.datos) : d.tipo === 'GASTO' ? revisionGasto(d.datos) : revisionFruta(d.datos);
+  $('od-registrar').textContent = d.tipo === 'LIQ' ? 'Registrar liquidación del cliente'
+    : d.tipo === 'GASTO' ? 'Registrar factura de gasto' : (d.existente ? 'Adjuntar el PDF a la factura' : 'Registrar factura de la fruta');
+  pintarCuadre();
+}
+
+function revisionLIQ(x){
+  const opCli = [['', '— elige el cliente —']].concat(clientes.map(c => [c.id, c.razon_social]));
+  let h = '<div class="grid g4">'
+    + fld('Cliente que liquida', odSel('cliente_id', x.cliente_id, opCli))
+    + fld('Referencia de la liquidación', odInp('referencia', x.referencia))
+    + fld('Fecha de recepción', odInp('fecha', x.fecha, 'date'))
+    + fld('Moneda', odSel('moneda', x.moneda, [['EUR', 'EUR'], ['USD', 'USD']])) + '</div>';
+  if (x.moneda !== 'EUR') h += '<div class="grid g4">' + fld('Tipo de cambio · EUR por 1 ' + x.moneda, odInp('tipo_cambio', x.tipo_cambio, 'number', '', ' step="0.000001"')) + '</div>';
+  if (x.emisor && !x.cliente_id) h += '<div class="status-bar ambar">Emite «' + esc(x.emisor) + '», que no está en clientes: elige el cliente.</div>';
+  h += avisoContenedor(x.contenedores);
+  h += '<div class="odv-sec">Ventas</div><div class="tabla-scroll"><table class="ed"><thead><tr><th>Producto</th><th>Calibre</th><th>Categoría</th><th>Origen</th><th>Envase</th>'
+    + '<th class="num">Kg/bulto</th><th class="num">Bultos</th><th class="num">Precio</th><th>Por</th><th class="num">Importe</th><th></th></tr></thead><tbody>'
+    + (x.lineas.length ? x.lineas.map((l, i) => '<tr>'
+      + '<td>' + odInp('lineas.' + i + '.producto', l.producto, '', 'w-prod') + '</td>'
+      + '<td>' + odInp('lineas.' + i + '.calibre', l.calibre, '', 'w-s') + '</td>'
+      + '<td>' + odInp('lineas.' + i + '.categoria', l.categoria, '', 'w-s') + '</td>'
+      + '<td>' + odInp('lineas.' + i + '.origen', l.origen, '', 'w-xs', ' maxlength="2"') + '</td>'
+      + '<td>' + odInp('lineas.' + i + '.envase', l.envase, '', 'w-env') + '</td>'
+      + '<td>' + odInp('lineas.' + i + '.kg_bulto', l.kg_bulto, 'number', 'num w-n', ' step="0.01"') + '</td>'
+      + '<td>' + odInp('lineas.' + i + '.bultos', l.bultos, 'number', 'num w-n', ' step="1"') + '</td>'
+      + '<td>' + odInp('lineas.' + i + '.precio', l.precio, 'number', 'num w-n', ' step="0.001"') + '</td>'
+      + '<td>' + odSel('lineas.' + i + '.precio_por', l.precio_por, [['BULTO', 'bulto'], ['KG', 'kg']]) + '</td>'
+      + '<td>' + odInp('lineas.' + i + '.importe', l.importe, 'number', 'num w-m', ' step="0.01"') + '</td>' + tdq('lineas', i) + '</tr>').join('')
+      : '<tr><td colspan="11" class="vacio">Sin líneas de venta.</td></tr>')
+    + '</tbody></table></div><div class="pie-tabla"><button class="btn btn-outline btn-sm" onclick="odAnadir(\'lineas\')">Añadir línea de venta</button></div>';
+  h += '<div class="odv-sec">Lo que descuenta el cliente</div><div class="tabla-scroll"><table class="ed"><thead><tr><th>Concepto</th><th>Tipo</th><th>Categoría</th>'
+    + '<th class="num">Por pallet</th><th class="num">Importe</th><th></th></tr></thead><tbody>'
+    + (x.deducciones.length ? x.deducciones.map((dd, i) => '<tr>'
+      + '<td>' + odInp('deducciones.' + i + '.concepto', dd.concepto) + '</td>'
+      + '<td>' + odSel('deducciones.' + i + '.tipo', dd.tipo, [['COMISION', 'Comisión'], ['DEDUCCION', 'Gasto']]) + '</td>'
+      + '<td>' + (dd.tipo === 'COMISION' ? '<span class="ref">—</span>' : odSel('deducciones.' + i + '.categoria', dd.categoria || 'OTROS', Object.entries(CAT_LIQ))) + '</td>'
+      + '<td>' + odInp('deducciones.' + i + '.por_pallet', dd.por_pallet, 'number', 'num w-s', ' step="0.01"') + '</td>'
+      + '<td>' + odInp('deducciones.' + i + '.importe', dd.importe, 'number', 'num w-m', ' step="0.01"') + '</td>' + tdq('deducciones', i) + '</tr>').join('')
+      : '<tr><td colspan="6" class="vacio">Sin deducciones.</td></tr>')
+    + '</tbody></table></div><div class="pie-tabla"><button class="btn btn-outline btn-sm" onclick="odAnadir(\'deducciones\')">Añadir deducción</button></div>';
+  return h + '<div id="od-cuadre"></div>';
+}
+
+function revisionGasto(x){
+  let h = '<div class="grid g4">'
+    + fld('Proveedor del servicio', odInp('proveedor', x.proveedor))
+    + fld('NIF / IVA', odInp('nif', x.nif))
+    + fld('Nº de factura', odInp('numero', x.numero))
+    + fld('Fecha', odInp('fecha', x.fecha, 'date')) + '</div>'
+    + '<div class="grid g4">'
+    + fld('Moneda', odSel('moneda', x.moneda, [['EUR', 'EUR'], ['USD', 'USD'], ['GBP', 'GBP']]))
+    + (x.moneda !== 'EUR' ? fld('Tipo de cambio · EUR por 1 ' + x.moneda, odInp('tipo_cambio', x.tipo_cambio, 'number', '', ' step="0.000001"')) : '')
+    + fld('Base imponible', odInp('base', x.base, 'number', 'num', ' step="0.01"'))
+    + fld('Total con IVA', odInp('total', x.total, 'number', 'num', ' step="0.01"')) + '</div>';
+  h += avisoContenedor([...(x.contenedores || []), ...(x.bl || [])]);
+  const op = Object.entries(CONCEPTOS);
+  h += '<div class="odv-sec">Importes que se imputan a este contenedor (sin IVA)</div><div class="tabla-scroll"><table class="ed"><thead><tr><th>Imputar</th><th>Descripción</th>'
+    + '<th>Concepto</th><th>Contenedor</th><th class="num">Importe</th><th></th></tr></thead><tbody>'
+    + (x.lineas.length ? x.lineas.map((l, i) => '<tr>'
+      + '<td>' + odChk('lineas.' + i + '.incluir', l.incluir) + '</td>'
+      + '<td>' + odInp('lineas.' + i + '.descripcion', l.descripcion) + '</td>'
+      + '<td>' + odSel('lineas.' + i + '.concepto', l.concepto, op) + '</td>'
+      + '<td class="ref">' + esc(l.contenedor || '—') + '</td>'
+      + '<td>' + odInp('lineas.' + i + '.importe', l.importe, 'number', 'num w-m', ' step="0.01"') + '</td>' + tdq('lineas', i) + '</tr>').join('')
+      : '<tr><td colspan="6" class="vacio">Sin líneas.</td></tr>')
+    + '</tbody></table></div><div class="pie-tabla"><button class="btn btn-outline btn-sm" onclick="odAnadir(\'lineas\')">Añadir línea</button></div>';
+  return h + '<div id="od-cuadre"></div>';
+}
+
+function revisionFruta(x){
+  const p = proveedorDe(cv.proveedor_id) || {};
+  let h = '';
+  if (!cv.proveedor_id) return '<div class="status-bar error">El contenedor no tiene proveedor de fruta asignado: asígnalo en Compras antes de subir su factura.</div><div id="od-cuadre"></div>';
+  if (x.nif && p.identificacion && soloLetras(x.nif) !== soloLetras(p.identificacion))
+    h += '<div class="status-bar error">La factura es de ' + esc(x.proveedor || x.nif) + ' (' + esc(x.nif) + ') y el proveedor del contenedor es ' + esc(p.razon_social) + ' (' + esc(p.identificacion) + ').</div>';
+  if (docPend.existente){
+    const f = docPend.existente;
+    h += '<div class="status-bar">La factura ' + esc(f.numero) + ' de ' + esc(p.razon_social) + ' ya está registrada (' + esc(String(f.estado || '').toLowerCase()) + ', '
+      + fmt(f.total) + ' ' + esc(f.moneda) + '). No se crea otra: se adjunta el PDF' + (f.archivo_id ? ' (ya tenía uno; quedará el anterior)' : '') + '.</div>';
+    h += '<div class="grid g4">' + fld('Nº de factura', odInp('numero', x.numero)) + '</div>';
+    return h + avisoContenedor([...(x.contenedores || []), ...(x.bl || [])]) + '<div id="od-cuadre"></div>';
+  }
+  h += '<div class="grid g4">'
+    + fld('Proveedor', '<input value="' + esc(p.razon_social || '') + '" disabled>')
+    + fld('Nº de factura', odInp('numero', x.numero))
+    + fld('Fecha', odInp('fecha', x.fecha, 'date'))
+    + fld('Vencimiento', odInp('vencimiento', x.vencimiento, 'date')) + '</div>'
+    + '<div class="grid g4">'
+    + fld('Moneda', odSel('moneda', x.moneda, [['EUR', 'EUR'], ['USD', 'USD']]))
+    + (x.moneda !== 'EUR' ? fld('Tipo de cambio · EUR por 1 ' + x.moneda, odInp('tipo_cambio', x.tipo_cambio, 'number', '', ' step="0.000001"')) : '')
+    + fld('Kilos', odInp('kilos', x.kilos, 'number', 'num', ' step="1"'))
+    + fld('Precio por kg', odInp('precio_kg', x.precio_kg, 'number', 'num', ' step="0.0001"')) + '</div>'
+    + '<div class="grid g4">'
+    + fld('Base imponible', odInp('base', x.base, 'number', 'num', ' step="0.01"'))
+    + fld('IVA %', odInp('iva_pct', x.iva_pct, 'number', 'num', ' step="0.01"'))
+    + fld('IVA', odInp('iva', x.iva, 'number', 'num', ' step="0.01"'))
+    + fld('Total', odInp('total', x.total, 'number', 'num', ' step="0.01"')) + '</div>'
+    + '<div class="grid g3">'
+    + fld('Situación del pago', odSel('estado', x.estado, [['', '— indica si está pagada —'], ['PAGADA', 'Pagada: el anticipo ya está abonado'], ['REGISTRADA', 'Pendiente de pago']]))
+    + fld('Régimen de IVA', odSel('regimen', x.regimen, Object.entries(REGIMENES)))
+    + fld('Concepto', odInp('concepto', x.concepto)) + '</div>';
+  return h + avisoContenedor([...(x.contenedores || []), ...(x.bl || [])]) + '<div id="od-cuadre"></div>';
+}
+
+function cuadreLIQ(x){
+  const sv = r2(x.lineas.reduce((a, l) => a + (Number(l.importe) || 0), 0));
+  const sd = r2(x.deducciones.reduce((a, l) => a + (Number(l.importe) || 0), 0));
+  const kg = x.lineas.reduce((a, l) => a + ((Number(l.bultos) || 0) * (Number(l.kg_bulto) || 0)), 0);
+  const neto = r2(sv - sd);
+  const okV = x.total_ventas === null || Math.abs(sv - x.total_ventas) <= 0.05;
+  const okN = x.neto === null || Math.abs(neto - x.neto) <= 0.05;
+  return {sv, sd, kg, neto, okV, okN};
+}
+function pintarCuadre(){
+  const c = $('od-cuadre');
+  if (!c || !docPend || !docPend.datos) return;
+  const x = docPend.datos;
+  if (docPend.tipo === 'LIQ'){
+    const q = cuadreLIQ(x);
+    c.innerHTML = '<div class="odv-tot"><span>Ventas <b>' + fmt(q.sv) + '</b> ' + esc(x.moneda)
+      + (x.total_ventas !== null ? (q.okV ? ' <span class="cuadra">cuadra con el documento</span>' : ' <span class="no-cuadra">el documento dice ' + fmt(x.total_ventas) + '</span>') : '') + '</span>'
+      + '<span>Deducciones <b>' + fmt(q.sd) + '</b></span>'
+      + '<span>Neto <b>' + fmt(q.neto) + '</b>' + (q.kg ? ' · ' + fmtKg(q.kg) + ' kg · ' + fmtP(q.neto / q.kg) + ' ' + esc(x.moneda) + '/kg' : '')
+      + (x.neto !== null ? (q.okN ? ' <span class="cuadra">cuadra con el documento</span>' : ' <span class="no-cuadra">el documento dice ' + fmt(x.neto) + '</span>') : '') + '</span></div>';
+  } else if (docPend.tipo === 'GASTO'){
+    const inc = x.lineas.filter(l => l.incluir);
+    const s = r2(inc.reduce((a, l) => a + (Number(l.importe) || 0), 0));
+    const todas = r2(x.lineas.reduce((a, l) => a + (Number(l.importe) || 0), 0));
+    const tc = x.moneda === 'EUR' ? 1 : Number(x.tipo_cambio) || 0;
+    c.innerHTML = '<div class="odv-tot"><span>Se imputa a este contenedor <b>' + fmt(s) + '</b> ' + esc(x.moneda)
+      + (x.moneda !== 'EUR' ? (tc ? ' = <b>' + fmt(s * tc) + '</b> EUR' : ' · falta el tipo de cambio') : '') + '</span>'
+      + (x.base !== null ? '<span>' + (Math.abs(todas - x.base) <= 0.05 ? '<span class="cuadra">Las líneas suman la base de la factura</span>'
+        : '<span class="no-cuadra">Las líneas suman ' + fmt(todas) + ' y la base es ' + fmt(x.base) + '</span>') + '</span>' : '')
+      + (inc.length < x.lineas.length ? '<span>' + (x.lineas.length - inc.length) + ' línea(s) de otros contenedores no se imputan</span>' : '') + '</div>';
+  } else {
+    if (docPend.existente){ c.innerHTML = ''; return; }
+    const tc = x.moneda === 'EUR' ? 1 : Number(x.tipo_cambio) || 0;
+    const kgOk = x.kilos && x.base ? ' · ' + fmtP(x.base / x.kilos) + ' ' + esc(x.moneda) + '/kg' : '';
+    c.innerHTML = '<div class="odv-tot"><span>Total <b>' + fmt(x.total) + '</b> ' + esc(x.moneda)
+      + (x.moneda !== 'EUR' && tc ? ' = <b>' + fmt((x.total || 0) * tc) + '</b> EUR' : '') + kgOk + '</span>'
+      + '<span>' + (x.estado === 'PAGADA' ? 'Se descontará como anticipo a cuenta.' : x.estado === 'REGISTRADA' ? 'Mientras no se pague, no se descuenta como anticipo.' : '') + '</span></div>';
+  }
+}
+
+function validarDoc(d){
+  const x = d.datos;
+  const tcOk = x.moneda === 'EUR' || Number(x.tipo_cambio) > 0;
+  if (d.tipo === 'LIQ'){
+    if (!x.cliente_id) return 'Elige el cliente que emite la liquidación.';
+    if (!str(x.referencia)) return 'Falta la referencia de la liquidación del cliente.';
+    if (!x.lineas.length) return 'La liquidación no tiene líneas de venta.';
+    if (x.lineas.some(l => l.importe === null || !str(l.producto))) return 'Hay líneas de venta sin producto o sin importe.';
+    if (x.deducciones.some(dd => !str(dd.concepto) || dd.importe === null)) return 'Hay deducciones sin concepto o sin importe.';
+    if (!tcOk) return 'Indica el tipo de cambio: euros por 1 ' + x.moneda + '.';
+    const q = cuadreLIQ(x);
+    if (!q.okN) return 'El neto de las líneas no cuadra con el del documento: corrige las líneas antes de registrar.';
+    return '';
+  }
+  if (d.tipo === 'GASTO'){
+    if (!str(x.proveedor)) return 'Falta el proveedor de la factura.';
+    if (!str(x.numero)) return 'Falta el número de la factura.';
+    if (!x.fecha) return 'Falta la fecha de la factura.';
+    if (!tcOk) return 'Indica el tipo de cambio: euros por 1 ' + x.moneda + '.';
+    const inc = x.lineas.filter(l => l.incluir && Number(l.importe));
+    if (!inc.length) return 'No hay importes que imputar a este contenedor.';
+    if (inc.some(l => !str(l.descripcion))) return 'Hay líneas sin descripción.';
+    return '';
+  }
+  if (!cv.proveedor_id) return 'El contenedor no tiene proveedor de fruta asignado.';
+  if (!str(x.numero)) return 'Falta el número de la factura.';
+  if (d.existente) return '';
+  if (!['ADMIN','CONTROLLER','GERENCIA'].includes(yo.rol)) return 'Registrar una factura de compra nueva lo hacen Gerencia, Controller o Administración.';
+  if (!x.fecha) return 'Falta la fecha de la factura.';
+  if (!(Number(x.total) > 0)) return 'Falta el importe de la factura.';
+  if (!tcOk) return 'Indica el tipo de cambio: euros por 1 ' + x.moneda + '.';
+  if (!x.estado) return 'Indica si la factura está pagada o pendiente de pago.';
+  if (x.estado === 'PAGADA' && !['GERENCIA','CONTROLLER'].includes(yo.rol))
+    return 'Solo Gerencia o Controller pueden registrarla como pagada: regístrala pendiente y págala desde Tesorería.';
+  return '';
+}
+
+const nombreSeguro = n => String(n || 'documento').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80);
+
+async function registrarDoc(){
+  const d = docPend;
+  if (!d || d.leyendo) return;
+  const err = validarDoc(d);
+  if (err){ aviso('od-aviso', err, true); return; }
+  const btn = $('od-registrar');
+  btn.disabled = true;
+  try {
+    const x = d.datos;
+    const ruta = 'contenedor/' + cv.contenedor_id + '/' + Date.now() + '-' + nombreSeguro(d.file.name);
+    const subida = await sb.storage.from(BUCKET).upload(ruta, d.file, {contentType: d.file.type || 'application/pdf', upsert: false});
+    if (subida.error){ aviso('od-aviso', 'No se pudo archivar el documento: ' + subida.error.message, true); return; }
+    const archivo = {nombre: d.file.name, storage_path: ruta, tamano_bytes: d.file.size};
+    let fn, p;
+    if (d.tipo === 'LIQ'){
+      fn = 'erp_registrar_liquidacion_cliente';
+      p = {contenedor_id: cv.contenedor_id, cliente_id: x.cliente_id, referencia: str(x.referencia), fecha: x.fecha, moneda: x.moneda,
+           tipo_cambio: x.moneda === 'EUR' ? 1 : x.tipo_cambio, neto_documento: x.neto, archivo,
+           notas: x.documento ? 'Documento del cliente ' + x.documento : null,
+           lineas: x.lineas.map(l => ({tipo: 'VENTA', concepto: str(l.producto), calibre: str(l.calibre), categoria: str(l.categoria),
+             origen: str(l.origen), envase: str(l.envase), peso_caja: l.kg_bulto, cajas: l.bultos,
+             kilos: Number(l.bultos) > 0 && Number(l.kg_bulto) > 0 ? r2(l.bultos * l.kg_bulto) : null,
+             precio_unitario: l.precio, precio_base: l.precio_por === 'KG' ? 'KG' : 'CAJA', importe: l.importe}))
+             .concat(x.deducciones.map(dd => ({tipo: dd.tipo === 'COMISION' ? 'COMISION' : 'DEDUCCION', concepto: str(dd.concepto),
+               categoria_coste: dd.tipo === 'COMISION' ? null : dd.categoria, precio_unitario: dd.por_pallet, importe: dd.importe})))};
+    } else if (d.tipo === 'GASTO'){
+      fn = 'erp_registrar_factura_gasto';
+      p = {contenedor_id: cv.contenedor_id, proveedor: str(x.proveedor), numero: str(x.numero), fecha: x.fecha, moneda: x.moneda,
+           tipo_cambio: x.moneda === 'EUR' ? 1 : x.tipo_cambio, notas: x.nif ? 'NIF ' + x.nif : null, archivo,
+           lineas: x.lineas.filter(l => l.incluir && Number(l.importe)).map(l => ({concepto: l.concepto, descripcion: str(l.descripcion), importe: l.importe}))};
+    } else {
+      fn = 'erp_registrar_factura_fruta';
+      p = {contenedor_id: cv.contenedor_id, proveedor_id: cv.proveedor_id, compra_id: cv.compra_id, numero: str(x.numero), archivo,
+           fecha: x.fecha, vencimiento: x.vencimiento || null, moneda: x.moneda, tipo_cambio: x.moneda === 'EUR' ? 1 : x.tipo_cambio,
+           base: x.base, iva_pct: x.iva_pct, iva: x.iva, total: x.total, estado: x.estado, regimen_fiscal: x.regimen,
+           concepto: str(x.concepto) || (x.kilos ? 'Fruta · ' + fmtKg(x.kilos) + ' kg' + (x.precio_kg ? ' a ' + fmtP(x.precio_kg) + ' ' + x.moneda + '/kg' : '') : null)};
+    }
+    const {data, error} = await sb.rpc(fn, {p});
+    if (error || !data || !data.ok){
+      await sb.storage.from(BUCKET).remove([ruta]);
+      aviso('od-aviso', (error && error.message) || (data && data.motivo) || 'No se pudo registrar el documento.', true);
+      return;
+    }
+    const msg = d.tipo === 'LIQ'
+      ? 'Liquidación del cliente ' + data.codigo + ' registrada: neto ' + fmt(data.neto) + ' ' + x.moneda + '.'
+      : d.tipo === 'GASTO'
+        ? 'Factura ' + str(x.numero) + ' de ' + str(x.proveedor) + ' registrada: ' + data.costes + ' coste(s), ' + fmt(data.importe_eur) + ' EUR.'
+        : (data.existente ? 'PDF adjuntado a la factura ' + data.numero + ', que ya estaba registrada.'
+                          : 'Factura ' + data.numero + ' registrada (' + (data.estado === 'PAGADA' ? 'pagada' : 'pendiente de pago') + ').');
+    terminarDoc('ok');
+    await refrescarTrasDocumento(msg + ' La liquidación se ha recalculado: revísala y guarda el borrador.');
+  } finally { btn.disabled = false; }
+}
+
+async function refrescarTrasDocumento(msg){
+  try {
+    const s = await leerSistema(cv.contenedor_id);
+    if (editable()){
+      leerCabecera();
+      aplicarSistema(s, true);
+      sucio = true;
+      pintarEditor();
+    } else { docsCont = docsDe(s); pintarDocs(); }
+    aviso('msg-docs', msg);
+  } catch (e){ aviso('msg-docs', msg + ' No se pudo releer el contenedor: ' + (e.message || e), 'ambar'); }
+}
+
+/* ── listado de documentos archivados ─────────────────────────── */
+function docsDe(s){
+  return (s.archivos || []).map(a => {
+    const liq = s.liqs.find(l => l.archivo_id === a.id);
+    const cos = s.costes.filter(c => c.archivo_id === a.id);
+    const fc = s.fcs.find(f => f.archivo_id === a.id);
+    let tipo = 'Documento', importe = '', detalle = a.descripcion || a.nombre;
+    if (liq){ tipo = TIPO_DOC.LIQ; importe = fmt(liq.neto) + ' ' + liq.moneda; detalle += ' · ' + liq.codigo + ' · ' + String(liq.estado || '').toLowerCase(); }
+    else if (cos.length){ tipo = TIPO_DOC.GASTO; importe = fmt(cos.reduce((t, c) => t + (Number(c.importe_eur) || 0), 0)) + ' EUR'; }
+    else if (fc){ tipo = TIPO_DOC.FRUTA; importe = fmt(fc.total) + ' ' + fc.moneda; detalle += ' · ' + String(fc.estado || '').toLowerCase(); }
+    return {id: a.id, tipo, detalle, nombre: a.nombre, path: a.storage_path, importe, fecha: a.created_at};
+  });
+}
+function pintarDocs(){
+  const ed = editable();
+  $('zonas-docs').classList.toggle('oculto', !ed);
+  $('aside-docs').textContent = docsCont.length ? docsCont.length + ' archivado(s)' : '';
+  const t = $('t-docs');
+  if (!docsCont.length){
+    t.innerHTML = '<tbody><tr><td class="vacio">' + (ed
+      ? 'Sube la liquidación del cliente, las facturas de gastos y la factura de la fruta: se leen solas y la liquidación se recalcula.'
+      : 'Sin documentos archivados.') + '</td></tr></tbody>';
+    return;
+  }
+  t.innerHTML = '<thead><tr><th>Tipo</th><th>Documento</th><th class="num">Importe</th><th>Subido</th><th></th></tr></thead><tbody>'
+    + docsCont.map(d => '<tr><td>' + esc(d.tipo) + '</td><td>' + esc(d.detalle) + '<div class="ref">' + esc(d.nombre) + '</div></td>'
+      + '<td class="num">' + esc(d.importe) + '</td><td>' + esc(fechaTs(d.fecha)) + '</td><td style="white-space:nowrap">'
+      + '<button class="btn btn-outline btn-sm" onclick="verDoc(\'' + d.id + '\')">Ver</button>'
+      + (ed ? ' <button class="btn btn-danger btn-sm" onclick="quitarDoc(\'' + d.id + '\')">Quitar</button>' : '') + '</td></tr>').join('')
+    + '</tbody>';
+}
+async function verDoc(id){
+  const d = docsCont.find(x => x.id === id);
+  if (!d) return;
+  const w = window.open('', '_blank');
+  const {data, error} = await sb.storage.from(BUCKET).createSignedUrl(d.path, 600);
+  if (error || !data){ if (w) w.close(); aviso('msg-docs', 'No se pudo abrir el documento: ' + ((error && error.message) || ''), true); return; }
+  if (w) w.location = data.signedUrl; else location.href = data.signedUrl;
+}
+async function quitarDoc(id){
+  const d = docsCont.find(x => x.id === id);
+  if (!d || !editable()) return;
+  if (!confirm('¿Quitar «' + d.detalle + '»?\n\nSe borra el archivo y lo que se registró con él (la liquidación del cliente o los costes). '
+      + 'Si era la factura de la fruta, la factura sigue registrada y solo se le quita el PDF.')) return;
+  const {data, error} = await sb.rpc('erp_quitar_documento', {p_archivo: id});
+  if (error || !data || !data.ok){ aviso('msg-docs', (error && error.message) || (data && data.motivo) || 'No se pudo quitar el documento.', true); return; }
+  if (data.storage_path) await sb.storage.from(BUCKET).remove([data.storage_path]);
+  await refrescarTrasDocumento('Documento quitado' + (data.costes ? ' con ' + data.costes + ' coste(s)' : '') + (data.liquidacion ? ' y la liquidación ' + data.liquidacion : '') + '.');
+}
+
 /* ── documento ──────────────────────────────────────────────
+   Liquidación de ventas al proveedor, con la estructura de las
+   liquidaciones de los comisionistas (líneas de venta, bloque de
+   costes con coste por pallet, subtotal e importe a facturar).
    Se pinta dentro de un iframe con su propio CSS: así el estilo
    común de la plataforma no toca las tablas del documento y la
    impresión sale solo con la hoja.                              */
@@ -1333,7 +2398,7 @@ html,body{margin:0;padding:0;background:#fff}
 body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .hoja{width:210mm;min-height:297mm;padding:11mm 13mm 8mm;position:relative;overflow:hidden;background:#fff}
 @media print{.hoja{min-height:0}}
-.cvd{font-family:'DM Sans',Arial,sans-serif;color:#1A1A1A;font-size:9pt;line-height:1.3;position:relative}
+.cvd{font-family:'DM Sans',Arial,sans-serif;color:#1A1A1A;font-size:8.8pt;line-height:1.3;position:relative}
 .cvd table{border-collapse:collapse;width:100%;font-size:inherit}
 .cvd td,.cvd th{padding:0;vertical-align:top}
 .cvd .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1344,49 +2409,58 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .cvd-ct{width:64mm}
 .cvd-ct td{font-size:7.9pt;line-height:1.42}
 .cvd-ct td.k{color:#5C6060;width:14mm;white-space:nowrap}
-.cvd-tit{margin:4.5mm 0 3.6mm;border-top:1.4pt solid #1A1A1A;border-bottom:.6pt solid #1A1A1A}
+.cvd-tit{margin:4.5mm 0 4mm;border-top:1.4pt solid #1A1A1A;border-bottom:.6pt solid #1A1A1A}
 .cvd-tit td{padding:2.1mm 0 1.8mm;vertical-align:middle}
 .cvd-tit h2{font-family:'DM Serif Display',Georgia,serif;font-size:17.5pt;font-weight:400;margin:0;line-height:1}
 .cvd-tit .num{font-family:'DM Serif Display',Georgia,serif;font-size:17.5pt;text-align:right;line-height:1}
 .cvd-lbl{font-size:7.1pt;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:#007851;margin-bottom:.8mm}
-.cvd-prov{margin-bottom:3.6mm;font-size:8.6pt;line-height:1.38}
-.cvd-prov b{font-size:9.3pt}
-.cvd-datos{border-top:.5pt solid #BFC7C2;border-bottom:.5pt solid #BFC7C2;margin-bottom:3.6mm}
-.cvd-datos td{padding:.65mm 0;font-size:8.1pt}
-.cvd-datos tr:first-child td{padding-top:1.3mm}
-.cvd-datos tr:last-child td{padding-bottom:1.3mm}
-.cvd-datos td.k{color:#5C6060;white-space:nowrap;padding-right:3mm;width:18mm}
-.cvd-datos td.v{padding-right:5mm}
-.cvd-lin th{font-size:6.9pt;font-weight:700;text-transform:uppercase;letter-spacing:.05em;text-align:left;
-  border-bottom:.8pt solid #1A1A1A;padding:.9mm 1mm;white-space:nowrap}
+.cvd-prov{width:52%;font-size:8.6pt;line-height:1.4;padding-right:6mm}
+.cvd-prov b{font-size:9.2pt}
+.cvd-ref td{padding:.35mm 0;font-size:8.2pt}
+.cvd-ref td.k{color:#5C6060;white-space:nowrap;padding-right:3mm;width:31mm}
+.cvd-dat{margin:3.6mm 0 3.6mm;border-top:.5pt solid #BFC7C2;border-bottom:.5pt solid #BFC7C2}
+.cvd-dat td{padding:.55mm 0;font-size:7.9pt}
+.cvd-dat tr:first-child td{padding-top:1.2mm}
+.cvd-dat tr:last-child td{padding-bottom:1.2mm}
+.cvd-dat td.k{color:#5C6060;white-space:nowrap;padding-right:2.5mm;width:17mm}
+.cvd-dat td.v{padding-right:4mm}
+.cvd-lin th{font-size:6.8pt;font-weight:700;text-transform:uppercase;letter-spacing:.05em;text-align:left;
+  border-bottom:.8pt solid #1A1A1A;padding:.9mm .9mm;white-space:nowrap}
 .cvd-lin th.n{text-align:right}
-.cvd-lin td{padding:.62mm 1mm;font-size:8.2pt;border-bottom:.3pt solid #E1E6E2}
+.cvd-lin td{padding:.6mm .9mm;font-size:8pt;border-bottom:.3pt solid #E1E6E2}
 .cvd-lin tfoot td{border-top:.8pt solid #1A1A1A;border-bottom:0;font-weight:700;padding-top:1.1mm}
-.cvd-lin tr,.cvd-liq tr{page-break-inside:avoid}
-.cvd .cvd-liq{width:122mm;margin:3.6mm 0 0 auto}
-.cvd-liq td{padding:.5mm 0;font-size:8.5pt}
-.cvd-liq td.p{color:#5C6060;text-align:right;padding-right:4mm;white-space:nowrap;font-size:7.9pt}
-.cvd-liq tr.tit td{font-weight:700;padding-top:2.2mm;font-size:7.1pt;text-transform:uppercase;letter-spacing:.08em;color:#007851}
-.cvd-liq tr.det td{color:#2F3633}
-.cvd-liq tr.det td:first-child{padding-left:3mm}
-.cvd-liq tr.sub td{border-top:.6pt solid #1A1A1A;font-weight:700;padding-top:.8mm}
+.cvd-lin tr,.cvd-cos tr{page-break-inside:avoid}
+.cvd .cvd-cos{width:132mm;margin:4mm 0 0 auto}
+.cvd-cos th{font-size:6.8pt;font-weight:700;text-transform:uppercase;letter-spacing:.05em;text-align:left;
+  border-bottom:.8pt solid #1A1A1A;padding:.8mm 0}
+.cvd-cos th.n{text-align:right}
+.cvd-cos td{padding:.55mm 0;font-size:8.4pt}
+.cvd-cos td.p{color:#5C6060;width:24mm;padding-right:3mm}
+.cvd-cos td.i{width:26mm}
+.cvd-cos tr.tit td{font-weight:700;padding-top:2.2mm;font-size:7pt;text-transform:uppercase;letter-spacing:.08em;color:#007851}
+.cvd-cos tr.sub td{border-top:.6pt solid #1A1A1A;font-weight:700;padding-top:.9mm}
+.cvd-cos tr.det td:first-child{padding-left:2.5mm}
+.cvd-cos tr.cli td:first-child{color:#2F3633}
 .cvd-tot{margin-top:4mm;border-top:1.4pt solid #1A1A1A;border-bottom:1.4pt solid #1A1A1A}
-.cvd-tot td{padding:2.1mm 0;font-size:11pt;font-weight:700;vertical-align:middle}
+.cvd-tot td{padding:2.1mm 0;font-size:10.8pt;font-weight:700;vertical-align:middle}
 .cvd-tot td.mon{width:16mm;text-align:right;padding-right:4mm;font-weight:600}
 .cvd-tot td.n{width:40mm;font-family:'DM Serif Display',Georgia,serif;font-size:14.5pt;font-weight:400}
+.cvd-indica{margin-top:2.2mm;font-size:8.2pt}
 .cvd-notas{margin-top:4mm;font-size:8.3pt;white-space:pre-wrap}
 .cvd-anul{margin-top:3.5mm;border:1pt solid #C62828;color:#C62828;padding:1.8mm 3mm;font-size:8.4pt}
 .cvd-pie{margin-top:5.5mm;border-top:.4pt solid #D3D9D5}
 .cvd-pie td{padding-top:1.6mm;font-size:7pt;color:#7A827E}
-.cvd-marca{position:absolute;left:0;right:0;top:90mm;text-align:center;pointer-events:none;
+.cvd-marca{position:absolute;left:0;right:0;top:92mm;text-align:center;pointer-events:none;
   font-family:'DM Serif Display',Georgia,serif;font-size:96pt;color:rgba(26,26,26,.06);
   transform:rotate(-24deg);white-space:nowrap}
 .cvd-marca.anul{color:rgba(198,40,40,.10)}
 `;
 
+const fmtPct = v => fmt(Number(v) || 0, (Number(v) || 0) % 1 ? 2 : 0);
+
 function tituloDocumento(){
   const c = (cv.datos && cv.datos.contenedor) || {};
-  return 'Cuenta de venta ' + (cv.codigo || 'borrador') + ' - ' + (c.matricula || c.codigo || '');
+  return 'Liquidación de ventas ' + (cv.codigo || 'borrador') + ' - ' + (c.matricula || c.codigo || '');
 }
 
 function documentoHTML(){
@@ -1394,6 +2468,7 @@ function documentoHTML(){
   const d = cv.datos || {}, e = Object.assign({}, EMISOR_BASE, d.emisor || {}), p = d.proveedor || {}, c = d.contenedor || {};
   const t = totalesDocumento(), m = cv.moneda;
   const idp = ID_FISCAL[String(p.pais || '').toUpperCase()] || 'Id. fiscal';
+  const pal = Number(c.pallets) || 0;
 
   const contacto = [['Tel.', e.tel], ['E-mail', e.email], ['Web', e.web], [e.idLbl || 'CIF', e.id], ['NIF-IVA', e.nif_iva],
                     ['IBAN', e.iban], ['BIC', e.swift]].filter(x => x[1]);
@@ -1405,61 +2480,77 @@ function documentoHTML(){
     + '</table></td></tr></table>';
 
   const num = cv.codigo || (cv.estado === 'BORRADOR' ? 'Borrador' : '');
-  const tit = '<table class="cvd-tit"><tr><td><h2>Cuenta de Venta</h2></td><td class="num">' + esc(num) + '</td></tr></table>';
+  const tit = '<table class="cvd-tit"><tr><td><h2>Liquidación de ventas</h2></td><td class="num">' + esc(num) + '</td></tr></table>';
 
   const dirProv = String(p.direccion || '').split('\n').map(x => x.trim()).filter(Boolean);
-  const prov = '<div class="cvd-prov"><div class="cvd-lbl">Proveedor</div><b>' + esc(p.nombre || '') + '</b>'
+  const ref = (k, v) => '<tr><td class="k">' + esc(k) + '</td><td>' + esc(v || '—') + '</td></tr>';
+  const partes = '<table><tr><td class="cvd-prov"><div class="cvd-lbl">Dirección del proveedor</div><b>' + esc(p.nombre || '') + '</b>'
     + (p.nif ? '<br>' + esc(idp) + ' ' + esc(p.nif) : '')
     + dirProv.map(x => '<br>' + esc(x)).join('')
     + (p.ciudad && !dirProv.join(' ').toLowerCase().includes(String(p.ciudad).toLowerCase()) ? '<br>' + esc(p.ciudad) : '')
-    + (p.pais ? '<br>' + esc(pais(p.pais)) : '') + '</div>';
+    + (p.pais ? '<br>' + esc(pais(p.pais)) : '') + '</td>'
+    + '<td><table class="cvd-ref">'
+    + ref('Nº de proveedor', p.codigo)
+    + ref('Nº de liquidación', cv.codigo || 'Pendiente de emisión')
+    + ref('Fecha', fecha(cv.fecha))
+    + ref('Moneda', m + (m !== 'EUR' && Number(cv.tipo_cambio) > 0 ? ' · 1 ' + m + ' = ' + fmt(cv.tipo_cambio, 4) + ' EUR' : ''))
+    + ref('Contenedor', c.matricula || c.codigo)
+    + ref('Referencia de venta', c.ref_venta)
+    + '</table></td></tr></table>';
 
   const dato = (k, v) => '<td class="k">' + esc(k) + '</td><td class="v">' + esc(v || '—') + '</td>';
   const filasDatos = [
-    [['Lote', c.lotes], ['Contenedor', c.matricula], ['Fecha', fecha(cv.fecha)]],
-    [['Pedido', c.pedido], ['B/L', c.bl], ['Modalidad', MODALIDADES[cv.modalidad] || cv.modalidad]],
-    [['Incoterm', c.incoterm], ['Buque / viaje', c.buque], ['Comisión', fmt(cv.comision_pct) + ' %']],
-    [['Productor', c.productor], ['Naviera', c.naviera], ['Moneda', m + (m !== 'EUR' && Number(cv.tipo_cambio) > 0 ? ' · 1 ' + m + ' = ' + fmt(cv.tipo_cambio, 4) + ' EUR' : '')]],
-    [['Origen', pais(c.origen)], [c.llegada_estimada ? 'Llegada est.' : 'Fecha llegada', fecha(c.fecha_llegada)], ['Peso neto', c.peso_neto_kg ? fmtKg(c.peso_neto_kg) + ' kg' : '']]
+    [['Lote', c.lotes], ['B/L', c.bl], ['Modalidad', MODALIDADES[cv.modalidad] || cv.modalidad]],
+    [['Pedido', [c.pedido, c.incoterm].filter(Boolean).join(' · ')], ['Buque / viaje', c.buque], ['Pallets', pal ? String(pal) : '']],
+    [['Productor', c.productor], ['Naviera', c.naviera], ['Peso neto', c.peso_neto_kg ? fmtKg(c.peso_neto_kg) + ' kg' : '']],
+    [['Origen', pais(c.origen)], [c.llegada_estimada ? 'Llegada est.' : 'Llegada', fecha(c.fecha_llegada)],
+     ['Comisión', fmtPct(cv.comision_pct) + ' %' + (cv.comision_base === 'NETA' ? ' s/ neto' : '')]]
   ];
-  const datos = '<table class="cvd-datos">' + filasDatos.map(f => '<tr>' + f.map(x => dato(x[0], x[1])).join('') + '</tr>').join('') + '</table>';
+  const datos = '<table class="cvd-dat">' + filasDatos.map(f => '<tr>' + f.map(x => dato(x[0], x[1])).join('') + '</tr>').join('') + '</table>';
 
   const v = lin.VENTA;
-  const lineas = '<table class="cvd-lin"><thead><tr><th>Producto</th><th>Origen</th><th>Calibre</th><th>Categoría</th><th>Notas</th>'
-    + '<th class="n">Cajas</th><th class="n">Kilos</th><th class="n">Precio/kg</th><th class="n">Total</th></tr></thead><tbody>'
-    + (v.length ? v.map(l => '<tr><td>' + esc(l.concepto) + '</td><td>' + esc(l.origen) + '</td><td>' + esc(l.calibre) + '</td><td>'
-        + esc(l.categoria) + '</td><td>' + esc(l.notas) + '</td><td class="n">' + (vacio(l.cajas) ? '' : fmtKg(l.cajas))
-        + '</td><td class="n">' + (vacio(l.kilos) ? '' : fmtKg(l.kilos)) + '</td><td class="n">' + fmtP(l.precio)
-        + '</td><td class="n">' + fmt(l.importe) + '</td></tr>').join('')
+  const precioTxt = l => vacio(l.precio) ? '' : (Number(l.peso_caja) > 0 ? fmt(Number(l.precio) * Number(l.peso_caja)) : fmtP(l.precio) + '/kg');
+  const descTxt = l => [String(l.concepto || '') + (l.calibre ? ' ' + l.calibre : ''), l.origen, l.categoria].filter(Boolean).join(', ');
+  const lineas = '<table class="cvd-lin"><thead><tr><th>Línea</th><th>Descripción</th><th>Envase</th><th class="n">Kg/bulto</th>'
+    + '<th class="n">Bultos</th><th class="n">Kilos</th><th class="n">Precio</th><th class="n">Com. %</th><th class="n">Importe</th></tr></thead><tbody>'
+    + (v.length ? v.map((l, i) => '<tr><td>' + ((i + 1) * 10) + '</td><td>' + esc(descTxt(l)) + '</td><td>' + esc(l.envase || '') + '</td>'
+        + '<td class="n">' + (Number(l.peso_caja) > 0 ? fmt(l.peso_caja) : '') + '</td>'
+        + '<td class="n">' + (vacio(l.cajas) ? '' : fmtKg(l.cajas)) + '</td>'
+        + '<td class="n">' + (vacio(l.kilos) ? '' : fmtKg(l.kilos)) + '</td>'
+        + '<td class="n">' + precioTxt(l) + '</td><td class="n">' + fmt(cv.comision_pct, 1) + '</td>'
+        + '<td class="n">' + fmt(l.importe) + '</td></tr>').join('')
       : '<tr><td colspan="9" style="color:#7A827E">Sin líneas de venta.</td></tr>')
-    + '</tbody><tfoot><tr><td colspan="5"></td><td class="n">' + (t.cajas ? fmtKg(t.cajas) : '') + '</td><td class="n">'
-    + (t.kilos ? fmtKg(t.kilos) : '') + '</td><td class="n">' + (t.kilos ? fmtP(t.venta / t.kilos) : '') + '</td><td class="n">' + fmt(t.venta) + '</td></tr></tfoot></table>';
+    + '</tbody><tfoot><tr><td colspan="4">Total ventas' + (t.kilos ? ' · ' + fmtP(t.venta / t.kilos) + ' ' + esc(m) + '/kg' : '') + '</td>'
+    + '<td class="n">' + (t.cajas ? fmtKg(t.cajas) : '') + '</td><td class="n">' + (t.kilos ? fmtKg(t.kilos) : '') + '</td>'
+    + '<td colspan="2"></td><td class="n">' + fmt(t.venta) + '</td></tr></tfoot></table>';
 
-  const fila = (clase, a, b, cc) => '<tr' + (clase ? ' class="' + clase + '"' : '') + '><td>' + a + '</td><td class="p">' + (b || '') + '</td><td class="n">' + cc + '</td></tr>';
-  let liq = '<table class="cvd-liq">'
-    + fila('', 'Venta bruta', '', fmt(t.venta))
-    + fila('', 'Comisión de venta', fmt(t.pct) + ' %', menos(t.comision))
-    + fila('sub', 'Venta neta de comisión', '', fmt(t.venta - t.comision));
-  liq += fila('tit', 'Desglose de gastos', '', '');
-  liq += lin.GASTO.length ? lin.GASTO.map(g => fila('det', esc(g.concepto), '', fmt(g.importe))).join('')
-                          : fila('det', 'Sin gastos repercutidos', '', fmt(0));
-  liq += fila('sub', 'Total gastos repercutidos', '', menos(t.gastos));
-  liq += fila('sub', 'Neto liquidable', t.kilos ? fmtP(t.neto / t.kilos) + ' ' + m + '/kg' : '', fmt(t.neto));
+  const fila = (clase, a, b, x) => '<tr' + (clase ? ' class="' + clase + '"' : '') + '><td>' + a + '</td><td class="n p">' + (b || '') + '</td><td class="n i">' + x + '</td></tr>';
+  const signo = imp => Number(imp) < 0 ? fmt(-Number(imp)) : menos(imp);
+  let cos = '<table class="cvd-cos"><thead><tr><th>Descripción</th><th class="n">Coste/pallet</th><th class="n">Costes</th></tr></thead><tbody>';
+  cos += fila('', 'Comisión de venta Tropical Báez ' + fmtPct(t.pct) + ' %' + (cv.comision_base === 'NETA' ? ' sobre ' + fmt(t.baseCom) : ''), '', menos(t.comision));
+  lin.GASTO.forEach(g => {
+    const pp = pal && !/^comisi/i.test(g.concepto || '') ? signo((Number(g.importe) || 0) / pal) : '';
+    cos += fila(g.fuente === 'LIQ_CLIENTE' ? 'cli' : '', esc(g.concepto), pp, signo(g.importe));
+  });
+  cos += fila('sub', 'Subtotal' + (t.kilos ? ' · ' + fmtP(t.neto / t.kilos) + ' ' + esc(m) + '/kg' : ''), '', fmt(t.neto));
   if (cv.modalidad === 'PMG'){
-    liq += fila('tit', 'Precio mínimo garantizado', '', '');
-    liq += fila('det', 'Garantía: ' + fmtP(cv.pmg_kg) + ' ' + m + '/kg × ' + fmtKg(t.kgGar) + ' kg', '', fmt(t.garantia));
-    liq += fila('sub', t.ajuste > 0 ? 'Complemento por precio mínimo garantizado' : 'Sin complemento: el neto supera la garantía', '',
+    cos += fila('tit', 'Precio mínimo garantizado', '', '');
+    cos += fila('det', 'Garantía: ' + fmtP(cv.pmg_kg) + ' ' + esc(m) + '/kg × ' + fmtKg(t.kgGar) + ' kg', '', fmt(t.garantia));
+    cos += fila('sub', t.ajuste > 0 ? 'Complemento por precio mínimo garantizado' : 'Sin complemento: el neto supera la garantía', '',
                 (t.ajuste > 0 ? '+' : '') + fmt(t.ajuste));
   }
-  liq += fila('tit', 'Anticipos a cuenta', '', '');
-  liq += lin.ANTICIPO.length ? lin.ANTICIPO.map(a => fila('det', esc(a.concepto) + (a.fecha ? ' · ' + fecha(a.fecha) : ''), '', fmt(a.importe))).join('')
+  cos += fila('tit', 'Anticipos a cuenta', '', '');
+  cos += lin.ANTICIPO.length ? lin.ANTICIPO.map(a => fila('det', esc(a.concepto) + (a.fecha ? ' · ' + fecha(a.fecha) : ''), '', menos(a.importe))).join('')
                              : fila('det', 'Sin anticipos', '', fmt(0));
-  liq += fila('sub', 'Total anticipos', '', menos(t.anticipos));
-  liq += '</table>';
+  cos += '</tbody></table>';
 
   const neg = t.saldo < 0;
-  const total = '<table class="cvd-tot"><tr><td>' + (neg ? 'Saldo a favor de Tropical Báez' : 'Saldo a favor del proveedor')
+  const total = '<table class="cvd-tot"><tr><td>' + (neg ? 'Importe a regularizar por el proveedor' : 'Importe a facturar por el proveedor')
     + '</td><td class="mon">' + esc(m) + '</td><td class="n">' + fmt(Math.abs(t.saldo)) + '</td></tr></table>';
+  const refTxt = cv.codigo ? 'nuestra referencia ' + cv.codigo : 'el número de esta liquidación';
+  const indica = '<div class="cvd-indica">' + (neg
+    ? 'El neto liquidable no cubre los anticipos recibidos: el proveedor debe emitir una nota de crédito a favor de Tropical Báez, S.L. por este importe, indicando ' + esc(refTxt) + '.'
+    : 'Indique ' + esc(refTxt) + ' en su factura.') + '</div>';
 
   const notas = cv.notas ? '<div class="cvd-notas"><div class="cvd-lbl">Notas</div>' + esc(cv.notas) + '</div>' : '';
   const anul = cv.estado === 'ANULADA'
@@ -1467,11 +2558,11 @@ function documentoHTML(){
       + (cv.motivo_anulacion ? '. Motivo: ' + esc(cv.motivo_anulacion) : '') + '</div>' : '';
   const emi = cv.estado !== 'BORRADOR' && cv.emitida_en ? 'Emitida el ' + fechaTs(cv.emitida_en) + ' · ' : '';
   const pie = '<table class="cvd-pie"><tr><td>' + esc(e.nombre) + ' · ' + esc(e.idLbl || 'CIF') + ' ' + esc(e.id)
-    + ' · Cuenta de venta del contenedor ' + esc(c.matricula || c.codigo || '') + '</td><td class="n">' + emi + 'Impreso: ' + ahora() + '</td></tr></table>';
+    + ' · Liquidación de ventas del contenedor ' + esc(c.matricula || c.codigo || '') + '</td><td class="n">' + emi + 'Impreso: ' + ahora() + '</td></tr></table>';
 
   const marca = cv.estado === 'BORRADOR' ? '<div class="cvd-marca">BORRADOR</div>'
               : cv.estado === 'ANULADA' ? '<div class="cvd-marca anul">ANULADA</div>' : '';
-  const cuerpo = '<div class="cvd">' + marca + cab + tit + prov + datos + lineas + liq + total + notas + anul + pie + '</div>';
+  const cuerpo = '<div class="cvd">' + marca + cab + tit + partes + datos + lineas + cos + total + indica + notas + anul + pie + '</div>';
   return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>' + esc(tituloDocumento()) + '</title>'
     + '<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">'
     + '<style>' + DOC_CSS + '</style></head><body><div class="hoja">' + cuerpo + '</div></body></html>';
