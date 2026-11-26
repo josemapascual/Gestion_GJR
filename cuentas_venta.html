@@ -2520,7 +2520,7 @@ function documentoHTML(){
         + '<td class="n">' + precioTxt(l) + '</td><td class="n">' + fmt(cv.comision_pct, 1) + '</td>'
         + '<td class="n">' + fmt(l.importe) + '</td></tr>').join('')
       : '<tr><td colspan="9" style="color:#7A827E">Sin líneas de venta.</td></tr>')
-    + '</tbody><tfoot><tr><td colspan="4">Total ventas' + (t.kilos ? ' · ' + fmtP(t.venta / t.kilos) + ' ' + esc(m) + '/kg' : '') + '</td>'
+    + '</tbody><tfoot><tr><td colspan="4">Total ventas</td>'
     + '<td class="n">' + (t.cajas ? fmtKg(t.cajas) : '') + '</td><td class="n">' + (t.kilos ? fmtKg(t.kilos) : '') + '</td>'
     + '<td colspan="2"></td><td class="n">' + fmt(t.venta) + '</td></tr></tfoot></table>';
 
