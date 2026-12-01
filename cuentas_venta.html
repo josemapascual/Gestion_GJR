@@ -1390,6 +1390,14 @@ function totalesDocumento(){
     anticipos:Number(cv.anticipos), saldo:Number(cv.saldo)});
 }
 
+/* Saldo a favor de TB: si la venta no cubre ni los gastos, el proveedor devuelve los anticipos (nota de crédito sobre sus
+   facturas, que no puede superar lo facturado) y TB le factura aparte los gastos que la venta no cubre */
+function regularizacion(t){
+  const sinCubrir = Math.max(r2(-(t.neto + (t.ajuste || 0))), 0);
+  const facturas = [...new Set(lin.ANTICIPO.filter(a => a.fuente === 'FACTURA_COMPRA' && a.fuente_ref).map(a => a.fuente_ref))];
+  return {sinCubrir, facturas};
+}
+
 function pintarTotales(){
   const t = totalesDocumento(), m = cv.moneda;
   const caja = (lbl, val, sub, clase) => '<div class="box' + (clase ? ' ' + clase : '') + '"><div class="lbl">' + esc(lbl)
@@ -1402,10 +1410,13 @@ function pintarTotales(){
     h += caja('Garantía mínima', fmt(t.garantia), Number(cv.pmg_kg) > 0 ? fmtP(cv.pmg_kg) + ' ' + m + '/kg × ' + fmtKg(t.kgGar) + ' kg' : 'Falta el PMG por kg')
       + caja('Complemento PMG', fmt(t.ajuste), t.ajuste > 0 ? 'Lo asume Tropical Báez' : 'El neto supera la garantía');
   }
-  const neg = t.saldo < 0;
+  const neg = t.saldo < 0, rg = regularizacion(t);
   h += caja('Anticipos a cuenta', fmt(t.anticipos), '')
     + caja(neg ? 'Saldo a favor de Tropical Báez' : 'Saldo a favor del proveedor', fmt(Math.abs(t.saldo)) + ' ' + m,
-           neg ? 'El proveedor lo regulariza con una nota de crédito' : 'Importe a facturar por el proveedor',
+           !neg ? 'Importe a facturar por el proveedor'
+             : rg.sinCubrir > 0 ? (t.anticipos > 0 ? 'Nota de crédito del proveedor por los anticipos (' + fmt(t.anticipos) + ') y factura de TB por los gastos no cubiertos (' + fmt(rg.sinCubrir) + ')'
+                                                   : 'Factura de TB al proveedor por los gastos no cubiertos')
+             : 'El proveedor lo regulariza con una nota de crédito',
            'fin' + (neg ? ' neg' : '') + (cv.modalidad === 'PMG' ? '' : ' ancho'));
   $('res').innerHTML = h;
 }
@@ -2574,7 +2585,7 @@ function documentoHTML(){
     const pp = pal && !/^comisi/i.test(g.concepto || '') ? signo((Number(g.importe) || 0) / pal) : '';
     cos += fila(g.fuente === 'LIQ_CLIENTE' ? 'cli' : '', esc(g.concepto), pp, signo(g.importe));
   });
-  cos += fila('sub', 'Subtotal' + (t.kilos ? ' · ' + fmtP(t.neto / t.kilos) + ' ' + esc(m) + '/kg' : ''), '', fmt(t.neto));
+  cos += fila('sub', 'Subtotal' + (t.kilos && t.neto > 0 ? ' · ' + fmtP(t.neto / t.kilos) + ' ' + esc(m) + '/kg' : ''), '', t.neto < 0 ? menos(-t.neto) : fmt(t.neto));
   if (cv.modalidad === 'PMG'){
     cos += fila('tit', 'Precio mínimo garantizado', '', '');
     cos += fila('det', 'Garantía: ' + fmtP(cv.pmg_kg) + ' ' + esc(m) + '/kg × ' + fmtKg(t.kgGar) + ' kg', '', fmt(t.garantia));
@@ -2590,9 +2601,15 @@ function documentoHTML(){
   const total = '<table class="cvd-tot"><tr><td>' + (neg ? 'Importe a regularizar por el proveedor' : 'Importe a facturar por el proveedor')
     + '</td><td class="mon">' + esc(m) + '</td><td class="n">' + fmt(Math.abs(t.saldo)) + '</td></tr></table>';
   const refTxt = cv.codigo ? 'nuestra referencia ' + cv.codigo : 'el número de esta liquidación';
-  const indica = '<div class="cvd-indica">' + (neg
-    ? 'El neto liquidable no cubre los anticipos recibidos: el proveedor debe emitir una nota de crédito a favor de Tropical Báez, S.L. por este importe, indicando ' + esc(refTxt) + '.'
-    : 'Indique ' + esc(refTxt) + ' en su factura.') + '</div>';
+  const rg = regularizacion(t);
+  const facTxt = rg.facturas.length ? ' mediante nota de crédito sobre su factura' + (rg.facturas.length > 1 ? 's ' : ' ') + rg.facturas.join(', ') : '';
+  const indica = '<div class="cvd-indica">' + esc(!neg ? 'Indique ' + refTxt + ' en su factura.'
+    : rg.sinCubrir > 0 && t.anticipos > 0
+      ? 'La venta no cubre los gastos de la operación. El proveedor debe reintegrar los anticipos recibidos (' + fmt(t.anticipos) + ' ' + m + ')'
+        + facTxt + ', indicando ' + refTxt + '. Tropical Báez, S.L. le facturará los gastos no cubiertos por la venta (' + fmt(rg.sinCubrir) + ' ' + m + ').'
+    : rg.sinCubrir > 0
+      ? 'La venta no cubre los gastos de la operación: Tropical Báez, S.L. facturará al proveedor los gastos no cubiertos, con referencia a ' + refTxt + '.'
+      : 'El neto liquidable no cubre los anticipos recibidos: el proveedor debe emitir una nota de crédito a favor de Tropical Báez, S.L. por este importe, indicando ' + refTxt + '.') + '</div>';
 
   const notas = cv.notas ? '<div class="cvd-notas"><div class="cvd-lbl">Notas</div>' + esc(cv.notas) + '</div>' : '';
   const anul = cv.estado === 'ANULADA'
