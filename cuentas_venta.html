@@ -1414,8 +1414,8 @@ function pintarTotales(){
   h += caja('Anticipos a cuenta', fmt(t.anticipos), '')
     + caja(neg ? 'Saldo a favor de Tropical Báez' : 'Saldo a favor del proveedor', fmt(Math.abs(t.saldo)) + ' ' + m,
            !neg ? 'Importe a facturar por el proveedor'
-             : rg.sinCubrir > 0 ? (t.anticipos > 0 ? 'Nota de crédito del proveedor por los anticipos (' + fmt(t.anticipos) + ') y factura de TB por los gastos no cubiertos (' + fmt(rg.sinCubrir) + ')'
-                                                   : 'Factura de TB al proveedor por los gastos no cubiertos')
+             : rg.sinCubrir > 0 ? (t.anticipos > 0 ? 'Nota de crédito del proveedor por los anticipos (' + fmt(t.anticipos) + ') y factura de TB por el importe no cubierto (' + fmt(rg.sinCubrir) + ')'
+                                                   : 'Factura de TB al proveedor por el importe no cubierto')
              : 'El proveedor lo regulariza con una nota de crédito',
            'fin' + (neg ? ' neg' : '') + (cv.modalidad === 'PMG' ? '' : ' ancho'));
   $('res').innerHTML = h;
@@ -2606,9 +2606,9 @@ function documentoHTML(){
   const indica = '<div class="cvd-indica">' + esc(!neg ? 'Indique ' + refTxt + ' en su factura.'
     : rg.sinCubrir > 0 && t.anticipos > 0
       ? 'La venta no cubre los gastos de la operación. El proveedor debe reintegrar los anticipos recibidos (' + fmt(t.anticipos) + ' ' + m + ')'
-        + facTxt + ', indicando ' + refTxt + '. Tropical Báez, S.L. le facturará los gastos no cubiertos por la venta (' + fmt(rg.sinCubrir) + ' ' + m + ').'
+        + facTxt + ', indicando ' + refTxt + '. Tropical Báez, S.L. le facturará el importe no cubierto por la venta (' + fmt(rg.sinCubrir) + ' ' + m + ').'
     : rg.sinCubrir > 0
-      ? 'La venta no cubre los gastos de la operación: Tropical Báez, S.L. facturará al proveedor los gastos no cubiertos, con referencia a ' + refTxt + '.'
+      ? 'La venta no cubre los gastos de la operación: Tropical Báez, S.L. facturará al proveedor el importe no cubierto, con referencia a ' + refTxt + '.'
       : 'El neto liquidable no cubre los anticipos recibidos: el proveedor debe emitir una nota de crédito a favor de Tropical Báez, S.L. por este importe, indicando ' + refTxt + '.') + '</div>';
 
   const notas = cv.notas ? '<div class="cvd-notas"><div class="cvd-lbl">Notas</div>' + esc(cv.notas) + '</div>' : '';
