@@ -1128,7 +1128,7 @@ const LOGO_APP = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQQAAABcCAYAAACI
   if (el) el.src = LOGO_APP;
 });
 
-const BUILD = '2026-12-15-A';
+const BUILD = '2026-12-15-B';
 
 const SB_URL = 'https://riidmxztyxldnojjkncx.supabase.co';
 const SB_KEY = 'sb_publishable_ZbMZbTdBcYnGceF_woayjQ_CCCEHRYS';
@@ -3515,13 +3515,11 @@ function previsualizar(){
     {minimumFractionDigits:2, maximumFractionDigits:2});
 
   // ── Cabecera ──
+  // Solo el logotipo: el nombre y los datos fiscales del emisor ya figuran en el bloque «Emisor».
   const cabecera =
     '<div class="erp-h"><table class="erp-t"><tr>'
     + '<td style="vertical-align:top"><img src="' + LOGO_INV[EMPRESA] + '" alt="'
-      + esc(e.nombre) + '">'
-      + '<div class="emisor"><b>' + esc(e.nombre) + '</b>'
-      + esc(e.idLbl) + ' ' + esc(e.id) + '<br>' + esc(e.dir) + '<br>' + esc(e.ciudad)
-      + '<br>' + esc(e.tel) + (e.email ? ' · ' + esc(e.email) : '') + '</div></td>'
+      + esc(e.nombre) + '"></td>'
     + '<td class="doc"><div class="tipo">' + esc(etiqueta) + '</div>'
       + '<div class="num">' + esc((docActual && docActual.codigo) || 'BORRADOR') + '</div>'
       + '<div class="cod">' + ((docActual && docActual.codigo)
