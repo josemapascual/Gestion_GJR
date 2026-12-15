@@ -274,6 +274,8 @@ tbody tr:hover{background:#FAFCF9}
 .erp-sum td{padding:6px 12px;font-size:9.5px;color:#666;
   border-bottom:1px solid #f0f0f0;font-variant-numeric:tabular-nums}
 .erp-sum td.n{text-align:right}
+/* Importes en una sola línea (los negativos de los abonos no se parten) */
+.erp-pos td.n,.erp-tax td.n,.erp-sum td.n{white-space:nowrap}
 .erp-sum tr:last-child td{border-bottom:none;background:var(--inv-accent);
   color:#fff;font-family:Georgia,serif;font-size:15px;font-weight:600;padding:9px 12px}
 .erp-sum tr:last-child td:first-child{opacity:.82}
@@ -366,11 +368,15 @@ tbody tr:hover{background:#FAFCF9}
 .inv-cajatot .r:last-child span:first-child{opacity:.8}
 
 @media print{
-  @page{margin:0;size:A4}
-  body{margin:0;padding:0;background:#fff}
+  /* Primera hoja a sangre; las siguientes con margen superior. Fondo blanco y sin el
+     marco de estilo.css (que lleva !important) para que la 2.ª hoja no salga gris. */
+  @page{margin:12mm 0 10mm;size:A4}
+  @page :first{margin-top:0}
+  html,body{margin:0;padding:0;background:#fff!important}
   .topbar,.tabs,main,.ov,#login,.prev-bar{display:none!important}
   #prev{position:static;display:block!important;background:#fff;overflow:visible}
-  .hoja{width:210mm;margin:0;box-shadow:none}
+  #prev .hoja{width:210mm;min-height:0;margin:0;box-shadow:none!important;border:none!important;border-radius:0!important}
+  .erp-pos tr,.erp-caja,.erp-legal,.erp-obs,.erp-sum{break-inside:avoid}
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
 @media(max-width:760px){
@@ -1122,7 +1128,7 @@ const LOGO_APP = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQQAAABcCAYAAACI
   if (el) el.src = LOGO_APP;
 });
 
-const BUILD = '2026-11-05-B';
+const BUILD = '2026-12-15-A';
 
 const SB_URL = 'https://riidmxztyxldnojjkncx.supabase.co';
 const SB_KEY = 'sb_publishable_ZbMZbTdBcYnGceF_woayjQ_CCCEHRYS';
@@ -1181,7 +1187,8 @@ const TIPOS = {PROFORMA:'Proforma', FACTURA:'Factura', ALBARAN:'Albarán'};
 const REGIMENES = {
   NACIONAL:'Nacional', INTRACOMUNITARIO:'Intracomunitario',
   EXPORTACION:'Exportación', CANARIAS_CEUTA_MELILLA:'Canarias, Ceuta o Melilla',
-  TRANSITO_NO_SUJETA:'Venta en tránsito — no sujeta'
+  TRANSITO_NO_SUJETA:'Venta en tránsito — no sujeta',
+  INVERSION_NL:'Inversión del sujeto pasivo (NL)', TRIANGULAR_NL:'Operación triangular (NL)'
 };
 
 let sb = null, sesion = null;
@@ -1548,6 +1555,9 @@ function refrescarRegimenSelect(sel){
   const suyo = cli ? (cli.regimen_fiscal || 'NACIONAL') : null;
   const opciones = ['NACIONAL','INTRACOMUNITARIO','EXPORTACION',
                     'TRANSITO_NO_SUJETA','CANARIAS_CEUTA_MELILLA'];
+  // El régimen que la matriz fiscal grabó en el documento (p. ej. INVERSION_NL) se
+  // conserva al abrirlo: si no, se imprimiría y guardaría el de la ficha del cliente.
+  if(sel && opciones.indexOf(sel) < 0) opciones.push(sel);
   s.innerHTML = '<option value="">'
     + (suyo ? 'El de la ficha del cliente — ' + esc(REGIMENES[suyo] || suyo)
             : 'El de la ficha del cliente')
@@ -1598,6 +1608,7 @@ function nuevoDocumento(){
   refrescarClientesSelect();
   refrescarCuentasSelect();
   setv('e-regimen',''); refrescarRegimenSelect('');
+  setv('e-pais-emisor', EMPS[EMPRESA].pais); pintarDeclara();
   pintarRegimenChip(); pintarRefs();
   anadirLinea('MERCANCIA');
   alCambiarTipo(); alCambiarEmbarque(); cargarBanco();
@@ -1636,6 +1647,10 @@ function editar(id){
   refrescarClientesSelect(d.cliente_id);
   refrescarCuentasSelect(d.cuenta_id || '');
   refrescarRegimenSelect(d.regimen_fiscal || '');
+  // Identificación con la que se emitió (ES o NL con representante fiscal): la usan la
+  // impresión (concepto impositivo) y el guardado; sin esto se tomaba siempre la española.
+  setv('e-pais-emisor', ['ES','NL'].indexOf(d.pais_emisor) >= 0 ? d.pais_emisor : EMPS[EMPRESA].pais);
+  pintarDeclara();
   $('ed-ref').textContent = (d.codigo || 'Borrador') + ' · ' + (ESTADOS[d.estado] || ['',''])[1];
   const bloqueado = (d.estado === 'PAGADA' || d.estado === 'ANULADA' || d.estado === 'CONVERTIDA');
   $('btn-emitir').disabled = bloqueado;
@@ -1783,9 +1798,10 @@ const CODDOC = {PROFORMA:'325', FACTURA:'380', ALBARAN:'270'};
 // UNTDID 5305 — categoría de IVA, deducida del régimen
 function categoriaIva(){
   const r = regimenActual();
-  if(r === 'INTRACOMUNITARIO') return 'K';
+  if(r === 'INTRACOMUNITARIO' || r === 'TRIANGULAR_NL') return 'K';
   if(r === 'EXPORTACION' || r === 'CANARIAS_CEUTA_MELILLA') return 'G';
   if(r === 'TRANSITO_NO_SUJETA') return 'O';
+  if(r === 'INVERSION_NL') return 'AE';
   return num(ivaPara('MERCANCIA').iva_pct) > 0 ? 'S' : 'Z';
 }
 
