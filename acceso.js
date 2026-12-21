@@ -34,13 +34,14 @@
     'descarte.html': 'descarte', 'liquidaciones_app_v6.html': 'liqui_gjr', 'crm.html': 'crm',
     'control_divisas.html': 'divisas', 'viaticos.html': 'viaticos',
     'reporte_gerencial.html': 'reporte', 'manual_reporte.html': 'manual_rep',
-    'evaluacion_productores.html': 'evaluacion'
+    'evaluacion_productores.html': 'evaluacion', 'costeo_operativo.html': 'costeo'
   };
 
   /* Módulos reservados a ciertos roles, además de la lista de módulos del
      usuario. Evaluación de productores: Gerencia y Operaciones (José María,
-     Renato y Reynaldo). La base de datos aplica la misma regla. */
-  var ROL_MODULO = { 'evaluacion': ['GERENCIA', 'OPERACIONES'] };
+     Renato y Reynaldo). Costeo operativo: Gerencia y Operaciones (José María
+     y Renato). La base de datos aplica la misma regla. */
+  var ROL_MODULO = { 'evaluacion': ['GERENCIA', 'OPERACIONES'], 'costeo': ['GERENCIA', 'OPERACIONES'] };
 
   function puede(mod, p) {
     p = p || perfil;
