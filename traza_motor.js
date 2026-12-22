@@ -258,7 +258,15 @@
       if (inf) {
         v = num(inf.cadmio);
         if (v != null) m.fuente = 'certificado';
-        else if (inf.cadmio_menor_loq) { v = xl.cadmio != null && xl.cadmio <= LOQ_CD ? xl.cadmio : LOQ_CD; m.cadmio_loq = true; m.fuente = 'certificado'; }
+        else if (inf.cadmio_menor_loq && xl.cadmio != null && xl.cadmio > LOQ_CD) {
+          /* Nadie apunta 0.063 a partir de un «< 0.010»: lo probable es que el lector haya cogido otra columna */
+          v = xl.cadmio; m.fuente = 'Excel';
+          avisar(m, 'lectura', xl.cadmio > m.limite_cd ? 'alta' : 'media', 'El PDF se leyó como «por debajo de lo cuantificable», pero el Excel dice ' + f(xl.cadmio) + ' mg/kg. Se usa el del Excel hasta comprobarlo.');
+        }
+        else if (inf.cadmio_menor_loq) {
+          v = xl.cadmio != null ? xl.cadmio : LOQ_CD;
+          m.cadmio_loq = true; m.fuente = 'certificado';
+        }
         else if (xl.cadmio != null) {
           v = xl.cadmio; m.fuente = 'Excel';
           if (xl.cadmio <= LOQ_CD) m.cadmio_loq = true;          // «no cuantificado»: el Excel anota 0.01

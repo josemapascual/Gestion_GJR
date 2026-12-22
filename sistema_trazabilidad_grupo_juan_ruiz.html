@@ -374,7 +374,7 @@ button.kpi:hover{background:#FBFDFA}
 </main>
 <div id="tip" class="oculto"></div>
 
-<script src="traza_motor.js?v=2"></script>
+<script src="traza_motor.js?v=3"></script>
 <script>
 (function () {
 'use strict';
@@ -882,7 +882,7 @@ function subirPdfs(files) {
   return lectores().then(function (L) {
     return files.reduce(function (cadena, file) {
       return cadena.then(function () {
-        n++; aviso('Leyendo certificado ' + n + ' de ' + files.length + ': ' + file.name);
+        n++; aviso('Leyendo certificado ' + n + ' de ' + files.length + ': ' + file.name + (files.length > 5 ? '\nNo cierres esta página hasta que termine.' : ''));
         if (!/\.pdf$/i.test(file.name)) { mal.push('«' + file.name + '» no es un PDF.'); return; }
         return subirUnPdf(L, file, porCodigo).then(function (r) { if (r.bien) bien[r.codigo] = 1; else dudosos[r.codigo] = 1; if (r.sinPdf) sinPdf++; }, function (e) { mal.push(msj(e)); });
       });
@@ -984,12 +984,12 @@ function exportarExcel(soloFiltro) {
 function exportarCopia() {
   aviso('Preparando la copia…');
   var pedir = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('no se pudo leer ' + u); return r.text(); }); };
-  Promise.all([pedir(location.pathname.split('/').pop()), pedir('traza_motor.js?v=2'), pedir('estilo-gjr.css?v=3'), pedir('carga.css?v=3')]).then(function (r) {
+  Promise.all([pedir(location.pathname.split('/').pop()), pedir('traza_motor.js?v=3'), pedir('estilo-gjr.css?v=3'), pedir('carga.css?v=3')]).then(function (r) {
     var js = function (o) { return JSON.stringify(o).replace(/</g, '\\u003c'); }, limpio = ST.informes.map(function (i) { var o = {}; for (var k in i) if (k !== 'storage_path' && k !== 'subido_por') o[k] = i[k]; return o; });
     var datos = '<scr' + 'ipt>window.TRAZA_COPIA=' + js({ fecha: new Date().toISOString(), base: ST.base, informes: limpio }) + ';</scr' + 'ipt>';
     var h = r[0].replace(new RegExp('<!--plata' + 'forma-->[\\s\\S]*?<!--/plata' + 'forma-->', 'g'), '')
       .replace('<link rel="stylesheet" href="estilo-gjr.css?v=3">', function () { return '<style>' + r[2] + '</style>'; }).replace('<link rel="stylesheet" href="carga.css?v=3">', function () { return '<style>' + r[3] + '\n.gjr-header{top:0 !important;position:sticky !important;z-index:60}.gjr-status{display:none}</style>'; })
-      .replace('<script src="traza_motor.js?v=2"></scr' + 'ipt>', function () { return datos + '<scr' + 'ipt>' + r[1] + '</scr' + 'ipt>'; });
+      .replace('<script src="traza_motor.js?v=3"></scr' + 'ipt>', function () { return datos + '<scr' + 'ipt>' + r[1] + '</scr' + 'ipt>'; });
     guardarArchivo(new Blob([h], { type: 'text/html' }), 'Trazabilidad GJR ' + hoyISO() + '.html'); aviso('Copia descargada con ' + ST.E.muestras.length + ' análisis. Quien reciba el archivo puede abrirlo sin usuario ni contraseña.', 'warn');
   }).catch(function (e) { aviso('No se pudo crear la copia. ' + msj(e), 'error'); });
 }
@@ -1044,6 +1044,7 @@ $('fileExcel').addEventListener('change', function () { var f = this.files && th
 $('filePdf').addEventListener('change', function () { var f = [].slice.call(this.files || []); this.value = ''; if (f.length) subirPdfs(f); });
 var ultimo = window.innerWidth, rz = null;
 window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (window.innerWidth !== ultimo) { ultimo = window.innerWidth; cerrarMulti(); pintar(); } }, 150); });
+window.addEventListener('beforeunload', function (e) { if (ST.ocupado) { e.preventDefault(); e.returnValue = ''; } });
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && ST.cliente && !ST.ocupado && Date.now() - (ST.visto || 0) > 60000) { ST.visto = Date.now(); cargarTodo(true); } });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (ST.vista === 'panel') pintar(); });
 
