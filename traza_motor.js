@@ -361,26 +361,29 @@
   }
 
   /* ── 4. Resúmenes para la pantalla ─────────────────────────── */
+  /* Cada filtro admite un valor o una lista: 'Rechazado' o ['Rechazado', 'Pendiente'] */
+  function varios(v) {
+    return (Array.isArray(v) ? v : [v]).filter(function (x) { return x != null && x !== ''; });
+  }
+  /* Dentro de un filtro basta con cumplir uno de los valores marcados; entre filtros se cumplen todos.
+     «Rechazado para» y «Pesticida» funcionan igual: con uno de los marcados el análisis entra. */
   function filtrar(E, p) {
     p = p || {};
-    var conPest = null, q = norm(p.q);
-    if (p.pest) { conPest = {}; E.detecciones.forEach(function (d) { if (d.pesticida === p.pest) conPest[d.muestra_id] = 1; }); }
+    var q = norm(p.q), merc = varios(p.mercado), pest = varios(p.pest), conPest = null;
+    var campos = [['proveedor', varios(p.prov)], ['laboratorio', varios(p.lab)], ['analisis', varios(p.analisis)], ['estado', varios(p.estado)],
+      ['departamento', varios(p.depto)], ['muestreador', varios(p.muestreador)], ['producto', varios(p.producto)]].filter(function (c) { return c[1].length; });
+    if (pest.length) { conPest = {}; E.detecciones.forEach(function (d) { if (pest.indexOf(d.pesticida) >= 0) conPest[d.muestra_id] = 1; }); }
     return E.muestras.filter(function (m) {
-      if (p.prov && m.proveedor !== p.prov) return false;
+      if (campos.some(function (c) { return c[1].indexOf(m[c[0]] || 'Sin dato') < 0; })) return false;
       if (q && norm([m.proveedor, m.codigo_informe, m.codigo_muestra, m.cod_traza, m.zona_fundo, m.provincia, m.distrito].join(' ')).indexOf(q) < 0) return false;
-      if (p.lab && m.laboratorio !== p.lab) return false;
-      if (p.analisis && m.analisis !== p.analisis) return false;
-      if (p.estado && m.estado !== p.estado) return false;
-      if (p.mercado && m.ver[p.mercado] !== false) return false;
-      if (p.depto && m.departamento !== p.depto) return false;
-      if (p.muestreador && m.muestreador !== p.muestreador) return false;
-      if (p.producto && (m.producto || 'Sin dato') !== p.producto) return false;
+      if (merc.length && !merc.some(function (k) { return m.ver[k] === false; })) return false;
       if (conPest && !conPest[m.id]) return false;
       if (p.desde && !(m.fecha_envio && m.fecha_envio >= p.desde)) return false;
       if (p.hasta && !(m.fecha_envio && m.fecha_envio <= p.hasta)) return false;
       return true;
     });
   }
+
   function agrupar(filas, campo) {
     var g = {}, orden = [];
     filas.forEach(function (m) {
@@ -430,7 +433,7 @@
   var API = {
     CD: CD, LMR: LMR, SUELO: SUELO, MK: MK, FOCO: FOCO,
     norm: norm, cod: cod, num: num, clave: clave, familia: familia, cortado: cortado, nombreLimpio: nombreLimpio,
-    limiteCadmio: limiteCadmio, evaluar: evaluar, filtrar: filtrar, agrupar: agrupar,
+    limiteCadmio: limiteCadmio, evaluar: evaluar, varios: varios, filtrar: filtrar, agrupar: agrupar,
     indicadores: indicadores, porMercado: porMercado, pesticidas: pesticidas, fmt: f
   };
   raiz.TrazaMotor = API;
