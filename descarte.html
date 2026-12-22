@@ -896,6 +896,12 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo-gjr.css?v=1">
 <link rel="stylesheet" href="carga.css?v=1">
+<!-- Menú lateral común: se perdió al sustituir este archivo el 10-09-2026. El módulo usa el margen del
+     propio <body>, así que aquí se le suma el ancho del menú y la altura de las dos barras. -->
+<style>
+html body{padding:102px 24px 48px 238px !important}
+@media(max-width:900px){html body{padding:96px 12px 44px !important}}
+</style>
 </head>
 <body>
 
@@ -2391,4 +2397,5 @@ renderAll(RAW);
 
 <script src="sync.js?v=3"></script>
 <script src="nav.js?v=3"></script>
+<script src="marco.js?v=6"></script>
 </body></html>

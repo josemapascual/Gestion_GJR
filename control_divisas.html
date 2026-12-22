@@ -167,7 +167,7 @@
 
   <!-- ═══ VISTA RESUMEN ═══ -->
   <div class="view active" id="view-resumen">
-    <div class="resumen-titulo"><span>Media ponderada por divisa</span><span class="eyebrow" id="res-eyebrow">Julio 2026 · Grupo Juan Ruiz · ponderada por monto</span></div>
+    <div class="resumen-titulo"><span>Media ponderada por divisa</span><span class="eyebrow" id="res-eyebrow">Acumulado · Grupo Juan Ruiz · ponderada por monto</span></div>
     <div class="cards" id="cards-host"></div>
   </div>
 
@@ -432,7 +432,7 @@ function renderDashboard(){
 
   const medioTC=m?m.tc:null;
   document.getElementById('kpi-medio').textContent=medioTC?medioTC.toFixed(4):'—';
-  document.getElementById('kpi-medio-sub').textContent='Julio 2026 · '+fmtPar(parDash);
+  document.getElementById('kpi-medio-sub').textContent='Acumulado · '+fmtPar(parDash);
   document.getElementById('kpi-mercado').textContent=mercadoMostrar;
   const mercadoNum=parseFloat(mercadoMostrar);
   const difSub=document.getElementById('kpi-dif-sub');
@@ -480,7 +480,7 @@ function setEmp(e){
     document.getElementById('header-sub').textContent='Grupo Juan Ruiz — Tesorería & Tipos de Cambio';
     document.getElementById('btn-gjr').className='emp-btn active-gjr';
     document.getElementById('btn-tb').className='emp-btn';
-    document.getElementById('res-eyebrow').textContent='Julio 2026 · Grupo Juan Ruiz · ponderada por monto';
+    document.getElementById('res-eyebrow').textContent='Acumulado · Grupo Juan Ruiz · ponderada por monto';
     document.getElementById('form-chip').className='emp-chip gjr'; document.getElementById('form-chip').textContent='Grupo Juan Ruiz SAC';
     document.getElementById('btn-add').className='btn-add';
   } else {
@@ -488,7 +488,7 @@ function setEmp(e){
     document.getElementById('header-sub').textContent='Tropical Báez, S.L. — Tesorería & Tipos de Cambio';
     document.getElementById('btn-gjr').className='emp-btn';
     document.getElementById('btn-tb').className='emp-btn active-tb';
-    document.getElementById('res-eyebrow').textContent='Julio 2026 · Tropical Báez · ponderada por monto';
+    document.getElementById('res-eyebrow').textContent='Acumulado · Tropical Báez · ponderada por monto';
     document.getElementById('form-chip').className='emp-chip tb'; document.getElementById('form-chip').textContent='Tropical Báez, S.L.';
     document.getElementById('btn-add').className='btn-add tb';
   }
