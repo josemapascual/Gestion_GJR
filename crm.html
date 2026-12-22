@@ -742,7 +742,7 @@ renderLista();
   var timers={};
   function queuePush(k){ if(timers[k]) clearTimeout(timers[k]); timers[k]=setTimeout(function(){ push(k); }, 1500); }
   function push(k){
-    var v=origGet(k); if(v===null) return;
+    if(!syncable(k)) return; var v=origGet(k); if(v===null) return;
     setBadge('sync','Guardando\u2026');
     var at=new Date().toISOString();
     fetch(SB_URL+'/rest/v1/gjr_kv?on_conflict=id',{
@@ -811,11 +811,11 @@ renderLista();
   }
   window.addEventListener('load', function(){ setTimeout(pull, 600); });
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') pull(); });
-  window.gjrKvPush=push; window.gjrKvPull=pull; window.gjrKvQueue=queuePush;
+  window.gjrKvPush=push; window.gjrKvPull=pull; window.gjrKvQueue=queuePush; window.gjrKvSyncable=syncable;
 })();
 </script>
 
-<script src="sync.js?v=2"></script>
+<script src="sync.js?v=3"></script>
 <script src="nav.js?v=6"></script>
 <script src="marco.js?v=3"></script>
 </body>

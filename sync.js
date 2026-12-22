@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════
    sync.js · Refuerzo del guardado en la nube de los módulos GJR
    Va DESPUÉS del bloque "GJR CLOUD SYNC":
-       <script src="sync.js?v=2"></script>
+       <script src="sync.js?v=3"></script>
 
    EL FALLO
    Al guardar, el módulo apunta la hora del RELOJ DEL NAVEGADOR.
@@ -18,10 +18,23 @@
    2. Vigila 45 s: si algo devuelve el valor al anterior, lo repone.
    3. Vacía lo pendiente antes de salir o de ocultar la pestaña.
    4. Lo dice en pantalla, en vez de fallar en silencio.
+
+   QUÉ NO SUBE NUNCA (21-12-2026)
+   La sesión del usuario (sb-…-auth-token) vive en el mismo almacén
+   del navegador que los datos. Hasta la v2 se subía cualquier clave
+   y la sesión acababa en la tabla que leen todos. Ahora solo sube lo
+   que el módulo declara como dato suyo, y las claves de acceso no
+   salen del navegador. La base de datos también las rechaza.
    ══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
   if (typeof window.gjrKvPush !== 'function') return;
+
+  var ACCESO = /^sb-|token|password|secret|clave/i;
+  function esDato(k) {
+    if (!k || k.indexOf('__kvat_') === 0 || ACCESO.test(k)) return false;
+    return typeof window.gjrKvSyncable === 'function' ? window.gjrKvSyncable(k) : /^(jr_|gjr_|descarte_)/.test(k);
+  }
 
   var pendientes = {};      // clave -> momento en que se tocó
   var autoritativo = {};    // clave -> valor que debe prevalecer
@@ -33,7 +46,7 @@
   var setPrevio = localStorage.setItem;
   localStorage.setItem = function (k, v) {
     setPrevio.apply(localStorage, arguments);
-    if (k && k.indexOf('__kvat_') !== 0) pendientes[k] = Date.now();
+    if (esDato(k)) pendientes[k] = Date.now();
   };
 
   function avisar(txt, mal) {
