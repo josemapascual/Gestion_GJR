@@ -161,8 +161,9 @@ img{max-width:100%}
 .gjr-header #hayNuevos[hidden]{display:none !important}
 nav.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px}
 nav.tabs::-webkit-scrollbar{display:none}
-nav.tabs .tab:not(.on){color:var(--tenue) !important;cursor:default}
-nav.tabs .tab:not(.on)::after{content:'pendiente';margin-left:6px;font-size:9.5px;font-weight:600;
+nav.tabs .tab{font-family:inherit;white-space:nowrap;cursor:pointer;flex:none}
+nav.tabs .tab.pend:not(.on){color:var(--tenue) !important}
+nav.tabs .tab.pend::after{content:'pendiente';margin-left:6px;font-size:9.5px;font-weight:600;
   letter-spacing:.04em;padding:1px 5px;border-radius:3px;background:#EEF1EC;color:var(--tenue)}
 .stab{border-radius:0 !important;padding:8px 14px !important}
 .stab.on{color:var(--verde);border-bottom-color:var(--acento);font-weight:600 !important}
@@ -185,6 +186,22 @@ nav.tabs .tab:not(.on)::after{content:'pendiente';margin-left:6px;font-size:9.5p
 .ad .tx small{font-size:11.5px}
 .trk,.fil{border-radius:2px}
 .rb .val{font-size:12.5px !important;font-weight:500 !important}
+
+/* ── Producción, Clientes, Operaciones y Precios (bloque «completo») ── */
+#appCompleto .filters,#appCompleto .tiles{margin-top:2px}
+#appCompleto .note ul{margin:6px 0 8px;padding-left:18px}
+#appCompleto .note li{margin:3px 0}
+svg .bar.baja{fill:var(--bad)}
+table.pyg td:first-child{white-space:normal}
+table.pyg td{padding:4px 10px !important}
+table.pyg tr.par td,table.pyg tr.tot td{font-weight:600;background:#F6F8F5}
+table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
+.dlg .cab{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.dlg .ttl{margin:12px 0 6px}.dlg .c6>.ttl:first-child,.dlg .c12>.ttl:first-child{margin-top:0}
+.datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+.dato span{display:block;font-size:11px;color:var(--texto-suave)}
+.dato b{font-weight:500;overflow-wrap:anywhere}
+@media(max-width:560px){table.pyg td,table.pyg th{padding-left:5px !important;padding-right:5px !important;letter-spacing:0 !important}}
 
 /* ── Botones y campos: la hoja común trata toda etiqueta como rótulo ── */
 label.btn{display:inline-flex;align-items:center;cursor:pointer;color:var(--texto) !important}
@@ -233,22 +250,22 @@ table.man input,table.man select{padding:4px 6px !important;font-size:12px !impo
   <img class="gjr-logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAD4CAYAAAC0RigcAAAACXBIWXMAAAsSAAALEgHS3X78AAAgAElEQVR4nO2d23Ebx/b1B67zTjkC0vXH44ciHQHhCARFQCoCURGIjEBQBCIjMBiByAhEFF9ZZSICCxHgq6bXSCMIl77s3bdZvyqUz7ElYIDp6d5rXwer1aohdTAYDcdbvsgRXi13W/7c8+rx6ZnLgRBCCCGEkH5AQVgAg9GwFXQnTdO86vzTvI6VvsGyaZoH/G/zz2/tP1ePT9sEJSGEEEIIIaQgKAgzAsLvpPM6UhR8obSC0bxMVPGBQpEQQgghhJCyoCBMxGA0bCN9Y7zM/z6o4KvNIRLvIBIfLP4OIYQQQgghJAEUhBEZjIaTjgDMNfInzRLi8OVFgUgIIYQQQkg+UBAqghTQCV6n1X5RNxYQh7PV49OspAsnhBBCCCGkNigIhRmMhib18xwi8LCqL6fDrRGHEIjfavyChBBCCCGE5AoFoQAUgWJQHBJCCCGEEBIRCkJP0BTmHK++1APGYglheM3OpYQQQgghhOhBQegIhr8bEXhW1IWXi6k5nEIcMmpICCGEEEKIIBSEFiAaaNJBL5kSmpQbIw7ZqZQQQgghhBAZKAh3gC6hJhp4UcmMwFq4R8Twuu8/BCGEEEIIISFQEG4AQvCSaaHZY9JJLykMCSGEEEII8YOCsAOFYLFQGBJCCCGEEOIBBSGFYE1QGBJCCCGEEOJArwUhmsUYIfgug8shchhheLF6fJrxNyWEEEIIIWQ7vRWEg9Hwks1iqucewpBdSQkhhBBCCNlA7wThYDScYK4dx0f0hxsIQ84xJIQQQgghpENvBCHqBE1t2WkGl0Pis0R94ZS/PSGEEEIIIf/RC0HI9FDSYW5mSzKNlBBCCCGEkMoF4WA0PEFU8DiDyyF5cbV6fLrkPSGEEEIIIX2mWkGIqOCHDC6F5AujhYQQQgghpNdUJwgZFSQeMFpICCGEEEJ6SVWCcDAamjrBjxlcCikPEy2crB6fnnnvCCGEEEJIX6hCEGLA/IwdREkgS4ynuOYPSQghhBBC+kDxgnAwGo4hBtlBlEjBuYWEEEIIIaQX/Fbyl0SK6BeKQSLMWdM0d6hHJYQQQgghpFqKjBAiRXQKw50QLZboQjrjL0wIIYQQQmqkOEE4GA2PkCLKLqIkFu9Xj09T/tqEEEIIIaQ2ihKESOG7Y4ooScDN6vHpnD88IYQQQgipiWIE4WA0NMb45wwuhfQXM5pizGYzhBBCCCGkFopoKoPmMRSDJDXHbDZDCCGEEEJqIvsI4WA0vGbzGJIZS0QKH3hjCCGEEEJIyWQtCCkGScZQFBI1EIU2ryP88xU+62SthtqkMbcpzOafD51/PjC9mZD+go7s63tJg/2k25hv0TTNM/53u3+Y//+8eny64xIipH6yFITYxIwYfJ3B5RCyjSUG2F/zFyIhoHvyxDgZhPe9BRpxvbxWj0/PFn/Hm87ePU7U/GsJY7blGa8oInkwGl7iu8fgGftP8PdRuG/3ZjTUppE9g9HQrPPLDDqFb3KmPGONFOvow+87xkvqN77HHjKjE5SQOslOEOJguuNYCVIQbykKiSvY64zxdhFxv5tjf51qiEMIog/S7ytMVyTPpAQiorpfI3+XT6vHp4vQN1Fq2jZfPT79Um89GA2/FdIp/B4jrmbajpRQ4FAy6+A8wm+7wO+isocQQtKQlSCkGCQFQ1FIrIhsvO3CGLzXkut2MBqaeZ3vVK5WDyOSp6HicDAamojMl8jXfr96fAqOSGoJ+dXj02DDZ5U1/Pg/RNaINFhz5t6dJroEs4dcMq2UkPLJpssoxSApnM/wshOyEbPHwfB+gGhKHSU5xbp97vnaPUZ0zPwOlziLSkFKnGhEeuYK75mKn9ZI6osxQnAwGt7BAZFKDDb47C/mWiBOCSGFkoUgpBgklUBRSDaCup5nRGFyS5c77AjDUKPul5qxgjjA/XnGqCNXHlDDGBOp33umcO3TLf/+RvhzYvKyRoSeFWfgVJpmIATXaYXhdWEOFUIIyCJllN1ESWX8ycJ70pTbIOsT0sC8ok+Fpo1uwkS4Ji51UhD+f0e6vpvV45OYAwo1kHdCDouttY2VOYBFajhtgACdFVB/aRwL55saChFC8iW5IKQYJBXCkRSkNbBniMCVxhxGndcaVmpSkoIlRKF1jRRE4bWy4S4qBlsEHBhWv1dlovAWz4p299rcmzWtE00sE0LCSSoIKQZJxVAU9hgIoqlgC//rbjv8zpzCiWL0MWgNVyQKG9emUcLRtnVUxGAXzyivU0S1MlG4saNqKPiNpkJ20rzdR1B72qZ2jrGPaNyHOfYQzkMlJHOSCcLKjAVCNmHac5/wMOwXgnvbApGHfdGWI0QiNQy6UFE4UxCsS3Rp/d7xMZJA/ssxUqjRdVSkq6gNjvfOa51g7T4oCOdbpD23DpRXnfUxUYraS6fwSgnmOeZV7ttHxhCf0vsIRSEhBZBEEFIMkh7Bw7BHCO5tN65DxxUzLoyxf+SzhmHw/yN8PTtrdCEOrxUM2yUcPC41hXfCzT+cRGkIjvfOWwwp1Jzerh6fJns+UysF8/3q8WlbMx1rBMWg831R+m2cnx1CSFyidxnFYR28YZKdzNEY4r0xIGBEDDa92v+OP/upslbhOXDM9d4PJMWgMeJcBRgMP40Ojge+3SxhAEruKTf7olDmvyN9T/q3OIDQdEFSvC1jznvDvVtY/vGQBiLSzUf27rerxycjev5U6Kz6EULam5RisPnx27wN/Ox1XvYQdiAlJF+iRgixGTwX0CWrNBY4VO8kOnvhPo07tQUlNsXIDRbYVwwcXV8FvmFQRFm5Lsupjq5zTZJRsisYrLafrRE1tf4dhNNGo6WLtjjcu6DIpeSw+k3D8Hd8rtRz2yXoPgmt2eD0VaVMLmbMEJIpsSOEWkX2feUGB7FJ57qQavNsNmvzXnjPI0QQS54dlQPvOKOwTjoiLJS2Q6O3sYS/q7XOkg/kdgVGsXTWQ3G/A9kMos1Xwj/Pqe+MQsy/DBWDC9TYBgGnh3SkkBkzhGRKNEEIrxcHz4ezxAH2O9LK1FOIzGfAsPodnx17+HItTOGRJnUhNRtsKlFjo2TkGg4xUqE0pCPzh3Tu1AMizrapsbY4rzmcDR8FPltsBAZE4a3Ee3U44/NDSH5EEYR4+DleIpwrNHfwHhodAiKH5vA8UjI4a4d1FJUBj75EOuTCJRVyH0pGboMU8qKA00w6w4Hp33UhHfV97VJLiDNBIsPnXsFJfK6wl0xDay0JIbKoC0J4vdhRNAwzh+yPVEJwnY4w/EPBe1g7hx6NKUiGwKCRMiQ10hA13rNUI076mTumQVsPiIRJix4X58mFUK2++DMPm0PaAeLToIkQooiqIBT0evWVJRoYjHNs12yuCe293zCN1InXiCyRspEaPL/U2Cdh5N4Lv63kCIVoIGqS0uAn+SP9DFqtDzgWJMY8LLRKSNCfQHwvKTQFnZAq0Y4QXrNDpTdzzO3J3ouGw+JI4cComY+sJywXNI2QGoA+U4z8swHKD6QN/qgdP4k60metrfNEqsmKdrMWjb2EDWYIyQQ1QYi6QSmDqW+YltFFDXFFGukYswyJHdesJywWSeNIzemDiIFkWnfJmQDSgpAOnYpAMybR9b2v2yicgmKOJaH32Qj2EmmnLxs0EZIJKoIQKRD0/PjxPnR+UEowa0+6VXWtHDOCUx4w4qRSJ2MMG78QNHR3DoXPHOlrZ/ZLfUivkX1OA6nSgUUkB7KGXcczkJAM0IoQXnPeoBemXrB4IY00179YV2jFO9+ZVSQZkvWfMcbGPAsaXerXqwXScqUjQGwsUxfS63trBgjWjlT39SjPJcpDpGtxGSUkJAPEBaFgG/a+8baEekFbEPUYUxRawdTRQsB9kmyEEMuQmwqljpa+R0lHgCgI60K6lndXhLC4fQRopKZSEBKSmP9JfrxwG/Y+8T61GOwYumMcYsdrf2SBQ2cGL+FeTE0Gol93jBjv5BDPDTuP5s9EeC3HTME8x7O4/mzbclVSXTMhHkg/j7scfZL7fczn0tgq74Tf03QcPeL+Qkg6pCOETBV15yZlmqiphxqMhua+/Yt5kWdbDMZD/Le/B6Phg22HTBTqM1K4H6aOloFom/QI9YPdz/qGZ3Hu8ddvJAfnE9Jn4DwXq0GNvI88KKSNNhzjQkhaxAQhcsCZKurGfaoGMuZAGoyG5hD56lHHYATjV9u8fxwg3Oz3w9TR/JEU7T7CLIiOKHTpBnxVcqMrQjJE8jxM4WzVSBuljUBIQkQEIYxYdhV1Y5liAzT3ajAamnv1j4CA/+wgCu/YfXQvh0wbzRdEcCUzILRmD+4EI2LMOvsDwnBTK3nz796bP8PIICHiSDqWUnT+1YhIntIhSkg6pGoIp0wVdWaiOIx6IzBor4XbpRtR+IAo4E5MnSRSTaXrD2rig0nhZS1Flkin9CYd4YA1RgdEGElEPSmeossDTB+BwWio8dZj7XmKhJDNBEcIITKkWif3hU8xc/6b/+6T8fJ/UZqdZR0dRmRCerhtbVTTbbYypAeRU0wUjo0jjJAuqB+swYGukfIuvccSQiyRSBllOpEbi5i/GVJEjcftg+LHnNo2mQETNpnZySkbzGQJRwyUj2Sde/QaUFIcmzI9atlHNJzaPPcISUSQIGQjGS8uY6WKIh/fbNqvI3ycdT0kvj+bVOyGUcL88B3XQDJAYYh8sUP6yVakBckmQViL6NGIjtPpRkgiQiOEjA66cR9r3iCMn5CZY644HXKYZSgxKLtWDgejIeu76obphnGRNsTptKkPaUFScy24xnfTKGkhhFjgLQhRk8aH140oAhrpmw8FRDTOmTq6k0t2XcsDpvBWgWRX5wXrB6skRuOoKvYSrT4IjuUnhBAhvAQhjFRGL9y4j9FIBvfmuoSidaSOMsq8nQM+Z1VDwycSyJiQTJ3nvlUZECKSTu5lD5wGGg5dOkEJSYBvhPCCYyacUZ/T2KkZLKbWafX4NEWjHbKZC0YJCQlGcv9dxEr9L4XYXbOVkHa+9aHGlFFyQirBeQ4ho4NeLFAzp82s0MYXxtv+OYPryJE2SsiIBFEHkTTnOqqIgsA53Q7NzySjgzz/MsasYdc5rogOSo/PijVPj5kGhJBgfAbTMzroTozo4LTUjq8YWM+a1O2YKOE0VndaUjbYC97F/BKD0dCkjp24GuIevIy4sU3FQ2Omj4KffxPJuUf8Gbs0/OmUWUiyjCgIU9pjd+w0T0gdOKWMMjrojerBAA94VANwA6ERAnXRXDCsJawT8RbriHSk2AsOhJu27OLO7HnbUqkxe9X89zthMTjnc1gE1iONFLtxz2I68BRGqhBCeoZrhJDRQXfmml5zHAQ5iKnQw+9a2HirDUYJ60PDiEtZbxrrsw+QYv55MBrO1/aeI6VMA1PnPObzVwQmimycsBfbzl6cm+eKNk3sFP+jykdcEEKU8RGExA3t5gOzTER6UHG5MbQGo+FtpCH6JcJawoSYGrnBaCh9AbV59VM0mIhRM21E54RisCjMOfJ6zWHwDU4LLadBy9UeJ7BGmuVJT5rYEEKUsE4ZRVoio4PuqG3SqLvLoomMUFMJ1ubsxjoVihSBuFGK5zBF1955pbV194gMMvpSJscQX6cQiafKYtA8BymcdqmcS+wySkgluNQQMjLhjtocItQKfVC+flvmQu9DQbibQzhmSBqk1vl3lIYwTyKLwkWlzgoT6WGaKLFlafkcaNgEqTqNajwbFJmEJMBKEA5GwzE7QHqhubHlNAdLxHsOw0vc6K4Mpm2nQyNKJG7IGSfU6vHJRAzeKg2O7jJHd9GajDgTFfwjUaSHlMkSkWSb56CIfSTV59IBQ0gabCOENEL9UEkXRSv1nOYNShqD9A7u5lgpqkT2U5RnH8PTjTC8UfqI2hqtmBrmvxAVZIooscVFDDZKzpODROeCdCOpe+H3I4RYslcQohsXG334IW5UoNV6bp5ryQOOhth+6KBJg4aDx3nQugtGrK0en86VROFlJWKwjQhOFAbscz+rG+NEOPIQeRrCpwZHIZ8XQhJhEyFkzZI/GptbjqM/JI1CHgj7Ods2g43ooSAWGkR81e8lRKFk+ugSEcgaONVyslUQabRpVtLHqI6Jjr+BE8Hn/CvOuRQJdkolJBEUhLqIes9hOOYYHWKEMD6xhoCTn7lV+D1i3UvJpk0pU7uvTGqncNTTOFkeMne0pOgkyd4BP3MLIXgU2FVXQ/ikOBOko5IUhIQkYqcgHIyGEx4I/ijUCuQYHWQReBqYNpoGjU64sTz7ks6WVIbbjWn2YqK1iHp+EnxvU5d9pyAKpSJouZ7Fue3/SzgNrrA+7gOi4ws4HkyDpt8REQzeA5BtIN3wKUUdoeSzsmDtLiHp2DeYnlGITMg4OigNG6bYYVINj3iARscYg5+FP5T7rD0/rffV49OFsOOyFYW9HzeB/gE25NYI7HybaEPH9GaHE+Zb+32UUsS7mGs8E37P88h2guSAfY6dIiQhWwUhBIj0ZkX8meQYHWxgOAgKE9bG2XPBSGFcjEgYjIa3wo22jGf/vKKavNhcCov0Y0RApZxTd1KGM4RqrOhsqmHnQeyK4HV+uxxSE68VbKxJrDPBwWFgC/c/QhKyK2WUXuu8yNnwl4zq1VAYHws+o2mYKnwqa7X9mSmk35kIvJSBKhnFj+kws93XWfflAcTpQvhtDxExj4Hkub+obJYpIcVBQVgAqAvIae7gOpIiTjIFpXYOOZMwPkqG3GknnY04gNROjXSzMyHjWtLQjfm8234W09b90ehuG8u5JLlf5TZKi5DesVEQIl2UswfzIffogYjzwKTNSbxPz+BvloaSDbka0Uo3uw5tMoPIh1QEM6bTwOqzWMfsD9LEpaPbrxXSOTchFTRYsn6QkPRsixAyOiiAYPQm9/thIlUSKa30ErrDZzUBMOSko4RnjBL6oRS1bVC3LSE2pdIqT2OMxoCgsGnU08cZhNJonHuqZylsG6lGTtO+N3AiJAcoCHUJPrgdDuZQ5oF//zLEKwlByREn7jBtNB0aET06RfzRihK+FhDqknV2Mc5n27XN+sFAVo9PUyXnkmaUUGrvWyjVZBNCHNkmCOmllkHCUNe+FyZd48/V49MJhj37pq8YT/rMx3sNQUND2B86cBKAqJT0oPpToWh7H9HsUhj63pIpcTFSi20/g41AZNB45jWfB6k1eMnoICF58IsgRBF9luMNCkTCQ6cd/Zm03b1g4B4FRAvbGV7W14w/e8c1FwQFYTouFGqALhn1dQe1bNICvcVE4r2dVri20CyMFtUGRC7ZGhJD2sn331HDuSR+NqDWX+K8vueoHULyYVOEkNFBOSSMOk3DcL4+0wreOrMGbjzfsxWFez2e+DMUg+Ecx6grIr8CQ186YnMg0cykp2imn10E3hPJa1NZH0gztBW+WuK7r5wrOJdE1wneSyKbZ8kmWoTkBQWhLhIjFDQF4cZUDSMKV49PZrN+7/m+xqD9OBgNnwej4bTrzTaRD+NhHIyGJir5kWJQDEYJEwHvvq8DZRutY4Wi0AHF5jIN9qoQUSc5L/FQWvxirc0c9mRGBwWBM1Z6Hz8QrvOUqvW/YHdaQvLiJ0EI72DO8+6KQyC1R1Mw7UxpRbF7SF2hOTjeNU3zZTAarsyraZqvTdN85joTh46chMCBIpUS2JKzKMy57kezHtm7EywMfkkRZ65FJAKE97hz2JeXTPeTBw4NX0fsNkwGSfC9wrr/IHA9N1w7hOTHeoSQRqU8OUduDvfVGOCAGisYu0QWPrvp0XhOWlEYY66YLUvlhhVBwNjUHIcQIsKmwmmBZ6axS4jjETVhz45OOjFhy3rZn4EjVjrj4CxEFOIeSUSE7+E8I4RkBgWhPt6CMNJMsr2bM5rOjFkzkjWHmYmG3tGpv9UQhQ8ZdR91nRsmafDbrnHNKKF3uiZ+N+lrO0QWxssasTk3kLpv/uwzMjZcMlGWwpFOUUFYwyxPiCYNUeiccSDY+G3O0gZC8mWwWq2+XxzqupjKJ8+fbSdPF3CwfYlwfb/bGnimJhBpoCQ/3jIVJz0e6XcuLCAoZjbPLJwEE7wkappvV49P1kYdok+fBT63xYiRI8vvrr1XeT9vxjAXuh+7WCDy1+WVwLp8jyiWCBClkjNob2qJQiGqdyb8tkvU8O1du3BCXQqJwTFHTBCSL98FIYyYf3mvVPi0enxy9u5HvCd/rXcb3QWMvCkbwmSH1zoj8iiLwpZ7fMYzXq860ZYxommShrbJEDh3cB4dYU6d9D5hJUoj3QMvUaj422gzx8xaESA4PipcczXOMSVR2MBhMINz6fv5D0f0GNlDEvvHPcZbUQwSkjFdQWgO2L95s1Sw9mqvg0Ys2jgfnpwfmCWixhoJR9GYi42TsyGCGLtBlGPnnhpJeN36dE0scA8159iJVHdIhejxOjWJQu3fSotqorWE1E63hpCGpB4HAbnz0nOJNuF8wCMFNmSIPZGH6d6ZAWPobaTnWANz3W8cxeCJR5MSV85sOrBCvIyVf//XTdP8g46f57a1vJ3a7BLWxhIpf1JicBpB4HyGkCoeCNs/FUeqSLOEIKcYJKQQuoKQDWV08W0k4Fx76MjS9zMwr/BEofideFJDQ4XagDF3otz5UoNPyGyw7i7YiQzGiHod23Q+jCi8ziByHmw7ZxYiClsxKHIWIU00Vh36532dtEsBv/8JnsucuUckmfXshBQEI4TxOPT0VmoP/70Mze0PHGJPZOFznCEmsrJ6fDKG/5sCvPzGwfOHiQp67A3nkVMgT22cIJ2Mhhii/AADvK2IfG2uLCTFIIhd5yw6wD8lcMJeIFqY23ppo4JikWRCSDxeBCG8uqwF02fqMb/KutmLBzdS3eIEhtgTGSgIM8ZE21aPT0dII81JGC4ReTBC8DzAoEux/qyi4jCmx3Beae9TTiNgOteWU3rxJ0R6pLNUJBsd5fh56ph7gvXyVwbC0KzXK2QTMCpISKG0EUIakXFw8hw3P7zHGnV6c2lPLYfYZwFnERaAMZwgDN8knu95C6/+K0QEQz37KSIDTp8J59URjFgtUe71O8Cg1r62fYREiElEzJnbEYaxSzcWcGAYIRicaUQISctLl9HBaGjq2z7wXkTDaS5hyllePiAKeo1mCyQyq8enAX/zsujMCxwrPzdtq3njvLmT3gMizk5tCe58iXq/9reXmg3oNMpnG6h/a1+aWTxz7Nkz7XS/BLNsnWZnlgzO3klnPUuvmXb/uFaIHBNCEtIKwlpao5eC83gA4UHGXoPyXeEQ+2T8wRqOsunMAjtBxMinY6dJJfuGplFm/3iI4cWHuI0VqRb/TjCqQ7JmnjWePwjX7prwPQ/mWBd37dqIHd2J2fxKQpiXCn7nk85cUtd95B7R7taBxHOFkEppBaGk2CB2uM71kppZFXU2E4fYJ0EkOkHywlKoqIgRki84G/bWpnNPII3lPsK1Qkj/aAXhNxrsSXASZwKpo04iVAoYLF9jf26PuTI1HX3/EQghhBBCyH7apjIUg2mY2s6ran40HHjreaW3KcRg86MxDmcVEkIIIYQQkhm/cZB1UowQv0PNjRUQhW8cW5PPMR8sJVxn8eBvTQghhBBCrPiNP1NyjCicucwnNLPMUANgM3/ICMdJypbQaFpU3SwoQgghhBBCSmfQ/L//M2mEH3knk2OieGNX4WbRtCVKR9F1EHk+QmSSDYsiw9EThBBCCCHEhv/ZdCcj31lsGTh8IlCHeYz00YlLl0CTQjoYDWcYMn++Fol7G2m8xBifz7mDhBBCCCGEFISJEHJW3HaWGMI62zerqdPKuR0I6zM3rMFnjn2FHAYZn2M+l3qnSc4azBbOIiSEEEIIIXsxgpAzCH9liYjXzLf2Do1izjdE7aw/P+a8QB9QG3iW8zX2GM4iJIQQQgghe2FTmV/5ZGrfjBgLacRiojMmQrd6fDrCqAibBjAtJv30M6JvWYJroxgkhBBCCCGkYCgIf8bU3F1Id+SEuDRppH+heYwt7waj4YPLWIoYoJEN00TzhrXBhBBCCCFkL78xXfSFJbpxqqZomhS+1ePTCSKGtnMETS2iEYVJhsqvg0H62UYuyXdO+FMQQgghhJB9MEL4HxcxRzNAeJqo363lXzEppB8Ho+EdBFkS0DjnTqCjKiGEEEIIISQD/seb0FylaN6CtNQJuoJeW4osE839OhgNTZ3jZcxh80JisB3bsa3ZyQk6tKYWnCat92FtxMhYaLwIIYQQQggh2WC6jK56fDvmSOFMCmoErx3Td03K6TTGaIkmrKPobWdsh9UYBERBLxI0rblFtHjrdeLa2u6xOYvDq1hrgxBCCCGElEvfBWFwa36IuSNEj0wU7VsbXXKdAzcYDY0B/8HxEhYQk1OtiKHHdS071+Q9Cw+/7TTSwPub1ePTuctfQHOdi4CZk5pQEBJCCCGEkL30WRDeo/OnM0ifbKNEu8TAAtGxa9saxcFoOMbfcY0+iYiwDddjvuNnh79ygyibmDh1TKv1YYHxICHXN/WYN6mJs8AlhBBCCCH9o8+C8K1P7WCAOLlH3d/eiCQE5yygA+w9rtF7sH7zIz3Stm7QiN9zrWHoiBbOlKJxXmthHc8IrxbeDg9CCCGEENIf+iwIf3cVSwF1dF3uIZz2RvGEBMY9hNSDrViDIL3Ay0YMikcFd1yX+ED81ePTQOq9IKJnGUQLKQgJIYQkAdlOOfMtZnf52oA9FtqDo5p70CkfK4mHrt3eV0HolCLY6bApFZ1aQkDtjUoFpJBu4x7dM1tB2orEtgbStdNn9Fo1IWHeIi6cFNaLDxSEBYHD5KTzeoXDJac05L3djZFiPo3UcEm0sdZgNDTX/U7ivYDpVjyWcpRhFu1HifeyaaAVi8FoOBOuE59jXUTpHo6sob8F3zLr+u+OEBhjjzrCfpVjLb0rbSf0thfEA4xm8efEjBGLOAfcfK+JhLsTnyoAACAASURBVPjCWXUnfDZtXPMIitgGJkKxtss712d+i8sEDRAl+f69+yoInYxlYQHS5RbRwp0GAzbg60jNVVwQSbX0QXAzVRFOGYhCCsKMwfqYwKgaZyb8dnG7enyabPvvg9HwOfZ3kYrwD0ZDjbMwuHFZy2A0/CZsGBkj8STm+KJ1kFHxVentRQX5NhQM++Xq8emV7FWGAdHb7lU1CD9XljjPZ6GlOM0PR/+XyN9h595ti0dfCRs2rnmFPW8f1s8exOBDRaPIfu/rYHprbw88FFrq3wi8h33D5s3mgwf5vdJ1+JBMDIIJDvxQTmGci4IDYyx0jT4wFSZDzGGKiMi/OFTPChKDhtd79quSvktpSBseh4jm1ooRLnca+7syWRiY5jk3znAY5X8jet5HMdjgnrzGnv2v2cMhjEpC6jnQeJ62rfnYz4LL511WNpf6pK+C0Mq7Aw+AdpOQQxxaezeX1eOTObz/hGc3JanFYCu4pDbkYK/ZJjqicKnx/ntI5vUnv2LS/RA9+5xhpN+VXZHn1HtTCBrXLvkcajiXJikFE1LYNJ1mxxFEr3Q6YSon4gsmeoWo51c4rGoyeqV4EYdmT/cUhilStaU+cyb0Pl1ut/z72LaT1edhzyw5TfQXTCZLXwWhbSFsrDz+A2wuNqLwAde/7QHS5lNqMdiC3+JK4K2mEP/iQBSqCE6SP4gIPqP2q5bo2S4BEXtvuBF8L2nhcCvcMEHjPDrIYH86Vzb8zlB/qcVU+PqT1A8iIniHVMZYtW2lcwjb7cGliQ5qEj9F/O5LqXWFa5fMVlugTnATsc8T28+rrRzn5RztqyDcCwRCbA+ArShMlUJqZttpHqw+SBzGB4jShnbM2ghqiGJu/iQxxoMI4+pzn9Io0RhAUqTtYr7DkHAGGRhSe+qNYAbDC6vHJ+OZ/0tBPCXd0ztOTs3I2EfF/f0Bojr0viyRfaMRgdkJSmO+Ugh6YyLRX/A7WgFbKoZdsEAtrVhUEnvlXwJZFbeoY952bZcRI+ZzB9Gsspck5OV791UQ2mx6qbymn20PrsgppKLGlxSIwEl49o3R/rWtDUDazFgwcniZKHWURAbP73NfjavV49N5BEPnVqNhSGdP9TVCWqN+b7MwH+BckhZPx1piyRYYhNo112r1hLgvRwGZO3MYxlEjInBcPWQ0P7d0PsCGsFpnEIVvFb9zu67Eewp09iKfNd/uk5Nd+ySCHycRnIwm2OHSYKumCOFVK8j7PIfwz10PiWJnURucukFpzefrkLwb3S7w/f+N/LHt+I5rh/mOGt25tpF16/JaUbjHc6yzdq/atta67d9PlMWo1doSHpPQRb2DrmeX4CVEqnpDJ4XunDcQ8kmJ0LkvxtpxtR2idENdB2voTvC3XnRGNTT457bv1N4D1zFXodfXRqK0R/o43VMl2yCa3ebRade5+7Jmt3/X7qsC3U8XHjWdGme6ObOO2jViBGHMWSg5sdOoUZiN5IRPK3WlGWDRjJwQEt+ve4wP2fuAR2zL/yZF6lGfETzUb1C4f+d7mEPQXCjNcLJ2Nmi05N+TYiQGxMk/Du8XtdmW8J73k2GQEqTdaUasPmmXPjjs80l+d0ExeI+6q7uQZxJ756XS2bjEDL6fBEhn9M+5kg3s6tiX3iuj7UeOe6W380npPHF6/jzOhQYCcIrnxNmWVgwm/LRG+lxDuG9BFte2HzdWOu3m3HYBm1lF5jBHyoRJz5ni/8cIr4vM+vLk1GZ8CIhlMLLLaERw70M27CUaJP2OdMOgWVdItblM2OW2RbpRy3WsYer4HNtUpUWCZluSZ1QOzWVatH/Hd5irp4ltdsZ1AjHYzjUOEYPmufjDRFvNug99JvHsaNWR/iIGmx975DUixm8V9snXLjWF0t07Y+5HuP+29y7EVpM+T6Yez59Len2bGmtE5zQgsKKR7fXLmdVnQXi4R6hcJzSkvGsCseDGQjnX722iTBB97ayiD/Ban2Ju0QcUW3/DTCOtWpXUAv7A0pCpee5XL4GBFXKY38JLealQE/eQsvZXIUodO+pta+imaCMv7WjLokY8kuDXPIsah/WQwpF5HTBPcIF0P6uMGBc6Hbkl7a6FTWpix5kubfN9cFhnkjbMveB72WJ7doWsG2k7z+c8sb2fc5zrQcIcTgWNyPkvQbHfej7Aeqvq7hS5b9sglhBdb+EpG7Qvk64XOBYiaAHB83Ue2DHvBg0WtrJWkL7P23iA/O+viB6KjnlwzUdX4nhfl1gcejFGhqQwUPtKyIZ9ta+wPhQcSGxo5IftvhL1HMX+KZ3mlry5TAftzoIHEIWaTWZsiB0dnASkGbcdIdXOWthdkk4f63Ow40yX3ivpBBZCwQnhs2/bOOJE6oI7pR/S3G96jn/reWrZ6a4oIRbLEYTVFV7v0ZDmFbxkv6RLIN1rAmHourkspTYQCDqfaON8X463Z9OFFmPI/OOYTlEKNrnx6lGOWGl1fQeG+TvPn+FtxMY/VTj+MnH8bCL2OarVACaXTtIxfs8YQ+tzw/f73mg7rjokO7tg80nvyacRUpRJPPY5zZaCTaIulRoubdzn+y4Im31eQkTbpkjnunTJA0a6lOtGIL3pum6uC0sPyDQg7aTlAwa6SnlpU6RJrGPjtWezl3rwNR5uItec0UFQF1qCcKIVNcuUM5vZvzWA7+mTyRB75FRSpw8c6dK2RHYju4g7cADvE2giYjDQ2byLm20apu8pow02SDUvPTzatvV8VwoecJfDfWkjSJFWJNX+14jK54xSldTB76uZEpWDMK4eGM4+z8EigYFAQVgJAYa9DTk1l4mF9ezfwvHdc1RmamaORpRQtEyGJGHfPvFesCO/RvbCctfarqGpzP3ayydF8p2yl9AmInQvnT6GdFiXKN6F5WKWNhgOMDQ49FAu6VDPNfWN2OP7HIg3jyG9Qjui1cdohvUw8RKBGPHJ6NkaTagZOOa9m/ttgWmj5bPLxtzbd8MW2O4aY9Smu8qJfsu4JmMT5gH9hNq839HEZbz2OkJjl79Q72fbwGOq6CXcZ/wtpTeLTmtpWz45pLBpHBASojDGcNt92B4imhEbis04+DyzKcYTkEpQaiazTk7NZWJxWHkqv29H2hrr/G2RjtBQEJbPNlteOq1aKzq4831/6/zBnLlHq2Mj9i5sZnQZoYt6P/MQ/g5xuMtYl4pS+aBRrH3tkFZ07zKoF7WRGimP7T1wTq3IyLubUlSTuPjsFew4R0KIFb3rRV3dGqeVNjprPAXhvOfNyaQdq9qOHKLPbINeEuko2oJsxdD+HJu42HeNrSDM1TidQwiOQyKZncYwRxgTsU0YtoJE2pOzy3AUrxscjIYXDuHmuafnSnoAfsuB8mwYTRaZGPyMEMbBp46L94aEEEuo9VEQNmh0VmMkx6d+rdeZDEiVFQ2W9DDyXhVwkJx0pg68FRaDr2INod9EKwhz9AIZoSQ+8wY/SntDN2EEyd/CnsJtXt25Qt2g+W4fLf/40rdgHH9nrDRTb+88vw2kLti2asgTCTYQUcb3YO9jPQ6RAXtirLT4g75039zAdYUNQHwyaLhXyf8GbCxTOEYUdqYOXAvbfBexhtBvIkdBuERUULPz5ze8/187PEDtSATf3PsXBqPhttTNHOoGz0MMVPyOE9R1SuN6/3cZ6ItO4yGN9Oh27kwWByhnEEbBx8Bi91cSQmyB1ldBeFBhkxnnFLTC+ktoIX2mM0JINhJ7CP0m/od/Z/7whwxuU1TD2vxI8ARuG7Bu/t2XwWh4j86A1hskbu50R1v6cwXD3WU24BVqAYMx9YdGPOPzpTzYhyYK47AWTmBw3+H17PL7doT/K7zXEV778v5vbHKzt1yvBhQdFYPI5LgjSM0a31tTTcoG9z12DdJLq/yeOpjaofV9FcXBwLYad6Ji37BXlbSeuK+SWEjaz12sRWYrCHOIbCSJshhDCmJgl3g7hTBcoL5ttk0cQghOEOHaFvr9JCXGOp977jAT7VY6AmtC5xCFd4KL+sR2bZo605APWrufP90bGGMna+keL981wBDXSh1hdLBCsEdtyzYwHZKnmlkVJDk2h/oS+5KkcLzIeAzFDc5arTRaM7T+rpKuwAvF2ZU/ASF4vWUdfhyMhr5O1BRQEBJ18MxIzfbu4jQ25kUQQhQtE7ftD0pfDAEb0/lgNGz23BSzob7D3MIGTVW6G8Yriwjd3KWjpw0QLLbNTOZaXk9z//ZEXF3JIt8e61J6bQYJ2B2w7iMCyC6I8lmoZ96VwXGAFHcTzWFEozI6TsZ9zPCSFITnGQvCZ/wuXxQ/wzhbHiqo/X2OIQjRkOd6jy1pbKwT4+QqQBTyPCUx0HA67RxCv4nuYPqUCz84YmY2l8FoaPL+V2uvB9vieBhTNw4fe4zDt33tE0GadYM2Yt67iYwtnWYzLr/jNqrcjAOGBNvAAywe0oOLf8FE/hzS+c963AikZmyjYFOco5J10lk3l0Fmx7YGcRLUUk+ofi4gi+Fvy7V6zBE8hHx/bjTKAXYOod9EVxCmKiBehLRZNRu1SeuAl3DTqAWz8Xw2f8ZyU79QGqfQZFA3OInh6USzmXPMfgyhVnGj1tacjQCi4vpbO9WNwhB/5/gZTButD5sI3byzt0t7m7N2MiBVWqPbdcthBSMYnM9Sl4Z6yFJydeqfFdDNlV1BiTZJhtBvIocIoXcuOTahZ0t1fWpjwHUiXNLdKFPXDb6PLRbM7Memad54/pa3FTcz0ErB0nJkkM24Ps8HtgaQYxp4l8MKW+b3FqwDG4ffdMv/luC0gDV1rhyxf1340Hq12b6OWUrr5D7zUXrdsyaRfCflEPpNpI4Q3vuKpE6tmssmdGyzqeOHlNyoUtcN3kCcRQf3d+xxWFcZ6cAGoFXLwehgRDzT8/ZGWwINrIZe7aqwbSbz/RyFI03aOZRrHeELCmf2Jj6EjqFKBX4f1zIO29/TJUtpnZpGe9jAkg7yQuoh9Jv4LgixYcSOMHhdNH7ImafBZHWwIZomMV9vqZRyY2swzlM3mkAq04nD+rqqeIC3ptDlYRMfV0fLhUXq+rVijSkpBKwTmwyQTWNHpB2A2dem4sx4q/wxs4Ij8K5nz+k+AeyYpVQiouOhWNJBOiQdQr+J39b+XUyDchnQzjnEYDpw8PJdCqSOXkiLGzSasPn+S8Vulk6grvDEwkt5U2v7fESnNTu98bCJDNaqS/T7YJuxjnro6y210C7QMVAHtgf7pvXUq+YyLbApJBqabePAM/0yOYgcuzq5r7c5sLAePgd+r9zLQiQFIWcEkxdyGEK/iXVBGNOg9E0VvRAwmKxEEryuIZ7WG+kZRmjrbNNoop3rmFXOOqKVb7cYKze1ts1Hiq9m2tWipwOkc8B1zZ6hydVLShaE4DmEXKi3fc4h9dXg2kzmO1gD0sKllL1ZszFcg9KTUpvMuDqwjAPz2exPbWTU7Fumo7uAGGxydmLi+0o6cGuYZ0lkSD6EfhNFCUI8oBLRI5e89amnp3UuLQA6A19t2BuZhCFqUtgu8RJNj9gGRHIbLVzAc/a2YjEYWhNmA6ODiYBHzrWjrmly9bcZkdM0zb8wriSMD7ZyrwBksdish133W9oALaG5zPe5wgqN4boUOeKlU2vp8tscYH/6B/vV3wJO+aaAxnGSNanLUiPLRJZchtBv4idBqFSMvg0fA1bKqLYWPp6eVq15f7Z1k1f7IpOItJr7/RFzzszrq8N4jiDMWjMCcPX4ZIZpj6UjqZkRUnRvCwVhQtC0STNVzYZ55c9Rn7ARGzvLLuCokO68mXVzmRYYRtqCbRrLiSoJfpvU93FZwFqSvL4pMzcIyGII/SbWI4RNJMNy6fpwKA5vtMFVEKasG7zdV4OHdJePW8Sl+Y0fSjzocgS/dYyie3ofE4MIdypRqNW8ikTGoZmMjWHRu+YyLegCLNEYbhsHu2rscgaOhG2lGzG4iBQd9IpoC9f7e82EI/WR0xD6TaQShD5iKVmjEcfRGCnrBuf7DmxLgWI2wrsSU2JyIqIYZN1YJuypkdWirRdmM5k6CGkms460o6iI5jItGPek2czjuNTaMNgpPiOhQnkbMZPBeS4r1vcHwWu45PlMQDZD6DfxiyD0nK2lCh7oVNHBFptNc5GwbnBvmqqjQHmpG8hlGK/5HYx3pQRvLGozZxHbcTM6mBEdQytG+r35jBOKwaqwOUPubTzC+DO3wj9OaY5C15o5V16jBKM4OiOhNCOpLeYevEmQ1m5tLOM+SjTLablPNQM6Y3rZ/C63IfSb2BQhbCJECV2NF+kDyCcd0mYRTxQ8QbZ1k+e7jEKknPoIFDOMd5ZKiKHZjflN/2ma5otpwDEYDZ9xTRe5DQrG9TwIFd3bQkGYGeZZxJiVt0oe+CVqhU/YXbYekA1ik6rmYlT3srlMS6Sh9R9LHlqPSOpfitFUk0p/5JhtJcVr9EY437Ru4Wg2tkTbU0GKRYR1Vxx9PK8Uh9CL9g3435Z/P4ts0O5D+qHyaUyzTxC9V6gbvLSMjH7atdHCM2GTcrqN10ghncR8mLF5b0rdOMTrNf5cg4PsAc6Mh9ibDh54X9EdwoLRoXzBZn2NZ/BCwEO4gIHPJgV1EtxMZh1zNgxGw6Vwl+OLUhrMNGiwMxgN3wsb/Ou8DK0v9blEE6IxhK3EwPm2s+ZlBiLgtLWlYC9os1QKEJAy0RpCL7oHb4sQantxrCN0MLTFw6wu3jyLa7iVTgvA9dnksc/h3dv2PidC+cXHCZrNuEQlTyF6/0Z77ChRRKSyThFBji0GG0YHy8AY8IgY/oERFbcOaWxzpHS9QVde1qRUCBxgNo5YH4+wdJSwxJELU4X02S4HNXR7NsIQtdC/I8PhxiHLYYE//xYRwfMeRoQWrOkmLbkOod/ExgihMTYGo+FtJlFCLQEycdi8d0UoF9KHIxaQraG/9bMV5t8dYDRFlKJws6EORsMbT6G1KYo4byOIRsD5PkwQxa0XVXucxD44ZqAgYBxNWycNntF2j2sdF9/atHrpDZ9kjWQzmU1/JyRLZJ2X5jIFjjk5xxmgtW+bofXTXU7aUoDT6bp7xnScq0edDp7tHvVAR9VLppJvZJCp/3WiNYRe3Cm3LWW0UU4bdRF5WrUK59i4dz6EFrm/GmkBLvMGd3mhLpUOPtNsZhxjkLz5jMFo+CCU6nPc/T0gEhfYiB9giDcdg/ykE6VsD8DUzY26MF20cLB3tAZVreJvoZQuUxs2+6lVM5l1zN8ZjIZz4fNgUppDCs7uVhRqGGmGdzizqoMOqq0skRrrnY2FZ1T/StOSVcNKbZSH0Is7ELaljDYQJVo378ChSYmWIDxAzv++65juMGZS1g0udnmKEcWS9AivcxZxiL35nm+U1uNhJ920HdD/EQ1sukP7zzITgw3TRUkhiB1cJTUzccGhmUxI+r90t8PXJd6PSIPZ2VmyP9yg03NO9zzFc2nzmX1zYGsNoVfZv7YKQniuNQ3OHDpyHaNZyi/Xgs5TdzvUfcq6wcZitk2MzekUv596XSGa5qSYmZQzNDpI34ht6NieU6GRE5sDfhHYpVHDyVvkrFqkut4ofoRW9JHkwRJ13X8I10lKjSpKkZHBLJAOykPoVVKzd0UImx4Iwgai8AuakNzh9YwI0babuUxcN7jYVbuhuBA3sVVUS9OZmRRjvlvuzDlugJDycZizG+RtVnLyFikIG5Qj8CwhHpgeCq9MnajCGVxkDaZDplifbBYNh/3OzMBQdtUQtu2qteo/JpZe0TuHqFkIhw7fM+W8wcZinkloOHmBz5i133NP2/wDiOr32mkTuJ4TxyH7NcLoYAF0GhCdILp1suU5X3bqWB/aVyWi/znDdOucsN2vnwUcb9Lr6RDjiEpNX5/gWWNEj9gyNTWiSvX7d1J7Jfo8xKr5tM0S64UgVBxCr9phfKcgBNdKguzQcsHmtoCupB8yMxrBoYHPcpeXF56akGZAc7RM/mnRdeap7RJiZjjvSYHNZkqE9YOZAhF4DmPT1sl00DEEvj+/cMiZe31dcAOhPhgBId/Rdr/8HPAZmpyXuh+hkccEGUGkTq7gQD2CPRtqqGt2W5fcK2Om19t+VvU1hJ2Z1NKIDqHfxL6U0Ua5i9jegxAe8lzqxkyHt33ROSdgPLqImtkeD0HIEP/FJjHYBWLvfsd7mGYzDxGbzfzVw7rCG7b3zo9O3fFXNCmSyKw4xHt9RVr7ZYxnSxjJtRq7htDK8+0byYUnufToVJHNZVrg4L3K42qIMIt2biscamPBNOHPeH4lkQw2xJwZbZu50Afn4IXSnq4+ymavIMRBpzXM9czyIMmh1fEyUGz9gmPdYMs+gR6yCdiGo8/3NCeINsQeQ3SPIAyv8DL/+/fV49OgaZo/lYcRp4Dpohlh9jAIwV11xxIcIlvjGd2IS0HSKxxbeGiL72Jr8NYo+nvA0bvL0UnK5CcBAvtG0rAWFYWwt6UaP8Xs02H1WbWPyYKeKWII/SZsIoSNsgFqY9jkYABr1Q26RBGWFovCV4QtbcPR2LT2CdlDNJuJYihAGF7iddfeK7MBrR6fJhWJwjlnD+YD0r3/iVwjZ7yPHxAxjOkF9qXUNKjGcj/1EhIOzWRKoAZhO2EX6/qBDSXZYVY6UiiVfn0cI3KPM8jGju2Dw+WylCH0m7AShHiAtDbKvVFCGMApF9PbxHWDLZp1Gq7fz0Y8HmCzzCGaUUvNHaODGWCi+4PRcJa4hvUQqaRZG+PCXu9oghAZHDaHu6+jsKQo7z4OUYtXLHAiFv0diDXSz56kKJS0NWOcDbafkUOmnxoQxsUMod+EbYSwUT68bMSFev7sFj5JF3J61A22aEaGnN7bUSCbaMZ14tqnVOtHkp3jRkgcsI7vAps3SaJRyyKN1N4VM6JmG311/m5YQ7WJj+KjhHA+v83gUogiMLCl51BOhTI2JOeFXmjaXXhv2+e+9kZ4Gs56tSH0m7AWhDBEpYfatpzuM2iwUccu/DbKXPRmeNYNtmgKQm2xdoYU0ujNB9AZVaMFcGwoBhPTEYO5rafPmaePinmHI35PW8Hmsy9PKhx1UHRzmZYIQ+tJHkgHOQ5g4wTZUsLzQg+UBYXtuLRlzaUuJQ6hR++DS7xeHAcuEcJGOV1tapE6ehlxo75RGp8w9e0+aBmV833oYhhZ0ZrNtMDRUMO8wiXTRbNg5ikGl9i73qLpkXm9F06Fz9kDK5kuFCuyZtuUwWfPrSFjYRO1NMm54ND6ulGKEh4I7XWSZ/0HjXRu2Fa2WTK1O7M1vp/aEHrcu3/QpO4DMhZnNnMIu0wVW6qa95xhNuEuRXwB8aLpodeYLxNLnNyhTb0rTiItwAumOcPnJ+C1yXV2lytqniJix2A0nHp6AU1Do/MN9+8OjrAx9tbQPS3bIeHGmTUYDZdCZ8e5dv0dnFY292PhWt/h8N5X0mOONlyL2CBsoH5vYmCeVZzXdxxaXzWXCjaZaeYyDckuM9G0wWh4L/hsmpKdc6mzAc+Gi21VrTMbv4XEiKl1VIbQ4/zZdO9OnSKEuDjNG3u87/0xT+ZEKVJoFPlfSmLwJPC3s2rqgwfeJ7X3wDFyFxrl+wwDWwVEm2vJWWd0MDEQbT6OFpNpsLNDMSL/Y6FOuDnXpUk9j4e4H5rYGnM+0QDb947hVZf+jOKby7Qgxa2WiCfZgFKU0PBOYI+SzCIwTo2/jc0VktKKZmpTRzF4H6spSmxKG0LfKXnZiGvKaIMvr1VL2KDr6N4fAumc7wU/95MRORqzPjp1gyGeRhdPge9CchF5EgaZ2TSDc+7XEfq9c4LRwfT4PFPWaedwdEmMR8m5hkvSQaMWhYIzyTZq4PSdHJrJ3EYyoiQbWLRUI6LgYP2UwaUQPbT2klmIbQOHhPTae4c5tlMXwWqCBRCCzx6O0VrT45sCh9DvtIudBWGEKGHjIArNdfwRWIdzj6jghaLRfScQUnZJJ7v0PORdjEmpOsBTFGJL1hXW0kSmYXQwPZ4pIb7dwc5rrV0KyF7YxClG92jgIvJcHYjnlgZElJob4QYWLVU0l2lB6h+H1leKYpTwQOA5vlQ4Dw4g6r4MRsMVnPJ3nQYj7WuGf78yZT74O67i51OtzWRKG0JvUfJy7xMhbCJECRsHUfi8enwyno4/8VDbXNcCnpc/zN/V+PFbUnS4xCHv4/Wy8mbB6yXZcv8YojA46ohFn8s4AAkYHUyPz7Pklf/fmYWmvb+mQtK58VE6ddRxv77xuMc2BsQich2ohsOptlTLmp9JohclfB2SQo395Vx57Z3i9WHt9TqwhnFR2azVdYoZQg+n9r7I7oOXIIwUJWxaUWgTdjdeCJOetXp8egVx+B5jKrqvNxCBR4gIqqbkwLgQK1h2iaIheuqafmb7/ho1IgfwWHl7XCwXfUkwOpgYHOY+0X1vzzD2JV+hE8MbG/IZ0s7ELxIzGFEb47pfO91jiFebtRS1Ix88+NJRiNB7EnPe5F44tD4q0ecVK0YJGzR0CU0dHRfmkDDXurN2vmRKGkLv0FzRTxA2P0ZAWDU6CeTMdbYLxKGJrFyuvWaxilulxSBwTat0TT+zfXg1c8I/2kSG19nROalkVLpMESd8jMB56H0LGJAdw4Hg/d2UnImfkdrkJaIhKB8c92uftB5bb3mKFu0azWW0o4RRhQPut2TfArKZVPNUtaJZwamjhYlCc41jjVRR6ZFlAantRQyhxx5sm23iLwhBrHDwMQphtTvLBQNP852S98DJOIXxNXbwfO1dOLgH2imwZy6Rwn2dkwplgSgvSYuPIBRxOqHLmIsofF9CNzclZ+IpooUPqH8Zbzvs0SBhgsYKz3AkuUaBnc4+7Gc2Ua95onuoEVn26mjoYPRFtwc8M2+IG5KR2FPbNYjnTquBUFDqaPOzKMy5xlxNDALpZ95ZYJYwhH6tG6xVWqu5Z0GCEAZLrGLrNqUwqG2uJjjIpOc6xg4kPAAADVBJREFUdXnt+t3RvfAc6bK7jDDbNrexvNdWBldHDNY2K4rtzhODjd9nXYkdhh1RuM8zfLXHgSDpWZX4flrr+xh1MF/M4F00TfjphQYJfyO93Ccd2Ck6CC/tR8s/niojQONMPXDN7gG2Yvs4kZO42sZPqVFyOLtEXXwb8tkQbLsi++0EZVC5YbTAkZYYxG8nnZ3m835ZDqGHCBx7doN90XGhEcImQdGo+ZIPuUULO0NstaNnXg8E0mWPYFyuH2Y3Np4X43lXGsC5iQNLj5rEQO/cUOkyRZxJlbr0ExCFJ1uaZt2iS/K+fVjM4JfwYhacfrd0EbPYM11S2U+l06Is0SoDOHYRhThHXZqCzWL/XpEaffQOrBENY/uD7RoJaMhnw6HUe2O//0Ox7tEFI2beoEGjpkNrqmB/nrqUKCkOoW+wl915vB7g6PwXjlCfbrAvIn6wWq2Cv4VSvZwNN6izSpYmhbSkmJ0tl/DCBD142Hyt5y5CgH8J+UwPrnYZujC2PkS+phj8Uesg15KAp82nSdFbjaGyISCNXSJz4R5dnaWuK9XZ4csbmw6gMEB9O0zPkXYVJVoY6R7sTSULeN7aBhZRnWgwDkPr1v+i8++nTB8t5+6LI8e2e68xshWvRfSed8Yf+DZA88U4I69jdESOsEftnRmMNfpcYTZa09osEhHCBosxhbfsDNHCy9hppAjPXkJZxxxzcCDhZUIqqa0YPFGYVRUEDuMaxeAVxWA2+EYear5/ot8Nh3AOXm4b3u4zfjq1G18DDMpoNfOK9e7rmHPr66ZGM6jpfAjoEP29nET0ivcAp08pazdbYF88K2f6mDXyt0OjI82SjaCuo+tg9NoFMsD+RDqpRinXAuvdZJn9vnp8mlQiBhv0rdhnD2sNoc8BuQhhI+ctC2EJj+xU06Du5DGnXhxWnupQOnWRKb7rJwwF/onE16TJAlFbdhbNgICoWnZe/8Fo+E3oeVGJfhYQ7bf63gqRBbVoc0BELoQl9rjnRsfrvvHM0CTwnvc+QqgcjduE1W+u/HxEWaeIHh51SoLa/7+Lb506cfNP6+CBwvXHPhc2ZqVVHh00ToVBIykIG9m0pFBuEdGaCXbtOemE5XNYFNrdnNo00VnC7ztHAXX3ml5hk4qZGhGL3hsHORGwn+1MdU4BagwkUEtnxn5zndmzbZ2OiJrnvxWu4XcNJ5Ggk8CV788Huq/aNtyxReX32gaM7gfP37LX5QGJSlH2pge2lJQ6WiMJ9qglZpn/hNI+lQu3JtrbCDWV6ZJLofVrRCv/HYyGplDzwjX9Bqk/3dbkXxG2zsVD0HZwUymoh2fmS+Lve9xtLNOpM6hRDH7i4UA0EEw9XGgar1j/bQe9HM6RT6jXtn0utZqbaL1vDmeZRqlH7CYzz56jElSfJ7IVl9lzmjataOpopcTeo7Z9Xs336Xum4f8k39VsbhASOSnp122N32A0bFCw34bE172IJ7jxJ4WEhltRaF0svY/AZggaXHdqNWvsKNogVTSriBIJIrfDQ8pAVndYtF3+kK6VKjXft1mZVlSKKeRuRBdZxmkwGA3f4Oy0Xa8cLZQG6+fJZGAhOqRRDtV2HY2a4lwYy0xs8VodNzfdkgTpCGE7uDXWbEIfjpEG9g65yd3Xa/y3kvKE22LpWYi3yaS9oHg3pBmCBgdwMHypVAw26H5Goy8/fO9JFuMqOkhdT7TGUmh6dYn0nTcQadLD7FuWKDNomyWce0ZuZgrXeK9YFpBiltlybR3NhCMwt6mibnDKniCyvGsdmLX2JzNCvmcFxLQXl67z3mAwaw2sfxc6sL5yYovljXui8hpIwQKp+z85pURrCL+/aVhOPfHHubEONqNJYa3fayJ6EwRiR0hBe1uknQNIeQ9Ns95YWxEbnC0nnZdLRsey0yzhDl7fB806bEJIHSj2yBAZJUZIKCqCsMmj62jfmcPoedgQ7h7DiBpTtCcl6rwx4kbgHvZnDkIDKeBfBd6KjgtCSG9RnpUoOt+VEB/UBGHz3wM0izyjj5CSyEI0kM0gGvWP58+ThYASbJ3e626IhBCiLArpdCNJEa8hXONcse6DkJJ5TzGYNxBAvvtXLnUhEo0rbigGCSF9B9k8Y2T3SPPOYXA+IeKoRggb2ZQlQmrh+9wXkjeBEbakc6YE0/YZHSSEEKAYKVSfL70OMmEmKCM66nThf5DqXk/KQF0QNqwnJKSLiTidsG6wDAIdWknrQoSayVgPcSaEkL5QuijEfNrLPY1yjL0yYTZTP9BOGX0BLVtv+v5jk96zxOZKMVgIOAh926KfCg6FdwKzs4I7i3I+JiGE/EonfVR6bEY7X1plfBFGjN1hlNe+rqmHmtdC8iKKIGz+e3jOlfKuCSmFC3raiiREFF2HzAf1ASlAEkLOZzg7IYT0AsxLHSsEPFpRKOZQNOcQRin94zg+48B1diMpk2iCEIyFh9ASUgqfECknhRE4PPkwwWE6ExgnY9JdaQQQQsgeEPB4K2zfmj38C7I9gkDZ1oPvXF1kuxzJfTWSI1EFYSfETlFI+sQN20kXT8j9O4vVPW4wGl4L1LQshbqTEkJIL4DDV6MD6UeT4ukTLTTnDmrJPwuUEFAQVk6UpjLrsMkM6REcPl8JSLfx9bAa3mpGiSEGzwTeKml3VEIIKRnB+a/rmEwVs8/PttkUEI4TvEJFYBeeC5WTRBA2FIWkH7CjaGUMRsOHwAic+PBh1ChOhcSgqmglhJA+AGE2VRpi38C+6NZ4v1L8LMOf7IFQN8kEYSPr0SYkN6LPEyL6QHw9BHpe52gwFOxthdFxLeQJphgkhBBBUAN4KVDXnZLF6vGJKaOVE7upzE+gEJfjKEhtUAxWCqK9k8A66GM0C7j27SJn/t5gNJyhdTjFICGEZAiacxkxdVVw/wyeDT0gaYSwhZFCUhlMragczGW6E/L6LtAZ1Lzfw6ZRD4hMnqBpwUQ4NYhikBBClEGnznM0KSslYjhfPT5xDmEPyEUQvoIxpJn/TEgMaFz3BBzuM6V9a4nU1CPhxgDrn8FINiGERAQ2bysMtfZ3CUwTmwn7IPSDLARhQ1FI6oBisGcIN3SJya0xSHjQE0JIOlA2cI7Mj1yihsZZOF09Pl1mcC0kEtkIwoaikJQNxWCPGYyGE9RZ5J4GtEBDm1kG10IIIQTgHJmgNCBF5HCBc2xKZ2H/yEoQNhSFpEwoBkm7d10qzZ8KZYlIJg96QgjJHNSpt3XjJ4o28T3KE2acM9hvshOEzQ/DyhjYrzO4HEK2sUS0hWKQfAe1hZeZpJEuIASvKQQJIaRckF7aNhhrIBZbNs0hvF/7/63gMwLwmfXjpEuWgrCF3UdJxrAhB9lJp3HAeeSMhyWa3cyYGkoIIYSQfWQtCBuKQpInFIPECUQN2/qQU4Vfbw7v7x1FICGEEEJcyF4QNv8ZU6Y178cMLoWQObozUgwSbzr1IUf456stKT9d2vSfb23KD9J+WPdBCCGEEG+KEITNfwaUSbv6nMGlkP4yR2SQtViEEEIIIaQKihGEzQ+v+l0Brd1JfdysHp/OeV8JIYQQQkhN/FbSd0Ga3gkiNYTE4j3FICGEEEIIqZGiBGHznyh8Rqvdmwwuh9SNaR7zZvX4NOV9JoQQQgghNVJUyug6bDZDFGHzGEIIIYQQUj1FC8Lmx6DOGesKiSA3GDjP5jGEEEIIIaRqiheEzY8B0DOl+V6kPywhBK95zwkhhBBCSB+oQhC2MIWUBGBSRCeoUSWEEEIIIaQXVCUImx+jKa73DHgmpMvV6vHpkr8IIYQQQgjpG9UJwpbBaGgM/A95XA3JFDaOIYQQQgghvaZaQdgwWkh2w6ggIYQQQgjpPVULwhZECy/YiZQwKkgIIYQQQsgPeiEIm/9E4RGihexE2k9MB9FLDpknhBBCCCHkB70RhC2D0XDSNI0RBYd5XBGJAOcKEkIIIYQQsoHeCcIWppH2gnsIQaaHEkIIIYQQsoHeCsLmx0B7IwzfZXA5RI4FhOCMvykhhBBCCCHb6bUgbEF9oRGGZ3lcEfFkgTrBa/6AhBBCCCGE7IeCsAOFYbFQCBJCCCGEEOIBBeEGKAyLgUKQEEIIIYSQACgIdwBheM7mM9lhmsVcUwgSQgghhBASBgWhBWg+M0HUkOMq0mHGR0zZNZQQQgghhBAZKAgdGYyGY0QNmU4ahwXmRl5zjiAhhBBCCCGyUBB6gqjhOV7HRX6JfFk2TTODCLzr+49BCCGEEEKIFhSEAgxGwxMIwwlTSoO4hRCcMRpICCGEEEKIPhSEwlAcOkMRSAghhBBCSCIoCBVBl9IJXqfVflE3TE3gHQTgrKQLJ4QQQgghpDYoCCMyGA2NMBzj1Ze6wyUE4MuLHUIJIYQQQgjJBwrCRKApzUlHIJ5UMutw3jTNAwTgAwUgIYQQQggh+UJBmBFIMT3pvI4yjiQuIfzM6xnijx1BCSGEEEIIKQgKwgKAUGzF4qvOP18pCsZW8DX457f2nxR+hBBCCCGE1AEFYUVgaP4mWkHZsk3QPa8en577/jsSQgghhBDSC5qm+f9qj3Ae2ixV+wAAAABJRU5ErkJggg==" alt="Grupo Juan Ruiz">
   <div class="gjr-titulo">
     <h1>Costeo operativo</h1>
-    <span class="gjr-header-sub">Costo de la materia prima por lote, semana, zonal y proveedor</span>
+    <span class="gjr-header-sub">Materia prima, producción, contenedores, precios y tarifas</span>
   </div>
   <div class="gjr-acciones">
     <button type="button" id="hayNuevos" hidden onclick="CosteoNube.recargar()">Hay datos nuevos · Actualizar</button>
     <span id="estadoNube" class="gjr-status"></span>
   </div>
 </div>
-<nav class="tabs" aria-label="Pestañas del Excel, en el orden de tu archivo">
-  <span class="tab on" aria-current="page">Análisis de Materia Prima</span>
-  <span class="tab" title="Siguiente pestaña, aún no desarrollada">Producción</span>
-  <span class="tab" title="Aún no desarrollada">Clientes</span>
-  <span class="tab" title="Aún no desarrollada">Operaciones</span>
-  <span class="tab" title="Aún no desarrolladas">Mercados · Calibres · PV · Tarifas · Pks · Montos</span>
+<nav class="tabs" id="pestanas" role="tablist" aria-label="Apartados del costeo">
+  <button type="button" class="tab on" role="tab" aria-selected="true" data-v="mp">Análisis de Materia Prima</button>
+  <button type="button" class="tab" role="tab" aria-selected="false" data-v="produccion">Producción</button>
+  <button type="button" class="tab" role="tab" aria-selected="false" data-v="clientes">Clientes</button>
+  <button type="button" class="tab" role="tab" aria-selected="false" data-v="operaciones">Operaciones</button>
+  <button type="button" class="tab" role="tab" aria-selected="false" data-v="precios">Precios y tarifas</button>
 </nav>
 
-<div class="app">
+<div class="app" id="appMp">
   <div class="status" id="status" role="status"></div>
   <nav class="subtabs" id="subtabs" role="tablist" aria-label="Apartados del módulo"></nav>
   <section class="card vc" id="guiasCard" hidden>
@@ -276,9 +293,9 @@ table.man input,table.man select{padding:4px 6px !important;font-size:12px !impo
     <div id="manTbl"></div>
   </section>
   <section class="card vc" id="copiaCard" hidden>
-    <div class="hd"><div><h2>Traer lo ya cargado en la versión anterior</h2>
-      <p class="hint">En la versión de Claude pulsa «Exportar a XML» y sube aquí ese archivo. Se copian lotes, guías, zonales, liquidaciones y facturas. Lo que ya esté en la plataforma se actualiza, no se duplica ni se borra.</p></div>
-      <div class="acts"><label class="btn">Subir copia (.zip o .xml)<input type="file" id="copiaArchivo" accept=".zip,.xml" hidden></label></div></div>
+    <div class="hd"><div><h2>Actualizar con el archivo del programa de costeo</h2>
+      <p class="hint">En el programa pulsa «Exportar a XML» y sube aquí el archivo tal como se descarga. Actualiza lotes, guías y documentos, y también producción, clientes, operaciones, precios y tarifas. Los lotes que ya están se actualizan: no se duplican ni se borran.</p></div>
+      <div class="acts"><label class="btn">Subir archivo (.zip o .xml)<input type="file" id="copiaArchivo" accept=".zip,.xml" hidden></label></div></div>
     <div id="copiaRes"></div>
   </section>
   <div id="body" hidden>
@@ -333,6 +350,10 @@ table.man input,table.man select{padding:4px 6px !important;font-size:12px !impo
   </div>
   <p class="hint" id="ver" style="margin-top:18px;text-align:center">Costeo operativo · realizado por Renato Ramos · versión del 16/12/2026</p>
 </div>
+<div class="app" id="appCompleto" hidden>
+  <div class="status" id="estadoCompleto" role="status"></div>
+  <div id="cuerpoCompleto"></div>
+</div>
 <div id="modal"></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -364,6 +385,7 @@ var CosteoNube = (function () {
   var ajustes = {};                                   // última carga, parámetros y formatos de packing
   var marca = '';                                     // hora del dato más reciente que conoce la pantalla
   var zonales = [];                                   // encargados del abastecimiento (ajuste «zonales» en la base)
+  var avisarLotes, lotesListos = new Promise(function (r) { avisarLotes = r; });   // se cumple con los lotes ya en «base»
 
   function $(id) { return document.getElementById(id); }
   function estado(txt, mal) {
@@ -409,16 +431,28 @@ var CosteoNube = (function () {
       ajustes[t.bloque] = r[1];
       r[0].forEach(function (f) { if (f.actualizado_en > marca) marca = f.actualizado_en; });
       estado('Nube ✓');
-      if (tipo === 'guias') colocarCopia();
+      if (tipo === 'guias') colocarCopia(); else avisarLotes();
       return r[0].map(function (f) { return copiar(f.datos); });
     } catch (e) { estado('Sin conexión', true); throw new Error(legible(e)); }
   }
 
-  function colocarCopia() {   // con el módulo vacío, traer lo ya cargado es lo primero; después queda al final
-    var t = $('copiaCard'), vacio = !base.lotes.size && !base.guias.size, ref = vacio ? $('guiasCard') : $('manCard').nextSibling;
-    if (ref !== t) $('guiasCard').parentNode.insertBefore(t, ref);
-    t.querySelector('.btn').classList.toggle('pri', vacio);
+  function colocarCopia() {   // el archivo del programa es la vía habitual de actualización: siempre lo primero
+    var t = $('copiaCard');
+    $('guiasCard').parentNode.insertBefore(t, $('guiasCard'));
+    t.querySelector('.btn').classList.toggle('pri', !base.lotes.size && !base.guias.size);
     t.hidden = false;
+  }
+
+  /* ── Secciones del archivo completo: una fila de ajustes por sección («completo_produccion»…);
+        «completo», a secas, dice qué archivo está cargado ── */
+  function claveSeccion(n) { return n ? 'completo_' + n : 'completo'; }
+  async function secciones(nombres) {
+    try {
+      var c = await cliente(), r = await c.from('gjr_costeo_config').select('clave,datos').in('clave', nombres.map(claveSeccion)), o = {};
+      if (r.error) throw r.error;
+      r.data.forEach(function (f) { o[f.clave.replace(/^completo_?/, '')] = f.datos; });
+      return o;
+    } catch (e) { throw new Error(legible(e)); }
   }
 
   /* ── Comparación ── */
@@ -544,29 +578,35 @@ var CosteoNube = (function () {
     location.reload();
   }
 
-  return { base: base, ajustes: ajustes, zonales: zonales, firma: firma, porClave: porClave, diferencias: diferencias, enviar: enviar, recargar: recargar };
+  return { base: base, ajustes: ajustes, zonales: zonales, firma: firma, porClave: porClave, diferencias: diferencias, enviar: enviar, recargar: recargar,
+    secciones: secciones, claveSeccion: claveSeccion, lotesListos: lotesListos };
 })();
 </script>
 <script id="copia">
 /* ══════════════════════════════════════════════════════════════
-   COPIA · Traer lo ya cargado en la versión anterior del módulo
+   COPIA · Actualizar con el archivo del programa de costeo
    Lee el archivo de «Exportar a XML» (el .zip o el .xml), recalcula
-   cada lote con las fórmulas del módulo, comprueba que da lo mismo
-   que traía la copia y, si se confirma, lo guarda en la plataforma.
+   cada lote y cada contenedor, comprueba que da lo mismo que traía el
+   archivo y, si se confirma, lo guarda todo en una única operación.
+   Acepta los dos formatos: el de materia prima (costeo_materia_prima)
+   y el completo (costeo_gjr), con producción, operaciones y precios.
+   Los lotes y guías se suman a lo que hay; las demás secciones son una
+   foto del programa y se sustituyen enteras.
    ══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var LOTE = { fuc: 'fuc', fecha_ingreso: 'fecha', packing: 'packing', viaje: 'viaje', producto: 'producto', variedad: 'variedad', guia: 'guia', clp: 'clp',
-    productor: 'productor', proveedor: 'proveedor', modalidad: 'modalidad', kg_guia: 'kg_guia', kg_ingreso: 'kg_ingreso', kg_exportable: 'kg_exportable',
+    productor: 'productor', proveedor: 'proveedor', modalidad: 'modalidad', precio_pactado_mp: 'precio_pactado', kg_guia: 'kg_guia', kg_ingreso: 'kg_ingreso', kg_exportable: 'kg_exportable',
     kg_descarte: 'kg_descarte', kg_sobrepeso: 'kg_sobrepeso', mp_soles: 'mp', mo_soles: 'mo', flete_soles: 'flete', valor_descarte_soles: 'valor_descarte' };
   var GUIA = { numero: 'guia', fecha_traslado: 'fecha', destinatario: 'destinatario', destinatario_ruc: 'dest_ruc', producto: 'producto', variedad: 'variedad',
     kg: 'kg', jabas: 'jabas', clp: 'clp', productor: 'productor', placa: 'placa', zonal: 'zonal' };
-  var DOCU = { numero: 'n', tipo: 't', ruc_emisor: 'r', emisor: 'e', semana_liquidacion: 's', monto_soles: 'v' };
-  var NUM = /^(kg|kg_\w+|jabas|mp|mo|flete|valor_descarte|v)$/;
+  var DOCU = { numero: 'n', tipo: 't', ruc_emisor: 'r', emisor: 'e', semana_liquidacion: 's', monto_soles: 'v',
+    total_documento_soles: 'total', kg_lote_reparto: 'kg_lote', kg_total_reparto: 'kg_total' };
+  var NUM = /^(kg|kg_\w+|jabas|mp|mo|flete|valor_descarte|v|total|precio_pactado)$/;
   var CTRL = { inversion_soles: 'pagado', penalidad_soles: 'penal', costo_neto_soles: 'costo', costo_unit_exportable_soles: 'cu' };
   var ETIQ = { mp: 'MP', mo: 'MO', flete: 'flete', mp_docs: 'liquidación', mo_docs: 'factura de MO', flete_docs: 'factura de flete', kg_ingreso: 'kg ingreso',
-    kg_exportable: 'exportable', kg_descarte: 'descarte', kg_sobrepeso: 'sobrepeso', kg_guia: 'kg guía', valor_descarte: 'valor del descarte' };
+    kg_exportable: 'exportable', kg_descarte: 'descarte', kg_sobrepeso: 'sobrepeso', kg_guia: 'kg guía', valor_descarte: 'valor del descarte', precio_pactado: 'precio pactado' };
   var F = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), F0 = new Intl.NumberFormat('en-US');
 
   function nodo(tag, clase, texto, hijos) {
@@ -589,11 +629,44 @@ var CosteoNube = (function () {
     if (!n) throw new Error('el .zip no trae ningún .xml');
     return z.files[n].async('string');
   }
+  /* Las secciones que no son materia prima se guardan como tabla: {campos: […], filas: [[…]]} */
+  var DE_MP = { lotes: 1, guias: 1, documentos: 1, resumen_mensual: 1, resumen_zonal: 1, resumen_proveedor: 1 };
+  var CIFRA = /^(kg_\w+|cajas|pallets|semana|etapa|valor|dias_camara|sobrepeso_kg|presentacion_kg|tipo_cambio|cu_soles_kg|\w+_usd|\w+_usd_(kg|contenedor))$/;
+  function tabla(sec) {
+    var c = [], pos = {}, filas = hijos(sec).map(function (n) {
+      var f = [];
+      hijos(n).forEach(function (x) {
+        var k = x.tagName, t = x.textContent.trim(); if (t === '') return;
+        if (!(k in pos)) { pos[k] = c.length; c.push(k); }
+        f[pos[k]] = CIFRA.test(k) && isFinite(t) ? Number(t) : t === 'true' ? true : t === 'false' ? false : t;
+      });
+      return f;
+    });
+    filas.forEach(function (f) { for (var i = 0; i < c.length; i++) if (f[i] === undefined) f[i] = null; });
+    return { campos: c, filas: filas };
+  }
+  /* Cada contenedor se vuelve a sumar con sus partes: venta por calibre, componentes del costo y utilidad */
+  var PARTES = ['costo_mp_usd', 'costo_maquila_usd', 'costo_embalaje_usd', 'costo_complementarios_usd', 'costo_qi_usd', 'costo_opl_usd', 'costo_otros_usd', 'costo_adicional_usd', 'costo_seguro_usd'];
+  function controlar(s) {
+    if (!s.costeo_operaciones || !s.costeo_calibres) return null;
+    var filas = function (t) { return t.filas.map(function (f) { return function (k) { return f[t.campos.indexOf(k)]; }; }); };
+    var cal = {}, R = { n: 0, venta: [0, 0], costo: [0, 0], util: [0, 0], distintos: [] };
+    filas(s.costeo_calibres).forEach(function (c) { cal[c('operacion')] = (cal[c('operacion')] || 0) + (c('venta_usd') || 0); });
+    filas(s.costeo_operaciones).forEach(function (o) {
+      var v = function (k) { return o(k) || 0; }, venta = (cal[o('operacion')] || 0) + v('ajuste_venta_usd'), costo = PARTES.reduce(function (a, k) { return a + v(k); }, 0);
+      var util = venta - v('nota_credito_usd') + v('nota_debito_usd') - costo - v('costo_operaciones_usd') + v('drawback_usd') + v('rebate_usd');
+      R.n++; [['venta', 'venta_usd', venta], ['costo', 'costo_total_usd', costo], ['util', 'utilidad_antes_ir_usd', util]].forEach(function (x) {
+        R[x[0]][0] += v(x[1]); R[x[0]][1] += x[2];
+        if (Math.abs(v(x[1]) - x[2]) > 0.11 && R.distintos.indexOf(o('operacion')) < 0) R.distintos.push(o('operacion'));
+      });
+    });
+    return R;
+  }
   function interpretar(xml) {
     var d = new DOMParser().parseFromString(xml, 'application/xml'), r = d.documentElement;
-    if (d.getElementsByTagName('parsererror').length || r.tagName !== 'costeo_materia_prima') throw new Error('no es una copia de «Exportar a XML» del costeo');
+    if (d.getElementsByTagName('parsererror').length || (r.tagName !== 'costeo_gjr' && r.tagName !== 'costeo_materia_prima')) throw new Error('no es un archivo de «Exportar a XML» del programa de costeo');
     var sec = function (s, item) { return hijos(hijos(r, s)[0], item); };
-    var docs = {}, res = { generado: r.getAttribute('generado') || '', lotes: [], guias: [], docs: 0, distintos: [], sinValor: 0, tot: { ki: 0, inv: [0, 0], costo: [0, 0] } };
+    var docs = {}, res = { generado: r.getAttribute('generado') || '', actualizado: r.getAttribute('actualizado') || '', secciones: null, lotes: [], guias: [], docs: 0, distintos: [], sinValor: 0, tot: { ki: 0, inv: [0, 0], costo: [0, 0] } };
     sec('documentos', 'documento').forEach(function (n) {
       var c = campos(n, { fuc: 'fuc', concepto: 'concepto' }), k = String(c.fuc).toUpperCase() + '|' + c.concepto;
       (docs[k] = docs[k] || []).push(campos(n, DOCU)); res.docs++;
@@ -614,16 +687,27 @@ var CosteoNube = (function () {
       res.lotes.push(l);
     });
     sec('guias', 'guia').forEach(function (n) { var g = campos(n, GUIA); if (g.guia && g.fecha) res.guias.push(g); });
-    if (!res.lotes.length && !res.guias.length) throw new Error('la copia no trae lotes ni guías');
+    if (!res.lotes.length && !res.guias.length) throw new Error('el archivo no trae lotes ni guías');
+    if (r.tagName === 'costeo_gjr') {
+      res.secciones = {};
+      hijos(r).forEach(function (s) { if (!DE_MP[s.tagName]) res.secciones[s.tagName] = tabla(s); });
+      res.control = controlar(res.secciones);
+    }
     return res;
   }
-  /* Lo que trae la copia se suma a lo que ya hay: no borra lotes ni datos que la copia no tenga */
+  /* Lo que trae el archivo se suma a lo que ya hay: no borra lotes ni datos que el archivo no tenga */
   function cruzar(tipo, lista) {
-    var out = { nuevos: [], cambian: [], iguales: 0, filas: [] };
-    CosteoNube.porClave(tipo, lista).forEach(function (r, k) {
+    var out = { nuevos: [], cambian: [], iguales: 0, filas: [], ausentes: [] }, vienen = CosteoNube.porClave(tipo, lista);
+    CosteoNube.base[tipo].forEach(function (_, k) { if (!vienen.has(k)) out.ausentes.push(k); });
+    vienen.forEach(function (r, k) {
       var a = CosteoNube.base[tipo].get(k);
       if (!a) { out.nuevos.push(k); out.filas.push({ clave: k, nuevo: true, cambios: r }); return; }
-      var c = {}; Object.keys(r).forEach(function (f) { if (CosteoNube.firma(r[f]) !== CosteoNube.firma(a[f])) c[f] = r[f]; });
+      var c = {}; Object.keys(r).forEach(function (f) {
+        if (/_docs$/.test(f) && Array.isArray(a[f])) r[f] = r[f].map(function (d) {   // el formato anterior no trae el reparto del documento: no se pierde
+          return Object.assign({}, a[f].filter(function (x) { return x.n === d.n && (x.r || '') === (d.r || ''); })[0], d);
+        });
+        if (CosteoNube.firma(r[f]) !== CosteoNube.firma(a[f])) c[f] = r[f];
+      });
       if (!Object.keys(c).length) { out.iguales++; return; }
       out.cambian.push(k + ': ' + Object.keys(c).map(function (f) { return ETIQ[f] || f; }).join(', ')); out.filas.push({ clave: k, cambios: c });
     });
@@ -636,37 +720,48 @@ var CosteoNube = (function () {
     var caja = $('copiaRes'); caja.textContent = '';
     if (!f) return;
     caja.appendChild(nodo('p', 'hint', 'Leyendo ' + f.name + '…'));
-    var r, L, G;
-    try { r = interpretar(await texto(f)); L = cruzar('lotes', r.lotes); G = cruzar('guias', r.guias); }
+    var r, L, G, previo = null;
+    try { r = interpretar(await texto(f)); L = cruzar('lotes', r.lotes); G = cruzar('guias', r.guias); if (r.secciones) previo = (await CosteoNube.secciones(['']))['']; }
     catch (e) { caja.textContent = ''; var m = nodo('div', 'note', 'No se pudo leer ' + f.name + ': ' + (e.message || e) + '.'); m.style.background = 'var(--bad-soft)'; caja.appendChild(m); return; }
     caja.textContent = '';
     var chip = function (t, c) { return nodo('span', c, t); };
-    caja.appendChild(nodo('p', 'ttl', 'Copia del ' + (fechaHora(r.generado) || 'archivo ' + f.name)));
+    var S = r.secciones, cuantos = function (n) { return S && S[n] ? S[n].filas.length : 0; };
+    caja.appendChild(nodo('p', 'ttl', 'Archivo del ' + (fechaHora(r.generado) || f.name)));
     caja.appendChild(nodo('div', 'sum', null, [
       chip(plural(L.nuevos.length, 'lote nuevo', 'lotes nuevos')), L.cambian.length ? chip(plural(L.cambian.length, 'lote con cambios', 'lotes con cambios'), 'w') : null, L.iguales ? chip(plural(L.iguales, 'lote igual', 'lotes iguales')) : null,
       chip(plural(G.nuevos.length, 'guía nueva', 'guías nuevas')), G.cambian.length ? chip(plural(G.cambian.length, 'guía con cambios', 'guías con cambios'), 'w') : null, G.iguales ? chip(plural(G.iguales, 'guía igual', 'guías iguales')) : null,
-      chip(plural(r.docs, 'documento de respaldo', 'documentos de respaldo'))]));
-    var t = nodo('table', null, null, [nodo('thead', null, null, [nodo('tr', null, null, ['Comprobación', 'En la copia', 'Recalculado aquí'].map(function (x, i) { return nodo('th', i ? null : 'tl', x); }))]),
-      nodo('tbody', null, null, [['Kg ingreso', r.tot.ki, r.tot.ki], ['Inversión (S/)', r.tot.inv[0], r.tot.inv[1]], ['Costo neto (S/)', r.tot.costo[0], r.tot.costo[1]]].map(function (x) {
+      chip(plural(r.docs, 'documento de respaldo', 'documentos de respaldo')),
+      S ? chip(plural(cuantos('operaciones'), 'contenedor', 'contenedores')) : null, S ? chip(plural(cuantos('produccion'), 'registro de producción', 'registros de producción')) : null,
+      S ? chip(plural(cuantos('clientes'), 'cliente', 'clientes')) : null, S ? chip(plural(cuantos('precios_venta'), 'precio de venta', 'precios de venta')) : null, S ? chip(plural(cuantos('tarifas'), 'tarifa', 'tarifas')) : null]));
+    var t = nodo('table', null, null, [nodo('thead', null, null, [nodo('tr', null, null, ['Comprobación', 'En el archivo', 'Recalculado aquí'].map(function (x, i) { return nodo('th', i ? null : 'tl', x); }))]),
+      nodo('tbody', null, null, [['Kg ingreso', r.tot.ki, r.tot.ki], ['Inversión (S/)', r.tot.inv[0], r.tot.inv[1]], ['Costo neto (S/)', r.tot.costo[0], r.tot.costo[1]]].concat(r.control ? [['Venta de los contenedores (USD)', r.control.venta[0], r.control.venta[1]], ['Costo total de los contenedores (USD)', r.control.costo[0], r.control.costo[1]], ['Utilidad antes de IR (USD)', r.control.util[0], r.control.util[1]]] : []).map(function (x) {
         return nodo('tr', null, null, [nodo('td', 'tl', x[0]), nodo('td', null, F.format(x[1])), nodo('td', null, F.format(x[2]))]); }))]);
     t.style.maxWidth = '560px'; t.style.marginTop = '10px';
     caja.appendChild(nodo('div', 'tw', null, [t]));
-    if (!r.distintos.length && Math.abs(r.tot.costo[0] - r.tot.costo[1]) > 0.004) caja.appendChild(nodo('p', 'hint', 'Cada lote da el mismo costo. La diferencia de céntimos en el total es del redondeo de la copia.'));
-    if (r.distintos.length) caja.appendChild(nodo('div', 'note', plural(r.distintos.length, 'lote da', 'lotes dan') + ' un costo distinto al recalcular: ' + r.distintos.slice(0, 12).join(', ') + (r.distintos.length > 12 ? '…' : '') + '. Revísalo antes de guardar.'));
+    if (!r.distintos.length && Math.abs(r.tot.costo[0] - r.tot.costo[1]) > 0.004) caja.appendChild(nodo('p', 'hint', 'Cada lote da el mismo costo. La diferencia de céntimos en el total es del redondeo del archivo.'));
+    if (r.distintos.length) caja.appendChild(nodo('div', 'note', plural(r.distintos.length, 'lote da', 'lotes dan') + ' un costo distinto al recalcular: ' + r.distintos.slice(0, 12).join(', ') + (r.distintos.length > 12 ? '…' : '') + '. En total, S/ ' + F.format(Math.abs(r.tot.costo[0] - r.tot.costo[1])) + '. Aquí se guarda el dato del lote y se muestra lo recalculado.'));
+    if (r.control && r.control.distintos.length) caja.appendChild(nodo('div', 'note', plural(r.control.distintos.length, 'contenedor no cuadra', 'contenedores no cuadran') + ' al sumar sus partes: ' + r.control.distintos.slice(0, 12).join(', ') + (r.control.distintos.length > 12 ? '…' : '') + '.'));
+    if (L.ausentes.length) caja.appendChild(nodo('div', 'note', plural(L.ausentes.length, 'lote que ya está en el sistema no viene', 'lotes que ya están en el sistema no vienen') + ' en el archivo: ' + L.ausentes.slice(0, 12).join(', ') + (L.ausentes.length > 12 ? '…' : '') + '. Se conservan.'));
     if (r.sinValor) caja.appendChild(nodo('p', 'hint', plural(r.sinValor, 'lote', 'lotes') + ' con descarte y sin valor recuperado: quedan en el Paso 4 por completar.'));
     if (L.cambian.length + G.cambian.length) caja.appendChild(nodo('details', null, null, [nodo('summary', null, 'Ver lo que cambia de lo ya cargado'),
       nodo('ul', null, null, L.cambian.concat(G.cambian).slice(0, 60).map(function (x) { return nodo('li', null, x); }))]));
-    var n = L.filas.length + G.filas.length, b = nodo('button', 'btn pri', n ? 'Guardar en la plataforma' : 'Ya estaba todo cargado'); b.type = 'button'; b.disabled = !n; b.id = 'copiaGuardar';
+    if (previo && previo.generado > r.generado) caja.appendChild(nodo('div', 'note', 'Este archivo es más antiguo que el que ya está cargado (del ' + fechaHora(previo.generado) + '). Si lo guardas, volverás a esas cifras.'));
+    var n = L.filas.length + G.filas.length + (S && !(previo && previo.generado === r.generado) ? 1 : 0), b = nodo('button', 'btn pri', n ? 'Guardar en la plataforma' : 'Ya estaba todo cargado'); b.type = 'button'; b.disabled = !n; b.id = 'copiaGuardar';
     var x = nodo('button', 'btn', 'Cancelar'); x.type = 'button'; x.onclick = function () { caja.textContent = ''; };
     var err = nodo('span', 'hint'), pie = nodo('div', 'acts', null, [b, x, err]); pie.style.marginTop = '12px'; pie.style.alignItems = 'center';
     caja.appendChild(pie);
     b.onclick = async function () {
       b.disabled = x.disabled = true; b.textContent = 'Guardando…'; err.textContent = '';
       var hoy = new Date(), dia = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0'), A = CosteoNube.ajustes;
+      if (r.actualizado) dia = r.actualizado;   // la fecha de los datos, no la de la carga
+      var cfg = { ingreso_mp: Object.assign({ params: Core.DEF_P }, A.ingreso_mp, { updated: dia, count: CosteoNube.base.lotes.size + L.nuevos.length, source: 'Archivo ' + f.name }),
+        guias: Object.assign({}, A.guias, { updated: dia, count: CosteoNube.base.guias.size + G.nuevos.length }) };
+      if (S) {
+        var hay = {}; Object.keys(S).forEach(function (k) { cfg[CosteoNube.claveSeccion(k)] = S[k]; hay[k] = S[k].filas.length; });
+        cfg[CosteoNube.claveSeccion('')] = { archivo: f.name, generado: r.generado, actualizado: r.actualizado, secciones: hay };
+      }
       try {
-        await CosteoNube.enviar({ p_lotes: L.filas, p_guias: G.filas, p_config: {
-          ingreso_mp: Object.assign({ params: Core.DEF_P }, A.ingreso_mp, { updated: dia, count: CosteoNube.base.lotes.size + L.nuevos.length, source: 'Copia ' + f.name }),
-          guias: Object.assign({}, A.guias, { updated: dia, count: CosteoNube.base.guias.size + G.nuevos.length }) } });
+        await CosteoNube.enviar({ p_lotes: L.filas, p_guias: G.filas, p_config: cfg });
         location.hash = 'reportes'; location.reload();
       } catch (e) { b.disabled = x.disabled = false; b.textContent = 'Guardar en la plataforma'; err.textContent = 'No se pudo guardar: ' + e.message; }
     };
@@ -3212,6 +3307,465 @@ let qT, rT;
 $('q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => { S.q = e.target.value; S.page = 0; renderLots(); syncFilters(); }, 120); });
 addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (S.D.length) { renderMonth(); renderWeek(); } }, 150); });
 boot();
+})();
+</script>
+<script id="completo">
+/* ══════════════════════════════════════════════════════════════
+   COMPLETO · Producción, Clientes, Operaciones y Precios y tarifas
+   Enseña lo que trae el archivo completo del programa de costeo
+   («Exportar a XML», raíz costeo_gjr). Solo lectura: las cifras de
+   cada contenedor son las que calculó el programa; aquí se filtran,
+   se suman y se señala lo que no cuadra.
+
+   Cada sección del archivo es una fila de gjr_costeo_config, con
+   clave «completo_<sección>» y la forma {campos, filas}. La escribe
+   el bloque «copia»; aquí se lee al abrir cada pestaña. Cuando el
+   programa traiga estas pantallas, este bloque deja de hacer falta.
+   ══════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+
+  /* ── Piezas de pantalla: todo texto entra como texto, nunca como HTML ── */
+  function poner(e, a, hijos) {
+    Object.keys(a || {}).forEach(k => {
+      const v = a[k]; if (v == null || v === false) return;
+      if (k === 'text') e.textContent = v;
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    });
+    hijos.forEach(h => [].concat(h).forEach(c => { if (c != null && c !== false && c !== '') e.append(c.nodeType ? c : String(c)); }));
+    return e;
+  }
+  const E = (tag, a, ...h) => poner(document.createElement(tag), a, h);
+  const V = (tag, a, ...h) => poner(document.createElementNS('http://www.w3.org/2000/svg', tag), a, h);
+
+  const NF = [0, 1, 2, 3, 4].map(d => new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
+  const nada = v => v == null || !isFinite(v);
+  const num = d => v => nada(v) ? '—' : NF[d].format(Math.abs(v) < 0.5 / Math.pow(10, d) ? 0 : v);
+  const n0 = num(0), n2 = num(2), n3 = num(3), n4 = num(4), pc = v => nada(v) ? '—' : num(1)(v * 100) + '%';
+  const corto = v => { const a = Math.abs(v); return a >= 1e6 ? NF[1].format(v / 1e6).replace(/\.0$/, '') + ' M' : a >= 1e4 ? NF[0].format(v / 1e3) + ' K' : NF[0].format(v); };
+  const fecha = s => /^\d{4}-\d{2}-\d{2}/.test(s || '') ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '—';
+  const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const mes = k => k ? MES[+k.slice(5, 7) - 1] + '-' + k.slice(2, 4) : '—';
+  const plural = (n, uno, varios) => n0(n) + ' ' + (n === 1 ? uno : varios);
+  const enLista = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1];
+  const nombre = s => s && s === s.toUpperCase() ? s.charAt(0) + s.slice(1).toLowerCase() : s;   // PALTA → Palta
+  const suma = (L, k) => L.reduce((a, r) => a + (r[k] || 0), 0);
+  const mediana = L => { const a = L.filter(x => x > 0).sort((x, y) => x - y), n = a.length; return n ? (a[(n - 1) >> 1] + a[n >> 1]) / 2 : null; };
+  const dias = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+  function agrupar(L, f) { const m = new Map(); L.forEach(r => { const k = f(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; }
+
+  /* ── Ventanita al pasar por un gráfico ── */
+  const tip = $('tip');
+  function verTip(x, y, titulo, filas) {
+    tip.textContent = ''; tip.append(E('div', { class: 'th', text: titulo }));
+    filas.forEach(f => tip.append(E('div', { class: 'r' }, E('span', { text: f[0] }), E('b', { text: f[1] }))));
+    tip.hidden = false;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.max(8, x + 14 + w > innerWidth - 8 ? x - w - 14 : x + 14) + 'px';
+    tip.style.top = Math.max(8, y + 14 + h > innerHeight - 8 ? y - h - 14 : y + 14) + 'px';
+  }
+  const sinTip = () => { tip.hidden = true; };
+
+  /* ── Tabla con orden, páginas y total ──
+     cols: {k, l, v: fila → valor, f: formato, txt: es texto, sig: en rojo si es negativo}
+     st guarda el orden y la página entre repintados · o: {por, lim, pie, clic, vacio} */
+  function tabla(host, cols, filas, st, o) {
+    o = o || {}; host.textContent = '';
+    if (!filas.length) { host.append(E('p', { class: 'hint', text: o.vacio || 'No hay datos con este filtro.' })); return; }
+    const c0 = cols.find(c => c.k === st.k), L = filas.slice();
+    if (c0) L.sort((a, b) => {
+      const x = c0.v(a), y = c0.v(b);
+      if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1;
+      return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'es', { numeric: true })) * st.d;
+    });
+    const otra = () => tabla(host, cols, filas, st, o);
+    const ordenar = c => { st.d = st.k === c.k ? -st.d : (c.txt ? 1 : -1); st.k = c.k; st.p = 0; otra(); };
+    const tecla = f => e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } };
+    const celda = (c, r) => { const x = c.v(r), hueco = x == null || x === ''; return E('td', { class: ((c.txt ? 'tl' : '') + (c.sig && x < 0 ? ' neg' : '')).trim() || null }, hueco && r === o.pie ? '' : c.f ? c.f(x, r) : hueco ? '—' : String(x)); };
+    const paginas = o.por ? Math.ceil(L.length / o.por) : 1; st.p = Math.min(st.p || 0, paginas - 1);
+    const corta = o.lim && !st.todo && L.length > o.lim + 3;
+    const visibles = corta ? L.slice(0, o.lim) : o.por ? L.slice(st.p * o.por, (st.p + 1) * o.por) : L;
+    const t = E('table', {}, E('thead', {}, E('tr', {}, cols.map(c => E('th', { scope: 'col', class: c.txt ? 'tl' : null, tabindex: 0, title: c.t || null,
+      'aria-sort': st.k === c.k ? (st.d > 0 ? 'ascending' : 'descending') : null, onclick: () => ordenar(c), onkeydown: tecla(() => ordenar(c)), text: c.l + (st.k === c.k ? (st.d > 0 ? ' ▲' : ' ▼') : '') })))),
+      E('tbody', {}, visibles.map(r => E('tr', o.clic ? { class: 'ck', tabindex: 0, onclick: () => o.clic(r), onkeydown: tecla(() => o.clic(r)) } : {}, cols.map(c => celda(c, r))))));
+    if (o.pie) t.append(E('tfoot', {}, E('tr', {}, cols.map(c => celda(c, o.pie)))));
+    host.append(E('div', { class: 'tw' }, t));
+    if (o.lim && L.length > o.lim + 3) host.append(E('button', { class: 'btn', type: 'button', style: 'margin-top:8px', text: corta ? 'Ver los ' + n0(L.length) : 'Ver solo los primeros ' + o.lim, onclick: () => { st.todo = !st.todo; otra(); } }));
+    if (paginas > 1) host.append(E('div', { class: 'pg' }, E('span', { text: n0(st.p * o.por + 1) + '–' + n0(Math.min(L.length, (st.p + 1) * o.por)) + ' de ' + n0(L.length) + (o.pie ? ' · el total suma todas' : '') }),
+      E('div', { class: 'acts' }, E('button', { class: 'btn', type: 'button', text: '‹ Anterior', disabled: !st.p, onclick: () => { st.p--; otra(); } }),
+        E('button', { class: 'btn', type: 'button', text: 'Siguiente ›', disabled: st.p >= paginas - 1, onclick: () => { st.p++; otra(); } }))));
+  }
+
+  /* ── Columnas, con valores por encima y por debajo de cero ──
+     datos: [{l, v, t: [[concepto, valor]…]}] */
+  function marcas(a, b) {
+    const paso0 = ((b - a) || 1) / 4, mag = Math.pow(10, Math.floor(Math.log10(paso0)));
+    const paso = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= paso0 * 0.999), L = [];
+    for (let v = Math.floor(a / paso + 1e-9) * paso; v < b + paso * 0.999; v += paso) L.push(+v.toFixed(10));
+    return L;
+  }
+  function columnas(host, datos, o) {
+    host.textContent = '';
+    if (!datos.length) { host.append(E('p', { class: 'hint', text: 'No hay datos con este filtro.' })); return; }
+    const W = Math.max(260, host.clientWidth || 520), H = 250, m = { t: 22, r: 8, b: 28, l: 50 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const vs = datos.map(d => d.v), eje = marcas(Math.min(0, ...vs), Math.max(0, ...vs)), y0 = eje[0], y1 = eje[eje.length - 1], Y = v => m.t + ih - (v - y0) / (y1 - y0) * ih;
+    const g = V('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.aria });
+    eje.forEach(t => g.append(V('line', { class: t === 0 ? 'ax' : 'gr', x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t) }), V('text', { class: 'tk', x: m.l - 7, y: Y(t) + 4, 'text-anchor': 'end' }, (o.tick || corto)(t))));
+    const paso = iw / datos.length, an = Math.min(24, paso * 0.62), cada = Math.ceil(datos.length / Math.max(1, Math.floor(iw / 46)));
+    const alto = vs.indexOf(Math.max(...vs)), bajo = vs.indexOf(Math.min(...vs));
+    datos.forEach((d, i) => {
+      const cx = m.l + paso * (i + 0.5), x = cx - an / 2, h = Math.abs(Y(d.v) - Y(0)), s = d.v < 0 ? 1 : -1, r = Math.min(4, h / 2, an / 2), b = Y(0), f = b + s * h;
+      const zona = V('rect', { class: 'hit', x: m.l + paso * i, y: m.t, width: paso, height: ih + 24, tabindex: 0, 'aria-label': d.l + ': ' + o.f(d.v),
+        onpointermove: e => verTip(e.clientX, e.clientY, d.largo || d.l, d.t), onpointerleave: sinTip, onblur: sinTip,
+        onfocus: e => { const q = e.target.getBoundingClientRect(); verTip(q.left + q.width / 2, q.top + 16, d.largo || d.l, d.t); } });
+      g.append(zona);
+      if (h > 0.4) g.append(V('path', { class: d.v < 0 ? 'bar baja' : 'bar', 'pointer-events': 'none', d: 'M' + x + ',' + b + 'V' + (f - s * r) + 'Q' + x + ',' + f + ' ' + (x + r) + ',' + f + 'H' + (x + an - r) + 'Q' + (x + an) + ',' + f + ' ' + (x + an) + ',' + (f - s * r) + 'V' + b + 'Z' }));
+      if (i % cada === 0) g.append(V('text', { class: 'tk', x: cx, y: H - 9, 'text-anchor': 'middle' }, d.l));
+      if (paso >= 50 || i === alto || (i === bajo && d.v < 0)) g.append(V('text', { class: 'vl', x: cx, y: d.v < 0 ? f + 14 : f - 6, 'text-anchor': 'middle' }, (o.etq || corto)(d.v)));
+    });
+    host.append(g);
+  }
+
+  /* ── Líneas sobre los mismos meses · series: [{n, c: color, v: […]}] ── */
+  function lineas(host, xs, series, o) {
+    host.textContent = ''; const hay = [].concat(...series.map(s => s.v)).filter(v => !nada(v)); if (!hay.length) return;
+    const W = Math.max(260, host.clientWidth || 520), H = 220, m = { t: 14, r: 12, b: 28, l: 50 }, iw = W - m.l - m.r, ih = H - m.t - m.b, lo = Math.min(...hay), hi = Math.max(...hay), aire = (hi - lo) * 0.12 || hi * 0.1 || 1;
+    const eje = marcas(Math.max(0, lo - aire), hi + aire), y0 = eje[0], y1 = eje[eje.length - 1], Y = v => m.t + ih - (v - y0) / (y1 - y0) * ih, X = i => m.l + (xs.length > 1 ? iw * i / (xs.length - 1) : iw / 2);
+    const g = V('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.aria });
+    eje.forEach((t, i) => g.append(V('line', { class: i ? 'gr' : 'ax', x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t) }), V('text', { class: 'tk', x: m.l - 7, y: Y(t) + 4, 'text-anchor': 'end' }, n2(t))));
+    const cada = Math.ceil(xs.length / Math.max(1, Math.floor(iw / 46))); xs.forEach((x, i) => { if (i % cada === 0) g.append(V('text', { class: 'tk', x: X(i), y: H - 9, 'text-anchor': 'middle' }, mes(x))); });
+    series.forEach(s => {
+      let d = '', sigue = false; s.v.forEach((v, i) => { if (nada(v)) { sigue = false; return; } d += (sigue ? 'L' : 'M') + X(i) + ',' + Y(v); sigue = true; });
+      g.append(V('path', { class: 'ln', d: d, style: 'stroke:' + s.c })); s.v.forEach((v, i) => { if (!nada(v)) g.append(V('circle', { cx: X(i), cy: Y(v), r: 4, style: 'fill:' + s.c + ';stroke:var(--surface);stroke-width:2' })); });
+    });
+    const guia = V('line', { class: 'xh', y1: m.t, y2: m.t + ih, visibility: 'hidden' }); g.append(guia);
+    xs.forEach((x, i) => {   // cada mes, una franja que se puede tocar o recorrer con el teclado
+      const ver = (px, py) => { guia.setAttribute('x1', X(i)); guia.setAttribute('x2', X(i)); guia.setAttribute('visibility', 'visible'); verTip(px, py, mes(x), series.map(s => [s.n, n2(s.v[i])]).concat(o.mas ? o.mas(i) : [])); }, fuera = () => { guia.setAttribute('visibility', 'hidden'); sinTip(); }, an = xs.length > 1 ? iw / (xs.length - 1) : iw;
+      g.append(V('rect', { x: X(i) - an / 2, y: m.t, width: an, height: ih + 24, fill: 'transparent', tabindex: 0, 'aria-label': mes(x) + ': ' + series.map(s => s.n + ' ' + n2(s.v[i])).join(', '), onpointermove: e => ver(e.clientX, e.clientY), onpointerleave: fuera, onblur: fuera, onfocus: e => { const q = e.target.getBoundingClientRect(); ver(q.left + q.width / 2, q.top + 10); } }));
+    });
+    host.append(E('div', { class: 'lg', style: 'margin:0 0 4px' }, series.map(s => E('span', {}, E('i', { style: 'background:' + s.c }), s.n))), g);
+  }
+
+  /* ── Filtros: cada uno ofrece solo lo que existe con los demás ──
+     defs: [{k, l, v: fila → valor, t: valor → texto, inv: del más reciente al más antiguo}] */
+  function filtros(host, F, filas, defs, cambia) {
+    const pasa = (r, salvo) => defs.every(d => d.k === salvo || !F[d.k] || String(d.v(r)) === F[d.k]);
+    const sel = {}, limpia = E('button', { class: 'btn', type: 'button', text: 'Limpiar filtros', onclick: () => { Object.keys(F).forEach(k => { F[k] = ''; }); cambia(); } });
+    host.textContent = '';
+    defs.forEach(d => { sel[d.k] = E('select', { onchange: e => { F[d.k] = e.target.value; cambia(); } }); host.append(E('label', { class: 'fl' }, E('span', { text: d.l }), sel[d.k])); });
+    host.append(limpia);
+    return () => {
+      defs.forEach(d => {
+        const hay = [...new Set(filas.filter(r => pasa(r, d.k)).map(r => d.v(r)).filter(v => v != null && v !== '').map(String))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }) * (d.inv ? -1 : 1));
+        if (F[d.k] && hay.indexOf(F[d.k]) < 0) F[d.k] = '';
+        sel[d.k].textContent = ''; sel[d.k].append(E('option', { value: '', text: d.todo || 'Todos' }), ...hay.map(v => E('option', { value: v, text: d.t ? d.t(v) : v, selected: v === F[d.k] })));
+      });
+      limpia.hidden = !defs.some(d => F[d.k]);
+      return filas.filter(r => pasa(r));
+    };
+  }
+  const F_ = (k, l, x) => Object.assign({ k: k, l: l, v: r => r[k] }, x);
+  function opciones(host, lista, actual, elige, rotulo) {
+    host.textContent = ''; host.setAttribute('role', 'group'); host.setAttribute('aria-label', rotulo);
+    lista.forEach(x => host.append(E('button', { type: 'button', 'aria-pressed': String(x[0] === actual), text: x[1], onclick: () => elige(x[0]) })));
+  }
+  const tarjeta = (ancho, titulo, nota, lado, ...cuerpo) => E('section', { class: 'card ' + ancho }, E('div', { class: 'hd' }, E('div', {}, E('h2', { text: titulo }), nota ? E('p', { class: 'hint' }, nota) : null), lado || null), ...cuerpo);
+  const indicadores = (host, L) => { host.textContent = ''; L.forEach(x => host.append(E('div', { class: 'tile' }, E('div', { class: 'l', text: x[0] }), E('div', { class: 'v' + (x[3] ? ' neg' : ''), text: x[1] }), E('div', { class: 's', text: x[2] || '\u00a0' })))); };
+  function aExcel(archivo, hoja, cols, filas) {
+    if (typeof XLSX === 'undefined') { alert('No se cargó el generador de Excel: revisa la conexión y vuelve a intentarlo.'); return; }
+    const ws = XLSX.utils.aoa_to_sheet([cols.map(c => c.x || c.l)].concat(filas.map(r => cols.map(c => { const v = c.v(r); return v == null ? '' : typeof v === 'number' ? +v.toFixed(4) : v; }))));
+    ws['!cols'] = cols.map(c => ({ wch: c.txt ? 22 : 13 })); ws['!autofilter'] = { ref: ws['!ref'] };
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, hoja); XLSX.writeFile(wb, archivo + '_' + (meta.actualizado || '') + '.xlsx');
+  }
+
+  /* ── Datos ── */
+  let meta = null;                       // qué archivo está cargado
+  const D = {};                          // sección → lista de filas
+  const abrir = t => t && t.campos ? t.filas.map(f => { const o = {}; t.campos.forEach((c, i) => { if (f[i] != null) o[c] = f[i]; }); return o; }) : [];
+  async function traer(nombres) {
+    const faltan = nombres.filter(n => !D[n]); if (!faltan.length) return;
+    const r = await CosteoNube.secciones(faltan); faltan.forEach(n => { D[n] = abrir(r[n]); });
+  }
+
+  /* Lotes cuyo costo por kg está fuera de toda escala: casi siempre es un dato mal digitado */
+  function lotesRaros() {
+    const P = (CosteoNube.ajustes.ingreso_mp || {}).params || Core.DEF_P, L = [];
+    CosteoNube.base.lotes.forEach(l => { if (l.kg_exportable > 0 && l.fecha) L.push(Core.derive(l, P)); });
+    const m = mediana(L.map(l => l.cu));
+    return { normal: m, lotes: m ? L.filter(l => l.cu > 3 * m) : [] };
+  }
+
+  /* ═══ OPERACIONES ═══ */
+  const PARTES = [['costo_mp_usd', 'Materia prima'], ['costo_maquila_usd', 'Maquila'], ['costo_embalaje_usd', 'Embalaje'], ['costo_complementarios_usd', 'Filtros, termógrafos y B.E.'], ['costo_qi_usd', 'Inspección (Q.I.)'],
+    ['costo_opl_usd', 'Operador logístico (OPL)'], ['costo_otros_usd', 'Otros'], ['costo_adicional_usd', 'Costos adicionales'], ['costo_seguro_usd', 'Seguro']];
+  const SUMAS = ['kg_exportable', 'cajas', 'venta_usd', 'nota_credito_usd', 'nota_debito_usd', 'neta', 'costo_total_usd', 'costo_operaciones_usd', 'resultado_explotacion_usd', 'drawback_usd', 'rebate_usd', 'utilidad_antes_ir_usd', 'renta_usd', 'utilidad_neta_usd'].concat(PARTES.map(p => p[0]));
+  function totales(L) {
+    const t = { n: L.length }; SUMAS.forEach(k => { t[k] = suma(L, k); });
+    t.pv = t.kg_exportable ? t.venta_usd / t.kg_exportable : null; t.cu = t.kg_exportable ? t.costo_total_usd / t.kg_exportable : null;
+    t.margen = t.neta ? t.utilidad_antes_ir_usd / t.neta : null; t.porCont = t.n ? t.utilidad_antes_ir_usd / t.n : null;
+    return t;
+  }
+  let CONT = null;
+  function contenedores() {
+    if (CONT) return CONT;
+    const c = new Map(D.costeo_operaciones.map(x => [x.operacion, x]));
+    CONT = D.operaciones.map(o => {
+      const r = Object.assign({}, o, c.get(o.operacion)); r.embarque = o.etd || o.fecha_despacho; r.mes = (r.embarque || '').slice(0, 7);
+      r.neta = (r.venta_usd || 0) - (r.nota_credito_usd || 0) + (r.nota_debito_usd || 0); r.producto = nombre(r.producto);
+      r.margen = r.neta ? r.utilidad_antes_ir_usd / r.neta : null; r.mpKg = r.kg_exportable ? r.costo_mp_usd / r.kg_exportable : null;
+      return r;
+    });
+    const med = {}; agrupar(CONT, r => r.producto).forEach((L, p) => { med[p] = mediana(L.map(r => r.mpKg)); });
+    CONT.forEach(r => { r.mpNormal = med[r.producto]; r.raro = !!(r.mpNormal && r.mpKg > 3 * r.mpNormal); });
+    return CONT;
+  }
+  const CASCADA = [['Venta', 'venta_usd', 1], ['Notas de crédito', 'nota_credito_usd', -1], ['Notas de débito', 'nota_debito_usd', 1], ['Venta neta', 'neta', 1, 'par']].concat(PARTES.map(p => [p[1], p[0], -1]),
+    [['Costo total', 'costo_total_usd', -1, 'par'], ['Costo de operaciones', 'costo_operaciones_usd', -1], ['Resultado de explotación', 'resultado_explotacion_usd', 1, 'par'], ['Drawback', 'drawback_usd', 1], ['Rebate', 'rebate_usd', 1], ['Utilidad antes de IR', 'utilidad_antes_ir_usd', 1, 'tot']]);
+  function estadoResultados(t) {   // el mismo cuadro para un filtro entero o para un contenedor
+    const cel = (v, f, c) => E('td', { class: c[3] && c[2] > 0 && v < 0 ? 'neg' : null, text: v ? f(v * c[2]) : f(v) });
+    return E('div', { class: 'tw' }, E('table', { class: 'pyg' }, E('thead', {}, E('tr', {}, ['Concepto', 'USD', 'USD por kg', '% venta neta'].map((x, i) => E('th', { scope: 'col', class: i ? null : 'tl', text: x })))),
+      E('tbody', {}, CASCADA.map(c => { const v = t[c[1]] || 0; return E('tr', { class: c[3] || null }, E('td', { class: 'tl', text: c[0] }), cel(v, n0, c), cel(t.kg_exportable ? v / t.kg_exportable : null, n3, c), cel(t.neta ? v / t.neta : null, pc, c)); }))));
+  }
+  const DIM = { cliente: 'Cliente', producto: 'Producto', packing: 'Packing', pais: 'País', mes: 'Mes', semana: 'Semana' };
+  const COL_CONT = [{ k: 'operacion', l: 'Operación', txt: 1 }, { k: 'embarque', l: 'ETD', txt: 1, f: fecha }, { k: 'cliente', l: 'Cliente', txt: 1 }, { k: 'producto', l: 'Producto', txt: 1 }, { k: 'kg_exportable', l: 'Kg', f: n0 }, { k: 'pv_promedio_usd_kg', l: 'P.V. USD/kg', f: n2 }, { k: 'cu_promedio_usd_kg', l: 'C.U. USD/kg', f: n2, t: 'Costo total entre kg exportados, sin el costo de operaciones' },
+    { k: 'neta', l: 'Venta neta', f: n0 }, { k: 'costo_total_usd', l: 'Costo total', f: n0 }, { k: 'utilidad_antes_ir_usd', l: 'Utilidad antes de IR', f: n0, sig: 1 }, { k: 'margen', l: 'Margen', f: pc, sig: 1 },
+    { k: 'obs', l: 'Observación', txt: 1, v: r => r.raro ? 'Costo por corregir' : r.costeo_completo === false ? 'Costeo incompleto' : r.documentos_pendientes ? 'Falta ' + r.documentos_pendientes : '', f: v => v }, { k: 'contenedor', l: 'Contenedor', txt: 1 }, { k: 'packing', l: 'Packing', txt: 1 }, { k: 'pais', l: 'País', txt: 1 }, { k: 'semana', l: 'Sem' },
+    { k: 'nota_credito_usd', l: 'NC', f: n0 }, { k: 'resultado_explotacion_usd', l: 'Rdo. explotación', f: n0, sig: 1 }, { k: 'drawback_usd', l: 'Drawback', f: n0 }, { k: 'rebate_usd', l: 'Rebate', f: n0 }].map(c => Object.assign({ v: r => r[c.k] }, c));
+
+  const est = { operaciones: { F: {}, dim: 'cliente', res: { k: 'neta', d: -1 }, lista: { k: 'embarque', d: -1 }, q: '', sin: false }, produccion: { F: {}, dim: 'packing', res: { k: 'kg', d: -1 }, cam: { k: 'dias', d: -1 }, cru: { k: 'dif', d: -1 }, lista: { k: 'fecha_proceso', d: -1 }, q: '' },
+    clientes: { F: {}, res: { k: 'neta', d: -1 } }, precios: { F: null, tar: {}, mat: {} } };
+
+  function operaciones(cuerpo) {
+    const S = est.operaciones, R = contenedores(), raros = lotesRaros();
+    const av = E('div'), fi = E('div', { class: 'filters' }), ti = E('div', { class: 'tiles' }), pyg = E('div'), gm = E('div'), gl = E('div'), segD = E('div', { class: 'seg' }), res = E('div'), lis = E('div'), nota = E('span');
+    const q = E('input', { type: 'search', placeholder: 'Buscar operación, contenedor, cliente…', 'aria-label': 'Buscar contenedores', value: S.q, style: 'min-width:240px', oninput: e => { S.q = e.target.value; S.lista.p = 0; lista(); } });
+    let L = [];
+    const filtra = filtros(fi, S.F, R, [F_('season', 'Campaña', { inv: 1, todo: 'Todas' }), F_('mes', 'Mes', { t: mes, inv: 1 }), F_('cliente', 'Cliente'), F_('producto', 'Producto'), F_('packing', 'Packing')], pintar);
+    cuerpo.append(av, fi, ti, E('div', { class: 'grid' },
+      tarjeta('c5', 'Estado de resultados', 'Suma de los contenedores del filtro', null, pyg),
+      tarjeta('c7', 'Resultado por mes de embarque', 'Utilidad antes de IR en USD, por mes de ETD', null, gm, E('p', { class: 'ttl', text: 'Precio de venta y costo unitario (USD por kg)' }), gl),
+      tarjeta('c12', 'Resumen', 'Toca una fila para filtrar por ese valor', segD, res),
+      tarjeta('c12', 'Contenedores', nota, E('div', { class: 'acts' }, q, E('button', { class: 'btn', type: 'button', text: 'Exportar a Excel', onclick: () => aExcel('Operaciones_GJR', 'Operaciones', COL_CONT.concat(PARTES.map(p => ({ l: p[1], v: r => r[p[0]] })), [{ l: 'Costo de operaciones', v: r => r.costo_operaciones_usd }, { l: 'T/C', v: r => r.tipo_cambio }, { l: 'IR', v: r => r.renta_usd }, { l: 'Utilidad neta', v: r => r.utilidad_neta_usd }]), busca()) })), lis)));
+    const busca = () => { const t = Core.nm(S.q); return t ? L.filter(r => Core.nm([r.operacion, r.contenedor, r.cliente, r.booking, r.nave, r.guia_remision_exportacion, r.dam, r.pais, r.packing].join(' ')).indexOf(t) >= 0) : L; };
+    function lista() {
+      const f = busca(), t = totales(f); nota.textContent = plural(f.length, 'contenedor', 'contenedores') + ' · importes en USD · toca una fila para ver su costeo completo';
+      tabla(lis, COL_CONT, f, S.lista, { por: 25, clic: ficha, pie: Object.assign({}, t, { operacion: 'Total', embarque: null, semana: null, cliente: '', pais: '', producto: '', packing: '', contenedor: '', pv_promedio_usd_kg: t.pv, cu_promedio_usd_kg: t.cu }), vacio: 'Ningún contenedor coincide.' });
+    }
+    function avisos(todos) {
+      av.textContent = '';
+      const mal = todos.filter(r => r.raro), inc = todos.filter(r => r.costeo_completo === false && !r.raro); if (!mal.length && !inc.length) return;
+      const li = [];
+      mal.forEach(r => {
+        const provs = D.costeo_proveedores.filter(p => p.operacion === r.operacion).map(p => p.proveedor), lot = raros.lotes.filter(l => provs.indexOf(l.proveedor) >= 0);
+        li.push(E('li', {}, E('b', { text: r.operacion }), ' (' + r.cliente + '): materia prima a ' + n2(r.mpKg) + ' USD por kg; lo habitual es ' + n2(r.mpNormal) + '.' + (lot.length ? ' Viene ' + (lot.length > 1 ? 'de los lotes ' : 'del lote ') + enLista(lot.map(l => l.fuc + ' (' + n0(l.kg_exportable) + ' kg exportables con S/ ' + n0(l.mp) + ' de materia prima)')) + '.' : '')));
+      });
+      if (inc.length) agrupar(inc, r => r.datos_faltantes || 'Faltan datos').forEach((g, x) => li.push(E('li', {}, E('b', { text: enLista(g.map(r => r.operacion)) }), ': costeo incompleto. ' + x + '.')));
+      const con = totales(todos).utilidad_antes_ir_usd, sin = totales(todos.filter(r => !r.raro)).utilidad_antes_ir_usd;
+      av.append(E('div', { class: 'note' }, E('b', { text: 'Por corregir en el origen antes de usar los totales' }), E('ul', {}, li), mal.length ? E('div', { class: 'acts', style: 'align-items:center' },
+        E('span', {}, 'Utilidad antes de IR: ', E('b', { text: n0(con) }), ' USD con ' + (mal.length > 1 ? 'esos contenedores' : 'ese contenedor') + ' y ', E('b', { text: n0(sin) }), ' sin ' + (mal.length > 1 ? 'ellos.' : 'él.')),
+        E('button', { class: 'btn', type: 'button', text: S.sin ? 'Volver a incluirlo' + (mal.length > 1 ? 's' : '') : 'Ver las cifras sin ' + (mal.length > 1 ? 'ellos' : 'él'), onclick: () => { S.sin = !S.sin; pintar(); } })) : null));
+    }
+    function pintar() {
+      const todos = filtra(); avisos(todos); L = S.sin ? todos.filter(r => !r.raro) : todos;
+      const t = totales(L), fuera = todos.length - L.length;
+      indicadores(ti, [['Contenedores', n0(t.n), fuera ? 'sin ' + plural(fuera, 'contenedor por corregir', 'contenedores por corregir') : n0(t.cajas) + ' cajas'], ['Kg exportados', n0(t.kg_exportable), t.n ? n0(t.kg_exportable / t.n) + ' por contenedor' : ''],
+        ['Venta neta (USD)', n0(t.neta), 'P.V. promedio ' + n2(t.pv) + ' por kg'], ['Costo total (USD)', n0(t.costo_total_usd), 'C.U. promedio ' + n2(t.cu) + ' por kg'],
+        ['Rdo. explotación (USD)', n0(t.resultado_explotacion_usd), 'con ' + n0(t.costo_operaciones_usd) + ' de operaciones', t.resultado_explotacion_usd < 0],
+        ['Utilidad antes de IR (USD)', n0(t.utilidad_antes_ir_usd), 'con drawback y rebate', t.utilidad_antes_ir_usd < 0], ['Margen', pc(t.margen), n0(t.porCont) + ' USD por contenedor', t.margen < 0]]);
+      pyg.textContent = ''; pyg.append(estadoResultados(t), E('p', { class: 'hint', style: 'margin-top:8px', text: 'El programa calcula además un IR de ' + n0(t.renta_usd) + ' USD contenedor a contenedor, solo en los que ganan y sin compensar las pérdidas de los demás. No es el impuesto de la empresa, por eso no se resta aquí.' }));
+      const pm = [...agrupar(L.filter(r => r.mes), r => r.mes)].sort((a, b) => a[0] < b[0] ? -1 : 1), por = new Map(pm);
+      const ms = pm.length ? Core.monthSeq(pm[0][0], pm[pm.length - 1][0]) : [], tm = ms.map(k => totales(por.get(k) || []));
+      columnas(gm, ms.map((k, i) => { const x = tm[i]; return { l: mes(k), v: x.utilidad_antes_ir_usd, t: [['Utilidad antes de IR', n0(x.utilidad_antes_ir_usd)], ['Margen', pc(x.margen)], ['Venta neta', n0(x.neta)], ['Contenedores', n0(x.n)], ['Kg', n0(x.kg_exportable)]] }; }), { f: v => n0(v) + ' USD', aria: 'Utilidad antes de IR por mes de embarque, en USD' });
+      lineas(gl, ms, [{ n: 'Precio de venta', c: 'var(--bar)', v: tm.map(x => x.pv) }, { n: 'Costo unitario', c: 'var(--s-3)', v: tm.map(x => x.cu) }], { aria: 'Precio de venta y costo unitario por mes, en USD por kg', mas: i => [['Contenedores', n0(tm[i].n)]] });
+      resumen(); lista();
+    }
+    function resumen() {
+      opciones(segD, Object.keys(DIM).map(k => [k, DIM[k]]), S.dim, k => { S.dim = k; S.res = k === 'mes' || k === 'semana' ? { k: 'key', d: 1 } : { k: 'neta', d: -1 }; resumen(); }, 'Agrupar por');
+      const f = [...agrupar(L, r => S.dim === 'semana' ? (r.season || '') + ' · S' + String(r.semana).padStart(2, '0') : r[S.dim] || '(vacío)')].map(x => Object.assign(totales(x[1]), { key: x[0] }));
+      const C = [{ k: 'key', l: DIM[S.dim], txt: 1, f: v => S.dim === 'mes' && /^\d{4}-/.test(v) ? mes(v) : v }, { k: 'n', l: 'Contenedores', f: n0 }, { k: 'kg_exportable', l: 'Kg', f: n0 }, { k: 'pv', l: 'P.V. USD/kg', f: n2 }, { k: 'cu', l: 'C.U. USD/kg', f: n2 }, { k: 'neta', l: 'Venta neta', f: n0 }, { k: 'nota_credito_usd', l: 'NC', f: n0 }, { k: 'costo_total_usd', l: 'Costo total', f: n0 },
+        { k: 'resultado_explotacion_usd', l: 'Rdo. explotación', f: n0, sig: 1 }, { k: 'utilidad_antes_ir_usd', l: 'Utilidad antes de IR', f: n0, sig: 1 }, { k: 'porCont', l: 'Por contenedor', f: n0, sig: 1 }, { k: 'margen', l: 'Margen', f: pc, sig: 1 }].map(c => Object.assign({ v: r => r[c.k] }, c));
+      tabla(res, C, f, S.res, { lim: 12, pie: Object.assign(totales(L), { key: 'Total' }), clic: S.dim === 'semana' || S.dim === 'pais' ? null : r => { S.F[S.dim] = S.F[S.dim] === r.key ? '' : r.key; pintar(); } });
+    }
+    pintar(); return pintar;
+  }
+
+  /* Ficha de un contenedor: resultado, embarque y de qué se compone */
+  function ficha(r) {
+    const de = s => D[s].filter(x => x.operacion === r.operacion), dato = (l, v) => v == null || v === '' ? null : E('div', { class: 'dato' }, E('span', { text: l }), E('b', { text: v }));
+    const a = E('div'), b = E('div'), c = E('div'), kg = r.kg_exportable, cie = E('button', { class: 'btn', type: 'button', text: 'Cerrar', onclick: cerrar });
+    tabla(a, [{ k: 'calibre', l: 'Calibre', txt: 1, v: x => x.calibre }, { k: 'kg', l: 'Kg', v: x => x.kg_neto, f: n0 }, { k: 'p', l: '% kg', v: x => kg ? x.kg_neto / kg : null, f: pc }, { k: 'c', l: 'Cajas', v: x => x.cajas, f: n0 }, { k: 'pv', l: 'P.V. USD/kg', v: x => x.precio_venta_usd_kg, f: n2 }, { k: 'v', l: 'Venta USD', v: x => x.venta_usd, f: n2 }], de('costeo_calibres'), { k: 'calibre', d: 1 });
+    tabla(b, [{ k: 'pr', l: 'Proveedor', txt: 1, v: x => x.proveedor }, { k: 'kg', l: 'Kg', v: x => x.kg_neto, f: n0 }, { k: 'p', l: '% kg', v: x => kg ? x.kg_neto / kg : null, f: pc }, { k: 'cu', l: 'Costo MP S/ por kg', v: x => x.cu_soles_kg, f: n2 }], de('costeo_proveedores'), { k: 'kg', d: -1 });
+    tabla(c, [{ k: 'pr', l: 'Caja (kg)', txt: 1, v: x => x.presentacion_kg }, { k: 'c', l: 'Cajas', v: x => x.cajas, f: n0 }, { k: 'kg', l: 'Kg', v: x => x.kg_neto, f: n0 }], de('costeo_presentaciones'), { k: 'kg', d: -1 });
+    const avisos = [r.raro ? 'Materia prima a ' + n2(r.mpKg) + ' USD por kg; lo habitual es ' + n2(r.mpNormal) + '. Hay un lote por corregir: mira qué proveedor tiene el costo fuera de escala.' : '', r.costeo_completo === false ? 'Costeo incompleto. ' + (r.datos_faltantes || '') : '', r.documentos_pendientes ? 'Documentos por cargar: ' + r.documentos_pendientes : ''].filter(Boolean);
+    const dlg = E('div', { class: 'dlg wide', tabindex: '-1' }, E('div', { class: 'cab' }, E('div', {}, E('h2', { text: r.operacion + ' · ' + r.cliente }), E('p', { class: 'hint', text: [r.contenedor, r.producto, r.packing, plural(r.pallets, 'pallet', 'pallets'), n0(kg) + ' kg'].filter(Boolean).join(' · ') })), cie),
+      avisos.map(x => E('div', { class: 'note', text: x })),
+      E('div', { class: 'grid', style: 'margin-top:12px' },
+        E('div', { class: 'c6' }, E('p', { class: 'ttl', text: 'Resultado del contenedor' }), estadoResultados(r), E('p', { class: 'hint', style: 'margin-top:6px', text: 'Tipo de cambio S/ ' + n3(r.tipo_cambio) + ' · IR ' + n0(r.renta_usd) + ' USD · utilidad neta ' + n0(r.utilidad_neta_usd) + ' USD' })),
+        E('div', { class: 'c6' }, E('p', { class: 'ttl', text: 'Embarque' }), E('div', { class: 'datos' }, dato('Despacho', fecha(r.fecha_despacho)), dato('ETD', fecha(r.etd)), r.eta ? dato('ETA', fecha(r.eta)) : null, dato('Origen', r.puerto_embarque), dato('Destino', [r.puerto_descarga, r.pais].filter(Boolean).join(', ')), dato('Nave', r.nave), dato('Booking', r.booking), dato('DAM', r.dam), dato('Guía de exportación', r.guia_remision_exportacion), dato('Precinto de línea', r.precinto_linea), dato('Precinto de aduana', r.precinto_aduana), dato('Facturación', r.facturado_a)),
+          E('p', { class: 'ttl', text: 'Por proveedor' }), b, E('p', { class: 'ttl', text: 'Por presentación' }), c),
+        E('div', { class: 'c12' }, E('p', { class: 'ttl', text: 'Por calibre' }), a)));
+    const ov = E('div', { class: 'ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': r.operacion, onclick: e => { if (e.target === ov) cerrar(); } }, dlg);
+    function tecla(e) { if (e.key === 'Escape') cerrar(); }
+    function cerrar() { ov.remove(); document.removeEventListener('keydown', tecla); }
+    document.addEventListener('keydown', tecla); document.body.append(ov); try { dlg.focus({ preventScroll: true }); } catch (e) { dlg.focus(); } ov.scrollTop = 0;
+  }
+
+  /* ═══ PRODUCCIÓN ═══ */
+  const DIMP = { packing: 'Packing', calibre: 'Calibre', proveedor: 'Proveedor', cliente: 'Cliente', presentacion_kg: 'Caja (kg)', categoria: 'Categoría', sem: 'Semana' };
+  const VIEJO = 45;   // días en cámara a partir de los que se avisa: lo despachado sale, de media, a los 4 y nunca pasó de 22
+  let PROD = null;
+  function produccion(cuerpo) {
+    const S = est.produccion;
+    if (!PROD) PROD = D.produccion.map(r => Object.assign(r, { producto: nombre(r.producto), anio: r.fecha_proceso.slice(0, 4), mes: r.fecha_proceso.slice(0, 7), sem: r.fecha_proceso.slice(0, 4) + ' · S' + String(r.semana).padStart(2, '0'), pid: r.packing + '|' + r.pallet, kg: r.kg_producto_terminado || 0, fuera: r.situacion === 'Despachado' }));
+    const av = E('div'), fi = E('div', { class: 'filters' }), ti = E('div', { class: 'tiles' }), gra = E('div', { class: 'grid', style: 'margin-bottom:14px' }), segD = E('div', { class: 'seg' }), res = E('div'), cam = E('div'), cru = E('div'), lis = E('div'), nota = E('span'), nCam = E('span'), nCru = E('span');
+    const q = E('input', { type: 'search', placeholder: 'Buscar pallet, FUC, guía, productor…', 'aria-label': 'Buscar pallets', value: S.q, style: 'min-width:240px', oninput: e => { S.q = e.target.value; S.lista.p = 0; clearTimeout(q.t); q.t = setTimeout(lista, 150); } });
+    const COL = [{ k: 'fecha_proceso', l: 'Proceso', txt: 1, f: fecha }, { k: 'packing', l: 'Packing', txt: 1 }, { k: 'pallet', l: 'Pallet', txt: 1 }, { k: 'fuc', l: 'FUC', txt: 1 }, { k: 'guia', l: 'Guía', txt: 1 }, { k: 'producto', l: 'Producto', txt: 1, v: r => r.producto + ' ' + nombre(r.variedad) }, { k: 'calibre', l: 'Calibre', txt: 1 }, { k: 'categoria', l: 'Categoría', txt: 1 }, { k: 'presentacion_kg', l: 'Caja (kg)' }, { k: 'cajas', l: 'Cajas', f: n0 }, { k: 'kg', l: 'Kg', f: n0 },
+      { k: 'proveedor', l: 'Proveedor', txt: 1 }, { k: 'productor', l: 'Productor', txt: 1 }, { k: 'situacion', l: 'Situación', txt: 1 }, { k: 'operacion', l: 'Operación', txt: 1 }, { k: 'cliente', l: 'Cliente', txt: 1 }, { k: 'dias_camara', l: 'Días en cámara', f: n0 }].map(c => Object.assign({ v: r => r[c.k] }, c));
+    let L = [];
+    const filtra = filtros(fi, S.F, PROD, [F_('anio', 'Año', { inv: 1 }), F_('mes', 'Mes', { t: mes, inv: 1 }), F_('producto', 'Producto'), F_('variedad', 'Variedad', { todo: 'Todas' }), F_('packing', 'Packing'), F_('proveedor', 'Proveedor'), F_('situacion', 'Situación', { todo: 'Todas' })], pintar);
+    cuerpo.append(av, fi, ti, gra, E('div', { class: 'grid' },
+      tarjeta('c12', 'Resumen', 'Agrupa los pallets del filtro por lo que elijas', segD, res),
+      tarjeta('c12', 'Sin despachar', nCam, null, cam),
+      tarjeta('c12', 'Cruce con Materia Prima', nCru, null, cru),
+      tarjeta('c12', 'Pallets', nota, E('div', { class: 'acts' }, q, E('button', { class: 'btn', type: 'button', text: 'Exportar a Excel', onclick: () => aExcel('Produccion_GJR', 'Producción', COL, busca()) })), lis)));
+    const pallets = X => new Set(X.map(r => r.pid)).size;
+    const busca = () => { const t = Core.nm(S.q); return t ? L.filter(r => Core.nm([r.pallet, r.fuc, r.guia, r.productor, r.proveedor, r.operacion, r.contenedor, r.cliente, r.trazabilidad].join(' ')).indexOf(t) >= 0) : L; };
+    function lista() { const f = busca(); nota.textContent = plural(f.length, 'registro', 'registros') + ' · uno por pallet y calibre'; tabla(lis, COL, f, S.lista, { por: 25, vacio: 'Ningún pallet coincide.' }); }
+    function pintar() {
+      L = filtra(); const kg = suma(L, 'kg'), dentro = L.filter(r => !r.fuera), sal = L.filter(r => r.fuera), kd = suma(dentro, 'kg'), viejo = dentro.filter(r => r.dias_camara > VIEJO), sp = L.filter(r => r.sobrepeso_kg != null);
+      av.textContent = '';
+      if (viejo.length) av.append(E('div', { class: 'note' }, E('b', { text: n0(suma(viejo, 'kg')) + ' kg figuran en cámara desde hace más de ' + VIEJO + ' días. ' }), 'Es fruta fresca: lo más probable es que falte registrar el despacho o la baja de ' + (pallets(viejo) === 1 ? 'ese pallet' : 'esos ' + n0(pallets(viejo)) + ' pallets') + '. Con fecha normal quedan ' + n0(kd - suma(viejo, 'kg')) + ' kg.'));
+      const t4 = suma(L.filter(r => r.presentacion_kg === 4), 'kg');
+      indicadores(ti, [['Producto terminado (kg)', n0(kg), plural(new Set(L.map(r => r.fuc)).size, 'lote', 'lotes')], ['Cajas', n0(suma(L, 'cajas')), pc(kg ? t4 / kg : null) + ' de los kg en caja de 4'], ['Pallets', n0(pallets(L)), n0(kg / (pallets(L) || 1)) + ' kg por pallet'],
+        ['Despachado (kg)', n0(kg - kd), pc(kg ? (kg - kd) / kg : null)], ['Sin despachar (kg)', n0(kd), plural(pallets(dentro), 'pallet', 'pallets')], ['Días en cámara', sal.length ? num(1)(sal.reduce((a, r) => a + r.dias_camara * r.kg, 0) / (suma(sal, 'kg') || 1)) : '—', 'promedio de lo despachado'],
+        ['Sobrepeso (kg)', n0(suma(sp, 'sobrepeso_kg')), sp.length ? pc(suma(sp, 'sobrepeso_kg') / (suma(sp, 'kg') || 1)) + ' donde se informa' : 'sin dato']]);
+      gra.textContent = ''; const prods = [...agrupar(L, r => r.producto)].sort((a, b) => suma(b[1], 'kg') - suma(a[1], 'kg'));
+      prods.forEach(p => { const h = E('div'), tot = suma(p[1], 'kg'); gra.append(tarjeta('c6', 'Curva de calibres · ' + p[0], '% de ' + n0(tot) + ' kg de producto terminado', null, h));
+        columnas(h, [...agrupar(p[1], r => r.calibre)].map(x => { const k = suma(x[1], 'kg'); return { l: String(x[0]), largo: 'Calibre ' + x[0], v: k / (tot || 1), t: [['% de los kg', pc(k / (tot || 1))], ['Kg', n0(k)], ['Cajas', n0(suma(x[1], 'cajas'))]] }; }).sort((a, b) => a.l.localeCompare(b.l, 'es', { numeric: true })), { tick: v => NF[0].format(v * 100) + '%', etq: pc, f: pc, aria: 'Curva de calibres de ' + p[0] }); });
+      const pm = [...agrupar(L, r => r.mes)].sort((a, b) => a[0] < b[0] ? -1 : 1), por = new Map(pm), gm = E('div'); gra.append(tarjeta(prods.length % 2 ? 'c6' : 'c12', 'Producto terminado por mes', 'En kg, por mes de proceso', null, gm));
+      columnas(gm, pm.length ? Core.monthSeq(pm[0][0], pm[pm.length - 1][0]).map(k => { const x = por.get(k) || []; return { l: mes(k), v: suma(x, 'kg'), t: [['Kg', n0(suma(x, 'kg'))], ['Pallets', n0(pallets(x))], ['Lotes', n0(new Set(x.map(r => r.fuc)).size)]] }; }) : [], { f: v => n0(v) + ' kg', aria: 'Kg de producto terminado por mes' });
+      nCam.textContent = dentro.length ? 'Lo que aún no tiene contenedor, por lote; lo más antiguo primero' : 'Todo lo del filtro está despachado';
+      tabla(cam, [{ k: 'fuc', l: 'FUC', txt: 1 }, { k: 'packing', l: 'Packing', txt: 1 }, { k: 'prod', l: 'Producto', txt: 1 }, { k: 'proveedor', l: 'Proveedor', txt: 1 }, { k: 'proceso', l: 'Proceso', txt: 1, f: fecha }, { k: 'pal', l: 'Pallets', f: n0 }, { k: 'cajas', l: 'Cajas', f: n0 }, { k: 'kg', l: 'Kg', f: n0 }, { k: 'dias', l: 'Días en cámara', f: v => n0(v) + (v > VIEJO ? ' ⚠' : '') }].map(c => Object.assign({ v: r => r[c.k] }, c)),
+        [...agrupar(dentro, r => r.packing + '|' + r.fuc)].map(x => { const a = x[1][0]; return { fuc: a.fuc, packing: a.packing, prod: a.producto + ' ' + nombre(a.variedad), proveedor: a.proveedor, proceso: x[1].map(r => r.fecha_proceso).sort()[0], pal: pallets(x[1]), cajas: suma(x[1], 'cajas'), kg: suma(x[1], 'kg'), dias: Math.max(...x[1].map(r => r.dias_camara)) }; }), S.cam, { lim: 10, vacio: 'No queda nada sin despachar con este filtro.' });
+      cruce(); resumen(); lista();
+    }
+    function cruce() {   // lo empacado de cada lote tiene que parecerse a su kg exportable: de ahí sale el costo por kg
+      const M = CosteoNube.base.lotes, f = [], raras = [];
+      let sin = 0, n = 0;
+      agrupar(L, r => String(r.fuc).toUpperCase()).forEach((x, k) => {
+        const l = M.get(k); if (!l) { sin++; return; } n++;
+        const emp = suma(x, 'kg'), ex = l.kg_exportable || 0, ini = x.map(r => r.fecha_proceso).sort()[0];
+        if (Math.abs(dias(l.fecha, ini)) > 60) raras.push(l.fuc + ' (ingreso ' + fecha(l.fecha) + ', proceso ' + fecha(ini) + ')');
+        if (Math.abs(emp - ex) > 200 && Math.abs(emp - ex) > 0.1 * Math.max(ex, 1)) f.push({ fuc: l.fuc, proveedor: l.proveedor, ki: l.kg_ingreso, ex: ex, emp: emp, dif: Math.abs(emp - ex), sig: emp - ex, obs: emp > l.kg_ingreso + 1 ? 'Se empacó más de lo que ingresó' : '' });
+      });
+      const parcial = S.F.mes || S.F.situacion;   // con parte de los pallets fuera, la comparación no vale
+      nCru.textContent = parcial ? 'Quita los filtros de Mes y Situación para comparar lotes enteros' : 'Lotes donde los kg empacados y los exportables de Materia Prima difieren más de 10%' + (f.length ? ': ' + n0(f.length) + ' de ' + n0(n) : '') + (sin ? ' · ' + plural(sin, 'lote empacado sin ingreso cargado', 'lotes empacados sin ingreso cargado') : '');
+      cru.textContent = ''; if (parcial) return;
+      tabla(cru, [{ k: 'fuc', l: 'FUC', txt: 1 }, { k: 'proveedor', l: 'Proveedor', txt: 1 }, { k: 'ki', l: 'Kg ingreso', f: n0 }, { k: 'ex', l: 'Exportable', f: n0 }, { k: 'emp', l: 'Empacado', f: n0 }, { k: 'dif', l: 'Diferencia', f: (v, r) => (r.sig > 0 ? '+' : '') + n0(r.sig) }, { k: 'obs', l: 'Observación', txt: 1, f: v => v }].map(c => Object.assign({ v: r => r[c.k] }, c)), f, S.cru, { lim: 8, vacio: 'Los kg empacados coinciden con los exportables de cada lote.' });
+      if (raras.length) cru.append(E('p', { class: 'hint', style: 'margin-top:8px', text: 'Fecha de ingreso que no concuerda con el proceso: ' + raras.join(', ') + '.' }));
+    }
+    function resumen() {
+      opciones(segD, Object.keys(DIMP).map(k => [k, DIMP[k]]), S.dim, k => { S.dim = k; S.res = k === 'calibre' || k === 'sem' ? { k: 'key', d: 1 } : { k: 'kg', d: -1 }; resumen(); }, 'Agrupar por');
+      const tot = suma(L, 'kg'), fila = (k, x) => ({ key: k, kg: suma(x, 'kg'), p: tot ? suma(x, 'kg') / tot : null, cajas: suma(x, 'cajas'), pal: pallets(x), lotes: new Set(x.map(r => r.fuc)).size, cam: suma(x.filter(r => !r.fuera), 'kg') });
+      tabla(res, [{ k: 'key', l: DIMP[S.dim], txt: 1 }, { k: 'kg', l: 'Kg', f: n0 }, { k: 'p', l: '% kg', f: pc }, { k: 'cajas', l: 'Cajas', f: n0 }, { k: 'pal', l: 'Pallets', f: n0 }, { k: 'lotes', l: 'Lotes', f: n0 }, { k: 'cam', l: 'Sin despachar (kg)', f: n0 }].map(c => Object.assign({ v: r => r[c.k] }, c)),
+        [...agrupar(L, r => { const v = r[S.dim]; return v == null || v === '' ? (S.dim === 'cliente' ? '(sin despachar)' : '(vacío)') : String(v); })].map(x => fila(x[0], x[1])), S.res, { lim: 14, pie: fila('Total', L) });
+    }
+    pintar(); return pintar;
+  }
+
+  /* ═══ CLIENTES ═══ */
+  const raiz = s => Core.nm(s).replace(/\b(s a c|s a|s l|b v|sac|sl|bv|co|lp)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  function clientes(cuerpo) {
+    const S = est.clientes, R = contenedores(), cat = D.clientes.map(c => Object.assign({ r: raiz(c.cliente) }, c));
+    // en las operaciones hay clientes con el nombre abreviado: se unen a la ficha cuyo nombre empieza igual
+    const ficha1 = n => { const k = raiz(n); return cat.find(c => c.r === k) || cat.find(c => (c.r + ' ').indexOf(k + ' ') === 0 || (k + ' ').indexOf(c.r + ' ') === 0) || null; };
+    const nom = new Map(); R.forEach(r => { if (!nom.has(r.cliente)) nom.set(r.cliente, ficha1(r.cliente)); });
+    const fi = E('div', { class: 'filters' }), res = E('div'), nota = E('span'), sinF = [...nom].filter(x => !x[1]).map(x => x[0]);
+    const filtra = filtros(fi, S.F, R, [F_('season', 'Campaña', { inv: 1, todo: 'Todas' }), F_('producto', 'Producto'), F_('pais', 'País')], pintar);
+    cuerpo.append(fi, tarjeta('c12', 'Clientes', nota, null, res));
+    function pintar() {
+      const L = filtra(), filtrado = Object.keys(S.F).some(k => S.F[k]), por = agrupar(L, r => { const c = nom.get(r.cliente); return c ? c.cliente : r.cliente; });
+      const filas = cat.map(c => c.cliente).concat(sinF).filter(n => por.has(n) || !filtrado).map(n => {
+        const c = cat.find(x => x.cliente === n) || {}, d = D.clientes_destinos.filter(x => x.cliente === n), reb = D.clientes_rebates.filter(x => x.cliente === n && (!S.F.season || x.season === S.F.season) && (!S.F.producto || x.producto === S.F.producto)), x = por.get(n) || [], ult = x.map(r => r.embarque).filter(Boolean).sort().pop();
+        return Object.assign(totales(x), { cliente: n, op: x.length ? x[0].cliente : null, tipo: c.tipo, pais: c.pais, dest: (d.length ? d.map(z => z.puerto) : [c.puerto]).filter(Boolean).join(', '), reb: reb.map(z => (S.F.producto ? '' : z.producto + ' ') + n0(z.monto_usd) + (z.unidad === 'kg' ? '/kg' : '')).join(' · '), ult: ult, pnc: suma(x, 'venta_usd') ? suma(x, 'nota_credito_usd') / suma(x, 'venta_usd') : null });
+      });
+      const vend = filas.filter(f => f.n).length;
+      nota.textContent = plural(vend, 'cliente con ventas', 'clientes con ventas') + ' de ' + n0(filas.length) + ' · importes en USD · toca una fila para ver sus contenedores' + (sinF.length ? ' · sin ficha: ' + sinF.join(', ') : '');
+      tabla(res, [{ k: 'cliente', l: 'Cliente', txt: 1 }, { k: 'n', l: 'Contenedores', f: n0 }, { k: 'kg_exportable', l: 'Kg', f: n0 }, { k: 'pv', l: 'P.V. USD/kg', f: n2 }, { k: 'neta', l: 'Venta neta', f: n0 }, { k: 'pnc', l: 'NC sobre venta', f: pc },
+        { k: 'utilidad_antes_ir_usd', l: 'Utilidad antes de IR', f: n0, sig: 1 }, { k: 'porCont', l: 'Por contenedor', f: n0, sig: 1 }, { k: 'margen', l: 'Margen', f: pc, sig: 1 }, { k: 'tipo', l: 'Tipo', txt: 1 }, { k: 'pais', l: 'País', txt: 1 }, { k: 'dest', l: 'Destinos', txt: 1 }, { k: 'reb', l: 'Rebate por contenedor', txt: 1 }, { k: 'ult', l: 'Último embarque', txt: 1, f: fecha }].map(c => Object.assign({ v: r => r[c.k] }, c)),
+        filas, S.res, { pie: Object.assign(totales(L), { cliente: 'Total', tipo: '', pais: '', dest: '', reb: '', ult: null, pnc: suma(L, 'venta_usd') ? suma(L, 'nota_credito_usd') / suma(L, 'venta_usd') : null }), clic: r => { if (!r.op) return; const o = est.operaciones; o.F = { season: S.F.season || '', producto: S.F.producto || '', cliente: r.op }; o.lista.p = 0; location.hash = 'operaciones'; } });
+      const mal = L.filter(r => r.raro); if (mal.length) res.append(E('p', { class: 'hint', style: 'margin-top:8px', text: 'Las cifras de ' + enLista([...new Set(mal.map(r => r.cliente))]) + ' incluyen ' + enLista(mal.map(r => r.operacion)) + ', con un costo de materia prima por corregir (ver Operaciones).' }));
+    }
+    pintar(); return null;
+  }
+
+  /* ═══ PRECIOS Y TARIFAS ═══ */
+  function precios(cuerpo) {
+    const S = est.precios, P = D.precios_venta, fi = E('div', { class: 'filters' }), mat = E('div'), nota = E('span'), tar = E('div'), mt = E('div'), par = E('div');
+    if (!S.F) {   // de entrada, el cliente con más precios en la última campaña
+      const s = P.map(p => p.season).sort().pop(), c = [...agrupar(P.filter(p => p.season === s), p => p.cliente + '|' + p.producto)].sort((a, b) => b[1].length - a[1].length)[0];
+      S.F = c ? { season: s, cliente: c[1][0].cliente, producto: c[1][0].producto } : {};
+    }
+    const filtra = filtros(fi, S.F, P, [F_('season', 'Campaña', { inv: 1, todo: 'Todas' }), F_('cliente', 'Cliente'), F_('producto', 'Producto')], pintar);
+    cuerpo.append(E('div', { class: 'grid' }, tarjeta('c12', 'Precio de venta por semana y calibre', nota, null, fi, mat), tarjeta('c12', 'Tarifas de packing y operador logístico', 'En USD, con su historial de versiones', null, tar),
+      tarjeta('c6', 'Parámetros del costeo', 'Valores generales que usa cada contenedor', null, par), tarjeta('c6', 'Materiales de empaque', 'Precio unitario en USD', null, mt)));
+    const col = L => L.map(c => Object.assign({ v: r => r[c.k] }, c));
+    function pintar() {
+      const L = filtra(), uno = S.F.season && S.F.cliente && S.F.producto; mat.textContent = '';
+      nota.textContent = uno ? 'USD por kg · ' + plural(L.length, 'precio', 'precios') : 'Elige campaña, cliente y producto para ver su cuadro de precios'; if (!uno) return;
+      const cal = [...new Set(L.map(p => String(p.calibre)))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true })), filas = [...agrupar(L, p => p.semana + '|' + (p.variedad || ''))].map(x => { const f = { sem: x[1][0].semana, vari: x[1][0].variedad }; x[1].forEach(p => { f['c' + p.calibre] = p.precio_usd_kg; }); return f; });
+      S.mat.k = S.mat.k === 'sem' || cal.some(c => 'c' + c === S.mat.k) ? S.mat.k : 'sem'; S.mat.d = S.mat.d || 1;
+      tabla(mat, [{ k: 'sem', l: 'Semana', txt: 1, v: r => r.sem, f: (v, r) => 'S' + v + (r.vari ? ' · ' + nombre(r.vari) : '') }].concat(cal.map(c => ({ k: 'c' + c, l: c, v: r => r['c' + c], f: n2 }))), filas, S.mat, {});
+    }
+    tabla(tar, col([{ k: 'campana', l: 'Campaña', txt: 1 }, { k: 'etapa', l: 'Etapa' }, { k: 'packing', l: 'Packing', txt: 1 }, { k: 'producto', l: 'Producto', txt: 1 }, { k: 'pres', l: 'Aplica a', txt: 1, v: r => [r.presentacion ? 'caja de ' + r.presentacion + ' kg' : '', r.destino].filter(Boolean).join(' · '), f: v => v || 'todo' }, { k: 'vigente_desde', l: 'Vigente desde', txt: 1, f: fecha }, { k: 'empaque_usd_kg', l: 'Empaque por kg', f: n4 }, { k: 'fungicida_usd_kg', l: 'Fungicida por kg', f: n4 }, { k: 'armado_usd_kg', l: 'Armado por kg', f: n4 }, { k: 'materiales_usd_kg', l: 'Materiales por kg', f: n4 },
+      { k: 'maq', l: 'Maquila por kg', f: n4, v: r => { const x = ['empaque', 'fungicida', 'armado', 'materiales'].map(k => r[k + '_usd_kg']).filter(v => v != null); return x.length ? x.reduce((a, b) => a + b, 0) : null; } }, { k: 'opl_usd_contenedor', l: 'OPL por contenedor', f: n0 }, { k: 'otros_usd_contenedor', l: 'Otros por contenedor', f: n0 }]), D.tarifas, Object.assign(S.tar, S.tar.k ? {} : { k: 'campana', d: -1 }), {});
+    tabla(mt, col([{ k: 'material', l: 'Material', txt: 1 }, { k: 'presentacion_kg', l: 'Caja (kg)' }, { k: 'proveedor', l: 'Proveedor', txt: 1 }, { k: 'vigente_desde', l: 'Vigente desde', txt: 1, f: fecha }, { k: 'precio_usd', l: 'Precio', f: n3 }]), D.materiales_empaque, {}, { vacio: 'No hay materiales cargados.' });
+    tabla(par, col([{ k: 'descripcion', l: 'Parámetro', txt: 1, f: v => String(v || '').replace(/ \(fracción[^)]*\)/, '').replace(/ \(fracción de la venta[^)]*\)/, '') }, { k: 'valor', l: 'Valor', f: (v, r) => /fracción/.test(r.descripcion || '') ? NF[2].format(v * 100) + '%' : v % 1 ? n2(v) : n0(v) }]), D.parametros_costeo, {}, { vacio: 'No hay parámetros cargados.' });
+    pintar(); return null;
+  }
+
+  /* ═══ PESTAÑAS ═══ */
+  const VISTAS = {
+    produccion: [produccion, ['produccion']], clientes: [clientes, ['clientes', 'clientes_rebates', 'clientes_destinos', 'operaciones', 'costeo_operaciones']],
+    operaciones: [operaciones, ['operaciones', 'costeo_operaciones', 'costeo_calibres', 'costeo_proveedores', 'costeo_presentaciones']], precios: [precios, ['precios_venta', 'tarifas', 'materiales_empaque', 'parametros_costeo']]
+  };
+  let actual = 'mp', repinta = null, turno = 0;
+  const botones = [].slice.call(document.querySelectorAll('#pestanas .tab'));
+  async function mostrar() {
+    const h = (location.hash || '').replace('#', ''), v = VISTAS[h] ? h : 'mp', mio = ++turno, antes = actual;
+    actual = v; repinta = null; sinTip();
+    botones.forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); if (on && antes !== v && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+    $('appMp').hidden = v !== 'mp'; $('appCompleto').hidden = v === 'mp';
+    if (v === 'mp') { if (antes !== 'mp') dispatchEvent(new Event('resize')); return; }   // los gráficos se miden al verse
+    const c = $('cuerpoCompleto'), e = $('estadoCompleto'); c.textContent = ''; e.textContent = 'Cargando…';
+    try {
+      await listo; if (mio !== turno) return;
+      if (!meta) {
+        e.textContent = ''; c.append(E('div', { class: 'card empty' }, E('h2', { text: 'Todavía no se ha cargado el archivo completo' }), E('p', { text: 'En el programa de costeo pulsa «Exportar a XML» y sube aquí el archivo: trae producción, clientes, operaciones, precios y tarifas.' }), E('button', { class: 'btn pri', type: 'button', text: 'Subir el archivo', onclick: () => { location.hash = 'carga'; } }))); return;
+      }
+      await Promise.all([traer(VISTAS[v][1]), Promise.race([CosteoNube.lotesListos, new Promise(r => setTimeout(r, 8000))])]); if (mio !== turno) return;
+      const g = new Date(meta.generado || ''); e.textContent = '';
+      e.append(E('span', { text: 'Costeo al ' + fecha(meta.actualizado) + (isNaN(g) ? '' : ' · archivo del ' + g.toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' })) }), E('button', { class: 'btn', type: 'button', text: 'Subir archivo nuevo', onclick: () => { location.hash = 'carga'; } }));
+      repinta = VISTAS[v][0](c);
+    } catch (x) {
+      if (mio !== turno) return; c.textContent = ''; e.textContent = '';
+      e.append(E('span', { text: 'No se pudieron leer los datos: ' + (x && x.message ? x.message : x) + '.' }), E('button', { class: 'btn', type: 'button', text: 'Reintentar', onclick: mostrar }));
+    }
+  }
+  const listo = CosteoNube.secciones(['']).then(r => { meta = r[''] || null; botones.forEach(b => b.classList.toggle('pend', b.dataset.v !== 'mp' && !meta)); });
+  listo.catch(() => {});   // el error se enseña al abrir la pestaña
+  botones.forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.v === 'mp' ? 'reportes' : b.dataset.v; scrollTo(0, 0); }));
+  addEventListener('hashchange', mostrar);
+  let espera; addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { if (repinta && innerWidth !== repinta.ancho) { repinta.ancho = innerWidth; repinta(); } }, 180); });
+  mostrar();
+
+  /* En Materia Prima, el aviso del lote que descuadra los promedios: va sobre los indicadores, sin tocar el código del programa */
+  CosteoNube.lotesListos.then(() => {
+    const r = lotesRaros(); if (!r.lotes.length) return;
+    $('tiles').before(E('div', { class: 'note vr' }, E('b', { text: plural(r.lotes.length, 'lote por corregir distorsiona', 'lotes por corregir distorsionan') + ' los promedios. ' }), enLista(r.lotes.map(l => l.fuc + ' sale a S/ ' + n2(l.cu) + ' por kg exportable (' + n0(l.kg_exportable) + ' kg con S/ ' + n0(l.mp) + ' de materia prima)')) + '; lo habitual es S/ ' + n2(r.normal) + '.'));
+  });
 })();
 </script>
 <script src="nav.js?v=9"></script>
