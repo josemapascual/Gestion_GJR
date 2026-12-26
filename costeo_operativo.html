@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-26.1">
+<meta name="version" content="2026-12-26.2">
 <script src="acceso.js?v=3"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -188,7 +188,8 @@ nav.tabs .tab.pend::after{content:'pendiente';margin-left:6px;font-size:9.5px;fo
 .trk,.fil{border-radius:2px}
 .rb .val{font-size:12.5px !important;font-weight:500 !important}
 
-/* ── Producción, Clientes, Operaciones y Precios (bloque «completo») ── */
+/* ── Pestañas de consulta (bloque «completo») ── */
+@media(min-width:600px){nav.tabs{flex-wrap:wrap}}   /* en tableta, ninguna pestaña queda escondida */
 #appCompleto .filters,#appCompleto .tiles{margin-top:2px}
 #appCompleto .note ul{margin:6px 0 8px;padding-left:18px}
 #appCompleto .note li{margin:3px 0}
@@ -202,7 +203,13 @@ table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
 .datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
 .dato span{display:block;font-size:11px;color:var(--texto-suave)}
 .dato b{font-weight:500;overflow-wrap:anywhere}
-@media(max-width:560px){table.pyg td,table.pyg th{padding-left:5px !important;padding-right:5px !important;letter-spacing:0 !important}}
+.bh{display:grid;gap:2px}
+.bh button,.bh>div{display:grid;grid-template-columns:minmax(96px,34%) minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:5px 4px !important;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.bh button{cursor:pointer}.bh button:hover,.bh>div:hover{background:var(--accent-soft)}
+.bh .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}.bh .v{min-width:62px;text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.bh .p{position:relative;height:14px}.bh .p i{position:absolute;top:0;height:100%}
+.bh .c{width:1px;background:var(--axis)}.bh .b{background:var(--bar);border-radius:0 4px 4px 0}.bh .b.baja{background:var(--bad);border-radius:4px 0 0 4px}
+@media(max-width:1300px){table.pyg td,table.pyg th{padding-left:5px !important;padding-right:5px !important;letter-spacing:0 !important}}
 
 /* ── Botones y campos: la hoja común trata toda etiqueta como rótulo ── */
 label.btn{display:inline-flex;align-items:center;cursor:pointer;color:var(--texto) !important}
@@ -263,7 +270,10 @@ table.man input,table.man select{padding:4px 6px !important;font-size:12px !impo
   <button type="button" class="tab" role="tab" aria-selected="false" data-v="produccion">Producción</button>
   <button type="button" class="tab" role="tab" aria-selected="false" data-v="clientes">Clientes</button>
   <button type="button" class="tab" role="tab" aria-selected="false" data-v="operaciones">Operaciones</button>
-  <button type="button" class="tab" role="tab" aria-selected="false" data-v="precios">Precios y tarifas</button>
+  <button type="button" class="tab" role="tab" aria-selected="false" data-v="precios">Precios de Venta</button>
+  <button type="button" class="tab" role="tab" aria-selected="false" data-v="tarifas">Tarifas</button>
+  <button type="button" class="tab" role="tab" aria-selected="false" data-v="materiales">Materiales de empaque</button>
+  <button type="button" class="tab" role="tab" aria-selected="false" data-v="dashboard">Dashboard</button>
 </nav>
 
 <div class="app" id="appMp">
@@ -677,8 +687,8 @@ var CosteoNube = (function () {
       var l = campos(n, LOTE), ctrl = campos(n, CTRL);
       if (!l.fuc || !l.fecha) return;
       ['mp', 'mo', 'flete'].forEach(function (c) { var x = docs[String(l.fuc).toUpperCase() + '|' + c]; if (x) l[c + '_docs'] = x; });
-      // la copia escribe 0 cuando el valor del descarte está vacío: se deja por completar, como estaba
-      if (l.valor_descarte === 0 && l.kg_descarte > 0) { delete l.valor_descarte; res.sinValor++; }
+      // el formato de materia prima escribe 0 cuando el valor del descarte está vacío: se deja por completar. En el completo, 0 es 0
+      if (r.tagName !== 'costeo_gjr' && l.valor_descarte === 0 && l.kg_descarte > 0) { delete l.valor_descarte; res.sinValor++; }
       var c = Core.derive(l, P);
       var mal = Object.keys(CTRL).filter(function (k) { var a = Number(ctrl[CTRL[k]] || 0), b = c[CTRL[k]] || 0; return Math.abs(a - b) > 0.03; });
       if (mal.length) res.distintos.push(l.fuc);
@@ -3312,7 +3322,8 @@ boot();
 </script>
 <script id="completo">
 /* ══════════════════════════════════════════════════════════════
-   COMPLETO · Producción, Clientes, Operaciones y Precios y tarifas
+   COMPLETO · Producción, Clientes, Operaciones, Precios de Venta,
+   Tarifas, Materiales de empaque y Dashboard, en el orden del programa
    Enseña lo que trae el archivo completo del programa de costeo
    («Exportar a XML», raíz costeo_gjr). Solo lectura: las cifras de
    cada contenedor son las que calculó el programa; aquí se filtran,
@@ -3449,6 +3460,16 @@ boot();
     host.append(E('div', { class: 'lg', style: 'margin:0 0 4px' }, series.map(s => E('span', {}, E('i', { style: 'background:' + s.c }), s.n))), g);
   }
 
+  /* ── Barras horizontales, a un lado y otro del cero · datos: [{l, v, t, clic}] ── */
+  function barras(host, datos, o) {
+    host.textContent = ''; if (!datos.length) { host.append(E('p', { class: 'hint', text: 'No hay datos con este filtro.' })); return; }
+    const lo = Math.min(0, ...datos.map(d => d.v)), hi = Math.max(0, ...datos.map(d => d.v)), an = hi - lo || 1, cero = -lo / an * 100;
+    host.append(E('div', { class: 'bh' }, datos.map(d => {
+      const w = Math.max(Math.abs(d.v) / an * 100, d.v ? 0.6 : 0), ver = (x, y) => verTip(x, y, d.l, d.t), at = { 'aria-label': d.l + ': ' + o.f(d.v), onpointermove: e => ver(e.clientX, e.clientY), onpointerleave: sinTip, onblur: sinTip, onfocus: e => { const q = e.target.getBoundingClientRect(); ver(q.left + 60, q.top + 8); } };
+      return E(d.clic ? 'button' : 'div', Object.assign(at, d.clic ? { type: 'button', onclick: () => { sinTip(); d.clic(); } } : { tabindex: 0 }), E('span', { class: 'n', text: d.l }), E('span', { class: 'p' }, E('i', { class: 'c', style: 'left:' + cero + '%' }), E('i', { class: 'b' + (d.v < 0 ? ' baja' : ''), style: 'left:' + (d.v < 0 ? cero - w : cero) + '%;width:' + w + '%' })), E('span', { class: 'v' + (d.v < 0 ? ' neg' : ''), text: o.f(d.v) }));
+    })));
+  }
+
   /* ── Filtros: cada uno ofrece solo lo que existe con los demás ──
      defs: [{k, l, v: fila → valor, t: valor → texto, inv: del más reciente al más antiguo}] */
   function filtros(host, F, filas, defs, cambia) {
@@ -3538,17 +3559,19 @@ boot();
   const est = { operaciones: { F: {}, dim: 'cliente', res: { k: 'neta', d: -1 }, lista: { k: 'embarque', d: -1 }, q: '', sin: false }, produccion: { F: {}, dim: 'packing', res: { k: 'kg', d: -1 }, cam: { k: 'dias', d: -1 }, cru: { k: 'dif', d: -1 }, lista: { k: 'fecha_proceso', d: -1 }, q: '' },
     clientes: { F: {}, res: { k: 'neta', d: -1 } }, precios: { F: null, tar: {}, mat: {} } };
 
-  function operaciones(cuerpo) {
+  const operaciones = cuerpo => contenedoresYPanel(cuerpo, false), dashboard = cuerpo => contenedoresYPanel(cuerpo, true);
+  function contenedoresYPanel(cuerpo, panel) {   // comparten filtros: lo elegido en una pestaña sigue puesto en la otra
     const S = est.operaciones, R = contenedores(), raros = lotesRaros();
-    const av = E('div'), fi = E('div', { class: 'filters' }), ti = E('div', { class: 'tiles' }), pyg = E('div'), gm = E('div'), gl = E('div'), segD = E('div', { class: 'seg' }), res = E('div'), lis = E('div'), nota = E('span');
+    const av = E('div'), fi = E('div', { class: 'filters' }), ti = E('div', { class: 'tiles' }), pyg = E('div'), gm = E('div'), gl = E('div'), gc = E('div'), ge = E('div'), segD = E('div', { class: 'seg' }), res = E('div'), lis = E('div'), nota = E('span');
     const q = E('input', { type: 'search', placeholder: 'Buscar operación, contenedor, cliente…', 'aria-label': 'Buscar contenedores', value: S.q, style: 'min-width:240px', oninput: e => { S.q = e.target.value; S.lista.p = 0; lista(); } });
     let L = [];
     const filtra = filtros(fi, S.F, R, [F_('season', 'Campaña', { inv: 1, todo: 'Todas' }), F_('mes', 'Mes', { t: mes, inv: 1 }), F_('cliente', 'Cliente'), F_('producto', 'Producto'), F_('packing', 'Packing')], pintar);
-    cuerpo.append(av, fi, ti, E('div', { class: 'grid' },
+    cuerpo.append(av, fi, ti, panel ? E('div', { class: 'grid' },
       tarjeta('c5', 'Estado de resultados', 'Suma de los contenedores del filtro', null, pyg),
       tarjeta('c7', 'Resultado por mes de embarque', 'Utilidad antes de IR en USD, por mes de ETD', null, gm, E('p', { class: 'ttl', text: 'Precio de venta y costo unitario (USD por kg)' }), gl),
-      tarjeta('c12', 'Resumen', 'Toca una fila para filtrar por ese valor', segD, res),
-      tarjeta('c12', 'Contenedores', nota, E('div', { class: 'acts' }, q, E('button', { class: 'btn', type: 'button', text: 'Exportar a Excel', onclick: () => aExcel('Operaciones_GJR', 'Operaciones', COL_CONT.concat(PARTES.map(p => ({ l: p[1], v: r => r[p[0]] })), [{ l: 'Costo de operaciones', v: r => r.costo_operaciones_usd }, { l: 'T/C', v: r => r.tipo_cambio }, { l: 'IR', v: r => r.renta_usd }, { l: 'Utilidad neta', v: r => r.utilidad_neta_usd }]), busca()) })), lis)));
+      tarjeta('c6', 'Utilidad antes de IR por cliente', 'En USD. Toca un cliente para filtrar', null, gc), tarjeta('c6', 'De qué se compone el costo', 'USD por kg exportado', null, ge),
+      tarjeta('c12', 'Resumen', 'Toca una fila para filtrar por ese valor', segD, res))
+      : tarjeta('c12', 'Contenedores', nota, E('div', { class: 'acts' }, q, E('button', { class: 'btn', type: 'button', text: 'Exportar a Excel', onclick: () => aExcel('Operaciones_GJR', 'Operaciones', COL_CONT.concat(PARTES.map(p => ({ l: p[1], v: r => r[p[0]] })), [{ l: 'Costo de operaciones', v: r => r.costo_operaciones_usd }, { l: 'T/C', v: r => r.tipo_cambio }, { l: 'IR', v: r => r.renta_usd }, { l: 'Utilidad neta', v: r => r.utilidad_neta_usd }]), busca()) })), lis));
     const busca = () => { const t = Core.nm(S.q); return t ? L.filter(r => Core.nm([r.operacion, r.contenedor, r.cliente, r.booking, r.nave, r.guia_remision_exportacion, r.dam, r.pais, r.packing].join(' ')).indexOf(t) >= 0) : L; };
     function lista() {
       const f = busca(), t = totales(f); nota.textContent = plural(f.length, 'contenedor', 'contenedores') + ' · importes en USD · toca una fila para ver su costeo completo';
@@ -3575,12 +3598,15 @@ boot();
         ['Venta neta (USD)', n0(t.neta), 'P.V. promedio ' + n2(t.pv) + ' por kg'], ['Costo total (USD)', n0(t.costo_total_usd), 'C.U. promedio ' + n2(t.cu) + ' por kg'],
         ['Rdo. explotación (USD)', n0(t.resultado_explotacion_usd), 'con ' + n0(t.costo_operaciones_usd) + ' de operaciones', t.resultado_explotacion_usd < 0],
         ['Utilidad antes de IR (USD)', n0(t.utilidad_antes_ir_usd), 'con drawback y rebate', t.utilidad_antes_ir_usd < 0], ['Margen', pc(t.margen), n0(t.porCont) + ' USD por contenedor', t.margen < 0]]);
+      if (!panel) { lista(); return; }
       pyg.textContent = ''; pyg.append(estadoResultados(t), E('p', { class: 'hint', style: 'margin-top:8px', text: 'El programa calcula además un IR de ' + n0(t.renta_usd) + ' USD contenedor a contenedor, solo en los que ganan y sin compensar las pérdidas de los demás. No es el impuesto de la empresa, por eso no se resta aquí.' }));
       const pm = [...agrupar(L.filter(r => r.mes), r => r.mes)].sort((a, b) => a[0] < b[0] ? -1 : 1), por = new Map(pm);
       const ms = pm.length ? Core.monthSeq(pm[0][0], pm[pm.length - 1][0]) : [], tm = ms.map(k => totales(por.get(k) || []));
       columnas(gm, ms.map((k, i) => { const x = tm[i]; return { l: mes(k), v: x.utilidad_antes_ir_usd, t: [['Utilidad antes de IR', n0(x.utilidad_antes_ir_usd)], ['Margen', pc(x.margen)], ['Venta neta', n0(x.neta)], ['Contenedores', n0(x.n)], ['Kg', n0(x.kg_exportable)]] }; }), { f: v => n0(v) + ' USD', aria: 'Utilidad antes de IR por mes de embarque, en USD' });
       lineas(gl, ms, [{ n: 'Precio de venta', c: 'var(--bar)', v: tm.map(x => x.pv) }, { n: 'Costo unitario', c: 'var(--s-3)', v: tm.map(x => x.cu) }], { aria: 'Precio de venta y costo unitario por mes, en USD por kg', mas: i => [['Contenedores', n0(tm[i].n)]] });
-      resumen(); lista();
+      barras(gc, [...agrupar(L, r => r.cliente)].map(x => { const y = totales(x[1]); return { l: x[0], v: y.utilidad_antes_ir_usd, t: [['Utilidad antes de IR', n0(y.utilidad_antes_ir_usd)], ['Por contenedor', n0(y.porCont)], ['Margen', pc(y.margen)], ['Contenedores', n0(y.n)], ['Venta neta', n0(y.neta)]], clic: () => { S.F.cliente = S.F.cliente === x[0] ? '' : x[0]; pintar(); } }; }).sort((a, b) => b.v - a.v), { f: n0 });
+      barras(ge, L.length ? PARTES.concat([['costo_operaciones_usd', 'Costo de operaciones']]).map(k => ({ l: k[1], v: t[k[0]] / (t.kg_exportable || 1), t: [['USD por kg', n3(t[k[0]] / (t.kg_exportable || 1))], ['USD', n0(t[k[0]])], ['% de la venta neta', pc(t.neta ? t[k[0]] / t.neta : null)]] })).sort((a, b) => b.v - a.v) : [], { f: n3 });
+      resumen();
     }
     function resumen() {
       opciones(segD, Object.keys(DIM).map(k => [k, DIM[k]]), S.dim, k => { S.dim = k; S.res = k === 'mes' || k === 'semana' ? { k: 'key', d: 1 } : { k: 'neta', d: -1 }; resumen(); }, 'Agrupar por');
@@ -3702,17 +3728,16 @@ boot();
     pintar(); return null;
   }
 
-  /* ═══ PRECIOS Y TARIFAS ═══ */
+  /* ═══ PRECIOS DE VENTA, TARIFAS Y MATERIALES DE EMPAQUE ═══ */
+  const col = L => L.map(c => Object.assign({ v: r => r[c.k] }, c));
   function precios(cuerpo) {
-    const S = est.precios, P = D.precios_venta, fi = E('div', { class: 'filters' }), mat = E('div'), nota = E('span'), tar = E('div'), mt = E('div'), par = E('div');
+    const S = est.precios, P = D.precios_venta, fi = E('div', { class: 'filters' }), mat = E('div'), nota = E('span');
     if (!S.F) {   // de entrada, el cliente con más precios en la última campaña
       const s = P.map(p => p.season).sort().pop(), c = [...agrupar(P.filter(p => p.season === s), p => p.cliente + '|' + p.producto)].sort((a, b) => b[1].length - a[1].length)[0];
       S.F = c ? { season: s, cliente: c[1][0].cliente, producto: c[1][0].producto } : {};
     }
     const filtra = filtros(fi, S.F, P, [F_('season', 'Campaña', { inv: 1, todo: 'Todas' }), F_('cliente', 'Cliente'), F_('producto', 'Producto')], pintar);
-    cuerpo.append(E('div', { class: 'grid' }, tarjeta('c12', 'Precio de venta por semana y calibre', nota, null, fi, mat), tarjeta('c12', 'Tarifas de packing y operador logístico', 'En USD, con su historial de versiones', null, tar),
-      tarjeta('c6', 'Parámetros del costeo', 'Valores generales que usa cada contenedor', null, par), tarjeta('c6', 'Materiales de empaque', 'Precio unitario en USD', null, mt)));
-    const col = L => L.map(c => Object.assign({ v: r => r[c.k] }, c));
+    cuerpo.append(tarjeta('c12', 'Precio de venta por semana y calibre', nota, null, fi, mat));
     function pintar() {
       const L = filtra(), uno = S.F.season && S.F.cliente && S.F.producto; mat.textContent = '';
       nota.textContent = uno ? 'USD por kg · ' + plural(L.length, 'precio', 'precios') : 'Elige campaña, cliente y producto para ver su cuadro de precios'; if (!uno) return;
@@ -3720,17 +3745,31 @@ boot();
       S.mat.k = S.mat.k === 'sem' || cal.some(c => 'c' + c === S.mat.k) ? S.mat.k : 'sem'; S.mat.d = S.mat.d || 1;
       tabla(mat, [{ k: 'sem', l: 'Semana', txt: 1, v: r => r.sem, f: (v, r) => 'S' + v + (r.vari ? ' · ' + nombre(r.vari) : '') }].concat(cal.map(c => ({ k: 'c' + c, l: c, v: r => r['c' + c], f: n2 }))), filas, S.mat, {});
     }
+    pintar(); return null;
+  }
+  function tarifas(cuerpo) {
+    const S = est.precios, tar = E('div'), par = E('div');
+    cuerpo.append(E('div', { class: 'grid' }, tarjeta('c12', 'Tarifas de packing y operador logístico', 'En USD, con su historial de versiones', null, tar), tarjeta('c12', 'Parámetros del costeo', 'Valores generales que usa cada contenedor', null, par)));
     tabla(tar, col([{ k: 'campana', l: 'Campaña', txt: 1 }, { k: 'etapa', l: 'Etapa' }, { k: 'packing', l: 'Packing', txt: 1 }, { k: 'producto', l: 'Producto', txt: 1 }, { k: 'pres', l: 'Aplica a', txt: 1, v: r => [r.presentacion ? 'caja de ' + r.presentacion + ' kg' : '', r.destino].filter(Boolean).join(' · '), f: v => v || 'todo' }, { k: 'vigente_desde', l: 'Vigente desde', txt: 1, f: fecha }, { k: 'empaque_usd_kg', l: 'Empaque por kg', f: n4 }, { k: 'fungicida_usd_kg', l: 'Fungicida por kg', f: n4 }, { k: 'armado_usd_kg', l: 'Armado por kg', f: n4 }, { k: 'materiales_usd_kg', l: 'Materiales por kg', f: n4 },
       { k: 'maq', l: 'Maquila por kg', f: n4, v: r => { const x = ['empaque', 'fungicida', 'armado', 'materiales'].map(k => r[k + '_usd_kg']).filter(v => v != null); return x.length ? x.reduce((a, b) => a + b, 0) : null; } }, { k: 'opl_usd_contenedor', l: 'OPL por contenedor', f: n0 }, { k: 'otros_usd_contenedor', l: 'Otros por contenedor', f: n0 }]), D.tarifas, Object.assign(S.tar, S.tar.k ? {} : { k: 'campana', d: -1 }), {});
-    tabla(mt, col([{ k: 'material', l: 'Material', txt: 1 }, { k: 'presentacion_kg', l: 'Caja (kg)' }, { k: 'proveedor', l: 'Proveedor', txt: 1 }, { k: 'vigente_desde', l: 'Vigente desde', txt: 1, f: fecha }, { k: 'precio_usd', l: 'Precio', f: n3 }]), D.materiales_empaque, {}, { vacio: 'No hay materiales cargados.' });
     tabla(par, col([{ k: 'descripcion', l: 'Parámetro', txt: 1, f: v => String(v || '').replace(/ \(fracción[^)]*\)/, '').replace(/ \(fracción de la venta[^)]*\)/, '') }, { k: 'valor', l: 'Valor', f: (v, r) => /fracción/.test(r.descripcion || '') ? NF[2].format(v * 100) + '%' : v % 1 ? n2(v) : n0(v) }]), D.parametros_costeo, {}, { vacio: 'No hay parámetros cargados.' });
-    pintar(); return null;
+    return null;
+  }
+  function materiales(cuerpo) {
+    const mt = E('div'), uso = E('div');
+    cuerpo.append(E('div', { class: 'grid' }, tarjeta('c12', 'Precios de los materiales', 'Precio unitario en USD, con su historial de versiones', null, mt), tarjeta('c12', 'Costo de embalaje de los contenedores', 'Por campaña y packing, en USD', null, uso)));
+    tabla(mt, col([{ k: 'material', l: 'Material', txt: 1 }, { k: 'presentacion_kg', l: 'Caja (kg)' }, { k: 'proveedor', l: 'Proveedor', txt: 1 }, { k: 'vigente_desde', l: 'Vigente desde', txt: 1, f: fecha }, { k: 'precio_usd', l: 'Precio', f: n3 }]), D.materiales_empaque, {}, { vacio: 'No hay materiales cargados.' });
+    const fila = (n, L) => ({ g: n[0], p: n[1], n: L.length, cajas: suma(L, 'cajas'), kg: suma(L, 'kg_exportable'), usd: suma(L, 'costo_embalaje_usd') }), R = contenedores();
+    tabla(uso, col([{ k: 'g', l: 'Campaña', txt: 1 }, { k: 'p', l: 'Packing', txt: 1 }, { k: 'n', l: 'Contenedores', f: n0 }, { k: 'cajas', l: 'Cajas', f: n0 }, { k: 'usd', l: 'Embalaje USD', f: n0 }, { k: 'uc', l: 'USD por caja', f: n3, v: r => r.cajas ? r.usd / r.cajas : null }, { k: 'uk', l: 'USD por kg', f: n3, v: r => r.kg ? r.usd / r.kg : null }]),
+      [...agrupar(R, r => r.season + '|' + r.packing)].map(x => fila(x[0].split('|'), x[1])), { k: 'g', d: -1 }, { pie: fila(['Total', ''], R) });
+    return null;
   }
 
   /* ═══ PESTAÑAS ═══ */
   const VISTAS = {
     produccion: [produccion, ['produccion']], clientes: [clientes, ['clientes', 'clientes_rebates', 'clientes_destinos', 'operaciones', 'costeo_operaciones']],
-    operaciones: [operaciones, ['operaciones', 'costeo_operaciones', 'costeo_calibres', 'costeo_proveedores', 'costeo_presentaciones']], precios: [precios, ['precios_venta', 'tarifas', 'materiales_empaque', 'parametros_costeo']]
+    operaciones: [operaciones, ['operaciones', 'costeo_operaciones', 'costeo_calibres', 'costeo_proveedores', 'costeo_presentaciones']], precios: [precios, ['precios_venta']],
+    tarifas: [tarifas, ['tarifas', 'parametros_costeo']], materiales: [materiales, ['materiales_empaque', 'operaciones', 'costeo_operaciones']], dashboard: [dashboard, ['operaciones', 'costeo_operaciones', 'costeo_calibres', 'costeo_proveedores', 'costeo_presentaciones']]
   };
   let actual = 'mp', repinta = null, turno = 0;
   const botones = [].slice.call(document.querySelectorAll('#pestanas .tab'));
@@ -3762,10 +3801,16 @@ boot();
   let espera; addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { if (repinta && innerWidth !== repinta.ancho) { repinta.ancho = innerWidth; repinta(); } }, 180); });
   mostrar();
 
-  /* En Materia Prima, el aviso del lote que descuadra los promedios: va sobre los indicadores, sin tocar el código del programa */
+  /* En Materia Prima, el aviso del lote que descuadra los promedios: va sobre los indicadores, sin tocar el código del programa.
+     Solo sale cuando ese lote entra en el filtro; si no entra, los promedios que se ven están bien */
   CosteoNube.lotesListos.then(() => {
-    const r = lotesRaros(); if (!r.lotes.length) return;
-    $('tiles').before(E('div', { class: 'note vr' }, E('b', { text: plural(r.lotes.length, 'lote por corregir distorsiona', 'lotes por corregir distorsionan') + ' los promedios. ' }), enLista(r.lotes.map(l => l.fuc + ' sale a S/ ' + n2(l.cu) + ' por kg exportable (' + n0(l.kg_exportable) + ' kg con S/ ' + n0(l.mp) + ' de materia prima)')) + '; lo habitual es S/ ' + n2(r.normal) + '.'));
+    const av = E('div', { class: 'note vr', hidden: true }); $('tiles').before(av);
+    const mira = () => {
+      const r = lotesRaros(), F = {}; ['anio', 'mes', 'wk', 'producto', 'variedad', 'packing', 'zonal', 'proveedor'].forEach(k => { const s = $('f_' + k); F[k] = s ? s.value : ''; });
+      const L = Core.filt(r.lotes, F); av.hidden = !L.length; av.textContent = ''; if (!L.length) return;
+      av.append(E('b', { text: plural(L.length, 'lote por corregir distorsiona', 'lotes por corregir distorsionan') + ' los promedios. ' }), enLista(L.map(l => l.fuc + ' sale a S/ ' + n2(l.cu) + ' por kg exportable (' + n0(l.kg_exportable) + ' kg con S/ ' + n0(l.mp) + ' de materia prima)')) + '; lo habitual es S/ ' + n2(r.normal) + '.');
+    };
+    new MutationObserver(mira).observe($('tiles'), { childList: true }); mira();   // el programa rehace los indicadores con cada filtro
   });
 })();
 </script>
