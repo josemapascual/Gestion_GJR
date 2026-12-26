@@ -6,7 +6,7 @@ Todo en español: pantallas, comentarios, mensajes de commit y respuestas.
 
 ## Reglas
 
-1. **Este repositorio es público.** No subas nunca nombres del personal, correos, cuentas bancarias, importes, exportaciones, Excel o PDF con datos reales, ni claves (la única que puede estar es la `sb_publishable_…`, que ya está). Los datos van en Supabase.
+1. **Este repositorio es público.** No subas nunca nombres del personal, correos, cuentas bancarias, importes, exportaciones, Excel o PDF con datos reales, ni claves (la única que puede estar es la `sb_publishable_…`, que ya está). Los datos van en Supabase. Una rama o una propuesta (pull request) es igual de pública que `main`: tampoco ahí. El archivo de «Exportar a XML» del costeo se sube en el propio módulo, nunca a GitHub.
 2. **Trabajan varias personas a la vez.** `git fetch` y `git rebase origin/main` al empezar y otra vez justo antes de publicar. Nunca `push --force`.
 3. **Un cambio por commit**, con mensaje «Módulo: qué cambia para quien lo usa». Así se puede deshacer con `git revert` sin arrastrar lo demás.
 4. **No quites lo que ya funciona.** Cambia solo lo pedido; si algo sobra, dilo antes de borrarlo. No cambies el formato de un dato guardado sin convertir lo que ya hay.
@@ -32,7 +32,7 @@ Las piezas comunes se cargan con versión (`nav.js?v=9`). **Si cambias una, sube
 | Descarte | `descarte.html` | `descarte` | `gjr_kv`: `gjr_descarte_dataset` |
 | Evaluación de productores | `evaluacion_productores.html` | `evaluacion` | tablas `gjr_eval_lote`, `gjr_eval_informe`; lee Liquidaciones y Defectos |
 | Liquidaciones | `liquidaciones_app_v6.html` | `liqui_gjr` | `gjr_kv`: `jr_liq_v5`, `jr_precios_v1`, `jr_analytics_v1`, `jr_cotizaciones_v1`, `jr_clientes_gjr_v1` |
-| Costeo operativo | `costeo_operativo.html` | `costeo` | tablas `gjr_costeo_lote`, `gjr_costeo_guia`, `gjr_costeo_config` |
+| Costeo operativo | `costeo_operativo.html` | `costeo` | tablas `gjr_costeo_lote`, `gjr_costeo_guia` y `gjr_costeo_config` (producción, operaciones, clientes, precios y tarifas: claves `completo_…`) |
 | CRM | `crm.html` | `crm` | `gjr_kv`: `jr_crm_v1` |
 | Divisas | `control_divisas.html` | `divisas` | `gjr_kv`: `jr_divisas_ops`, `gjr_tc_mercado_hist` |
 | Viáticos | `viaticos.html` | `viaticos` | tabla `viaticos` |
@@ -51,6 +51,8 @@ const liquidaciones = await GJRAcceso.leerNube('jr_liq_v5');          // null si
 // Tablas propias: Supabase ya identificado con el usuario (entrega de 1.000 en 1.000: pagina con .range)
 const sb = await GJRAcceso.listo;
 const { data, error } = await sb.from('gjr_costeo_lote').select('clave,datos').range(0, 999);
+// Secciones del costeo: una fila por sección, con {campos: […], filas: [[…]]}
+const r = await sb.from('gjr_costeo_config').select('datos').eq('clave', 'completo_operaciones').maybeSingle();
 ```
 
 La base aplica los permisos de quien ha entrado: quien no tiene un módulo recibe la lista vacía o un error. Contémplalo y dilo en pantalla; no lo dejes en blanco. `evaluacion_productores.html` ya cruza tres módulos y sirve de ejemplo.
@@ -60,6 +62,9 @@ La base aplica los permisos de quien ha entrado: quien no tiene un módulo recib
 | `jr_liq_v5` [ ] | `fuc`, `guia`, `productor`, `semana`, `fecha` | `estado`, `kgIngresados`, `kgExportableCat1`, `kgExportableCat2`, `kgDescarte`, `kgMercadoNacional`, `totalKgPagar`, `totalLiq`, `adelanto`, `descuento`, `porPagar`, `filasCat1[]`, `filasCat2[]` |
 | `gjr_costeo_lote.datos` | `fuc`, `guia`, `productor`, `proveedor`, `packing`, `fecha`, `clp` | `kg_ingreso`, `kg_exportable`, `kg_descarte`, `kg_sobrepeso`, `mp`, `mo`, `flete`, `valor_descarte`, `mp_docs`, `mo_docs`, `flete_docs` |
 | `gjr_costeo_guia.datos` | `guia`, `productor`, `clp`, `fecha`, `zonal` | `kg`, `jabas`, `destinatario`, `producto`, `variedad` |
+| `completo_produccion` | `fuc`, `guia`, `pallet`, `operacion`, `contenedor`, `fecha_proceso` | `calibre`, `categoria`, `presentacion_kg`, `cajas`, `kg_producto_terminado`, `packing`, `situacion`, `dias_camara` |
+| `completo_operaciones` | `operacion`, `contenedor`, `booking`, `dam`, `cliente`, `etd` | `season`, `semana`, `producto`, `packing`, `pallets`, `kg_exportable`, `puerto_descarga` |
+| `completo_costeo_operaciones` | `operacion`, `contenedor`, `cliente` | `venta_usd`, `nota_credito_usd`, `costo_…_usd`, `costo_total_usd`, `resultado_explotacion_usd`, `utilidad_antes_ir_usd` |
 | `gjr_descarte_dataset.raw` [ ] | `opr`, `guia`, `proveedor`, `semana`, `fecha` | `kg_ingresados`, `kg_descarte`, `pct_descarte`, `precio`, `total_soles`, `comprador`, `responsable` |
 | `gjr_descarte_dataset.ingresos` [ ] | `opr`, `guia`, `proveedor`, `semana`, `fecha` | `kg_guia`, `kg_planta`, `diferencia_kg`, `precio_campo`, `total_campo`, `precio_flete`, `total_flete` |
 | `gjr_defectos_dataset` [ ] | `fucs[]`, `fuc_details[]` {`fuc`, `razon_social`, `proveedor`}, `contenedor` | `cliente`, `operacion`, `pallet`, `kg_neto`, `defecto_critico` |
@@ -92,7 +97,9 @@ Verde `#1B5E20`, ámbar `#F9A825`, fondo `#EFF2ED`; DM Serif Display en títulos
 
 ## Costeo operativo
 
-El programa nació en Claude y está integrado por bloques dentro de `costeo_operativo.html`: `core` (lectura y cálculo) y `ui` (pantalla) son el programa; `nube` lo conecta con la base, `copia` importa el XML antiguo y `ajustes` corrige dos fallos. Para traer una versión nueva: sustituye `core`, `ui`, sus estilos y el HTML del cuerpo por los nuevos; conserva `nube`, `copia`, `ajustes`, la cabecera y los menús; y deja `const ZONALES = CosteoNube.zonales;`, porque los nombres no pueden estar en este repositorio. Comprueba que las cifras de Reportes no cambian salvo que sea lo buscado.
+El programa nació en Claude y está integrado por bloques dentro de `costeo_operativo.html`: `core` (lectura y cálculo) y `ui` (pantalla) son el programa; `nube` lo conecta con la base, `copia` carga el archivo de «Exportar a XML» (el de materia prima, raíz `costeo_materia_prima`, y el completo, `costeo_gjr`), `ajustes` corrige dos fallos y `completo` enseña Producción, Clientes, Operaciones y Precios y tarifas con lo que trae ese archivo, solo para consulta. **Actualizar los datos no necesita tocar el código:** se sube el archivo en Costeo operativo → Cargar información. Los lotes y guías se suman a lo que hay; las demás secciones se sustituyen enteras.
+
+Para traer una versión nueva del programa: sustituye `core`, `ui`, sus estilos y el HTML del cuerpo por los nuevos; conserva `nube`, `copia`, `ajustes`, la cabecera y los menús; quita de `completo` las pantallas que el programa ya traiga; y deja `const ZONALES = CosteoNube.zonales;`, porque los nombres no pueden estar en este repositorio. Comprueba que las cifras de Reportes no cambian salvo que sea lo buscado.
 
 ## Antes de publicar, comprueba
 
