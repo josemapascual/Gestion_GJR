@@ -1,0 +1,481 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:element name="costeo_gjr">
+    <xs:annotation><xs:documentation>Grupo Juan Ruiz - Costeo Operativo, todos los módulos. Materia prima en soles (PEN) sin IGV; costeo, ventas, precios y tarifas en dólares (USD), como lo dice cada campo; pesos en kg; porcentajes como fracción (0.13 = 13 %). Los elementos vacíos se omiten.</xs:documentation></xs:annotation>
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="lotes" type="t_lotes"/>
+        <xs:element name="guias" type="t_guias"/>
+        <xs:element name="documentos" type="t_documentos"/>
+        <xs:element name="resumen_mensual" type="t_resumen_mensual"/>
+        <xs:element name="resumen_zonal" type="t_resumen_zonal"/>
+        <xs:element name="resumen_proveedor" type="t_resumen_proveedor"/>
+        <xs:element name="produccion" type="t_produccion"/>
+        <xs:element name="operaciones" type="t_operaciones"/>
+        <xs:element name="costeo_operaciones" type="t_costeo_operaciones"/>
+        <xs:element name="costeo_calibres" type="t_costeo_calibres"/>
+        <xs:element name="costeo_proveedores" type="t_costeo_proveedores"/>
+        <xs:element name="costeo_presentaciones" type="t_costeo_presentaciones"/>
+        <xs:element name="parametros_costeo" type="t_parametros_costeo"/>
+        <xs:element name="clientes" type="t_clientes"/>
+        <xs:element name="clientes_rebates" type="t_clientes_rebates"/>
+        <xs:element name="clientes_destinos" type="t_clientes_destinos"/>
+        <xs:element name="precios_venta" type="t_precios_venta"/>
+        <xs:element name="tarifas" type="t_tarifas"/>
+        <xs:element name="materiales_empaque" type="t_materiales_empaque"/>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:string"/><xs:attribute name="empresa" type="xs:string"/><xs:attribute name="modulo" type="xs:string"/><xs:attribute name="generado" type="xs:dateTime"/><xs:attribute name="actualizado" type="xs:date"/><xs:attribute name="moneda" type="xs:string"/><xs:attribute name="unidad_peso" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="t_lotes">
+    <xs:annotation><xs:documentation>Un registro por lote de ingreso</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="lote" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="fuc" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Código de lote (FUC), p. ej. 26TT-4837</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="fecha_ingreso" type="xs:date" minOccurs="0"><xs:annotation><xs:documentation>Fecha de ingreso a planta (AAAA-MM-DD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="semana" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Semana ISO del ingreso (AAAA-Www)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="packing" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Planta de empaque</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="viaje" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Viaje</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="producto" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Producto</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="variedad" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Variedad</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="guia" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Guía(s) de remisión del lote</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="clp" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Código de lote del productor (CLP)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="productor" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Productor</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="proveedor" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Proveedor</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="zonal" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Zonal encargado del abastecimiento («Sin zonal» si no está asignado)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="modalidad" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Compra en campo | Pasado faja</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="precio_pactado_mp" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Precio pactado de la MP (S/ por kg); solo en compra en campo. Si existe, MP = precio × kg_guia</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_guia" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg según la guía de remisión</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_ingreso" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg recibidos en planta</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_exportable" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg exportables</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_descarte" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg de descarte (mercado nacional)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_sobrepeso" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg de sobrepeso (reporte del packing)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="pct_descarte" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Descarte ÷ ingreso (0.1303 = 13.03 %)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="pct_sobrepeso" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Sobrepeso ÷ ingreso (0.0296 = 2.96 %)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="mp_soles" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Materia prima (S/)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="mo_soles" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Mano de obra (S/, sin IGV)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="flete_soles" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Flete (S/, sin IGV)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="inversion_soles" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Inversión = MP + MO + Flete (S/)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="valor_descarte_soles" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Valor recuperado por el descarte (S/)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="penalidad_soles" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Penalidad por descarte alto (S/)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="costo_neto_soles" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Inversión − valor del descarte + penalidad (S/)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="costo_unit_exportable_soles" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Costo por kg exportable (S/)</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_guias">
+    <xs:annotation><xs:documentation>Guías de remisión leídas</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="guia" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="numero" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>N° de guía de remisión</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="fecha_traslado" type="xs:date" minOccurs="0"><xs:annotation><xs:documentation>Fecha de traslado</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="destinatario" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Destinatario</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="destinatario_ruc" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>RUC del destinatario</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="producto" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Producto</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="variedad" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Variedad</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg de la guía</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="jabas" type="xs:integer" minOccurs="0"><xs:annotation><xs:documentation>Jabas</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="clp" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Código de lote del productor (CLP)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="productor" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Productor</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="placa" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Placa del vehículo</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="zonal" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Zonal asignado</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="fuc_lote" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>FUC del lote de ingreso, si ya ingresó</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_documentos">
+    <xs:annotation><xs:documentation>Liquidaciones, facturas y recibos que respaldan MP, MO y flete de cada lote</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="documento" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="fuc" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>FUC del lote al que se imputa</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="concepto" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>mp (liquidación) | mo (mano de obra) | flete</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="numero" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>N° de liquidación, factura o recibo por honorarios</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="tipo" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>RHE = recibo por honorarios; vacío en facturas y liquidaciones</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="ruc_emisor" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>RUC del emisor</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="emisor" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Razón social del emisor</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="semana_liquidacion" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Semana de la liquidación</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="monto_soles" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Importe imputado al lote (S/, sin IGV)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="total_documento_soles" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Importe total del documento, si se repartió entre varias guías</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_lote_reparto" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg de las guías del lote usados para repartir el documento</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_total_reparto" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg totales de las guías del documento</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_resumen_mensual">
+    <xs:annotation><xs:documentation>Totales por mes de ingreso</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="mes" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="clave" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Mes (AAAA-MM), zonal o proveedor</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="lotes" type="xs:integer" minOccurs="0"><xs:annotation><xs:documentation>Cantidad de lotes</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_ingreso" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg ingreso</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_exportable" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg exportable</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_descarte" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg descarte</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="pct_descarte" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Promedio simple del % de descarte de los lotes</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="inversion_soles" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Inversión (S/)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="costo_unit_exportable_soles" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Costo por kg exportable (S/)</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_resumen_zonal">
+    <xs:annotation><xs:documentation>Totales por zonal</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="zonal" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="clave" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Mes (AAAA-MM), zonal o proveedor</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="lotes" type="xs:integer" minOccurs="0"><xs:annotation><xs:documentation>Cantidad de lotes</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_ingreso" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg ingreso</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_exportable" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg exportable</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_descarte" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg descarte</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="pct_descarte" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Promedio simple del % de descarte de los lotes</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="inversion_soles" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Inversión (S/)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="costo_unit_exportable_soles" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Costo por kg exportable (S/)</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_resumen_proveedor">
+    <xs:annotation><xs:documentation>Totales por proveedor</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="proveedor" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="clave" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Mes (AAAA-MM), zonal o proveedor</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="lotes" type="xs:integer" minOccurs="0"><xs:annotation><xs:documentation>Cantidad de lotes</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_ingreso" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg ingreso</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_exportable" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg exportable</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_descarte" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg descarte</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="pct_descarte" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Promedio simple del % de descarte de los lotes</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="inversion_soles" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Inversión (S/)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="costo_unit_exportable_soles" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Costo por kg exportable (S/)</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_produccion">
+    <xs:annotation><xs:documentation>Producción: una fila por pallet y calibre, con su estado, operación y días en cámara</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="pallet" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="fecha_proceso" type="xs:date" minOccurs="0"><xs:annotation><xs:documentation>Fecha de proceso (AAAA-MM-DD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="semana" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Semana ISO del proceso (SS)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="fuc" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>FUC del lote de ingreso</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="guia" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Guía de remisión del lote</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="pallet" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>N° de pallet</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="producto" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Producto</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="variedad" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Variedad</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="calibre" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Calibre</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="categoria" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Categoría</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="presentacion_kg" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Peso de la caja (kg): 4 o 10</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="tipo_empaque" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Cartón o plástico</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="cajas" type="xs:integer" minOccurs="0"><xs:annotation><xs:documentation>Cajas</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_producto_terminado" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg de producto terminado</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="sobrepeso_kg" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Sobrepeso (kg)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="packing" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Planta de empaque</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="proveedor" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Proveedor del lote</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="productor" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Productor</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="estado_pallet" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Completo | Incompleto</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="situacion" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Despachado | Sin despachar</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="operacion" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Operación de exportación</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="contenedor" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Contenedor</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="cliente" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Cliente</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="fecha_despacho" type="xs:date" minOccurs="0"><xs:annotation><xs:documentation>Fecha de despacho del packing list</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="dias_camara" type="xs:integer" minOccurs="0"><xs:annotation><xs:documentation>Días en cámara: despacho − proceso (o hoy − proceso si no se despachó)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="trazabilidad" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Código de trazabilidad</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_operaciones">
+    <xs:annotation><xs:documentation>Operaciones de exportación y sus datos de embarque</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="operacion" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="operacion" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Operación, p. ej. 26EXP-00186</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="season" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Campaña (año)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="semana" type="xs:integer" minOccurs="0"><xs:annotation><xs:documentation>Semana ISO del ETD (o del despacho)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="fecha_despacho" type="xs:date" minOccurs="0"><xs:annotation><xs:documentation>Fecha de despacho</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="etd" type="xs:date" minOccurs="0"><xs:annotation><xs:documentation>ETD</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="eta" type="xs:date" minOccurs="0"><xs:annotation><xs:documentation>ETA destino</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="booking" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>N° de booking</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="contenedor" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>N° de contenedor</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="nave" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Nave</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="naviera" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Naviera</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="puerto_embarque" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Puerto de embarque</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="puerto_descarga" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Puerto de descarga</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="precinto_linea" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Precinto de la línea</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="precinto_aduana" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Precinto de aduana</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="guia_remision_exportacion" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Guía de remisión de exportación (GR)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="dam" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>DAM</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="termografos" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Termógrafos del packing list</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="cliente" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Cliente</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="pais" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>País de destino</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="facturado_a" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Directo o vía Tropical Baez</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="producto" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Producto</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="packing" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Packing</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="pallets" type="xs:integer" minOccurs="0"><xs:annotation><xs:documentation>Pallets con producción asignada</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="cajas" type="xs:integer" minOccurs="0"><xs:annotation><xs:documentation>Cajas</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_exportable" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg netos exportados (producto terminado)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_netos_gr" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg netos según la GR</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="rebate_usd_contenedor" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Rebate de la operación (USD por contenedor)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="documentos_pendientes" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Documentos de embarque que faltan cargar (desde la 26EXP-00185)</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_costeo_operaciones">
+    <xs:annotation><xs:documentation>Costeo y rentabilidad por operación (importes en USD)</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="costeo" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="operacion" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Operación</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="cliente" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Cliente</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="contenedor" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Contenedor</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="season" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Campaña (año)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="semana" type="xs:integer" minOccurs="0"><xs:annotation><xs:documentation>Semana ETD</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_exportable" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg netos exportados</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="cajas" type="xs:integer" minOccurs="0"><xs:annotation><xs:documentation>Cajas</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="venta_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Venta total (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="ajuste_venta_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Ajuste manual de venta (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="nota_credito_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Notas de crédito (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="nota_debito_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Notas de débito (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="pv_promedio_usd_kg" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Precio de venta promedio (USD por kg)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="tipo_cambio" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Tipo de cambio utilizado (S/ por USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="tipo_cambio_propio" type="xs:boolean" minOccurs="0"><xs:annotation><xs:documentation>true = ingresado en la operación; false = TC general</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="costo_mp_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Materia prima (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="costo_maquila_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Maquila (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="costo_embalaje_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Embalaje (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="costo_complementarios_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Complementarios F/T + B.E. (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="costo_qi_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Q.I. inspección (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="costo_opl_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>OPL (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="costo_otros_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Otros (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="costo_adicional_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Costos adicionales C.A (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="costo_seguro_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Seguro (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="costo_total_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Costo total (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="costo_operaciones_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Costo de operaciones (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="cu_promedio_usd_kg" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Costo unitario promedio (USD por kg)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="resultado_explotacion_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Resultado de explotación (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="drawback_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Drawback, después de NC/ND (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="rebate_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Rebate (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="utilidad_antes_ir_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Utilidad antes de IR (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="renta_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Impuesto a la renta (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="utilidad_neta_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Utilidad neta (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="costeo_completo" type="xs:boolean" minOccurs="0"><xs:annotation><xs:documentation>true si no falta ningún dato</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="datos_faltantes" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Datos que faltan para completar el costeo</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_costeo_calibres">
+    <xs:annotation><xs:documentation>Kg, cajas y venta por calibre de cada operación</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="calibre" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="operacion" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Operación</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="calibre" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Calibre</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_neto" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg netos</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="cajas" type="xs:integer" minOccurs="0"><xs:annotation><xs:documentation>Cajas</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="precio_venta_usd_kg" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Precio de venta unitario (USD por kg)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="venta_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Venta facturada del calibre (USD)</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_costeo_proveedores">
+    <xs:annotation><xs:documentation>Kg y costo unitario de materia prima por proveedor de cada operación</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="proveedor" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="operacion" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Operación</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="proveedor" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Proveedor</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_neto" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg netos</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="cu_soles_kg" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Costo unitario de MP (S/ por kg)</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_costeo_presentaciones">
+    <xs:annotation><xs:documentation>Cajas y kg por presentación de cada operación</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="presentacion" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="operacion" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Operación</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="presentacion_kg" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Peso de la caja (kg)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="cajas" type="xs:integer" minOccurs="0"><xs:annotation><xs:documentation>Cajas</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="kg_neto" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Kg netos</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_parametros_costeo">
+    <xs:annotation><xs:documentation>Parámetros generales del costeo</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="parametro" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="clave" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Parámetro general del costeo</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="valor" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Valor (los porcentajes en fracción: 0.03 = 3 %)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="descripcion" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Descripción</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_clientes">
+    <xs:annotation><xs:documentation>Catálogo de clientes</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="cliente" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="cliente" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Cliente</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="tipo" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Intermediario (se factura vía Tropical Baez) | Cliente final (factura directa)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="pais" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>País</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="puerto" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Puerto de destino</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="varios_destinos" type="xs:boolean" minOccurs="0"><xs:annotation><xs:documentation>true si tiene más de un destino</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_clientes_rebates">
+    <xs:annotation><xs:documentation>Rebates por cliente, campaña y producto</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="rebate" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="cliente" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Cliente</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="season" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Campaña (año)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="producto" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Producto</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="monto_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Monto (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="unidad" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>contenedor | kg</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_clientes_destinos">
+    <xs:annotation><xs:documentation>Destinos adicionales de los clientes con varios destinos</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="destino" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="cliente" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Cliente</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="pais" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>País</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="puerto" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Puerto</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_precios_venta">
+    <xs:annotation><xs:documentation>Precios de venta por campaña, semana, cliente, producto y calibre</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="precio" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="season" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Campaña (año)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="semana" type="xs:integer" minOccurs="0"><xs:annotation><xs:documentation>Semana</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="cliente" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Cliente</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="producto" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Producto</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="variedad" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Variedad (vacío = todas)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="calibre" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Calibre</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="precio_usd_kg" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Precio de venta (USD por kg)</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_tarifas">
+    <xs:annotation><xs:documentation>Tarifas de maquila, OPL y otros, con su historial de versiones</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="tarifa" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="campana" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Campaña</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="etapa" type="xs:integer" minOccurs="0"><xs:annotation><xs:documentation>Etapa</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="packing" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Packing</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="producto" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Producto</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="presentacion" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Presentación, si aplica</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="destino" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Destino, si aplica</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="vigente_desde" type="xs:date" minOccurs="0"><xs:annotation><xs:documentation>Vigente desde (vacío = desde siempre)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="registrado" type="xs:date" minOccurs="0"><xs:annotation><xs:documentation>Fecha de registro de esta versión</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="empaque_usd_kg" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Maquila: empaque (USD por kg)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="fungicida_usd_kg" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Maquila: fungicida (USD por kg)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="armado_usd_kg" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Maquila: armado (USD por kg)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="materiales_usd_kg" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Maquila: materiales (USD por kg)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="opl_usd_contenedor" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>OPL (USD por contenedor)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="otros_usd_contenedor" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Otros (USD por contenedor)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="nota" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Motivo o nota</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+  <xs:complexType name="t_materiales_empaque">
+    <xs:annotation><xs:documentation>Precios de materiales de empaque, con su historial de versiones</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="material" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="material" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Material</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="presentacion_kg" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Presentación (kg), vacío = todas</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="proveedor" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Proveedor</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="vigente_desde" type="xs:date" minOccurs="0"><xs:annotation><xs:documentation>Vigente desde</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="registrado" type="xs:date" minOccurs="0"><xs:annotation><xs:documentation>Fecha de registro de esta versión</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="precio_usd" type="xs:decimal" minOccurs="0"><xs:annotation><xs:documentation>Precio unitario (USD)</xs:documentation></xs:annotation></xs:element>
+            <xs:element name="nota" type="xs:string" minOccurs="0"><xs:annotation><xs:documentation>Nota</xs:documentation></xs:annotation></xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="cantidad" type="xs:integer"/>
+  </xs:complexType>
+</xs:schema>
