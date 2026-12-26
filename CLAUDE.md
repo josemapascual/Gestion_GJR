@@ -101,6 +101,8 @@ El programa nació en Claude y está integrado por bloques dentro de `costeo_ope
 
 Para traer una versión nueva del programa: sustituye `core`, `ui`, sus estilos y el HTML del cuerpo por los nuevos; conserva `nube`, `copia`, `ajustes`, la cabecera y los menús; quita de `completo` las pantallas que el programa ya traiga; y deja `const ZONALES = CosteoNube.zonales;`, porque los nombres no pueden estar en este repositorio. Comprueba que las cifras de Reportes no cambian salvo que sea lo buscado.
 
+**Cada vez que publiques un cambio en `costeo_operativo.html`, cambia su `<meta name="version">`** (`AAAA-MM-DD.n`): con ella, quien tenga guardada la página anterior pasa solo a la nueva.
+
 ## Antes de publicar, comprueba
 
 - La página abre sin errores en la consola, en ordenador y a 390 px de ancho.

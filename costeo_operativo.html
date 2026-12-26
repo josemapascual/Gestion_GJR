@@ -2,6 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
+<meta name="version" content="2026-12-26.1">
 <script src="acceso.js?v=3"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -3766,6 +3767,37 @@ boot();
     const r = lotesRaros(); if (!r.lotes.length) return;
     $('tiles').before(E('div', { class: 'note vr' }, E('b', { text: plural(r.lotes.length, 'lote por corregir distorsiona', 'lotes por corregir distorsionan') + ' los promedios. ' }), enLista(r.lotes.map(l => l.fuc + ' sale a S/ ' + n2(l.cu) + ' por kg exportable (' + n0(l.kg_exportable) + ' kg con S/ ' + n0(l.mp) + ' de materia prima)')) + '; lo habitual es S/ ' + n2(r.normal) + '.'));
   });
+})();
+</script>
+<script id="version">
+/* ══════════════════════════════════════════════════════════════
+   VERSIÓN · Que nadie se quede con la página anterior
+   El navegador puede enseñar una copia guardada del módulo aunque ya
+   haya otra publicada (pasa en el iPad al volver a una pestaña). Se
+   compara la <meta name="version"> de esta página con la publicada:
+   al abrir, pasa sola a la nueva; si ya se está trabajando, avisa con
+   el botón de la cabecera.
+   Al publicar un cambio en este archivo, cambia esa etiqueta.
+   ══════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var etiqueta = /<meta name="version" content="([^"]+)"/, mia = (document.querySelector('meta[name="version"]') || {}).content, abierta = Date.now();
+  function ir(v, extra) { location.replace(location.pathname + '?v=' + encodeURIComponent(v) + (extra || '') + location.hash); }
+  // La etiqueta va en las primeras líneas: se pide solo el principio de la página y, si el navegador no lo admite, entera
+  function publicada(opciones) {
+    opciones.cache = 'no-store';
+    return fetch(location.pathname + '?_=' + Date.now(), opciones).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { return (etiqueta.exec(t) || [])[1]; });
+  }
+  function mirar() {
+    publicada({ headers: { Range: 'bytes=0-2047' } }).catch(function () {}).then(function (v) { return v || publicada({}); }).then(function (v) {
+      if (!v || v === mia) return;
+      if (Date.now() - abierta < 8000 && location.search.indexOf(encodeURIComponent(v)) < 0) { ir(v); return; }
+      var b = document.getElementById('hayNuevos'); b.textContent = 'Hay una versión nueva · Actualizar'; b.hidden = false;
+      b.onclick = function () { var g = document.getElementById('manSave'); if (g && !g.disabled && !confirm('Tienes cambios sin guardar en el Paso 4. ¿Actualizar de todos modos?')) return; ir(v, '&t=' + Date.now()); };
+    }).catch(function () { /* sin conexión: se vuelve a mirar en la próxima vuelta */ });
+  }
+  mirar(); setInterval(mirar, 600000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') mirar(); });
 })();
 </script>
 <script src="nav.js?v=9"></script>
