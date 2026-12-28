@@ -32,7 +32,7 @@ Las piezas comunes se cargan con versión (`nav.js?v=9`). **Si cambias una, sube
 | Descarte | `descarte.html` | `descarte` | `gjr_kv`: `gjr_descarte_dataset` |
 | Evaluación de productores | `evaluacion_productores.html` | `evaluacion` | tablas `gjr_eval_lote`, `gjr_eval_informe`; lee Liquidaciones y Defectos |
 | Liquidaciones | `liquidaciones_app_v6.html` | `liqui_gjr` | `gjr_kv`: `jr_liq_v5`, `jr_precios_v1`, `jr_analytics_v1`, `jr_cotizaciones_v1`, `jr_clientes_gjr_v1` |
-| Costeo operativo | `costeo_operativo.html` | `costeo` | tablas `gjr_costeo_lote`, `gjr_costeo_guia` y `gjr_costeo_config` (producción, operaciones, clientes, precios y tarifas: claves `completo_…`) |
+| Costeo operativo | `costeo_operativo.html` | `costeo` | tablas `gjr_costeo_lote`, `gjr_costeo_guia` y `gjr_costeo_config` (producción, operaciones, clientes, precios, tarifas, materiales y costeo: claves `completo_…`) |
 | Metas de abastecimiento | `metas.html` | `metas`; para modificar, además `metas_editar` | tablas `gjr_metas_config` y `gjr_metas_proyeccion` (solo crecen: vale la última fila); lee Costeo operativo con la función `gjr_metas_ingresos`, que no devuelve costos |
 | CRM | `crm.html` | `crm` | `gjr_kv`: `jr_crm_v1` |
 | Divisas | `control_divisas.html` | `divisas` | `gjr_kv`: `jr_divisas_ops`, `gjr_tc_mercado_hist` |
@@ -98,9 +98,36 @@ Verde `#1B5E20`, ámbar `#F9A825`, fondo `#EFF2ED`; DM Serif Display en títulos
 
 ## Costeo operativo
 
-El programa nació en Claude y está integrado por bloques dentro de `costeo_operativo.html`: `core` (lectura y cálculo) y `ui` (pantalla) son el programa; `nube` lo conecta con la base, `copia` carga el archivo de «Exportar XML completo» (raíz `costeo_gjr`; también acepta el de solo materia prima, `costeo_materia_prima`), `ajustes` corrige dos fallos y `completo` enseña Producción, Clientes, Operaciones, Precios de Venta, Tarifas, Materiales de empaque y Dashboard con lo que trae ese archivo, solo para consulta: son las pestañas del programa, en su mismo orden. **Actualizar los datos no necesita tocar el código:** se sube el archivo con «Subir XML completo», el botón general de la cabecera de Costeo operativo. Los lotes y guías se suman a lo que hay; las demás secciones se sustituyen enteras.
+El programa nació en Claude y está integrado por bloques dentro de `costeo_operativo.html`:
 
-Para traer una versión nueva del programa: sustituye `core`, `ui`, sus estilos y el HTML del cuerpo por los nuevos; conserva `nube`, `copia`, `ajustes`, la cabecera y los menús; quita de `completo` las pantallas que el programa ya traiga; y deja `const ZONALES = CosteoNube.zonales;`, porque los nombres no pueden estar en este repositorio. Comprueba que las cifras de Reportes no cambian salvo que sea lo buscado.
+| Bloque | Qué hace |
+|---|---|
+| `nube` | Conecta el programa con la base y guarda los lotes y las guías |
+| `copia` | «Subir XML completo»: lee el archivo de «Exportar XML completo» (raíz `costeo_gjr`; también acepta el de solo materia prima, `costeo_materia_prima`) |
+| `core` y `ui` | El programa: lectura y cálculo, y pantalla, con los cambios que hace la plataforma |
+| `ajustes` | Corrige dos fallos |
+| `puente` | Arma los documentos del programa con las secciones `completo_…` y devuelve a ellas lo que se carga o corrige en «Cargar información» |
+| `extras` | Los reportes propios de la plataforma: «Más reportes», al final de cada pestaña |
+
+Cada pestaña tiene «Cargar información» y «Reportes», con su propia dirección (`#produccion`, `#produccion/carga`…; en Materia Prima, `#reportes` y `#carga`).
+
+**Actualizar los datos no necesita tocar el código:** se sube el archivo con «Subir XML completo», el botón general de la cabecera de Costeo operativo. Los lotes y guías se suman a lo que hay; las demás secciones se sustituyen enteras, también lo que se hubiera cambiado en la web (la ventana lo avisa antes de guardar).
+
+**Las secciones `completo_…`:**
+
+- Las cifras de cada contenedor son las del archivo. Al corregir algo en la web, el programa calcula antes y después, y solo se aplica la diferencia.
+- Las columnas conservan su orden y las nuevas van al final: `gjr_metas_ingresos` lee `completo_produccion` por posición (el orden está en `ORDEN`, en `puente`).
+- Lo que el XML no trae va en una columna más, `programa`, o en `completo_embarque_web` (documentos de embarque cargados en la web y packing list sin número de operación).
+- `completo`, a secas, dice qué archivo está cargado y, en `editado`, qué secciones se cambiaron después. Antes de guardar se comprueba que nadie la haya cambiado mientras tanto.
+
+**Para traer una versión nueva del programa:** sustituye `core`, `ui`, sus estilos y el HTML de `.app` por los nuevos, y conserva los demás bloques, la cabecera y los menús. Después vuelve a poner los cambios de la plataforma, que se ven comparando con la versión anterior:
+
+- lo marcado con `plataforma:` y las llamadas a `CosteoNube` (el enlace con `puente` y `extras` está al final de `ui`);
+- los filtros: abren en el año y mes actuales, cada uno ofrece lo que existe con los demás, y «Año» en Operaciones y Dashboard es el del embarque (la campaña va aparte);
+- las direcciones de cada pestaña (`RUTAS`), las fechas en dd/mm/aa también en las ventanas y los avisos de error con su motivo, sin perder lo escrito;
+- en Materia Prima, los reportes que ya había: por mes, % de descarte, por zonal, y descarte y pérdida neta, también en Excel y PDF.
+
+Los nombres e importes reales que traiga el programa (zonales, packing, proveedores, clientes, parámetros, ejemplos) no pueden estar en este repositorio: `const ZONALES = CosteoNube.zonales;` y lo demás, de los datos cargados. Si trae datos nuevos, haz que `puente` los lea y los guarde. Comprueba que las cifras de Reportes no cambian salvo que sea lo buscado, y que el XML que exporta la web dice lo mismo que el que se subió.
 
 **Cada vez que publiques un cambio en `costeo_operativo.html`, cambia su `<meta name="version">`** (`AAAA-MM-DD.n`): con ella, quien tenga guardada la página anterior pasa solo a la nueva.
 
