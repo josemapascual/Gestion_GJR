@@ -97,6 +97,7 @@ svg text{font-family:'DM Sans',sans-serif}
 </div>
 <nav class="tabs" id="tabs">
   <button type="button" class="tab on" data-vista="resumen">Resumen</button>
+  <button type="button" class="tab" data-vista="vender">Contenedores por semana</button>
   <button type="button" class="tab" data-vista="reporte">Reporte por persona</button>
   <button type="button" class="tab" data-vista="proy">Proyecciones</button>
   <button type="button" class="tab" data-vista="config">Metas</button>
@@ -104,6 +105,7 @@ svg text{font-family:'DM Sans',sans-serif}
 <main>
   <div id="avisos"></div>
   <section class="vista activa" id="v-resumen"></section>
+  <section class="vista" id="v-vender"></section>
   <section class="vista" id="v-reporte">
     <div class="mt-card"><div class="mt-ctl">
       <div><label for="rPer">Persona</label><select id="rPer"></select></div>
@@ -159,7 +161,8 @@ const cuentaFila = f => { const z = ' ' + llano(f.zona).replace(/[^a-z0-9]+/g, '
 const lotesMeta = (q, hasta, solo) => lotes(q, hasta, solo).filter(cuenta);
 const nomFuera = () => fuera().map(x => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()).join(', ');
 const vigente = q => { const a = ST.envios.filter(e => e.ingeniero === q); return a.length ? a[a.length - 1] : null; };
-const filasProy = q => q === EQ ? metas().reduce((t, m) => t.concat(filasProy(m.ingeniero)), []) : (vigente(q) ? vigente(q).filas.filter(cuentaFila).map(f => Object.assign({ ingeniero: q }, f)) : []);
+const filasTodas = q => q === EQ ? metas().reduce((t, m) => t.concat(filasTodas(m.ingeniero)), []) : (vigente(q) ? vigente(q).filas.map(f => Object.assign({ ingeniero: q }, f)) : []);
+const filasProy = q => filasTodas(q).filter(cuentaFila);
 const expo = f => f.kg * (1 - f.descarte);
 /* Lo proyectado por ingresar: solo semanas posteriores a la indicada */
 const porIngresar = (q, sem) => filasProy(q).filter(f => f.semana > sem);
@@ -207,15 +210,15 @@ function tarta(vals, cols, d) {
   return '<svg viewBox="-51 -51 102 102" width="' + d + '" height="' + d + '" role="img" aria-label="Reparto por modalidad">' + s + '</svg>';
 }
 /* series: [{v:[…por semana], c:color, luz:bool}] apiladas; las de luz (proyectado) van detrás y más anchas */
-function barrasSem(S, series, W, H, dec) {
+function barrasSem(S, series, W, H, dec, tip) {
   const ML = 40, MB = 20, MT = 16, ap = luz => S.map((s, i) => suma(series.filter(x => !!x.luz === luz), x => x.v[i]));
   const real = ap(false), luz = ap(true), mx = Math.max.apply(null, real.concat(luz, [1])), paso = (W - ML) / S.length, y = v => MT + (H - MT - MB) * (1 - v / mx), ancho = Math.min(paso * 0.78, 46);
   let g = ''; [0, 0.5, 1].forEach(f => { g += '<line x1="' + ML + '" x2="' + W + '" y1="' + y(mx * f) + '" y2="' + y(mx * f) + '" stroke="#E3DED3"/><text x="' + (ML - 6) + '" y="' + (y(mx * f) + 4) + '" text-anchor="end" font-size="11" fill="#5F6B62">' + nf(mx * f / 1000, mx < 20000 ? 1 : 0) + '</text>'; });
   const cada = Math.ceil(34 / paso);
   S.forEach((s, i) => { const xc = ML + paso * (i + 0.5); let t = '';
     [true, false].forEach(l => { let a = 0; const w = l || !luz[i] ? ancho : ancho * 0.6; series.filter(x => !!x.luz === l).forEach(x => { const v = x.v[i]; if (!v) return; t += '<rect x="' + (xc - w / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" y="' + y(a + v).toFixed(1) + '" height="' + (y(a) - y(a + v)).toFixed(1) + '" fill="' + x.c + '"/>'; a += v; }); });
-    g += '<g><title>' + esc(nomSem(s) + (real[i] ? '. Real: ' + kg(real[i]) : '') + (luz[i] ? '. Proyectado: ' + kg(luz[i]) : '')) + '</title><rect x="' + (xc - paso / 2) + '" y="0" width="' + paso + '" height="' + H + '" fill="transparent"/>' + t + '</g>';
-    if (dec != null && real[i] && paso > 26) g += '<text x="' + xc + '" y="' + (y(real[i]) - 4) + '" text-anchor="middle" font-size="11" fill="#1C2420">' + nf(real[i] / 1000, dec) + '</text>';
+    g += '<g><title>' + esc(tip ? tip(i) : nomSem(s) + (real[i] ? '. Real: ' + kg(real[i]) : '') + (luz[i] ? '. Proyectado: ' + kg(luz[i]) : '')) + '</title><rect x="' + (xc - paso / 2) + '" y="0" width="' + paso + '" height="' + H + '" fill="transparent"/>' + t + '</g>';
+    if (dec != null && real[i] && paso > 23) g += '<text x="' + xc + '" y="' + (y(real[i]) - 4) + '" text-anchor="middle" font-size="11" fill="#1C2420">' + nf(real[i] / 1000, dec) + '</text>';
     if (i % cada === 0) g += '<text x="' + xc + '" y="' + (H - 5) + '" text-anchor="middle" font-size="11" fill="#5F6B62">S' + (+s.slice(6)) + '</text>'; });
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Miles de kilos por semana">' + g + '</svg>';
 }
@@ -258,6 +261,27 @@ function pintaResumen() {
   if (todas.length) { const S = []; for (let x = aUTC(lunesDe(todas[0])); x <= aUTC(lunesDe(todas[todas.length - 1])); x += 7 * DIA) S.push(semanaDe(iso(x)));
     const caja = $('gSem'), se = []; metas().forEach(m => { const q = m.ingeniero, L = lotesMeta(q), F = filasProy(q); se.push({ c: color(q)[1], luz: true, v: S.map(s => suma(F.filter(f => f.semana === s), expo)) }); se.push({ c: color(q)[0], v: S.map(s => suma(L.filter(l => l.semana === s), 'exportable')) }); });
     caja.innerHTML = barrasSem(S, se, Math.max(caja.clientWidth || 0, 640), 240); }
+}
+
+/* ═══ Contenedores por semana: lo proyectado que queda por ingresar, para programar ventas ═══ */
+function pintaVender() {
+  const sem = semanaDe(hoy()), F = filasTodas(EQ).filter(f => f.semana > sem), caja = $('v-vender');
+  if (!F.length) { caja.innerHTML = '<div class="mt-card">No hay proyecciones para las próximas semanas.</div>'; return; }
+  const ult = F.map(f => f.semana).sort().pop(), S = []; for (let x = aUTC(lunesDe(sem)) + 7 * DIA; x <= aUTC(lunesDe(ult)); x += 7 * DIA) S.push(semanaDe(iso(x)));
+  const qs = metas().map(m => m.ingeniero), hayF = F.some(f => !cuentaFila(f)), nz = nomFuera();
+  const c = (s, q) => cont(suma(F.filter(f => f.semana === s && f.ingeniero === q && cuentaFila(f)), expo)), z = s => cont(suma(F.filter(f => f.semana === s && !cuentaFila(f)), expo));
+  const M = S.map(s => qs.map(q => c(s, q))), Z = S.map(z), T = M.map((a, i) => suma(a, x => x) + Z[i]), A = []; T.reduce((t, v) => { A.push(t + v); return t + v; }, 0);
+  const tot = A[A.length - 1], pico = T.indexOf(Math.max.apply(null, T)), n4 = Math.min(4, S.length), falta = metas().filter(m => !vigente(m.ingeniero)).map(m => m.ingeniero);
+  const k = (t, v, d) => '<div class="mt-card"><b>' + t + '</b><div class="mt-num">' + v + '</div><span class="mt-nota">' + d + '</span></div>', d1 = v => v ? nf(v, 1) : '–';
+  let h = '<div class="mt-g4">' + k('Contenedores proyectados', nf(tot, 1), kg(tot * ST.cfg.kg_contenedor) + ' exportables, hasta la semana ' + (+ult.slice(6))) + k('Próximas ' + n4 + ' semanas', nf(A[n4 - 1], 1), 'De la semana ' + (+S[0].slice(6)) + ' a la ' + (+S[n4 - 1].slice(6))) + k('Semana más alta', nf(T[pico], 1), 'Semana ' + (+S[pico].slice(6)) + ', desde el ' + fDMY(lunesDe(S[pico]))) + '</div>';
+  if (falta.length) h += '<div class="mt-aviso">Falta la proyección de ' + esc(falta.join(' y ')) + '.</div>';
+  h += '<div class="mt-card"><h2>Contenedores exportables por semana</h2><p class="mt-ley">' + qs.map(q => '<span><i style="background:' + color(q)[1] + '"></i>' + esc(q) + '</span>').join('') + (hayF ? '<span><i style="background:#8C9089"></i>' + esc(nz) + '</span>' : '') + '</p><div class="mt-tw" id="gVender"></div><p class="mt-nota" style="margin:8px 0 0">Semana en que la fruta ingresa a planta, no la de embarque. Contenedores de ' + kg(ST.cfg.kg_contenedor) + '. Es lo proyectado por los ingenieros: no descuenta lo que ya esté vendido.</p></div>';
+  h += '<div class="mt-card"><h2>Detalle en contenedores</h2><div class="mt-tw"><table><thead><tr><th>Semana</th><th>Desde</th><th class="n">Total</th><th class="n">Acumulado</th>' + qs.map(q => '<th class="n">' + esc(q) + '</th>').join('') + (hayF ? '<th class="n">' + esc(nz) + '</th>' : '') + '<th class="n">Kilos</th></tr></thead><tbody>'
+    + S.map((s, i) => '<tr><td>' + (+s.slice(6)) + '</td><td>' + fDMY(lunesDe(s)) + '</td><td class="n"><b>' + d1(T[i]) + '</b></td><td class="n">' + nf(A[i], 1) + '</td>' + M[i].map(v => '<td class="n">' + d1(v) + '</td>').join('') + (hayF ? '<td class="n">' + d1(Z[i]) + '</td>' : '') + '<td class="n">' + nf(T[i] * ST.cfg.kg_contenedor) + '</td></tr>').join('')
+    + '</tbody><tfoot><tr class="total"><td colspan="2">Total</td><td class="n">' + nf(tot, 1) + '</td><td></td>' + qs.map((q, j) => '<td class="n">' + nf(suma(M, a => a[j]), 1) + '</td>').join('') + (hayF ? '<td class="n">' + nf(suma(Z, x => x), 1) + '</td>' : '') + '<td class="n">' + nf(tot * ST.cfg.kg_contenedor) + '</td></tr></tfoot></table></div></div>';
+  caja.innerHTML = h;
+  const g = $('gVender'), se = qs.map((q, j) => ({ c: color(q)[1], v: M.map(a => a[j] * 1000) })); if (hayF) se.push({ c: '#8C9089', v: Z.map(v => v * 1000) });
+  g.innerHTML = barrasSem(S, se, Math.max(g.clientWidth || 0, S.length * 23.5 + 40), 270, 1, i => nomSem(S[i]) + ': ' + nf(T[i], 1) + ' contenedores');
 }
 
 /* ═══ Hoja del reporte (A4) ═══ */
@@ -378,7 +402,7 @@ function pintaConfig() {
 /* ═══ Arranque ═══ */
 const LOGO = (document.querySelector('.gjr-logo') || {}).src || '';
 function vista() { return document.querySelector('#tabs .on').getAttribute('data-vista'); }
-const PINTA = { resumen: pintaResumen, reporte: pintaReporte, proy: pintaProy, config: pintaConfig };
+const PINTA = { resumen: pintaResumen, vender: pintaVender, reporte: pintaReporte, proy: pintaProy, config: pintaConfig };
 async function refrescar() { limpiaAvisos(); await cargar(); PINTA[vista()](); }
 function fallo(e) { $('estadoNube').textContent = 'Sin datos'; limpiaAvisos(); aviso(navigator.onLine === false ? 'Sin conexión: no se pueden leer los datos. Vuelve a abrir la pantalla cuando la tengas.' : 'No se pudieron leer los datos: ' + (e && e.message || e), 'mal'); }
 Array.prototype.forEach.call(document.querySelectorAll('#tabs .tab'), b => b.addEventListener('click', () => { Array.prototype.forEach.call(document.querySelectorAll('#tabs .tab'), x => x.classList.toggle('on', x === b)); Array.prototype.forEach.call(document.querySelectorAll('.vista'), v => v.classList.toggle('activa', v.id === 'v-' + b.getAttribute('data-vista'))); limpiaAvisos(); if (ST.cfg) PINTA[vista()](); }));
@@ -386,7 +410,7 @@ $('rPer').addEventListener('change', e => { ST.eligio = true; ST.per = e.target.
 $('rSem').addEventListener('change', e => { ST.sem = e.target.value; pintaReporte(); });
 $('rPdf').addEventListener('click', () => { if (ST.cfg) imprimir([ST.per]); });
 $('rTodos').addEventListener('click', () => { if (ST.cfg) imprimir(metas().map(m => m.ingeniero).concat([EQ])); });
-let giro; window.addEventListener('resize', () => { clearTimeout(giro); giro = setTimeout(() => { if (ST.cfg && vista() === 'resumen') pintaResumen(); }, 200); });
+let giro; window.addEventListener('resize', () => { clearTimeout(giro); giro = setTimeout(() => { if (ST.cfg && (vista() === 'resumen' || vista() === 'vender')) PINTA[vista()](); }, 200); });
 GJRAcceso.comprobado.then(p => { if (!p) return; return GJRAcceso.listo.then(c => { if (!c) throw new Error('No se pudo conectar con la base.'); ST.sb = c; return refrescar(); }); }).catch(fallo);
 })();
 </script>
