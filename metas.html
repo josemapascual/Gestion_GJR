@@ -154,10 +154,12 @@ const lotes = (q, hasta, solo) => ST.lotes.filter(l => (q === EQ || l.ingeniero 
 /* Variedades que se ven como ingreso pero no suman a la meta (se eligen en la pestaña Metas) */
 const fuera = () => ST.cfg.variedades_fuera || [];
 const cuenta = l => { const v = llano(l.variedad); return !fuera().some(x => llano(x) === v); };
+/* En las proyecciones la variedad se escribe junto a la zona: «ZONA - VARIEDAD» */
+const cuentaFila = f => { const z = ' ' + llano(f.zona).replace(/[^a-z0-9]+/g, ' ') + ' '; return !fuera().some(x => z.indexOf(' ' + llano(x) + ' ') >= 0); };
 const lotesMeta = (q, hasta, solo) => lotes(q, hasta, solo).filter(cuenta);
 const nomFuera = () => fuera().map(x => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()).join(', ');
 const vigente = q => { const a = ST.envios.filter(e => e.ingeniero === q); return a.length ? a[a.length - 1] : null; };
-const filasProy = q => q === EQ ? metas().reduce((t, m) => t.concat(filasProy(m.ingeniero)), []) : (vigente(q) ? vigente(q).filas.map(f => Object.assign({ ingeniero: q }, f)) : []);
+const filasProy = q => q === EQ ? metas().reduce((t, m) => t.concat(filasProy(m.ingeniero)), []) : (vigente(q) ? vigente(q).filas.filter(cuentaFila).map(f => Object.assign({ ingeniero: q }, f)) : []);
 const expo = f => f.kg * (1 - f.descarte);
 /* Lo proyectado por ingresar: solo semanas posteriores a la indicada */
 const porIngresar = (q, sem) => filasProy(q).filter(f => f.semana > sem);
@@ -165,7 +167,7 @@ const porIngresar = (q, sem) => filasProy(q).filter(f => f.semana > sem);
 function proyPrevio(q, sem) {
   if (q === EQ) { const a = metas().map(m => proyPrevio(m.ingeniero, sem)); return a.every(x => x == null) ? null : a.reduce((t, x) => t + (x || 0), 0); }
   const l = lunesDe(sem), a = ST.envios.filter(e => e.ingeniero === q && e.actualizado <= l);
-  return a.length ? suma(a[a.length - 1].filas.filter(f => f.semana === sem), expo) : null;
+  return a.length ? suma(a[a.length - 1].filas.filter(f => f.semana === sem && cuentaFila(f)), expo) : null;
 }
 const res = a => { const f = a.filter(l => l.modalidad === FAJA), c = a.filter(l => l.modalidad === CAMPO), o = a.filter(l => l.modalidad !== FAJA && l.modalidad !== CAMPO); return { kg: suma(a, 'kg'), exp: suma(a, 'exportable'), des: suma(a, 'descarte'), fk: suma(f, 'kg'), fd: suma(f, 'descarte'), ck: suma(c, 'kg'), cd: suma(c, 'descarte'), ce: suma(c, 'exportable'), ok: suma(o, 'kg'), n: a.length }; };
 const calibres = a => { const m = {}; a.forEach(l => { for (const c in (l.calibres || {})) m[c] = (m[c] || 0) + Number(l.calibres[c]); }); return m; };
@@ -328,7 +330,7 @@ function pintaProy() {
   const sem = semanaDe(hoy());
   let h = '';
   if (ST.edita) h += '<div class="mt-card"><h2>Cargar proyección</h2><p class="mt-nota">El Excel que devuelve cada ingeniero. Se revisa antes de guardar, y los envíos anteriores se conservan.</p><div class="mt-ctl"><button type="button" class="mt-btn" id="pElegir">Elegir Excel</button><span class="oculto"><input type="file" id="pFile" accept=".xlsx,.xls"></span><button type="button" class="mt-btn sec" id="pPlan">Descargar plantilla</button><button type="button" class="mt-btn sec" id="pCambia">Cambiar plantilla</button><span class="oculto"><input type="file" id="pFilePlan" accept=".xlsx"></span></div><div id="pPrevia"></div></div>';
-  h += '<div class="mt-card"><h2>Proyección vigente de cada uno</h2><div class="mt-tw"><table><thead><tr><th>Ingeniero</th><th>Fecha</th><th class="n">Semanas</th><th class="n">Kilos</th><th class="n">Descarte</th><th class="n">Exportable</th><th class="n">Por ingresar</th><th class="n">Envíos</th><th>Estado</th></tr></thead><tbody>'
+  h += '<div class="mt-card"><h2>Proyección vigente de cada uno</h2>' + (fuera().length ? '<p class="mt-nota">Kilos exportables: toda la proyección. «A meta» es lo que falta por ingresar, sin ' + esc(nomFuera()) + '.</p>' : '') + '<div class="mt-tw"><table><thead><tr><th>Ingeniero</th><th>Fecha</th><th class="n">Semanas</th><th class="n">Kilos</th><th class="n">Descarte</th><th class="n">Exportable</th><th class="n">A meta</th><th class="n">Envíos</th><th>Estado</th></tr></thead><tbody>'
     + metas().map(m => { const v = vigente(m.ingeniero), n = ST.envios.filter(e => e.ingeniero === m.ingeniero).length; if (!v) return '<tr><td>' + esc(m.ingeniero) + '</td><td colspan="7">–</td><td><span class="mt-et mal">Pendiente</span></td></tr>';
       const k = suma(v.filas, 'kg'), x = suma(v.filas, expo), S = {}; v.filas.forEach(f => { S[f.semana] = 1; }); const viejo = (aUTC(hoy()) - aUTC(v.actualizado)) / DIA > 8;
       return '<tr><td>' + esc(m.ingeniero) + '</td><td>' + fDMY(v.actualizado) + '</td><td class="n">' + Object.keys(S).length + '</td><td class="n">' + nf(k) + '</td><td class="n">' + pct(1 - x / k, 1) + '</td><td class="n">' + nf(x) + '</td><td class="n">' + nf(suma(porIngresar(m.ingeniero, sem), expo)) + '</td><td class="n">' + n + '</td><td><span class="mt-et ' + (viejo ? '">Sin actualizar esta semana' : 'ok">Al día') + '</span></td></tr>'; }).join('') + '</tbody></table></div></div>';
