@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-28.7">
+<meta name="version" content="2026-12-28.8">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -247,7 +247,8 @@ table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
 /* ── BD - Agricultores: el tercer apartado de Materia Prima ── */
 .app:not([data-v=agricultores]) .va,.app[data-v=agricultores] .vc,.app[data-v=agricultores] .vr,.app[data-v=agricultores] #body,.app[data-v=agricultores] #emptyBox{display:none}
 .subtabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.subtabs::-webkit-scrollbar{display:none}.app .stab{flex:none;white-space:nowrap}
-#agSum{margin-bottom:12px}#agSum:empty{display:none}
+#agSum,#agObsSum{margin-bottom:12px}#agSum:empty{display:none}
+#agObs{margin-bottom:14px}#tblAgObs small{display:block;color:var(--ink2);font-weight:400}#agObsPie .hint{margin:0}
 #tblAgri td{padding-top:.7em !important;padding-bottom:.7em !important}#tblAgri th:nth-child(8),#tblAgri th:nth-child(9){min-width:8.6em}#tblAgri td:nth-child(2){min-width:13em}#tblAgri td:nth-child(5){min-width:11em}#tblAgri td:nth-child(4){min-width:6em}
 #agRead th{white-space:normal}#agRead td,#agRead th{padding:6px 6px !important;font-size:12px !important}
 .tk.mal{color:var(--bad);font-weight:600}
@@ -275,8 +276,8 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--verde)}
 .app td{padding:7px 9px !important;border-bottom:1px solid var(--line) !important}
 .app tfoot td{background:none !important;border-top:0 !important;border-bottom:0 !important}
 /* Las de Materia Prima entran enteras en su tarjeta: el bloque «extras» da la letra que cabe (--letra) */
-#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
-#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th{white-space:normal;vertical-align:bottom}
+#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td,#tblAgObs th,#tblAgObs td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
+#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th,#tblAgObs th{white-space:normal;vertical-align:bottom}
 #body .una th{white-space:nowrap}
 #tblLots th,#tblLots td{padding:.45em .22em !important}#tblLots th:nth-child(19),#tblLots td:nth-child(19){padding-left:.6em !important}
 #tblLots td:nth-child(5),#tblLots td:nth-child(7),#tblLots td:nth-child(8),#tblLots td:nth-child(21),#tblLots td:nth-child(22){white-space:normal;max-width:none}
@@ -464,6 +465,12 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
       </section>
     </main>
   </div>
+  <section class="card va" id="agObs" hidden>
+    <div class="hd"><div><h2>Observaciones</h2><p class="hint">CLP que figuran en las guías de remisión o en los reportes del packing y todavía no tienen su certificado en esta base</p></div></div>
+    <div class="sum" id="agObsSum"></div>
+    <div class="tw" id="tblAgObs"></div>
+    <div class="pg" id="agObsPie"></div>
+  </section>
   <section class="card va" id="agCard">
     <div class="hd"><div><h2>BD - Agricultores</h2><p class="hint">Certificados de Lugar de Producción del SENASA: una fila por lugar de producción y cultivo, con el más reciente</p></div>
       <div class="acts" id="agActs"></div></div>
@@ -3390,7 +3397,7 @@ CosteoNube.extras = (function () {
   });
   /* Tablas sin barra horizontal: cada una toma la letra más grande con la que entra en su tarjeta, con los encabezados en una línea si se puede.
      Si ni con la mínima entra (celular), letra cómoda y se desliza. Letra mayor y mínima de cada tabla: */
-  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10], tblAgri: [13, 10] }, UNA_LINEA = 10.5, COMODA = 11;
+  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10], tblAgri: [13, 10], tblAgObs: [13, 10] }, UNA_LINEA = 10.5, COMODA = 11;
   function encajar(id) {
     const h = $(id); if (!h.clientWidth) return;
     const prueba = (una, min) => {   // baja desde la mayor hasta que entra
@@ -3429,7 +3436,9 @@ CosteoNube.extras = (function () {
    certificado, en gjr_costeo_config, clave «agricultores»: {filas: […]},
    una por certificado. La tabla enseña una fila por lugar de producción
    y cultivo, con el más reciente; los anteriores quedan en la ficha.
-   El código (000-00000-00) es el CLP de las guías de remisión.
+   El código (000-00000-00) es el CLP de las guías de remisión: en
+   «Observaciones» salen los que figuran en guías, lotes o reportes del
+   packing y no tienen su certificado aquí.
    ══════════════════════════════════════════════════════════════ */
 CosteoNube.agricultores = (function () {
   'use strict';
@@ -3543,7 +3552,36 @@ CosteoNube.agricultores = (function () {
       const g = unicos(A.map(r => r.doc || r.nombre)).length, l = unicos(A.map(r => r.clp)).length;
       sum.append(chip(U().n0(g) + (g === 1 ? ' agricultor' : ' agricultores')), chip(U().n0(l) + (l === 1 ? ' lugar de producción' : ' lugares de producción')));
     }
-    pintarFiltros(A); pintarTabla(A);
+    pintarObs(); pintarFiltros(A); pintarTabla(A);
+  }
+  /* ── Observaciones: los CLP de las guías y de los reportes del packing que no tienen su certificado ──
+     Se comparan sin espacios y con sus ceros (16-123 -1 es 016-00123-01). Como en las demás revisiones, desde diciembre de 2026 y, si se pide, también lo anterior */
+  const clave = s => { const x = String(s || '').toUpperCase().replace(/\s/g, ''), p = x.split('-'); return p.length === 3 ? p[0].padStart(3, '0') + '-' + p[1].padStart(5, '0') + '-' + p[2].padStart(2, '0') : x.replace(/^(\w{3})(\w{3,6})(\w{2})$/, '$1-$2-$3'); };
+  const claves = s => unicos(String(s || '').split('/').map(clave)), TOPE = 6; let revTodo = false, obsTodas = false;
+  function porSubir() {
+    const S = U().S, desde = revTodo ? '' : S.P.revDesde || '2026-12-01', hay = new Set(filas.map(r => clave(r.clp))), m = new Map(), sin = { guias: [], lotes: [] }, conGuia = new Set(S.guias.map(g => g.guia));
+    const anota = (r, fecha, lista, doc) => claves(r.clp).forEach(k => {
+      if (hay.has(k)) return; if (!m.has(k)) m.set(k, { clp: k, productor: [], guias: [], lotes: [], zonal: [], fecha: '' });
+      const o = m.get(k); [['productor', r.productor], [lista, doc], ['zonal', r.zonal]].forEach(x => { if (x[1] && o[x[0]].indexOf(x[1]) < 0) o[x[0]].push(x[1]); }); if (fecha > o.fecha) o.fecha = fecha;
+    });
+    S.guias.forEach(g => { if ((g.fecha || '') < desde) return; if (g.clp) anota(g, g.fecha || '', 'guias', g.guia); else sin.guias.push(g.guia); });
+    S.D.forEach(l => { if ((l.fecha || '') < desde) return; if (l.clp) anota(l, l.fecha || '', 'lotes', l.fuc); else if (!String(l.guia || '').split(' / ').some(g => conGuia.has(g))) sin.lotes.push(l.fuc); });
+    S.prod.rows.forEach(r => { const f = r.f_ing || r.f_proc || ''; if (r.clp && f >= desde) anota(r, f, 'lotes', r.fuc); });   // «Cajas empacadas»: el CLP que escribió el packing, aunque no sea el de la guía
+    const otros = new Map(); filas.forEach(r => { const k = clave(r.clp); otros.set(k.slice(0, -3), unicos((otros.get(k.slice(0, -3)) || []).concat(k))); });
+    return { faltan: [...m.values()].map(o => Object.assign(o, { otros: otros.get(o.clp.slice(0, -3)) || [] })).sort((a, b) => a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : a.clp < b.clp ? -1 : 1), sin: sin };
+  }
+  function pintarObs() {
+    const S = U().S, card = $('agObs'), sum = $('agObsSum'), host = $('tblAgObs'), pie = $('agObsPie'), n0 = U().n0; card.hidden = !filas || S.mode !== 'ready' || !(S.guias.length || S.D.length); if (card.hidden) return;
+    const o = porSubir(), L = o.faltan, corta = L.length > TOPE + 2 && !obsTodas, chip = (t, c) => h('span', { class: c || null, text: t }), varios = L => h('span', { title: L.length > 3 ? L.join(', ') : null, text: L.slice(0, 3).join(', ') + (L.length > 3 ? ' y ' + (L.length - 3) + ' más' : '') || '—' });
+    sum.textContent = ''; host.textContent = ''; pie.textContent = '';
+    sum.append(L.length ? chip(n0(L.length) + (L.length === 1 ? ' certificado por subir' : ' certificados por subir'), 'tkw') : chip('✓ Todos los CLP tienen su certificado'));
+    [[o.sin.guias, ' guía sin CLP', ' guías sin CLP'], [o.sin.lotes, ' lote sin CLP', ' lotes sin CLP']].forEach(x => { if (x[0].length) sum.append(chip(n0(x[0].length) + (x[0].length === 1 ? x[1] : x[2]) + ': ' + x[0].slice(0, 4).join(', ') + (x[0].length > 4 ? '…' : ''), 'tkw')); });
+    if (L.length) host.append(U().mkTable([{ k: 'clp', l: 'CLP', cls: 'tl', el: r => h('div', {}, h('b', { text: r.clp }), r.otros.length ? h('small', { text: 'En la base está ' + r.otros.join(', ') }) : '') }, { k: 'productor', l: 'Productor', cls: 'tl wrap', get: r => r.productor.join(' / ') || '—' },
+      { k: 'guias', l: 'Guía de remisión', cls: 'tl wrap', el: r => varios(r.guias) }, { k: 'lotes', l: 'Lote del packing (FUC)', cls: 'tl wrap', el: r => varios(r.lotes) }, { k: 'fecha', l: 'Última fecha', cls: 'tl', get: r => U().fechaDMY(r.fecha) || '—' }, { k: 'zonal', l: 'Zonal', cls: 'tl wrap', get: r => r.zonal.join(', ') || '—' }], corta ? L.slice(0, TOPE) : L));
+    const desde = S.P.revDesde || '2026-12-01';
+    pie.append(h('p', { class: 'hint', text: revTodo ? 'Revisa todas las guías y lotes cargados.' : 'Revisa las guías y lotes desde el ' + U().fechaDMY(desde) + '.' }), h('div', { class: 'acts' },
+      L.length > TOPE + 2 ? h('button', { class: 'btn', id: 'agObsVer', type: 'button', text: corta ? 'Ver los ' + n0(L.length) : 'Ver solo los primeros ' + TOPE, onclick: () => { obsTodas = !obsTodas; pintarObs(); } }) : '',
+      h('button', { class: 'btn', id: 'agObsTodo', type: 'button', text: revTodo ? 'Revisar solo los recientes' : 'Revisar también los anteriores', onclick: () => { revTodo = !revTodo; obsTodas = false; pintarObs(); } })));
   }
   function pintarFiltros(A) {
     const host = $('agFilters'); host.hidden = !A.length; if (!A.length) return;
@@ -7672,7 +7710,7 @@ async function cargarResto() {
   try { await CosteoNube.puente.traer(); await Promise.all([loadProd(), loadCli(), loadPV(), loadTar(), loadMte(), loadCst()]); S.resto = 'listo'; }
   catch (e) { S.resto = 'error'; S.rerr = e && e.message ? e.message : String(e); }
   if (S.mode !== 'ready') return;   // aún se leen los lotes: al terminar se pinta todo
-  if (PS.mod === 'mp') renderStatus(); else setMod(PS.mod);
+  if (PS.mod !== 'mp') setMod(PS.mod); else { renderStatus(); if (VIEW === 'agricultores') CosteoNube.agricultores.abrir(); }
 }
 async function boot() {
   S.mode = 'loading'; renderStatus();

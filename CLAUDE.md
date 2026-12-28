@@ -108,7 +108,7 @@ El programa nació en Claude y está integrado por bloques dentro de `costeo_ope
 | `core` y `ui` | El programa: lectura y cálculo, y pantalla, con los cambios que hace la plataforma |
 | `ajustes` | Corrige dos fallos |
 | `puente` | Arma los documentos del programa con las secciones `completo_…` y devuelve a ellas lo que se carga o corrige en «Cargar información» |
-| `agricultores` | «BD - Agricultores», el tercer apartado de Materia Prima: lee el Certificado de Lugar de Producción del SENASA (PDF) y guarda una fila por certificado; la tabla enseña el más reciente de cada lugar y cultivo. «Subir XML completo» no la toca |
+| `agricultores` | «BD - Agricultores», el tercer apartado de Materia Prima: lee el Certificado de Lugar de Producción del SENASA (PDF) y guarda una fila por certificado; la tabla enseña el más reciente de cada lugar y cultivo. «Observaciones» lista los CLP de guías, lotes y «Cajas empacadas» sin certificado, desde `revDesde` (01/12/26) o todos; el XML no trae el CLP de «Cajas empacadas», solo lo que se carga en la web. «Subir XML completo» no toca la base |
 | `extras` | Lo que la plataforma añade a los reportes: la ficha de cada contenedor (al tocar una operación), el aviso de los lotes que descuadran los promedios y la letra de las tablas de Materia Prima |
 
 Cada pestaña tiene «Cargar información» y «Reportes», con su propia dirección (`#produccion`, `#produccion/carga`…; en Materia Prima, `#reportes`, `#carga` y `#agricultores`). Los reportes son los del programa: los que la plataforma tenía aparte, en «Más reportes», se quitaron el 28/12/26 y siguen en el historial por si hicieran falta.
