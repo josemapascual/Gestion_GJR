@@ -33,6 +33,7 @@ Las piezas comunes se cargan con versión (`nav.js?v=9`). **Si cambias una, sube
 | Evaluación de productores | `evaluacion_productores.html` | `evaluacion` | tablas `gjr_eval_lote`, `gjr_eval_informe`; lee Liquidaciones y Defectos |
 | Liquidaciones | `liquidaciones_app_v6.html` | `liqui_gjr` | `gjr_kv`: `jr_liq_v5`, `jr_precios_v1`, `jr_analytics_v1`, `jr_cotizaciones_v1`, `jr_clientes_gjr_v1` |
 | Costeo operativo | `costeo_operativo.html` | `costeo` | tablas `gjr_costeo_lote`, `gjr_costeo_guia` y `gjr_costeo_config` (producción, operaciones, clientes, precios y tarifas: claves `completo_…`) |
+| Metas de abastecimiento | `metas.html` | `metas`; para modificar, además `metas_editar` | tablas `gjr_metas_config` y `gjr_metas_proyeccion` (solo crecen: vale la última fila); lee Costeo operativo con la función `gjr_metas_ingresos`, que no devuelve costos |
 | CRM | `crm.html` | `crm` | `gjr_kv`: `jr_crm_v1` |
 | Divisas | `control_divisas.html` | `divisas` | `gjr_kv`: `jr_divisas_ops`, `gjr_tc_mercado_hist` |
 | Viáticos | `viaticos.html` | `viaticos` | tabla `viaticos` |

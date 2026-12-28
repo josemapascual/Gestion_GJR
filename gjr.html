@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="acceso.js?v=3"></script>
+<script src="acceso.js?v=4"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Grupo Juan Ruiz</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -445,6 +445,12 @@ body{font-family:'DM Sans',sans-serif;background:var(--gris-bg);color:var(--gris
         <div class="mod-desc">Costo por lote y resultado por contenedor: materia prima, producción, ventas y tarifas.</div>
         <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
       </a>
+      <a class="module-card comercial" id="card-metas" href="metas.html">
+        <div class="mod-icon dorado"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B5E20" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h13l-3 4 3 4H5"/></svg></div>
+        <div class="mod-title">Metas de abastecimiento</div>
+        <div class="mod-desc">Kilos reales, proyectados y meta por ingeniero, con su reporte semanal en PDF.</div>
+        <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
+      </a>
       <a class="module-card comercial" id="card-divisas" href="control_divisas.html">
         <div class="mod-icon dorado">💱</div>
         <div class="mod-title">Divisas</div>
@@ -511,7 +517,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--gris-bg);color:var(--gris
 //  Permisos: columna "modulos" de erp_usuario (vacía = todos).
 // ══════════════════════════════════════════════
 const MOD_GJR = {traza:'trazabilidad', defectos:'defectos', descarte:'descarte',
-                 evaluacion:'evaluacion', liqui_gjr:'liquidaciones', costeo:'costeo', crm:'crm', divisas:'divisas'};
+                 evaluacion:'evaluacion', liqui_gjr:'liquidaciones', costeo:'costeo', metas:'metas', crm:'crm', divisas:'divisas'};
 const ROLES = {GERENCIA:'Gerencia', CONTROLLER:'Controller', OPERACIONES:'Operaciones',
                COMERCIAL:'Comercial', ADMIN:'Administración'};
 function usuarioDesdePerfil(p){
@@ -531,6 +537,7 @@ const MODULO_CARD = {
   descarte:      'card-descarte',
   evaluacion:    'card-evaluacion',
   costeo:        'card-costeo',
+  metas:         'card-metas',
   divisas:       'card-divisas',
   crm:           'card-crm'
 };
@@ -568,6 +575,7 @@ function mostrarDashboard(u){
     descarte:      'Descarte',
     evaluacion:    'Evaluación de productores',
     costeo:        'Costeo operativo',
+    metas:         'Metas de abastecimiento',
     divisas:       'Control de Divisas',
     almacen:       'Almacén',
     crm:           'CRM Comercial'
@@ -586,7 +594,7 @@ function cerrarSesion(){ GJRAcceso.salir(); }
 // ══ ENTRADA: con la sesión ya comprobada por acceso.js ══
 GJRAcceso.comprobado.then(function(p){ if(p) mostrarDashboard(usuarioDesdePerfil(p)); });
 </script>
-<script src="nav.js?v=9"></script>
-<script src="marco.js?v=6"></script>
+<script src="nav.js?v=10"></script>
+<script src="marco.js?v=7"></script>
 </body>
 </html>
