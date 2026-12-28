@@ -107,7 +107,7 @@ El programa nació en Claude y está integrado por bloques dentro de `costeo_ope
 | `core` y `ui` | El programa: lectura y cálculo, y pantalla, con los cambios que hace la plataforma |
 | `ajustes` | Corrige dos fallos |
 | `puente` | Arma los documentos del programa con las secciones `completo_…` y devuelve a ellas lo que se carga o corrige en «Cargar información» |
-| `extras` | Los reportes propios de la plataforma: «Más reportes», al final de cada pestaña |
+| `extras` | Los reportes propios de la plataforma: «Más reportes», al final de cada pestaña; y la letra de las tablas de Materia Prima |
 
 Cada pestaña tiene «Cargar información» y «Reportes», con su propia dirección (`#produccion`, `#produccion/carga`…; en Materia Prima, `#reportes` y `#carga`).
 
@@ -124,6 +124,7 @@ Cada pestaña tiene «Cargar información» y «Reportes», con su propia direcc
 
 - lo marcado con `plataforma:` y las llamadas a `CosteoNube` (el enlace con `puente` y `extras` está al final de `ui`);
 - los filtros: abren en el año y mes actuales, cada uno ofrece lo que existe con los demás, y «Año» en Operaciones y Dashboard es el del embarque (la campaña va aparte);
+- el aspecto: los reportes conservan el diseño del programa (rótulos en minúscula, títulos oscuros, tablas compactas) y la plataforma pone cabecera, menús, letra y verde. Las tablas de Materia Prima entran sin barra horizontal desde 1366 px porque `encajar` (en `extras`) busca la letra que cabe; para sumar otra tabla, su id va en `LETRA` y en la regla de `--letra` de `estilosPlataforma`;
 - las direcciones de cada pestaña (`RUTAS`), las fechas en dd/mm/aa también en las ventanas y los avisos de error con su motivo, sin perder lo escrito;
 - en Materia Prima, lo que ya había: el ingreso por mes y por zonal, el % de descarte, el descarte y la pérdida neta, también en Excel y PDF, y la revisión de datos de los lotes anteriores.
 

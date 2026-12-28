@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-28.4">
+<meta name="version" content="2026-12-28.5">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -171,12 +171,14 @@ input.dmy{text-align:center;font-variant-numeric:tabular-nums}input.dmy.bad{bord
 <style id="estilosPlataforma">
 /* ══════════════════════════════════════════════════════════════
    Ajuste a la plataforma. Va después de estilo-gjr.css y carga.css.
-   Los estilos de arriba son los de Renato sin tocar; aquí solo se
-   llevan sus colores y formas a los del sistema.
+   Los estilos de arriba son los del programa, sin tocar. La cabecera, los
+   menús, el fondo, la letra y el verde son los de la plataforma; los
+   reportes conservan el diseño del programa: rótulos en minúscula,
+   títulos oscuros, tarjetas redondeadas y tablas compactas. Las hojas
+   comunes tratan distinto toda tabla y etiqueta: por eso «!important».
    ══════════════════════════════════════════════════════════════ */
 :root{
-  --ink2:#5F6B62;--ink3:#8A948C;--line:#D9E1D6;--axis:#C7D0C4;
-  --accent:#1B5E20;--accent-ink:#fff;--accent-soft:#E8F5E9;--bar:#2E7D32;--s-palta:#2E7D32;
+  --accent:#1B5E20;--accent-ink:#fff;--accent-soft:#E8F5E9;
   --warn:#8A6200;--warn-soft:#FFF6DF;--bad:#B3261E;--bad-soft:#FCEBEA;--ok:#1B5E20;
 }
 body{margin:0}
@@ -185,7 +187,7 @@ img{max-width:100%}
 [hidden]{display:none !important}
 
 /* nav.js fija .app al alto de la pantalla (es de otros módulos): aquí crece con su contenido */
-.app.app{height:auto !important;max-width:1240px;margin:0;padding:14px 18px 34px}
+.app.app{height:auto !important;max-width:1680px;margin:0;padding:14px 18px 34px}   /* usa todo el ancho: cuanto más hay, mayor es la letra de las tablas */
 
 /* ── Cabecera y pestañas ── */
 .gjr-header .gjr-titulo{display:flex;flex-direction:column;min-width:0}
@@ -203,20 +205,18 @@ nav.tabs .tab.pend:not(.on){color:var(--tenue) !important}
 nav.tabs .tab.pend::after{content:'pendiente';margin-left:6px;font-size:9.5px;font-weight:600;
   letter-spacing:.04em;padding:1px 5px;border-radius:3px;background:#EEF1EC;color:var(--tenue)}
 .stab{border-radius:0 !important;padding:8px 14px !important}
-.stab.on{color:var(--verde);border-bottom-color:var(--acento);font-weight:600 !important}
+.app .stab{font-size:13.5px !important;font-weight:600 !important}
+.stab.on{color:var(--ink);border-bottom-color:var(--accent)}
 .stab .bdg{font-size:10.5px;border-radius:3px;padding:1px 6px}
 
 /* ── Tarjetas e indicadores ── */
-.card .hd{border-bottom:1px solid var(--linea);padding-bottom:9px}
-.card .hd h2{font-family:'DM Sans',system-ui,sans-serif !important;font-size:11px;font-weight:600 !important;
-  letter-spacing:.08em;text-transform:uppercase;color:var(--verde)}
+.app .card{border-radius:14px !important;border-color:var(--line) !important;padding:16px !important}
+.card .hd h2,.app .dbt{font-family:'DM Sans',system-ui,sans-serif !important;font-size:15px !important;font-weight:600 !important;color:var(--ink) !important}
+.card .hd>div:first-child:not(:only-child){flex:1 1 170px;min-width:0}   /* los botones, a la derecha del título; la explicación se parte si no cabe */
 .card .empty h2,.empty.card h2{font-size:16px;color:var(--texto)}
 .app .vc,#emptyBox{margin-bottom:14px}
 .hint{font-size:12px;line-height:1.5}
-.tile{border-radius:var(--radio);padding:10px 12px}
-.tile .l{font-size:9.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--tenue)}
-.tile .v{font-size:clamp(15px,1.45vw,18px);letter-spacing:0;font-variant-numeric:tabular-nums}
-.tile .s{font-size:11px;color:var(--texto-suave)}
+.tile .v{font-variant-numeric:tabular-nums}
 @media(min-width:1180px){.tiles{grid-template-columns:repeat(7,minmax(0,1fr))}}
 .sum span{border-radius:3px;font-size:12px}
 .note{border-radius:4px}
@@ -231,6 +231,7 @@ nav.tabs .tab.pend::after{content:'pendiente';margin-left:6px;font-size:9.5px;fo
 .note li{margin:3px 0}
 .avisoCarga{margin:0 0 12px}
 .filters{margin-bottom:12px}
+@media(min-width:1100px){#filters{gap:10px}#filters select{max-width:140px}#filters #f_proveedor{max-width:190px}}   /* los filtros de Materia Prima, en una fila */
 .pvm .tiles,.trm .tiles,.mtm .tiles,.opm .tiles,.prm .tiles{margin-bottom:14px}
 h3.sep{font-family:'DM Sans',system-ui,sans-serif !important;font-size:13px !important;font-weight:600 !important;color:var(--texto) !important;margin:26px 0 12px;padding-top:16px;border-top:1px solid var(--linea)}
 main.grid>h3.sep{grid-column:span 12;margin-bottom:0}
@@ -258,8 +259,9 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer;color:var(--text
 label.btn.pri{color:#fff !important}
 .btn:hover{border-color:var(--verde-claro)}
 .btn.pri:hover:not(:disabled){background:var(--verde-medio);border-color:var(--verde-medio)}
-.seg{border-radius:4px}
+.app .btn,.app select,.app input:not([type="checkbox"]):not([type="radio"]),.dlg .btn,.dlg select,.dlg input:not([type="checkbox"]):not([type="radio"]){border-radius:8px !important}
 .seg button{border-radius:0 !important;padding:5px 10px !important;font-size:12px !important}
+.app .fl,.dlg .fl{font-size:12px !important;font-weight:400 !important;letter-spacing:0 !important;text-transform:none !important;color:var(--ink2) !important}
 .app label:not(.fl):not(.btn),.dlg label:not(.fl):not(.btn){font-size:12.5px !important;font-weight:400 !important;
   letter-spacing:0 !important;text-transform:none !important;color:var(--texto) !important}
 .fl select,.fl input{font-weight:400 !important}
@@ -269,6 +271,18 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--verde)}
 #manCtl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0}
 
 /* ── Tablas ── */
+.app th,.dlg th{background:none !important;color:var(--ink2) !important;font-size:12px !important;letter-spacing:0 !important;text-transform:none !important;border-bottom:1px solid var(--line) !important}
+.app th{padding:7px 9px !important}
+.app td{padding:7px 9px !important;border-bottom:1px solid var(--line) !important}
+.app tfoot td{background:none !important;border-top:0 !important;border-bottom:0 !important}
+/* Las de Materia Prima entran enteras en su tarjeta: el bloque «extras» da la letra que cabe (--letra) */
+#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblZon th,#tblZon td,#tblDesc th,#tblDesc td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
+#tblRes th,#tblGd th,#tblLots th,#tblZon th,#tblDesc th,#tblGuias th,#trkTbl th{white-space:normal;vertical-align:bottom}
+#body .una th{white-space:nowrap}
+#tblLots th,#tblLots td{padding:.45em .22em !important}#tblLots th:nth-child(19),#tblLots td:nth-child(19){padding-left:.6em !important}
+#tblLots td:nth-child(5),#tblLots td:nth-child(7),#tblLots td:nth-child(8),#tblLots td:nth-child(21),#tblLots td:nth-child(22){white-space:normal;max-width:none}
+#tblLots td:nth-child(5){min-width:6.6em}#tblLots td:nth-child(7){min-width:0}#tblLots td:nth-child(8){min-width:8em}#tblLots td:nth-child(21){min-width:8.6em}#tblLots td:nth-child(22){min-width:5.6em}   /* packing, variedad, proveedor, observaciones y zonal: dos líneas como mucho */
+#tblLots .tl+.tl,#tblLots td:not(.tl)+.tl,#tblLots th:not(.tl)+.tl{padding-left:.4em !important}
 th{cursor:default}
 th[tabindex]{cursor:pointer}
 table.man td{padding:4px 6px !important}
@@ -296,17 +310,17 @@ table.man input,table.man select{padding:4px 6px !important;font-size:12px !impo
   #copiaRes th,#copiaRes td{padding-left:4px !important;padding-right:4px !important;white-space:normal !important;letter-spacing:0 !important}
   .gjr-header #hayNuevos:not([hidden])~#btnCopia{display:none !important}   /* no caben los dos: primero se actualiza la página */
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .seg{max-width:100%;overflow-x:auto}.seg button{flex:none}   /* si no caben todos los botones, se deslizan */
   .filters .fl{flex:1 1 calc(50% - 10px);min-width:0}
   .filters select{width:100%}
   .ov{padding-left:8px;padding-right:8px}
   .dlg{padding:14px}
 }
 /* ── Tablero del Dashboard, con la letra y los colores del sistema ── */
-.dstrip .tile .l{font-size:9.5px}
+.dstrip .tile .l{font-size:12px}
 .dstrip .tile .v{font-size:clamp(16px,1.6vw,21px)}
 .dstrip .tile{padding-left:8px;padding-right:8px}
 .dstrip .tile .v.sm{font-size:13.5px;white-space:normal;overflow-wrap:anywhere;padding-top:4px}
-.dbt{font-family:'DM Sans',system-ui,sans-serif !important;font-size:11px !important;font-weight:600 !important;letter-spacing:.08em;text-transform:uppercase;color:var(--verde) !important}
 .dboard{max-width:none;margin:0}
 .dbc{overflow:auto}
 .dboard table th,.dboard table td{padding:6px 7px !important;font-size:13px}
@@ -323,7 +337,6 @@ table.man input,table.man select{padding:4px 6px !important;font-size:12px !impo
 #clList td.wrap{min-width:250px}
 td .acts{flex-wrap:nowrap !important}
 td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
-.app div.fl>span{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--tenue)}
 .app label.chip{border:1px solid var(--line) !important;border-radius:999px !important;padding:3px 11px !important;background:#fff !important}
 .fl input[type="checkbox"]+span{font-size:12.5px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--texto)}
 .fl{max-width:100%}.fl select,.fl input:not([type="checkbox"]){max-width:100%}
@@ -3651,6 +3664,23 @@ CosteoNube.extras = (function () {
     };
     new MutationObserver(mira).observe($('tiles'), { childList: true }); mira();   // el programa rehace los indicadores con cada filtro
   });
+  /* Tablas sin barra horizontal: cada una toma la letra más grande con la que entra en su tarjeta, con los encabezados en una línea si se puede.
+     Si ni con la mínima entra (celular), letra cómoda y se desliza. Letra mayor y mínima de cada tabla: */
+  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblZon: [12, 8], tblDesc: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10] }, UNA_LINEA = 10.5, COMODA = 11;
+  function encajar(id) {
+    const h = $(id); if (!h.clientWidth) return;
+    const prueba = (una, min) => {   // baja desde la mayor hasta que entra
+      let f = LETRA[id][0]; h.classList.toggle('una', una); h.style.setProperty('--letra', f + 'px');
+      for (let i = 0; i < 12 && h.scrollWidth - h.clientWidth > 1; i++) { if (f <= min) return false; f = Math.max(min, Math.floor(Math.min(f - 0.1, f * h.clientWidth / h.scrollWidth) * 10) / 10); h.style.setProperty('--letra', f + 'px'); }
+      return h.scrollWidth - h.clientWidth <= 1;
+    };
+    if (!prueba(true, UNA_LINEA) && !prueba(false, LETRA[id][1])) { h.classList.add('una'); h.style.setProperty('--letra', COMODA + 'px'); }
+  }
+  const encajarTodas = () => Object.keys(LETRA).forEach(encajar);
+  Object.keys(LETRA).forEach(id => new MutationObserver(() => encajar(id)).observe($(id), { childList: true }));   // el programa rehace la tabla con cada filtro, orden o página
+  new MutationObserver(encajarTodas).observe($('subtabs'), { childList: true });   // al cambiar de pestaña o de apartado: oculta, una tabla no se puede medir
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(encajarTodas);   // la letra de la web llega después y mide distinto
+  let espLetra; addEventListener('resize', () => { clearTimeout(espLetra); espLetra = setTimeout(encajarTodas, 120); });
   /* Los gráficos se vuelven a medir al girar la pantalla */
   let espera, ancho = innerWidth; addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { if (innerWidth !== ancho && U().S.mode === 'ready' && U().PS.mod !== 'mp') { ancho = innerWidth; U().pintarReporte(); } }, 180); });
   /* Copia de lo que hay ahora, desde la ventana de «Subir XML completo» */
@@ -3906,7 +3936,7 @@ function renderEmpty() {
 // ---- Tabla genérica ----
 function mkTable(cols, rows, o) {
   o = o || {};
-  const arrow = c => o.sort && o.sort.k === c.k ? (o.sort.d > 0 ? ' ▲' : ' ▼') : '';
+  const arrow = c => o.sort && o.sort.k === c.k ? (o.sort.d > 0 ? '\u00a0▲' : '\u00a0▼') : '';   // plataforma: la flecha no se separa del rótulo
   const th = c => h('th', {scope: 'col', class: c.cls, tabindex: o.onSort ? 0 : null,
     'aria-sort': o.sort && o.sort.k === c.k ? (o.sort.d > 0 ? 'ascending' : 'descending') : null,
     onclick: o.onSort ? () => o.onSort(c.k) : null,
@@ -3958,7 +3988,7 @@ const C_ING = 'var(--s-3)', C_EXP = 'var(--bar)';
 const wkMes = k => { const j4 = new Date(Date.UTC(+k.slice(0, 4), 0, 4)), mon = j4.getTime() + (-((j4.getUTCDay() || 7) - 1) + (+k.slice(6) - 1) * 7) * 864e5; return new Date(mon + 3 * 864e5).toISOString().slice(0, 7); };   // mes del jueves de la semana ISO
 function drawMP(host, data, o) {
   const W = Math.max(300, host.clientWidth || 640), H = 340, m = {t: 34, r: 14, b: 58, l: 50}, N = data.length;
-  const iw = W - m.l - m.r, ih = H - m.t - m.b, band = iw / N, bw = Math.min(30, Math.max(3, band * 0.36)), gap = 2, base = m.t + ih;
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, band = iw / N, bw = Math.min(52, Math.max(3, band * 0.36)), gap = 2, base = m.t + ih;   // plataforma: con pocas semanas las barras se ensanchan para llenar la tarjeta
   const lt = niceTicks(0, Math.max(...data.map(d => Math.max(d.ki, d.ex)), 0) || 1, 4), ymax = lt[lt.length - 1] || 1, nI = Math.max(1, lt.length - 1);
   const X = i => m.l + band * (i + 0.5), Yk = v => base - v / ymax * ih;
   const kl = v => F1.format(v / 1000), lblBars = N <= 12, maxLen = Math.max(...data.flatMap(d => [d.ki, d.ex]).map(v => kl(v).length), 1);
@@ -3999,7 +4029,7 @@ function drawPairs(host, data, o) {
   const ticks = niceTicks(0, Math.max(...data.map(d => Math.max(d.ki, d.ex)), 0) || 1, 4), ymax = ticks[ticks.length - 1] || 1;
   const svg = sv('svg', {width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.aria});
   ticks.forEach(t => { const y = m.t + ih - t / ymax * ih; svg.append(sv('line', {class: t === 0 ? 'ax' : 'gr', x1: m.l, x2: W - m.r, y1: y, y2: y}), sv('text', {class: 'tk', x: m.l - 8, y: y + 4, 'text-anchor': 'end'}, cmp(t))); });
-  const band = iw / data.length, bw = Math.min(26, band * 0.36), gap = 2, every = Math.ceil(data.length / Math.max(1, Math.floor(iw / 48)));
+  const band = iw / data.length, bw = Math.min(52, band * 0.36), gap = 2, every = Math.ceil(data.length / Math.max(1, Math.floor(iw / 48)));
   const labelAll = band >= 66;
   data.forEach((d, i) => {
     const cx = m.l + band * (i + 0.5);
@@ -4183,8 +4213,8 @@ function renderAudit() {
   if (!warn.length && !a.dupProv.length) host.append(item('g', '✓', 'Sin observaciones', 'MP, guías, kg y nombres de proveedor están completos.'));
   host.append(item('i', 'i', ids.penal.length + ' lotes con penalidad por descarte', 'Descarte sobre ' + F1.format(S.P.penUmbral * 100) + '% del ingreso: se suma al costo.', ids.penal.length ? see('penal') : null));
   host.append(item('i', 'i', 'Kg sin clasificar: ' + n0(a.mermaKg) + ' (' + pc(a.mermaPct) + ' del ingreso)', 'Kg ingreso − exportable − descarte. Confirmar que es merma normal.'));
-  host.append(h('p', {class: 'hint', style: 'margin:10px 0 8px', text: S.revTodo ? 'Revisa todos los lotes cargados, sin importar el filtro.' : 'Revisa los lotes ingresados desde ' + revTxt() + ', sin importar el filtro.'}),
-    h('button', {class: 'btn', id: 'revTodo', type: 'button', text: S.revTodo ? 'Revisar solo los recientes' : 'Revisar también los anteriores', onclick: () => { S.revTodo = !S.revTodo; S.flag = ''; render(); }}));
+  host.append(h('div', {class: 'pg'}, h('p', {class: 'hint', text: S.revTodo ? 'Revisa todos los lotes cargados, sin importar el filtro.' : 'Revisa los lotes ingresados desde ' + revTxt() + ', sin importar el filtro.'}),
+    h('button', {class: 'btn', id: 'revTodo', type: 'button', text: S.revTodo ? 'Revisar solo los recientes' : 'Revisar también los anteriores', onclick: () => { S.revTodo = !S.revTodo; S.flag = ''; render(); }})));
 }
 
 
@@ -4314,7 +4344,7 @@ function renderGd() {
   if (sorted.length > LIM + 3) host.append(h('button', {class: 'btn', type: 'button', style: 'margin:8px 0 0', text: cut ? 'Ver los ' + n0(sorted.length) + ' (' + n0(sorted.length - LIM) + ' más)' : 'Mostrar solo los primeros ' + LIM, onclick: () => { S.gdAll = !S.gdAll; renderGd(); }}));
   host.append(h('p', {class: 'hint', style: 'margin:8px 0 6px', text: 'Lotes = ingresos a planta (un FUC cada uno) de ese ' + S.gdim + ' que tienen peso de guía. El faltante promedio reparte el faltante total entre todos esos lotes, también los que llegaron completos o con exceso.'}));
   const top = gdTop(L);
-  const c2 = [{k: 'guia', l: 'G. Remisión', get: r => r.guia, cls: 'tl'}, {k: 'fuc', l: 'FUC', get: r => r.fuc, cls: 'tl'}, {k: 'fecha', l: 'Fecha', get: r => r.fecha, f: fechaDMY, cls: 'tl'}, {k: 'proveedor', l: 'Proveedor', get: r => r.proveedor, cls: 'tl'}, {k: 'productor', l: 'Productor', get: r => r.productor, cls: 'tl wrap'},
+  const c2 = [{k: 'guia', l: 'G. Remisión', get: r => r.guia, cls: 'tl'}, {k: 'fuc', l: 'FUC', get: r => r.fuc, cls: 'tl'}, {k: 'fecha', l: 'Fecha', get: r => r.fecha, f: fechaDMY, cls: 'tl'}, {k: 'proveedor', l: 'Proveedor', get: r => r.proveedor, cls: 'tl'}, ...(S.gdim === 'productor' ? [{k: 'productor', l: 'Productor', get: r => r.productor, cls: 'tl wrap'}] : []),
     {k: 'kgG', l: 'Kg guía', get: r => r.kgG, f: n2}, {k: 'ki', l: 'Kg ingreso', get: r => r.kg_ingreso, f: n2}, {k: 'difG', l: 'Faltante (kg)', get: r => r.difG, f: v => (isAlert(v) ? '⚠ ' : '') + fKg(v)}, {k: 'difGp', l: '%', get: r => r.difGp, f: fDif}];
   host.append(h('p', {class: 'hint', style: 'font-weight:600;color:var(--ink);margin:0 0 6px', text: 'Los 10 mayores faltantes'}), top.length ? mkTable(c2, top) : h('p', {class: 'hint', text: 'Ningún lote llegó con menos peso que su guía.'}));
 }
