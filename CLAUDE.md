@@ -32,7 +32,7 @@ Las piezas comunes se cargan con versión (`nav.js?v=9`). **Si cambias una, sube
 | Descarte | `descarte.html` | `descarte` | `gjr_kv`: `gjr_descarte_dataset` |
 | Evaluación de productores | `evaluacion_productores.html` | `evaluacion` | tablas `gjr_eval_lote`, `gjr_eval_informe`; lee Liquidaciones y Defectos |
 | Liquidaciones | `liquidaciones_app_v6.html` | `liqui_gjr` | `gjr_kv`: `jr_liq_v5`, `jr_precios_v1`, `jr_analytics_v1`, `jr_cotizaciones_v1`, `jr_clientes_gjr_v1` |
-| Costeo operativo | `costeo_operativo.html` | `costeo` | tablas `gjr_costeo_lote`, `gjr_costeo_guia` y `gjr_costeo_config` (producción, operaciones, clientes, precios, tarifas, materiales y costeo: claves `completo_…`) |
+| Costeo operativo | `costeo_operativo.html` | `costeo` | tablas `gjr_costeo_lote`, `gjr_costeo_guia` y `gjr_costeo_config` (producción, operaciones, clientes, precios, tarifas, materiales y costeo: claves `completo_…`; base de agricultores: clave `agricultores`) |
 | Metas de abastecimiento | `metas.html` | `metas`; para modificar, además `metas_editar` | tablas `gjr_metas_config` y `gjr_metas_proyeccion` (solo crecen: vale la última fila); lee Costeo operativo con la función `gjr_metas_ingresos`, que no devuelve costos |
 | CRM | `crm.html` | `crm` | `gjr_kv`: `jr_crm_v1` |
 | Divisas | `control_divisas.html` | `divisas` | `gjr_kv`: `jr_divisas_ops`, `gjr_tc_mercado_hist` |
@@ -66,6 +66,7 @@ La base aplica los permisos de quien ha entrado: quien no tiene un módulo recib
 | `completo_produccion` | `fuc`, `guia`, `pallet`, `operacion`, `contenedor`, `fecha_proceso` | `calibre`, `categoria`, `presentacion_kg`, `cajas`, `kg_producto_terminado`, `packing`, `situacion`, `dias_camara` |
 | `completo_operaciones` | `operacion`, `contenedor`, `booking`, `dam`, `cliente`, `etd` | `season`, `semana`, `producto`, `packing`, `pallets`, `kg_exportable`, `puerto_descarga` |
 | `completo_costeo_operaciones` | `operacion`, `contenedor`, `cliente` | `venta_usd`, `nota_credito_usd`, `costo_…_usd`, `costo_total_usd`, `resultado_explotacion_usd`, `utilidad_antes_ir_usd` |
+| `agricultores` (en `gjr_costeo_config`), `filas` [ ] | `clp` (`000-00000-00`, el mismo de las guías), `doc` (DNI o RUC), `nombre`, `certificado` | `lugar`, `distrito`, `provincia`, `departamento`, `cultivos[]` {`cultivo`, `variedad`, `area`, `cert`, `vol`}, `cert` (ha), `vol` (t), `emision`, `vence`, `telefono`, `direccion` |
 | `gjr_descarte_dataset.raw` [ ] | `opr`, `guia`, `proveedor`, `semana`, `fecha` | `kg_ingresados`, `kg_descarte`, `pct_descarte`, `precio`, `total_soles`, `comprador`, `responsable` |
 | `gjr_descarte_dataset.ingresos` [ ] | `opr`, `guia`, `proveedor`, `semana`, `fecha` | `kg_guia`, `kg_planta`, `diferencia_kg`, `precio_campo`, `total_campo`, `precio_flete`, `total_flete` |
 | `gjr_defectos_dataset` [ ] | `fucs[]`, `fuc_details[]` {`fuc`, `razon_social`, `proveedor`}, `contenedor` | `cliente`, `operacion`, `pallet`, `kg_neto`, `defecto_critico` |
@@ -107,9 +108,10 @@ El programa nació en Claude y está integrado por bloques dentro de `costeo_ope
 | `core` y `ui` | El programa: lectura y cálculo, y pantalla, con los cambios que hace la plataforma |
 | `ajustes` | Corrige dos fallos |
 | `puente` | Arma los documentos del programa con las secciones `completo_…` y devuelve a ellas lo que se carga o corrige en «Cargar información» |
+| `agricultores` | «BD - Agricultores», el tercer apartado de Materia Prima: lee el Certificado de Lugar de Producción del SENASA (PDF) y guarda una fila por certificado; la tabla enseña el más reciente de cada lugar y cultivo. «Subir XML completo» no la toca |
 | `extras` | Lo que la plataforma añade a los reportes: la ficha de cada contenedor (al tocar una operación), el aviso de los lotes que descuadran los promedios y la letra de las tablas de Materia Prima |
 
-Cada pestaña tiene «Cargar información» y «Reportes», con su propia dirección (`#produccion`, `#produccion/carga`…; en Materia Prima, `#reportes` y `#carga`). Los reportes son los del programa: los que la plataforma tenía aparte, en «Más reportes», se quitaron el 28/12/26 y siguen en el historial por si hicieran falta.
+Cada pestaña tiene «Cargar información» y «Reportes», con su propia dirección (`#produccion`, `#produccion/carga`…; en Materia Prima, `#reportes`, `#carga` y `#agricultores`). Los reportes son los del programa: los que la plataforma tenía aparte, en «Más reportes», se quitaron el 28/12/26 y siguen en el historial por si hicieran falta.
 
 **Actualizar los datos no necesita tocar el código:** se sube el archivo con «Subir XML completo», el botón general de la cabecera de Costeo operativo. Los lotes y guías se suman a lo que hay; las demás secciones se sustituyen enteras, también lo que se hubiera cambiado en la web (la ventana lo avisa antes de guardar).
 

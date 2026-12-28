@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-28.6">
+<meta name="version" content="2026-12-28.7">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -244,6 +244,15 @@ table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
 .dato b{font-weight:500;overflow-wrap:anywhere}
 @media(max-width:1300px){table.pyg td,table.pyg th{padding-left:5px !important;padding-right:5px !important;letter-spacing:0 !important}}
 
+/* ── BD - Agricultores: el tercer apartado de Materia Prima ── */
+.app:not([data-v=agricultores]) .va,.app[data-v=agricultores] .vc,.app[data-v=agricultores] .vr,.app[data-v=agricultores] #body,.app[data-v=agricultores] #emptyBox{display:none}
+.subtabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.subtabs::-webkit-scrollbar{display:none}.app .stab{flex:none;white-space:nowrap}
+#agSum{margin-bottom:12px}#agSum:empty{display:none}
+#tblAgri td{padding-top:.7em !important;padding-bottom:.7em !important}#tblAgri .tk{font-size:inherit}#tblAgri th:nth-child(8),#tblAgri th:nth-child(9){min-width:8.6em}#tblAgri td:nth-child(2){min-width:13em}#tblAgri td:nth-child(5){min-width:11em}#tblAgri td:nth-child(4){min-width:6em}
+#agRead th{white-space:normal}#agRead td,#agRead th{padding:6px 6px !important;font-size:12px !important}
+.tk.mal{color:var(--bad);font-weight:600}
+#agFicha .row{margin-top:16px}
+
 /* ── Botones y campos: la hoja común trata toda etiqueta como rótulo ── */
 label.btn{display:inline-flex;align-items:center;cursor:pointer;color:var(--texto) !important}
 label.btn.pri{color:#fff !important}
@@ -266,8 +275,8 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--verde)}
 .app td{padding:7px 9px !important;border-bottom:1px solid var(--line) !important}
 .app tfoot td{background:none !important;border-top:0 !important;border-bottom:0 !important}
 /* Las de Materia Prima entran enteras en su tarjeta: el bloque «extras» da la letra que cabe (--letra) */
-#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
-#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th{white-space:normal;vertical-align:bottom}
+#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
+#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th{white-space:normal;vertical-align:bottom}
 #body .una th{white-space:nowrap}
 #tblLots th,#tblLots td{padding:.45em .22em !important}#tblLots th:nth-child(19),#tblLots td:nth-child(19){padding-left:.6em !important}
 #tblLots td:nth-child(5),#tblLots td:nth-child(7),#tblLots td:nth-child(8),#tblLots td:nth-child(21),#tblLots td:nth-child(22){white-space:normal;max-width:none}
@@ -455,6 +464,14 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
       </section>
     </main>
   </div>
+  <section class="card va" id="agCard">
+    <div class="hd"><div><h2>BD - Agricultores</h2><p class="hint">Certificados de Lugar de Producción del SENASA: una fila por lugar de producción y cultivo, con el más reciente</p></div>
+      <div class="acts" id="agActs"></div></div>
+    <div class="sum" id="agSum"></div>
+    <div class="filters" id="agFilters" hidden></div>
+    <div class="tw" id="tblAgri"></div>
+    <div class="pg" id="pgAgri"></div>
+  </section>
   </div>
   <div class="prm" id="prodApp">
     <p class="hint avisoCarga vc" data-m="prod" hidden></p>
@@ -3373,7 +3390,7 @@ CosteoNube.extras = (function () {
   });
   /* Tablas sin barra horizontal: cada una toma la letra más grande con la que entra en su tarjeta, con los encabezados en una línea si se puede.
      Si ni con la mínima entra (celular), letra cómoda y se desliza. Letra mayor y mínima de cada tabla: */
-  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10] }, UNA_LINEA = 10.5, COMODA = 11;
+  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10], tblAgri: [13, 10] }, UNA_LINEA = 10.5, COMODA = 11;
   function encajar(id) {
     const h = $(id); if (!h.clientWidth) return;
     const prueba = (una, min) => {   // baja desde la mayor hasta que entra
@@ -3392,7 +3409,7 @@ CosteoNube.extras = (function () {
   const alAncho = () => {
     const w = app.clientWidth, u = U(); if (!w || w === ancho || (w === previo && Date.now() - cuando < 1000)) return;   // lo último: que la barra vertical no vaya y venga
     previo = ancho; ancho = w; cuando = Date.now();
-    if (u && u.S.mode === 'ready' && app.dataset.v !== 'carga') u.pintarReporte();
+    if (u && u.S.mode === 'ready' && app.dataset.v === 'reportes') u.pintarReporte();
     encajarTodas();
   };
   const mide = () => { clearTimeout(espera); espera = setTimeout(alAncho, 100); };
@@ -3402,6 +3419,255 @@ CosteoNube.extras = (function () {
   $('copiaBajar').addEventListener('click', () => { if (U().S.mode === 'ready' && U().S.resto === 'listo') U().exportarTodo(); else U().toast('Espera a que terminen de cargar los datos.'); });
 
   return { ficha: ficha, estado: estado, aviso: aviso };
+})();
+</script>
+<script id="agricultores">
+/* ══════════════════════════════════════════════════════════════
+   BD - AGRICULTORES · Apartado de Análisis de Materia Prima
+   Base de datos de agricultores a partir de su Certificado de Lugar
+   de Producción del SENASA (PDF). Se guarda todo lo que trae cada
+   certificado, en gjr_costeo_config, clave «agricultores»: {filas: […]},
+   una por certificado. La tabla enseña una fila por lugar de producción
+   y cultivo, con el más reciente; los anteriores quedan en la ficha.
+   El código (000-00000-00) es el CLP de las guías de remisión.
+   ══════════════════════════════════════════════════════════════ */
+CosteoNube.agricultores = (function () {
+  'use strict';
+  const $ = id => document.getElementById(id), U = () => CosteoNube.ui, h = function () { return U().h.apply(null, arguments); };
+  const limpio = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  const hoy = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const unicos = L => L.filter((x, i) => x && L.indexOf(x) === i), suma = (L, k) => Math.round(L.reduce((a, r) => a + (r[k] || 0), 0) * 100) / 100;
+
+  /* ── Leer el certificado: cada dato se busca por su rótulo («6. DNI/RUC») y por su sitio en la hoja ── */
+  const TITULO = /CERTIFICADO DE LUGAR DE PRODUCCI[OÓ]N/i, ROTULO = /^\d{1,2}\s?\.\s?[A-ZÁÉÍÓÚ]/i;
+  const numero = s => { const n = parseFloat(String(s).replace(/,/g, '')); return isFinite(n) ? n : null; };
+  const dia = s => { const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s || ''); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : null; };
+  const enOrden = T => T.slice().sort((a, b) => Math.abs(a.y - b.y) > 3 ? b.y - a.y : a.x - b.x), une = L => limpio(L.map(i => i.s).join(' ')), medio = i => i.x + i.w / 2;
+  function leerHoja(T, siguientes) {
+    const rot = re => T.find(i => re.test(i.s)), W = [], todo = une(enOrden(T));
+    const lado = re => {   // a la derecha de su rótulo, en el mismo renglón y hasta el rótulo siguiente
+      const r = rot(re); if (!r) return ''; const L = T.filter(i => i.x > r.x && Math.abs(i.y - r.y) <= 4).sort((a, b) => a.x - b.x), fin = L.findIndex(i => ROTULO.test(i.s));
+      return limpio(r.s.replace(re, '') + ' ' + une(fin < 0 ? L : L.slice(0, fin)));
+    };
+    const bajo = (re, vecinos, hasta) => {   // debajo de su rótulo; si hay varios en ese renglón, cada texto es del que tiene más cerca
+      const r = rot(re); if (!r) return ''; const fila = [r].concat(vecinos.map(rot).filter(Boolean)), f = rot(hasta), y1 = f ? f.y : r.y - 30;
+      return une(enOrden(T.filter(i => i.y < r.y - 2 && i.y > y1 + 2 && !ROTULO.test(i.s) && fila.reduce((a, b) => Math.abs(medio(b) - medio(i)) < Math.abs(medio(a) - medio(i)) ? b : a) === r)));
+    };
+    const R = { razon: /^3\s?\.\s?Raz[oó]n Social/i, ape: /^4\s?\.\s?Apellidos/i, nom: /^5\s?\.\s?Nombre/i, doc: /^6\s?\.\s?DNI/i, dir: /^7\s?\.\s?Direcci[oó]n/i, tel: /^8\s?\.\s?Tel[eé]fono/i, lugar: /^9\s?\.\s?Nombre del lugar/i, zona: /^10\s?\.\s?Zona[^:]*:?/i,
+      sector: /^11\s?\.\s?Sector\s?:?/i, subsector: /^12\s?\.\s?Sub ?sector\s?:?/i, distrito: /^13\s?\.\s?Distrito\s?:?/i, provincia: /^14\s?\.\s?Provincia\s?:?/i, departamento: /^15\s?\.\s?Departamento\s?:?/i, cultivo: /^16\s?\.\s?Cultivo/i, variedad: /^17\s?\.\s?Variedad/i, total: /^18\s?\.\s?[AÁ]rea/i, cert: /^19\s?\.\s?[AÁ]rea/i, vol: /^20\s?\.\s?Volumen/i, emision: /^21\s?\.\s?Fecha de Emisi[oó]n\s?:?/i, vence: /^22\s?\.\s?Fecha de Vencimiento\s?:?/i };
+    const codigo = re => { const c = rot(re); if (!c) return ''; const v = T.filter(i => i.y < c.y - 5 && i.y > c.y - 24 && Math.abs(i.x - c.x) < 8).sort((a, b) => b.y - a.y)[0]; return v ? limpio(v.s) : ''; };
+    const clp = [codigo(/^DE$/), codigo(/^Productor$/i), codigo(/^Predio$/i)].map(s => s.toUpperCase().replace(/\s/g, '')), r3 = rot(R.razon), y4 = rot(R.ape) || rot(R.doc);
+    const razon = r3 ? une(enOrden(T.filter(i => i.x >= r3.x - 4 && i.y < r3.y - 2 && i.y > (y4 ? y4.y : r3.y - 26) + 2 && !ROTULO.test(i.s)))) : '';
+    const rec = { clp: clp.every(Boolean) ? clp.join('-') : null, nombre: razon, apellidos: bajo(R.ape, [R.nom, R.doc], R.dir), nombres: bajo(R.nom, [R.ape, R.doc], R.dir), doc: bajo(R.doc, [R.ape, R.nom], R.dir).replace(/\s/g, ''),
+      direccion: bajo(R.dir, [R.tel], R.lugar), telefono: bajo(R.tel, [R.dir], R.lugar), lugar: bajo(R.lugar, [], R.zona), zona: lado(R.zona), sector: lado(R.sector), subsector: lado(R.subsector), distrito: lado(R.distrito), provincia: lado(R.provincia), departamento: lado(R.departamento),
+      certificado: ((/N\s?[º°o]?\s?\.?\s?(\d{3,}\s?-\s?\d{4}\s?-\s?[A-Z][A-Z-]+)/.exec(todo) || [])[1] || '').replace(/\s/g, ''), documento: lado(/^N\s?[º°o]?\s?\.?\s?Documento\s?:?/i), expediente: lado(/^Expediente\s?:?/i),
+      informe: (/lugar de producci[oó]n\s+N\s?[º°o]?\s?\.?\s?(\d{6,})/i.exec(todo) || [])[1], verificacion: (T.find(i => /^(?=.*\d)(?=.*[A-Z])[A-Z0-9]{10,14}$/.test(i.s)) || {}).s,
+      emision: dia(lado(R.emision)) || dia((/vigencia del\s+(\S+)/i.exec(todo) || [])[1]), vence: dia(lado(R.vence)) || dia((/vigencia del\s+\S+\s+al\s+(\S+)/i.exec(todo) || [])[1]), cultivos: [] };
+    if (!rec.nombre) rec.nombre = limpio(rec.apellidos + ' ' + rec.nombres);
+    /* El cuadro: el cultivo va en su renglón y debajo sus variedades, con las cifras en su columna; termina en TOTAL y puede seguir en otra hoja */
+    const cab = [R.cultivo, R.variedad, R.total, R.cert, R.vol].map(rot); let cultivo = '', solo = false, tot = null;
+    if (cab.every(Boolean)) [T].concat(siguientes || []).forEach((H, n) => {
+      if (tot) return; const base = n ? 1e9 : Math.min.apply(null, T.filter(i => i.y <= cab[1].y + 8 && i.y > cab[1].y - 14).map(i => i.y)) - 2, f = H.find(i => R.emision.test(i.s)), pie = f ? f.y + 2 : -1e9, corte = (medio(cab[0]) + medio(cab[1])) / 2, filas = [];
+      enOrden(H.filter(i => i.y < base && i.y > pie)).forEach(i => { const u = filas[filas.length - 1]; if (u && Math.abs(u[0].y - i.y) <= 3) u.push(i); else filas.push([i]); });
+      filas.forEach(F => {
+        if (tot) return; const c = ['', '', null, null, null];
+        F.forEach(i => { const k = numero(i.s) != null && /^[\d.,]+$/.test(i.s) ? 2 + [2, 3, 4].map(k => Math.abs(medio(cab[k]) - medio(i))).reduce((a, d, k, L) => d < L[a] ? k : a, 0) : i.x < corte ? 0 : 1; c[k] = k > 1 ? numero(i.s) : limpio(c[k] + ' ' + i.s); });
+        const cifras = c[2] != null || c[3] != null || c[4] != null;
+        if (/^TOTAL/i.test(c[1])) { tot = c; return; }
+        if (c[0]) { cultivo = solo && !c[1] && !cifras ? cultivo + ' ' + c[0] : c[0]; solo = !c[1] && !cifras; }
+        if (cifras && (cultivo || c[1])) { rec.cultivos.push({ cultivo: titulo(cultivo.split(',')[0]), variedad: c[1].toUpperCase(), area: c[2], cert: c[3], vol: c[4] }); solo = false; }
+        else if (c[1] && rec.cultivos.length) { const u = rec.cultivos[rec.cultivos.length - 1]; u.variedad = limpio(u.variedad + ' ' + c[1].toUpperCase()); }
+      });
+    });
+    const difiere = []; ['area', 'cert', 'vol'].forEach((k, i) => { const s = rec.cultivos.length ? suma(rec.cultivos, k) : null, t = tot ? tot[i + 2] : null; rec[k] = t != null ? t : s; if (t != null && s != null && Math.abs(t - s) > 0.05) difiere.push(['área total', 'área a certificar', 'volumen'][i] + ': ' + s + ' de ' + t); });
+    if (difiere.length) W.push('Las variedades leídas no suman el total del certificado (' + difiere.join('; ') + '). Compáralas con el PDF antes de guardar.');
+    Object.keys(rec).forEach(k => { if (rec[k] === '' || rec[k] === undefined) rec[k] = null; });
+    const E = !rec.clp ? 'No encontré el código de productor y lugar de producción.' : !rec.nombre ? 'No encontré el nombre del agricultor.' : '';
+    const falta = [['doc', 'DNI/RUC'], ['telefono', 'teléfono'], ['lugar', 'nombre del lugar de producción'], ['distrito', 'distrito'], ['certificado', 'N° de certificado'], ['emision', 'fecha de emisión'], ['vence', 'fecha de vencimiento']].filter(x => !rec[x[0]]).map(x => x[1]).concat(rec.cultivos.length ? [] : 'cultivos');
+    if (falta.length) W.unshift('No trae ' + falta.join(', ') + '.');
+    return { rec: rec, W: W, E: E, texto: enOrden(T).reduce((L, i) => { const u = L[L.length - 1]; if (u && Math.abs(u.y - i.y) <= 3) u.s += ' ' + i.s; else L.push({ y: i.y, s: i.s }); return L; }, []).map(l => l.s) };
+  }
+  function leer(paginas) {   // un PDF puede traer varios certificados, uno detrás de otro
+    const H = paginas.map(P => P.map(i => ({ s: limpio(i.s), x: i.x, y: i.y, w: i.w || 0 })).filter(i => i.s)), ini = [];
+    if (!H.some(T => T.length)) return { error: 'El PDF no tiene texto que leer: parece una imagen escaneada. Sube el que entrega el SENASA.', certs: [] };
+    H.forEach((T, i) => { if (TITULO.test(une(enOrden(T)))) ini.push(i); });
+    if (!ini.length) return { error: 'No es un certificado de lugar de producción del SENASA.', certs: [] };
+    return { certs: ini.map((i, n) => leerHoja(H[i], H.slice(i + 1, ini[n + 1]))) };
+  }
+
+  /* ── La base: siempre se parte de lo último guardado, para no pisar lo que otra persona cargó mientras tanto ── */
+  let filas = null, fecha = '', leido = 0, pidiendo = false, fallo = '';
+  const doc = () => window.claude.use('db').then(db => db.doc('config/agricultores'));
+  async function traer() { const d = await (await doc()).get(), o = d.exists ? d.data() : {}; fecha = o.actualizado || ''; return o.filas || []; }
+  function guardar(cambio) {
+    return CosteoNube.puente.enTurno(async () => { const L = cambio(await traer()); await (await doc()).set({ filas: L, actualizado: hoy() }); filas = L; fecha = hoy(); leido = Date.now(); });
+  }
+  async function cargar() {
+    pidiendo = true; fallo = '';
+    try { filas = await traer(); leido = Date.now(); } catch (e) { fallo = e && e.message ? e.message : String(e); }
+    pidiendo = false; pintar();
+  }
+  function abrir(entra) { if (entra) fallo = ''; if (!pidiendo && !fallo && (!filas || Date.now() - leido > 6e4)) cargar(); pintar(); }   // se vuelve a leer si pasó un rato
+  const idCert = r => r.clp + ' ' + (r.certificado || r.emision || '');
+
+  /* ── Cómo se enseña ── */
+  const MENOR = /^(de|del|la|las|los|el|y|e)$/;
+  function titulo(s) { return limpio(s).toLowerCase().split(' ').map((p, i) => i && MENOR.test(p) ? p : p.charAt(0).toUpperCase() + p.slice(1)).join(' '); }   // LOS EJEMPLOS → Los Ejemplos
+  const AVISO = 30;   // días antes del vencimiento en los que ya se avisa
+  const faltan = r => r.vence ? Math.round((Date.parse(r.vence) - Date.parse(hoy())) / 864e5) : null;
+  const estado = r => { const d = faltan(r); return d == null ? '' : d < 0 ? 'Vencido' : d <= AVISO ? 'Por vencer' : 'Vigente'; };
+  const marca = r => { const e = estado(r); return e ? h('b', { class: 'tk ' + ({ Vencido: 'mal', 'Por vencer': 'pend' }[e] || 'ok'), text: e }) : h('span', { text: '—' }); };
+  const ubica = r => [r.distrito, r.provincia, r.departamento].filter(Boolean).map(titulo).join(', ');
+  const deCultivo = r => unicos((r.cultivos || []).map(c => c.cultivo)), cultivo = r => deCultivo(r).map(c => limpio(c + ' ' + unicos(r.cultivos.filter(x => x.cultivo === c).map(x => x.variedad)).join(', '))).join(' · ');
+  const lugar = r => r.clp + '|' + deCultivo(r).sort().join('|');
+  function agrupados(L) {   // una fila por lugar de producción y cultivo, con su certificado más reciente
+    const m = new Map(); (L || []).forEach(r => { const k = lugar(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); });
+    return [...m.values()].map(G => { G.sort((a, b) => (b.emision || '') < (a.emision || '') ? -1 : (b.emision || '') > (a.emision || '') ? 1 : 0); return Object.assign({}, G[0], { antes: G.slice(1) }); });
+  }
+  const COLS = [{ k: 'clp', l: 'Código (CLP)', get: r => r.clp, cls: 'tl' }, { k: 'nombre', l: 'Agricultor', get: r => r.nombre || '', cls: 'tl wrap' }, { k: 'doc', l: 'DNI/RUC', get: r => r.doc || '', cls: 'tl' }, { k: 'telefono', l: 'Teléfono', get: r => r.telefono || '', cls: 'tl wrap' },
+    { k: 'lugar', l: 'Lugar de producción', get: r => r.lugar || '', cls: 'tl wrap' }, { k: 'ubica', l: 'Ubicación', get: ubica, cls: 'tl wrap' }, { k: 'cultivo', l: 'Cultivo', get: cultivo, cls: 'tl wrap' },
+    { k: 'cert', l: 'Área certificada (ha)', get: r => r.cert, f: v => U().n2(v) }, { k: 'vol', l: 'Volumen autorizado (t)', get: r => r.vol, f: v => U().n2(v) }, { k: 'vence', l: 'Vence', get: r => r.vence || '', f: v => U().fechaDMY(v), cls: 'tl' }, { k: 'estado', l: 'Estado', get: estado, el: r => r.total ? '' : marca(r), cls: 'tl' }];
+  const FILTROS = [['cultivo', 'Cultivo', deCultivo], ['dpto', 'Departamento', r => [titulo(r.departamento)]], ['estado', 'Estado', r => [estado(r)]]], POR = 25;
+  const F = { cultivo: '', dpto: '', estado: '', q: '' }; let orden = { k: 'nombre', d: 1 }, pagina = 0, espera;
+  const pasa = (r, salvo) => FILTROS.every(f => f[0] === salvo || !F[f[0]] || f[2](r).indexOf(F[f[0]]) >= 0) && (!F.q || U().C.nm([r.clp, r.nombre, r.doc, r.telefono, r.lugar, ubica(r), r.sector, r.subsector, cultivo(r), r.certificado].join(' ')).indexOf(U().C.nm(F.q)) >= 0);
+
+  function pintar() {
+    if (!U() || document.querySelector('.app').dataset.v !== 'agricultores') return;
+    const A = agrupados(filas), acts = $('agActs'), sum = $('agSum'), puede = U().S.canEdit, chip = (t, c) => h('span', { class: c || null, text: t });
+    acts.textContent = ''; sum.textContent = ''; U().renderStatus();
+    if (puede && filas) acts.append(h('button', { class: 'btn pri', id: 'agCargar', type: 'button', text: 'Cargar certificados (PDF)', onclick: abrirCarga }));
+    if (A.length) acts.append(h('button', { class: 'btn', id: 'agXls', type: 'button', text: 'Exportar a Excel', onclick: exportar }));
+    if (fallo) sum.append(h('div', { class: 'note', style: 'flex-basis:100%' }, 'No pude leer la base de agricultores (' + fallo + '). ', h('button', { class: 'btn', type: 'button', text: 'Reintentar', onclick: () => { cargar(); pintar(); } })));
+    else if (!filas) sum.append(chip('Cargando…'));
+    if (A.length) {
+      const n = e => A.filter(r => estado(r) === e).length, ve = n('Vencido'), po = n('Por vencer');
+      sum.append(chip(U().n0(unicos(A.map(r => r.doc || r.nombre)).length) + (unicos(A.map(r => r.doc || r.nombre)).length === 1 ? ' agricultor' : ' agricultores')), chip(U().n0(unicos(A.map(r => r.clp)).length) + (unicos(A.map(r => r.clp)).length === 1 ? ' lugar de producción' : ' lugares de producción')), chip(U().n0(A.length - ve) + (A.length - ve === 1 ? ' certificado vigente' : ' certificados vigentes')));
+      if (po) sum.append(chip(U().n0(po) + ' por vencer en ' + AVISO + ' días', 'tkw')); if (ve) sum.append(chip(U().n0(ve) + (ve === 1 ? ' vencido' : ' vencidos'), 'tkw'));
+    }
+    pintarFiltros(A); pintarTabla(A);
+  }
+  function pintarFiltros(A) {
+    const host = $('agFilters'); host.hidden = !A.length; if (!A.length) return;
+    if (!host.firstChild) {
+      FILTROS.forEach(f => host.append(h('label', { class: 'fl' }, h('span', { text: f[1] }), h('select', { id: 'ag_' + f[0], onchange: e => { F[f[0]] = e.target.value; pagina = 0; pintar(); } }))));
+      host.append(h('label', { class: 'fl' }, h('span', { text: 'Buscar' }), h('input', { type: 'search', id: 'ag_q', placeholder: 'Nombre, DNI/RUC, código…', 'aria-label': 'Buscar agricultores', style: 'min-width:220px', oninput: e => { F.q = e.target.value; pagina = 0; clearTimeout(espera); espera = setTimeout(pintar, 150); } })),
+        h('button', { class: 'btn', id: 'agLimpiar', type: 'button', text: 'Limpiar filtros', onclick: () => { Object.keys(F).forEach(k => { F[k] = ''; }); $('ag_q').value = ''; pagina = 0; pintar(); } }));
+    }
+    FILTROS.forEach(f => {   // cada uno ofrece lo que existe con los demás
+      const s = $('ag_' + f[0]), op = unicos([].concat.apply([], A.filter(r => pasa(r, f[0])).map(f[2]))).sort((a, b) => a.localeCompare(b, 'es')); if (F[f[0]] && op.indexOf(F[f[0]]) < 0) F[f[0]] = '';
+      s.textContent = ''; s.append(h('option', { value: '', text: 'Todos' })); op.forEach(v => s.append(h('option', { value: v, text: v }))); s.value = F[f[0]];
+    });
+    $('agLimpiar').hidden = !Object.keys(F).some(k => F[k]);
+  }
+  function pintarTabla(A) {
+    const host = $('tblAgri'), pg = $('pgAgri'); host.textContent = ''; pg.textContent = ''; if (!filas) return;
+    if (!A.length) { if (!fallo) host.append(h('div', { class: 'empty' }, h('h2', { text: 'Todavía no hay agricultores' }), h('p', { text: 'Sube el Certificado de Lugar de Producción del SENASA de cada uno, en PDF. Puedes elegir varios a la vez; antes de guardar ves lo que se leyó.' }))); return; }
+    const L = U().sortRows(A.filter(r => pasa(r)), COLS, orden), n = Math.max(1, Math.ceil(L.length / POR)); pagina = Math.min(pagina, n - 1);
+    if (!L.length) { host.append(h('p', { class: 'hint', text: 'Ningún agricultor coincide.' })); return; }
+    host.append(U().mkTable(COLS, L.slice(pagina * POR, (pagina + 1) * POR), { sort: orden, onRow: ficha, foot: { clp: 'Total', total: true, cert: suma(L, 'cert'), vol: suma(L, 'vol') },
+      onSort: k => { orden = { k: k, d: orden.k === k ? -orden.d : (k === 'cert' || k === 'vol' ? -1 : 1) }; pagina = 0; pintar(); } }));
+    pg.append(h('span', { text: 'Mostrando ' + U().n0(pagina * POR + 1) + '–' + U().n0(Math.min(L.length, (pagina + 1) * POR)) + ' de ' + U().n0(L.length) + ' · toca una fila para ver su ficha' }),
+      n > 1 ? h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'button', text: '‹ Anterior', disabled: !pagina, onclick: () => { pagina--; pintar(); } }), h('button', { class: 'btn', type: 'button', text: 'Siguiente ›', disabled: pagina >= n - 1, onclick: () => { pagina++; pintar(); } })) : '');
+  }
+
+  /* ── Ficha: todo lo que trae el certificado ── */
+  const tipo = r => !r.doc ? null : /^20\d{9}$/.test(r.doc) ? 'Persona jurídica' : 'Persona natural';
+  function ficha(r) {
+    const f = U().fechaDMY, n2 = U().n2, d = (l, v) => v == null || v === '' ? '' : h('div', { class: 'dato' }, h('span', { text: l }), h('b', {}, v)), t = s => h('p', { class: 'ttl', text: s });
+    const dv = faltan(r), pie = h('div', { class: 'row' }), cierra = h('button', { class: 'btn', type: 'button', text: 'Cerrar', onclick: () => U().closeModal() });
+    const cuadro = (cab, L) => h('div', { class: 'tw' }, h('table', {}, h('thead', {}, h('tr', {}, ...cab.map(c => h('th', { scope: 'col', class: c[1] ? null : 'tl', text: c[0] })))), h('tbody', {}, ...L.map(x => h('tr', {}, ...x.map((v, i) => h('td', { class: cab[i][1] ? null : 'tl', text: v == null || v === '' ? '—' : v })))))));
+    const borrar = (seguro, error) => {
+      pie.textContent = ''; if (error) pie.append(h('div', { class: 'note', style: 'flex-basis:100%', text: error }));
+      if (!seguro) { if (U().S.canEdit) pie.append(h('button', { class: 'btn', id: 'agQuitar', type: 'button', text: 'Eliminar', onclick: () => borrar(true) })); return; }
+      const si = h('button', { class: 'btn pri', id: 'agSi', type: 'button', text: 'Sí, eliminar', onclick: async () => {
+        si.disabled = true; const k = lugar(r);
+        try { await guardar(L => L.filter(x => lugar(x) !== k)); U().closeModal(); pintar(); U().toast('Se eliminó a ' + r.nombre + ' (' + r.clp + ') de la base.'); } catch (e) { borrar(true, 'No se eliminó: ' + e.message + '.'); }
+      } });
+      pie.append(h('span', { text: '¿Eliminar este lugar de producción de la base' + (r.antes.length ? ', con sus ' + (r.antes.length + 1) + ' certificados' : '') + '?' }), si, h('button', { class: 'btn', type: 'button', text: 'Cancelar', onclick: () => borrar(false) }));
+    };
+    borrar(false);
+    U().openModal(h('div', { id: 'agFicha' }, h('div', { class: 'cab' }, h('div', {}, h('h2', { text: r.nombre }), h('p', { class: 'hint', text: [r.clp, r.lugar].filter(Boolean).join(' · ') })), cierra),
+      h('div', { class: 'grid', style: 'margin-top:12px' },
+        h('div', { class: 'c6' }, t('Agricultor'), h('div', { class: 'datos' }, d('Tipo', tipo(r)), d('DNI/RUC', r.doc), d('Teléfono', r.telefono), d('Dirección', r.direccion)),
+          t('Lugar de producción'), h('div', { class: 'datos' }, d('Zona', titulo(r.zona)), d('Sector', titulo(r.sector)), d('Subsector', titulo(r.subsector)), d('Distrito', titulo(r.distrito)), d('Provincia', titulo(r.provincia)), d('Departamento', titulo(r.departamento)))),
+        h('div', { class: 'c6' }, t('Certificado del SENASA'), h('div', { class: 'datos' }, d('Estado', marca(r)), d(dv != null && dv < 0 ? 'Venció' : 'Vence', f(r.vence)), d('Emisión', f(r.emision)), d('N° de certificado', r.certificado), d('Expediente', r.expediente), d('N° de documento', r.documento), d('Informe de inspección', r.informe), d('Código de verificación', r.verificacion), d('Cargado', f(r.cargado)))),
+        h('div', { class: 'c12' }, t('Cultivos'), cuadro([['Cultivo'], ['Variedad'], ['Área total (ha)', 1], ['Área certificada (ha)', 1], ['Volumen autorizado (t)', 1]], (r.cultivos || []).map(c => [c.cultivo, c.variedad, n2(c.area), n2(c.cert), n2(c.vol)])),
+          r.antes.length ? t('Certificados anteriores') : '', r.antes.length ? cuadro([['N° de certificado'], ['Emisión'], ['Venció'], ['Área certificada (ha)', 1], ['Volumen autorizado (t)', 1]], r.antes.map(x => [x.certificado, f(x.emision), f(x.vence), n2(x.cert), n2(x.vol)])) : '')), pie), true);
+  }
+
+  /* ── Ventana «Cargar certificados» ── */
+  let V = {};
+  function abrirCarga() { V = { res: [], n: 0 }; U().openModal(h('div', { id: 'agBox' }), true); ventana(); }
+  async function leerPdf(f) {
+    try {
+      if (f.size > 15e6) throw new Error('pesa más de 15 MB');
+      const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, verbosity: 0 }).promise, P = [];
+      for (let p = 1; p <= Math.min(pdf.numPages, 80); p++) P.push((await (await pdf.getPage(p)).getTextContent()).items.map(i => ({ s: i.str, x: i.transform[4], y: i.transform[5], w: i.width })));
+      try { pdf.destroy(); } catch (e) { /* nada */ }
+      const r = leer(P); if (r.error) return [{ archivo: f.name, E: r.error, W: [], rec: {}, texto: [] }];
+      return r.certs.map(c => { c.archivo = f.name; c.rec.archivo = f.name; return c; });
+    } catch (e) { return [{ archivo: f.name, E: e && e.name === 'PasswordException' ? 'El PDF está protegido con contraseña.' : 'No pude leer este PDF' + (e && e.message ? ' (' + e.message + ')' : '') + '.', W: [], rec: {}, texto: [] }]; }
+  }
+  async function leerVarios(lista) {
+    const L = [...lista].filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf'), esta = V = { res: [], n: L.length };
+    if (!L.length) { V.err = 'Elige archivos PDF.'; ventana(); return; }
+    V.prog = 'Preparando el lector de PDF…'; ventana();
+    try { await U().loadPdf(); } catch (e) { V.prog = ''; V.err = 'No se pudo cargar el lector de PDF (' + (e && e.message ? e.message : e) + '). Revisa la conexión y vuelve a intentarlo.'; ventana(); return; }
+    for (let i = 0; i < L.length; i++) { if (V !== esta) return; V.prog = 'Leyendo ' + (i + 1) + ' de ' + L.length + ': ' + L[i].name; ventana(); V.res = V.res.concat(await leerPdf(L[i])); }
+    if (V !== esta) return; V.prog = ''; ventana();
+  }
+  const igual = (a, b) => { const x = Object.assign({}, a), y = Object.assign({}, b); [x, y].forEach(o => { delete o.archivo; delete o.cargado; }); return CosteoNube.firma(x) === CosteoNube.firma(y); };
+  function plan(L) {   // qué aporta lo leído a lo que ya hay
+    const por = new Map(L.map(r => [idCert(r), r])), lugares = new Set(L.map(lugar)), p = { nuevos: [], renovados: [], cambian: [], iguales: [] }, visto = new Map();
+    V.res.forEach(c => { if (!c.E) visto.set(idCert(c.rec), c); });   // si un certificado viene dos veces, vale el último
+    visto.forEach((c, id) => { const a = por.get(id); c.que = a ? (igual(a, c.rec) ? 'iguales' : 'cambian') : lugares.has(lugar(c.rec)) ? 'renovados' : 'nuevos'; p[c.que].push(c.rec); });
+    return p;
+  }
+  function juntar(L) { const p = plan(L), van = p.nuevos.concat(p.renovados, p.cambian).map(r => Object.assign({}, r, { cargado: hoy() })), ids = new Set(van.map(idCert)); return L.filter(r => !ids.has(idCert(r))).concat(van); }
+  function ventana() {
+    const box = $('agBox'); if (!box) return; box.textContent = '';
+    const n0 = U().n0, f = U().fechaDMY, cierra = h('button', { class: 'btn', type: 'button', text: 'Cerrar', onclick: () => { V = {}; U().closeModal(); } });
+    box.append(h('h2', { text: 'Cargar certificados de agricultores (PDF)' }), h('p', { class: 'hint', text: 'Sube el Certificado de Lugar de Producción tal como lo entrega el SENASA, uno o varios a la vez. Si ya estaba cargado se actualiza, no se duplica; si es de una campaña nueva, el anterior queda en la ficha del agricultor.' }));
+    if (V.err) box.append(h('div', { class: 'note', style: 'background:var(--bad-soft)', text: V.err }));
+    if (V.prog) { box.append(h('p', { class: 'hint', style: 'margin:14px 0', text: V.prog }), h('div', { class: 'row' }, cierra)); return; }
+    if (!V.res || !V.res.length) {
+      const fi = h('input', { type: 'file', id: 'agArchivo', accept: '.pdf,application/pdf', multiple: true, hidden: true, onchange: e => leerVarios(e.target.files) }), dz = h('div', { class: 'drop' }, h('p', { text: 'Arrastra aquí los certificados en PDF' }), h('label', { class: 'btn pri' }, 'Elegir PDF', fi));
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); }); dz.addEventListener('dragleave', () => dz.classList.remove('over')); dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); leerVarios(e.dataTransfer.files); });
+      box.append(dz, h('div', { class: 'row' }, cierra)); return;
+    }
+    const p = plan(filas || []), van = p.nuevos.length + p.renovados.length + p.cambian.length, chip = (t, c) => h('span', { class: c || null, text: t }), mal = V.res.filter(c => c.E).length, ven = V.res.filter(c => !c.E && c.que !== 'iguales' && estado(c.rec) === 'Vencido').length, sum = h('div', { class: 'sum' }, chip(n0(V.n) + (V.n === 1 ? ' archivo leído' : ' archivos leídos')));
+    [[p.nuevos, ' nuevo', ' nuevos'], [p.renovados, ' con certificado nuevo', ' con certificado nuevo'], [p.cambian, ' con cambios', ' con cambios'], [p.iguales, ' ya estaba igual', ' ya estaban iguales']].forEach(x => { if (x[0].length) sum.append(chip(n0(x[0].length) + (x[0].length === 1 ? x[1] : x[2]))); });
+    if (ven) sum.append(chip(n0(ven) + (ven === 1 ? ' vencido (se guarda igual)' : ' vencidos (se guardan igual)'), 'tkw')); if (mal) sum.append(chip(n0(mal) + ' con error (no se ' + (mal === 1 ? 'guarda' : 'guardan') + ')', 'e'));
+    const td = (t, cls) => h('td', { class: cls || null, text: t == null || t === '' ? '—' : t });
+    box.append(h('p', { class: 'ttl', text: 'Lo que se leyó' }), sum, h('div', { class: 'tw', style: 'margin-top:10px' }, h('table', { id: 'agRead' }, h('thead', {}, h('tr', {}, ...['', 'Código (CLP)', 'Agricultor', 'DNI/RUC', 'Teléfono', 'Lugar de producción', 'Ubicación', 'Cultivo', 'Área cert. (ha)', 'Vol. aut. (t)', 'Emisión', 'Vence', 'Estado'].map((x, i) => h('th', { scope: 'col', class: i === 8 || i === 9 ? null : 'tl', text: x })))),
+      h('tbody', {}, ...V.res.map(c => { const r = c.rec, s = c.E ? ['er', '✕', 'No se puede guardar'] : c.W.length ? ['wr', '!', 'Se leyó, con avisos'] : ['ok', '✓', 'Se leyó todo']; return h('tr', {}, h('td', { class: 'tl' }, h('span', { class: 'mk ' + s[0], title: s[2], text: s[1] })),
+        td(r.clp, 'tl'), td(r.nombre || c.archivo, 'tl wrap'), td(r.doc, 'tl'), td(r.telefono, 'tl'), td(r.lugar, 'tl wrap'), td(ubica(r), 'tl wrap'), td(r.cultivos ? cultivo(r) : '', 'tl wrap'), td(r.cert == null ? null : U().n2(r.cert)), td(r.vol == null ? null : U().n2(r.vol)), td(f(r.emision), 'tl'), td(f(r.vence), 'tl'), h('td', { class: 'tl' }, marca(r))); })))));
+    const av = []; V.res.forEach(c => { if (c.E) av.push(['✕', c.archivo, c.E]); c.W.forEach(w => av.push(['!', (c.rec.nombre || '') + ' · ' + c.archivo, w])); });
+    if (av.length) box.append(h('p', { class: 'ttl', text: 'Avisos y errores' }), h('div', {}, ...av.map(m => h('div', { class: 'ad' }, h('span', { class: 'ic w', style: m[0] === '✕' ? 'color:var(--bad)' : null, text: m[0] }), h('div', { class: 'tx' }, h('div', { text: m[2] }), h('small', { text: m[1] }))))));
+    box.append(h('details', { style: 'margin-top:12px' }, h('summary', { text: 'Ver el texto que se leyó de cada PDF' }), ...V.res.map(c => h('details', { class: 'gf' }, h('summary', { text: c.archivo }), h('pre', { class: 'raw', text: c.texto.length ? c.texto.join('\n') : '(sin texto)' })))));
+    box.append(h('div', { class: 'row' }, h('button', { class: 'btn pri', id: 'agGuardar', type: 'button', disabled: V.guardando || !van, text: V.guardando ? 'Guardando…' : 'Guardar' + (van ? ' (' + n0(van) + ')' : ''), onclick: guardarLeido }),
+      h('button', { class: 'btn', type: 'button', disabled: V.guardando, text: 'Elegir otros PDF', onclick: abrirCarga }), cierra, van ? '' : h('span', { class: 'hint', text: p.iguales.length ? 'Ya estaban en la base con los mismos datos.' : 'No hay certificados válidos para guardar.' })));
+  }
+  async function guardarLeido() {
+    const esta = V; V.guardando = true; V.err = ''; ventana();
+    try {
+      let n = 0; await guardar(L => { const p = plan(L); n = p.nuevos.length + p.renovados.length + p.cambian.length; return juntar(L); });
+      if (V === esta) { V = {}; U().closeModal(); } pintar(); U().toast('Listo: ' + U().n0(n) + (n === 1 ? ' certificado guardado' : ' certificados guardados') + ' en la base de agricultores.');
+    } catch (e) { esta.guardando = false; esta.err = 'No se pudo guardar: ' + (e && e.message ? e.message : e) + '. Lo leído sigue aquí: vuelve a intentarlo.'; if (V === esta) ventana(); }
+  }
+
+  /* ── Excel: una fila por variedad, con todos los datos ── */
+  async function exportar() {
+    if (typeof XLSX === 'undefined') { U().toast('No se cargó el generador de Excel: revisa la conexión y vuelve a intentarlo.'); return; }
+    const f = U().fechaDMY, CAB = [['Código (CLP)', 15], ['Agricultor', 38], ['Tipo', 16], ['DNI/RUC', 13], ['Teléfono', 13], ['Dirección', 40], ['Lugar de producción', 38], ['Zona', 14], ['Sector', 14], ['Subsector', 14], ['Distrito', 16], ['Provincia', 16], ['Departamento', 14], ['Cultivo', 12], ['Variedad', 14], ['Área total (ha)', 14], ['Área certificada (ha)', 18], ['Volumen autorizado (t)', 20], ['N° de certificado', 36], ['Expediente', 16], ['Emisión', 11], ['Vence', 11], ['Estado', 12]];
+    const L = U().sortRows(agrupados(filas).filter(r => pasa(r)), COLS, orden), X = [CAB.map(c => c[0])];
+    L.forEach(r => (r.cultivos && r.cultivos.length ? r.cultivos : [{}]).forEach(c => X.push([r.clp, r.nombre, tipo(r), r.doc, r.telefono, r.direccion, r.lugar, r.zona, r.sector, r.subsector, r.distrito, r.provincia, r.departamento, c.cultivo, c.variedad, c.area, c.cert, c.vol, r.certificado, r.expediente, f(r.emision), f(r.vence), estado(r)].map(v => v == null ? '' : v))));
+    const ws = XLSX.utils.aoa_to_sheet(X), wb = XLSX.utils.book_new(); ws['!cols'] = CAB.map(c => ({ wch: c[1] })); ws['!autofilter'] = { ref: ws['!ref'] }; XLSX.utils.book_append_sheet(wb, ws, 'Agricultores');
+    try { await U().S.dl.save({ filename: 'BD_Agricultores_GJR_' + hoy() + '.xlsx', data: new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }) }); }
+    catch (e) { U().toast('No se pudo descargar el archivo.'); }
+  }
+  const resumen = () => fallo ? 'Base de agricultores sin leer' : !filas ? 'Cargando la base de agricultores…' : filas.length ? 'Base de agricultores actualizada al ' + U().fechaDMY(fecha) : 'Aún no hay agricultores cargados';
+  return { abrir: abrir, leer: leer, resumen: resumen };
 })();
 </script>
 <script id="ui">
@@ -3591,7 +3857,7 @@ function renderStatus0() {
     el.append(lp, ap); return;
   }
   const d = updatedDate();
-  const left = h('span', {text: S.raw.length ? 'Actualizado al ' + fechaDMY(d) : 'Aún no hay lotes cargados'});
+  const left = h('span', {text: VIEW === 'agricultores' ? CosteoNube.agricultores.resumen() : S.raw.length ? 'Actualizado al ' + fechaDMY(d) : 'Aún no hay lotes cargados'});
   const acts = h('div', {class: 'acts vr'});
   if (S.dl && S.raw.length) acts.append(h('button', {class: 'btn', id: 'btnPdf', type: 'button', text: 'Exportar a PDF', onclick: exportPdf}), h('button', {class: 'btn', id: 'btnXls', type: 'button', text: 'Exportar a Excel', onclick: exportExcel}), h('button', {class: 'btn', id: 'btnXml', type: 'button', text: 'Exportar a XML', title: 'Todos los lotes y guías, sin filtros, más el esquema XSD (en un .zip)', onclick: () => exportXml(false)}));
   el.append(left, acts);
@@ -4921,28 +5187,29 @@ function drawDM() {
 }
 
 // ---- Apartados del módulo: «Cargar información» y «Reportes» (el mismo esquema irá en cada módulo) ----
-const VIEWS = {carga: 'Cargar información', reportes: 'Reportes'};
-// plataforma: cada pestaña y cada apartado tienen su dirección: #reportes y #carga (Materia Prima), #produccion, #produccion/carga…
+const VIEWS = {carga: 'Cargar información', reportes: 'Reportes', agricultores: 'BD - Agricultores'};   // plataforma: la base de agricultores, solo en Materia Prima
+// plataforma: cada pestaña y cada apartado tienen su dirección: #reportes, #carga y #agricultores (Materia Prima), #produccion, #produccion/carga…
 const RUTAS = {mp: '', prod: 'produccion', cli: 'clientes', ops: 'operaciones', pv: 'precios', tar: 'tarifas', mte: 'materiales', dash: 'dashboard'};
 const rutaDe = (m, v) => m === 'mp' ? v : RUTAS[m] + (v === 'carga' ? '/carga' : '');
-function leerRuta() { const p = (location.hash || '').replace('#', '').split('/'), m = Object.keys(RUTAS).find(k => RUTAS[k] && RUTAS[k] === p[0]) || 'mp'; return {m, v: (m === 'mp' ? p[0] : p[1]) === 'carga' ? 'carga' : 'reportes'}; }
+function leerRuta() { const p = (location.hash || '').replace('#', '').split('/'), m = Object.keys(RUTAS).find(k => RUTAS[k] && RUTAS[k] === p[0]) || 'mp'; return {m, v: (m === 'mp' ? p[0] : p[1]) === 'carga' ? 'carga' : m === 'mp' && p[0] === 'agricultores' ? p[0] : 'reportes'}; }
 let VIEW = leerRuta().v;
 function ir(m, v) { const r = '#' + rutaDe(m, v); if (location.hash !== r) location.hash = r; else mostrarRuta(); window.scrollTo(0, 0); }
 function mostrarRuta() {
   const r = leerRuta(), v = r.v !== VIEW; hideTip(); VIEW = r.v;
   if (r.m !== PS.mod) { applyView(); setMod(r.m); return; }
-  if (v) { applyView(); if (VIEW === 'reportes') pintarReporte(); }   // los gráficos se miden al verse
+  if (v) { applyView(); renderStatus(); if (VIEW === 'reportes') pintarReporte(); else if (VIEW === 'agricultores') CosteoNube.agricultores.abrir(true); }   // los gráficos se miden al verse
 }
 const REPORTE = {mp: () => S.D.length && render(), prod: () => renderProd(), cli: () => renderClRep(), ops: () => OS.rows.length && renderOpsRep(), pv: () => S.pv.rows.length && renderPVRep(), tar: () => S.tar.rows.length && renderTarRep(), mte: () => S.mte.rows.length && renderMteRep(), dash: () => S.desp.lists.some(l => l.op) && renderDashRep()};
 function pintarReporte() { if (S.mode === 'ready') REPORTE[PS.mod](); }
-function applyView() { const a = document.querySelector('.app'); if (a) a.dataset.v = VIEW; renderView(); }
+function applyView() { const a = document.querySelector('.app'); if (a) a.dataset.v = VIEW; renderView(); if (VIEW === 'agricultores') CosteoNube.agricultores.abrir(); }
 function renderView() {
   const nav = $('subtabs'); if (!nav) return; nav.textContent = '';
   const np = S.raw.filter(pendMan).length;
   Object.keys(VIEWS).forEach(k => {
+    if (k === 'agricultores' && PS.mod !== 'mp') return;
     const b = h('button', {type: 'button', class: 'stab' + (k === VIEW ? ' on' : ''), role: 'tab', 'aria-selected': String(k === VIEW), onclick: () => ir(PS.mod, k)}, VIEWS[k]);
     if (k === 'carga' && np && PS.mod === 'mp') b.append(h('span', {class: 'bdg', title: n0(np) + (np === 1 ? ' lote' : ' lotes') + ' por completar a mano (Paso 4)', text: n0(np)}));
-    nav.append(b);
+    nav.append(b); if (k === VIEW && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = b.offsetLeft - nav.offsetLeft - 12;   // en el celular no caben los tres: se deslizan
   });
 }
 window.addEventListener('hashchange', mostrarRuta);
@@ -7455,7 +7722,7 @@ const PONER = {   // cada documento del programa, en su sitio
   precios: o => { S.pv = {rows: o.rows.map(a => ({a: String(a[0]), s: +a[1], c: a[2], p: a[3], v: a[4] || '', k: String(a[5]), pr: +a[6]})), updated: o.updated, chunks: 1, err: ''}; },
   tarifas: o => { S.tar = {rows: o.rows, updated: o.updated, err: ''}; }, materiales: o => { S.mte = {rows: o.rows, updated: o.updated, err: ''}; }, costeo: o => { S.cst = {params: o.params, ops: o.ops, updated: o.updated, err: ''}; }
 };
-CosteoNube.ui = {S, PS, OS, PVS, DBF, PFK, renderDashRep, pintarReporte, C, h, sv, seg, mkTable, sortRows, showTip, hideTip, toast, openModal, closeModal, n0, n2, pc, fechaDMY, mesNom, HOY, opRows, cstAll, cstMan, cliFind, ir, uniq, comparar, poner: (quien, o) => () => PONER[quien](o), leerPrecios: pvfParse, exportarTodo: () => exportXml(true), xml: () => buildXml(true)};
+CosteoNube.ui = {S, PS, OS, PVS, DBF, PFK, renderDashRep, pintarReporte, C, h, sv, seg, mkTable, sortRows, showTip, hideTip, toast, openModal, closeModal, n0, n2, pc, fechaDMY, mesNom, HOY, loadPdf, renderStatus, opRows, cstAll, cstMan, cliFind, ir, uniq, comparar, poner: (quien, o) => () => PONER[quien](o), leerPrecios: pvfParse, exportarTodo: () => exportXml(true), xml: () => buildXml(true)};
 applyView(); PS.mod = leerRuta().m; document.querySelector('.app').dataset.m = PS.mod;
 document.querySelectorAll('.tab[data-m]').forEach(b => { const on = b.dataset.m === PS.mod; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
 boot();
