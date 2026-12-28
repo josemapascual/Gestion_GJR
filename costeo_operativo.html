@@ -315,6 +315,7 @@ table.man input,table.man select{padding:4px 6px !important;font-size:12px !impo
 #copiaCopia{margin:14px 0 0 !important}#copiaCopia .btn{margin-left:6px}
 .tiles:not(#tiles){grid-template-columns:repeat(auto-fit,minmax(132px,1fr)) !important}
 .cmp th,.cmp td{padding:6px 5px !important;font-size:12px !important}.cmp th{white-space:normal !important;letter-spacing:0 !important}
+@media(min-width:900px) and (max-width:1400px){.prm main.grid>.cs4{grid-column:span 6}.prm main.grid>.cs4:first-child{grid-column:span 12}}   /* con el menú lateral, tres tablas no caben en una fila */
 /* ── Tablas y formularios de «Cargar información» ── */
 .ov{top:0;right:0;bottom:0;left:0}   /* un iPad antiguo no entiende «inset» */
 .app[data-guardando] button,.app[data-guardando] .btn{pointer-events:none;opacity:.6}   /* un guardado a la vez */
