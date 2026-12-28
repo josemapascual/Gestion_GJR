@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-28.5">
+<meta name="version" content="2026-12-28.6">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -234,7 +234,6 @@ nav.tabs .tab.pend::after{content:'pendiente';margin-left:6px;font-size:9.5px;fo
 @media(min-width:1100px){#filters{gap:10px}#filters select{max-width:140px}#filters #f_proveedor{max-width:190px}}   /* los filtros de Materia Prima, en una fila */
 .pvm .tiles,.trm .tiles,.mtm .tiles,.opm .tiles,.prm .tiles{margin-bottom:14px}
 h3.sep{font-family:'DM Sans',system-ui,sans-serif !important;font-size:13px !important;font-weight:600 !important;color:var(--texto) !important;margin:26px 0 12px;padding-top:16px;border-top:1px solid var(--linea)}
-main.grid>h3.sep{grid-column:span 12;margin-bottom:0}
 [id^="x"]>.note{margin-bottom:12px}[id^="x"]>.tiles{margin-bottom:14px}[id^="x"]>.grid{margin-bottom:14px}
 svg .bar.baja{fill:var(--bad)}
 table.pyg td:first-child{white-space:normal}
@@ -276,8 +275,8 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--verde)}
 .app td{padding:7px 9px !important;border-bottom:1px solid var(--line) !important}
 .app tfoot td{background:none !important;border-top:0 !important;border-bottom:0 !important}
 /* Las de Materia Prima entran enteras en su tarjeta: el bloque «extras» da la letra que cabe (--letra) */
-#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblZon th,#tblZon td,#tblDesc th,#tblDesc td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
-#tblRes th,#tblGd th,#tblLots th,#tblZon th,#tblDesc th,#tblGuias th,#trkTbl th{white-space:normal;vertical-align:bottom}
+#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
+#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th{white-space:normal;vertical-align:bottom}
 #body .una th{white-space:nowrap}
 #tblLots th,#tblLots td{padding:.45em .22em !important}#tblLots th:nth-child(19),#tblLots td:nth-child(19){padding-left:.6em !important}
 #tblLots td:nth-child(5),#tblLots td:nth-child(7),#tblLots td:nth-child(8),#tblLots td:nth-child(21),#tblLots td:nth-child(22){white-space:normal;max-width:none}
@@ -462,16 +461,6 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
       <section class="card c12">
         <div class="hd"><div><h2>Análisis de Información - Observaciones Importantes</h2><p class="hint">Puntos que conviene confirmar en el origen</p></div></div>
         <div id="audit"></div>
-      </section>
-      <h3 class="sep">Más reportes</h3>
-      <section class="card c12">
-        <div class="hd"><div><h2>Ingreso por zonal</h2><p class="hint" id="hZon"></p></div></div>
-        <div class="tw" id="tblZon"></div>
-      </section>
-      <section class="card c12">
-        <div class="hd"><div><h2>Descarte y pérdida neta</h2>
-          <p class="hint">En S/ · Pérdida neta = valor de la MP que terminó en descarte − lo recuperado (V. DESCART) + la merma pagada en «Pasado faja» + la penalidad</p></div></div>
-        <div class="tw" id="tblDesc"></div>
       </section>
     </main>
   </div>
@@ -3666,7 +3655,7 @@ CosteoNube.extras = (function () {
   });
   /* Tablas sin barra horizontal: cada una toma la letra más grande con la que entra en su tarjeta, con los encabezados en una línea si se puede.
      Si ni con la mínima entra (celular), letra cómoda y se desliza. Letra mayor y mínima de cada tabla: */
-  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblZon: [12, 8], tblDesc: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10] }, UNA_LINEA = 10.5, COMODA = 11;
+  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10] }, UNA_LINEA = 10.5, COMODA = 11;
   function encajar(id) {
     const h = $(id); if (!h.clientWidth) return;
     const prueba = (una, min) => {   // baja desde la mayor hasta que entra
@@ -3911,7 +3900,7 @@ function renderTiles() {
 
 function render() {
   fixFilters(); S.view = C.filt(S.D, S.F);
-  syncFilters(); renderTiles(); renderMonth(); renderWeek(); renderTop(); renderRes(); renderZonal(); renderDesc(); renderGd(); renderAudit(); renderMan(); renderDoc(); renderLots(); applyView();
+  syncFilters(); renderTiles(); renderMonth(); renderWeek(); renderTop(); renderRes(); renderGd(); renderAudit(); renderMan(); renderDoc(); renderLots(); applyView();
 }
 function rebuild() {
   S.D = S.raw.map(r => C.derive(r, S.P));
@@ -4226,40 +4215,11 @@ function renderAudit() {
 }
 
 
-// plataforma: reportes propios
-// ---- Ingreso por zonal (cada guía lleva su zonal) ----
+// plataforma: el ingreso por zonal (cada guía lleva su zonal), para el Excel y el PDF
 function zonalRows(view) {
   const rows = [...C.agg(view, r => r.zonal || 'Sin zonal').values()].map(g => C.fin(g, S.avg));
   rows.sort((a, b) => (a.key === 'Sin zonal') - (b.key === 'Sin zonal') || b.ki - a.ki);
   return rows;
-}
-function renderZonal() {
-  const host = $('tblZon'); host.textContent = '';
-  const rows = zonalRows(S.view), tot = C.fin(C.agg(S.view, () => 1).get(1), S.avg);
-  const sin = rows.find(r => r.key === 'Sin zonal');
-  $('hZon').textContent = 'Lo que ingresó a planta según el zonal de cada guía' + (sin ? ' · ' + n0(sin.n) + (sin.n === 1 ? ' lote aún sin zonal' : ' lotes aún sin zonal') + ' (asígnalo en el Paso 1, en la tabla de guías)' : '');
-  if (!rows.length) { host.append(h('p', {class: 'hint', text: 'No hay lotes con este filtro.'})); return; }
-  const cols = [{k: 'key', l: 'Zonal', get: r => r.key, cls: 'tl'}, {k: 'n', l: 'Lotes', get: r => r.n, f: n0}, {k: 'ki', l: 'Kg ingreso', get: r => r.ki, f: n2},
-    {k: 'sh', l: '% del ingreso', get: r => tot.ki ? r.ki / tot.ki : null, f: pc}, {k: 'ex', l: 'Kg exportable', get: r => r.ex, f: n2}, {k: 'pe', l: '% exportable', get: r => r.ki ? r.ex / r.ki : null, f: pc},
-    {k: 'pct', l: '% descarte', get: r => r.pct, f: pc}, {k: 'pagado', l: 'Inversión (S/)', get: r => r.pagado, f: n2}, {k: 'cu', l: 'Costo Unit Exportable (S/)', get: r => r.cu, f: n2}];
-  host.append(mkTable(cols, rows, {foot: {key: 'Total', n: tot.n, ki: tot.ki, ex: tot.ex, pct: tot.pct, pagado: tot.pagado, cu: tot.cu, __t: tot}}));
-}
-
-// ---- Descarte y pérdida (misma fórmula del Power BI, p. 10) ----
-function renderDesc() {
-  const host = $('tblDesc'); host.textContent = '';
-  const rows = [...C.agg(S.view, r => r.producto).values()].map(g => C.fin(g, S.avg)).sort((a, b) => b.perdida - a.perdida);
-  if (!rows.length) { host.append(h('p', {class: 'hint', text: 'No hay lotes con este filtro.'})); return; }
-  const cols = [{k: 'key', l: 'Producto', get: r => r.key, cls: 'tl'}, {k: 'ki', l: 'Kg ingreso', get: r => r.ki, f: n0}, {k: 'de', l: 'Kg descarte', get: r => r.de, f: n0},
-    {k: 'pct', l: '% desc.', get: r => r.pct, f: pc}, {k: 'vmp', l: 'MP en descarte', get: r => r.vmp, f: n2}, {k: 'vdesc', l: '(−) V. DESCART', get: r => r.vdesc, f: n2}, {k: 'vmerma', l: '(+) Merma pagada', get: r => r.vmerma, f: n2},
-    {k: 'penal', l: '(+) Penalidad', get: r => r.penal, f: n2}, {k: 'perdida', l: 'Pérdida neta', get: r => r.perdida, f: n2}];
-  const foot = Object.assign(C.fin(C.agg(S.view, () => 1).get(1), S.avg), {key: 'Total'});
-  host.append(mkTable(cols, rows, {foot}));
-  host.append(h('p', {class: 'hint', style: 'margin:8px 0 14px', text: 'Penalidad: si el descarte pasa de ' + F1.format(S.P.penUmbral * 100) + '% del ingreso se suma ' + S.P.penUsdTon + ' USD por tonelada de descarte × T/C ' + S.P.penTc + '; si la liquidación del lote ya trae su descuento, se usa ese.'}));
-  const top = S.view.slice().sort((a, b) => b.perdida - a.perdida).slice(0, 8);
-  const c2 = [{k: 'fuc', l: 'FUC', get: r => r.fuc, cls: 'tl'}, {k: 'w', l: 'Sem', get: r => r.w, f: String}, {k: 'proveedor', l: 'Proveedor', get: r => r.proveedor, cls: 'tl'}, {k: 'guia', l: 'G.Remisión', get: r => r.guia, cls: 'tl'},
-    {k: 'de', l: 'Descarte kg', get: r => r.kg_descarte, f: n2}, {k: 'pct', l: '%', get: r => r.pct, f: pc}, {k: 'perdida', l: 'Pérdida neta (S/)', get: r => r.perdida, f: n2}];
-  host.append(h('p', {class: 'hint', style: 'font-weight:600;color:var(--ink);margin:0 0 6px', text: 'Los 8 lotes con más pérdida'}), mkTable(c2, top));
 }
 
 // ---- Lotes ----
