@@ -3680,9 +3680,17 @@ CosteoNube.extras = (function () {
   Object.keys(LETRA).forEach(id => new MutationObserver(() => encajar(id)).observe($(id), { childList: true }));   // el programa rehace la tabla con cada filtro, orden o página
   new MutationObserver(encajarTodas).observe($('subtabs'), { childList: true });   // al cambiar de pestaña o de apartado: oculta, una tabla no se puede medir
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(encajarTodas);   // la letra de la web llega después y mide distinto
-  let espLetra; addEventListener('resize', () => { clearTimeout(espLetra); espLetra = setTimeout(encajarTodas, 120); });
-  /* Los gráficos se vuelven a medir al girar la pantalla */
-  let espera, ancho = innerWidth; addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { if (innerWidth !== ancho && U().S.mode === 'ready' && U().PS.mod !== 'mp') { ancho = innerWidth; U().pintarReporte(); } }, 180); });
+  /* Los gráficos y la letra se vuelven a medir cuando cambia el ancho: al girar la pantalla, y también sin tocar la ventana (sale el menú lateral o la barra vertical) */
+  const app = document.querySelector('.app'); let espera, ancho = 0, previo = 0, cuando = 0;
+  const alAncho = () => {
+    const w = app.clientWidth, u = U(); if (!w || w === ancho || (w === previo && Date.now() - cuando < 1000)) return;   // lo último: que la barra vertical no vaya y venga
+    previo = ancho; ancho = w; cuando = Date.now();
+    if (u && u.S.mode === 'ready' && app.dataset.v !== 'carga') u.pintarReporte();
+    encajarTodas();
+  };
+  const mide = () => { clearTimeout(espera); espera = setTimeout(alAncho, 100); };
+  addEventListener('resize', mide); addEventListener('load', mide);
+  if (window.ResizeObserver) new ResizeObserver(mide).observe(app);
   /* Copia de lo que hay ahora, desde la ventana de «Subir XML completo» */
   $('copiaBajar').addEventListener('click', () => { if (U().S.mode === 'ready' && U().S.resto === 'listo') U().exportarTodo(); else U().toast('Espera a que terminen de cargar los datos.'); });
 
