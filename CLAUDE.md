@@ -125,7 +125,7 @@ Cada pestaña tiene «Cargar información» y «Reportes», con su propia direcc
 - lo marcado con `plataforma:` y las llamadas a `CosteoNube` (el enlace con `puente` y `extras` está al final de `ui`);
 - los filtros: abren en el año y mes actuales, cada uno ofrece lo que existe con los demás, y «Año» en Operaciones y Dashboard es el del embarque (la campaña va aparte);
 - las direcciones de cada pestaña (`RUTAS`), las fechas en dd/mm/aa también en las ventanas y los avisos de error con su motivo, sin perder lo escrito;
-- en Materia Prima, los reportes que ya había: por mes, % de descarte, por zonal, y descarte y pérdida neta, también en Excel y PDF.
+- en Materia Prima, lo que ya había: el ingreso por mes y por zonal, el % de descarte, el descarte y la pérdida neta, también en Excel y PDF, y la revisión de datos de los lotes anteriores.
 
 Los nombres e importes reales que traiga el programa (zonales, packing, proveedores, clientes, parámetros, ejemplos) no pueden estar en este repositorio: `const ZONALES = CosteoNube.zonales;` y lo demás, de los datos cargados. Si trae datos nuevos, haz que `puente` los lea y los guarde. Comprueba que las cifras de Reportes no cambian salvo que sea lo buscado, y que el XML que exporta la web dice lo mismo que el que se subió.
 

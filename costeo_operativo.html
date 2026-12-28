@@ -4163,7 +4163,7 @@ let flagSets = {};
 const revTxt = () => { const d = S.P.revDesde || '2026-12-01'; return MESES_ES[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4); };
 function renderAudit() {
   const host = $('audit'); host.textContent = '';
-  const a = S.au, ids = a.ids;
+  const a = S.revTodo ? C.audit(S.D) : S.au, ids = a.ids;   // plataforma: también los lotes anteriores, si se pide
   flagSets = Object.fromEntries(Object.entries(ids).map(([k, v]) => [k, new Set(v)]));
   const item = (cls, ic, title, sub, btn) => h('div', {class: 'ad'}, h('span', {class: 'ic ' + cls, text: ic}), h('div', {class: 'tx'}, h('div', {text: title}), sub ? h('small', {text: sub}) : null), btn || null);
   const see = id => h('button', {class: 'btn', type: 'button', text: 'Ver', onclick: () => { S.flag = id; S.page = 0; render(); $('lotsCard').scrollIntoView({behavior: 'smooth', block: 'start'}); }});
@@ -4182,7 +4182,8 @@ function renderAudit() {
   if (!warn.length && !a.dupProv.length) host.append(item('g', '✓', 'Sin observaciones', 'MP, guías, kg y nombres de proveedor están completos.'));
   host.append(item('i', 'i', ids.penal.length + ' lotes con penalidad por descarte', 'Descarte sobre ' + F1.format(S.P.penUmbral * 100) + '% del ingreso: se suma al costo.', ids.penal.length ? see('penal') : null));
   host.append(item('i', 'i', 'Kg sin clasificar: ' + n0(a.mermaKg) + ' (' + pc(a.mermaPct) + ' del ingreso)', 'Kg ingreso − exportable − descarte. Confirmar que es merma normal.'));
-  host.append(h('p', {class: 'hint', style: 'margin:10px 0 0', text: 'Revisa los lotes ingresados desde ' + revTxt() + ', sin importar el filtro.'}));
+  host.append(h('p', {class: 'hint', style: 'margin:10px 0 8px', text: S.revTodo ? 'Revisa todos los lotes cargados, sin importar el filtro.' : 'Revisa los lotes ingresados desde ' + revTxt() + ', sin importar el filtro.'}),
+    h('button', {class: 'btn', id: 'revTodo', type: 'button', text: S.revTodo ? 'Revisar solo los recientes' : 'Revisar también los anteriores', onclick: () => { S.revTodo = !S.revTodo; S.flag = ''; render(); }}));
 }
 
 
