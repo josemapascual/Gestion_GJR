@@ -3526,9 +3526,9 @@ CosteoNube.agricultores = (function () {
   }
   const COLS = [{ k: 'clp', l: 'Código (CLP)', get: r => r.clp, cls: 'tl' }, { k: 'nombre', l: 'Agricultor', get: r => r.nombre || '', cls: 'tl wrap' }, { k: 'doc', l: 'DNI/RUC', get: r => r.doc || '', cls: 'tl' }, { k: 'telefono', l: 'Teléfono', get: r => r.telefono || '', cls: 'tl wrap' },
     { k: 'lugar', l: 'Lugar de producción', get: r => r.lugar || '', cls: 'tl wrap' }, { k: 'ubica', l: 'Ubicación', get: ubica, cls: 'tl wrap' }, { k: 'cultivo', l: 'Cultivo', get: cultivo, cls: 'tl wrap' },
-    { k: 'cert', l: 'Área certificada (ha)', get: r => r.cert, f: v => U().n2(v) }, { k: 'vol', l: 'Volumen autorizado (t)', get: r => r.vol, f: v => U().n2(v) }, { k: 'vence', l: 'Vence', get: r => r.vence || '', f: v => U().fechaDMY(v), cls: 'tl' }];
-  const FILTROS = [['cultivo', 'Cultivo', deCultivo], ['dpto', 'Departamento', r => [titulo(r.departamento)]], ['estado', 'Estado', r => [estado(r)]]], POR = 25;
-  const F = { cultivo: '', dpto: '', estado: '', q: '' }; let orden = { k: 'nombre', d: 1 }, pagina = 0, espera;
+    { k: 'cert', l: 'Área certificada (ha)', get: r => r.cert, f: v => U().n2(v) }, { k: 'vol', l: 'Volumen autorizado (t)', get: r => r.vol, f: v => U().n2(v) }];
+  const FILTROS = [['cultivo', 'Cultivo', deCultivo], ['dpto', 'Departamento', r => [titulo(r.departamento)]]], POR = 25;
+  const F = { cultivo: '', dpto: '', q: '' }; let orden = { k: 'nombre', d: 1 }, pagina = 0, espera;
   const pasa = (r, salvo) => FILTROS.every(f => f[0] === salvo || !F[f[0]] || f[2](r).indexOf(F[f[0]]) >= 0) && (!F.q || U().C.nm([r.clp, r.nombre, r.doc, r.telefono, r.lugar, ubica(r), r.sector, r.subsector, cultivo(r), r.certificado].join(' ')).indexOf(U().C.nm(F.q)) >= 0);
 
   function pintar() {
@@ -3540,9 +3540,8 @@ CosteoNube.agricultores = (function () {
     if (fallo) sum.append(h('div', { class: 'note', style: 'flex-basis:100%' }, 'No pude leer la base de agricultores (' + fallo + '). ', h('button', { class: 'btn', type: 'button', text: 'Reintentar', onclick: () => { cargar(); pintar(); } })));
     else if (!filas) sum.append(chip('Cargando…'));
     if (A.length) {
-      const n = e => A.filter(r => estado(r) === e).length, ve = n('Vencido'), po = n('Por vencer');
-      sum.append(chip(U().n0(unicos(A.map(r => r.doc || r.nombre)).length) + (unicos(A.map(r => r.doc || r.nombre)).length === 1 ? ' agricultor' : ' agricultores')), chip(U().n0(unicos(A.map(r => r.clp)).length) + (unicos(A.map(r => r.clp)).length === 1 ? ' lugar de producción' : ' lugares de producción')), chip(U().n0(A.length - ve) + (A.length - ve === 1 ? ' certificado vigente' : ' certificados vigentes')));
-      if (po) sum.append(chip(U().n0(po) + ' por vencer en ' + AVISO + ' días', 'tkw')); if (ve) sum.append(chip(U().n0(ve) + (ve === 1 ? ' vencido' : ' vencidos'), 'tkw'));
+      const g = unicos(A.map(r => r.doc || r.nombre)).length, l = unicos(A.map(r => r.clp)).length;
+      sum.append(chip(U().n0(g) + (g === 1 ? ' agricultor' : ' agricultores')), chip(U().n0(l) + (l === 1 ? ' lugar de producción' : ' lugares de producción')));
     }
     pintarFiltros(A); pintarTabla(A);
   }
@@ -3635,13 +3634,13 @@ CosteoNube.agricultores = (function () {
       dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); }); dz.addEventListener('dragleave', () => dz.classList.remove('over')); dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); leerVarios(e.dataTransfer.files); });
       box.append(dz, h('div', { class: 'row' }, cierra)); return;
     }
-    const p = plan(filas || []), van = p.nuevos.length + p.renovados.length + p.cambian.length, chip = (t, c) => h('span', { class: c || null, text: t }), mal = V.res.filter(c => c.E).length, ven = V.res.filter(c => !c.E && c.que !== 'iguales' && estado(c.rec) === 'Vencido').length, sum = h('div', { class: 'sum' }, chip(n0(V.n) + (V.n === 1 ? ' archivo leído' : ' archivos leídos')));
+    const p = plan(filas || []), van = p.nuevos.length + p.renovados.length + p.cambian.length, chip = (t, c) => h('span', { class: c || null, text: t }), mal = V.res.filter(c => c.E).length, sum = h('div', { class: 'sum' }, chip(n0(V.n) + (V.n === 1 ? ' archivo leído' : ' archivos leídos')));
     [[p.nuevos, ' nuevo', ' nuevos'], [p.renovados, ' con certificado nuevo', ' con certificado nuevo'], [p.cambian, ' con cambios', ' con cambios'], [p.iguales, ' ya estaba igual', ' ya estaban iguales']].forEach(x => { if (x[0].length) sum.append(chip(n0(x[0].length) + (x[0].length === 1 ? x[1] : x[2]))); });
-    if (ven) sum.append(chip(n0(ven) + (ven === 1 ? ' vencido (se guarda igual)' : ' vencidos (se guardan igual)'), 'tkw')); if (mal) sum.append(chip(n0(mal) + ' con error (no se ' + (mal === 1 ? 'guarda' : 'guardan') + ')', 'e'));
+    if (mal) sum.append(chip(n0(mal) + ' con error (no se ' + (mal === 1 ? 'guarda' : 'guardan') + ')', 'e'));
     const td = (t, cls) => h('td', { class: cls || null, text: t == null || t === '' ? '—' : t });
-    box.append(h('p', { class: 'ttl', text: 'Lo que se leyó' }), sum, h('div', { class: 'tw', style: 'margin-top:10px' }, h('table', { id: 'agRead' }, h('thead', {}, h('tr', {}, ...['', 'Código (CLP)', 'Agricultor', 'DNI/RUC', 'Teléfono', 'Lugar de producción', 'Ubicación', 'Cultivo', 'Área cert. (ha)', 'Vol. aut. (t)', 'Emisión', 'Vence'].map((x, i) => h('th', { scope: 'col', class: i === 8 || i === 9 ? null : 'tl', text: x })))),
+    box.append(h('p', { class: 'ttl', text: 'Lo que se leyó' }), sum, h('div', { class: 'tw', style: 'margin-top:10px' }, h('table', { id: 'agRead' }, h('thead', {}, h('tr', {}, ...['', 'Código (CLP)', 'Agricultor', 'DNI/RUC', 'Teléfono', 'Lugar de producción', 'Ubicación', 'Cultivo', 'Área cert. (ha)', 'Vol. aut. (t)', 'Emisión'].map((x, i) => h('th', { scope: 'col', class: i === 8 || i === 9 ? null : 'tl', text: x })))),
       h('tbody', {}, ...V.res.map(c => { const r = c.rec, s = c.E ? ['er', '✕', 'No se puede guardar'] : c.W.length ? ['wr', '!', 'Se leyó, con avisos'] : ['ok', '✓', 'Se leyó todo']; return h('tr', {}, h('td', { class: 'tl' }, h('span', { class: 'mk ' + s[0], title: s[2], text: s[1] })),
-        td(r.clp, 'tl'), td(r.nombre || c.archivo, 'tl wrap'), td(r.doc, 'tl'), td(r.telefono, 'tl'), td(r.lugar, 'tl wrap'), td(ubica(r), 'tl wrap'), td(r.cultivos ? cultivo(r) : '', 'tl wrap'), td(r.cert == null ? null : U().n2(r.cert)), td(r.vol == null ? null : U().n2(r.vol)), td(f(r.emision), 'tl'), td(f(r.vence), 'tl')); })))));
+        td(r.clp, 'tl'), td(r.nombre || c.archivo, 'tl wrap'), td(r.doc, 'tl'), td(r.telefono, 'tl'), td(r.lugar, 'tl wrap'), td(ubica(r), 'tl wrap'), td(r.cultivos ? cultivo(r) : '', 'tl wrap'), td(r.cert == null ? null : U().n2(r.cert)), td(r.vol == null ? null : U().n2(r.vol)), td(f(r.emision), 'tl')); })))));
     const av = []; V.res.forEach(c => { if (c.E) av.push(['✕', c.archivo, c.E]); c.W.forEach(w => av.push(['!', (c.rec.nombre || '') + ' · ' + c.archivo, w])); });
     if (av.length) box.append(h('p', { class: 'ttl', text: 'Avisos y errores' }), h('div', {}, ...av.map(m => h('div', { class: 'ad' }, h('span', { class: 'ic w', style: m[0] === '✕' ? 'color:var(--bad)' : null, text: m[0] }), h('div', { class: 'tx' }, h('div', { text: m[2] }), h('small', { text: m[1] }))))));
     box.append(h('details', { style: 'margin-top:12px' }, h('summary', { text: 'Ver el texto que se leyó de cada PDF' }), ...V.res.map(c => h('details', { class: 'gf' }, h('summary', { text: c.archivo }), h('pre', { class: 'raw', text: c.texto.length ? c.texto.join('\n') : '(sin texto)' })))));
@@ -3659,9 +3658,9 @@ CosteoNube.agricultores = (function () {
   /* ── Excel: una fila por variedad, con todos los datos ── */
   async function exportar() {
     if (typeof XLSX === 'undefined') { U().toast('No se cargó el generador de Excel: revisa la conexión y vuelve a intentarlo.'); return; }
-    const f = U().fechaDMY, CAB = [['Código (CLP)', 15], ['Agricultor', 38], ['Tipo', 16], ['DNI/RUC', 13], ['Teléfono', 13], ['Dirección', 40], ['Lugar de producción', 38], ['Zona', 14], ['Sector', 14], ['Subsector', 14], ['Distrito', 16], ['Provincia', 16], ['Departamento', 14], ['Cultivo', 12], ['Variedad', 14], ['Área total (ha)', 14], ['Área certificada (ha)', 18], ['Volumen autorizado (t)', 20], ['N° de certificado', 36], ['Expediente', 16], ['Emisión', 11], ['Vence', 11]];
+    const f = U().fechaDMY, CAB = [['Código (CLP)', 15], ['Agricultor', 38], ['Tipo', 16], ['DNI/RUC', 13], ['Teléfono', 13], ['Dirección', 40], ['Lugar de producción', 38], ['Zona', 14], ['Sector', 14], ['Subsector', 14], ['Distrito', 16], ['Provincia', 16], ['Departamento', 14], ['Cultivo', 12], ['Variedad', 14], ['Área total (ha)', 14], ['Área certificada (ha)', 18], ['Volumen autorizado (t)', 20], ['N° de certificado', 36], ['Expediente', 16], ['Emisión', 11]];
     const L = U().sortRows(agrupados(filas).filter(r => pasa(r)), COLS, orden), X = [CAB.map(c => c[0])];
-    L.forEach(r => (r.cultivos && r.cultivos.length ? r.cultivos : [{}]).forEach(c => X.push([r.clp, r.nombre, tipo(r), r.doc, r.telefono, r.direccion, r.lugar, r.zona, r.sector, r.subsector, r.distrito, r.provincia, r.departamento, c.cultivo, c.variedad, c.area, c.cert, c.vol, r.certificado, r.expediente, f(r.emision), f(r.vence)].map(v => v == null ? '' : v))));
+    L.forEach(r => (r.cultivos && r.cultivos.length ? r.cultivos : [{}]).forEach(c => X.push([r.clp, r.nombre, tipo(r), r.doc, r.telefono, r.direccion, r.lugar, r.zona, r.sector, r.subsector, r.distrito, r.provincia, r.departamento, c.cultivo, c.variedad, c.area, c.cert, c.vol, r.certificado, r.expediente, f(r.emision)].map(v => v == null ? '' : v))));
     const ws = XLSX.utils.aoa_to_sheet(X), wb = XLSX.utils.book_new(); ws['!cols'] = CAB.map(c => ({ wch: c[1] })); ws['!autofilter'] = { ref: ws['!ref'] }; XLSX.utils.book_append_sheet(wb, ws, 'Agricultores');
     try { await U().S.dl.save({ filename: 'BD_Agricultores_GJR_' + hoy() + '.xlsx', data: new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }) }); }
     catch (e) { U().toast('No se pudo descargar el archivo.'); }
