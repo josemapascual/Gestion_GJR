@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-28.1">
+<meta name="version" content="2026-12-28.2">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1726,11 +1726,12 @@ if (!Core.title) Core.title = function (s) {
 (() => {
 'use strict';
 const C = Core, G = Guia;
+const HOY = {anio: String(new Date().getFullYear()), mes: String(new Date().getMonth() + 1).padStart(2, '0')};   // los filtros abren en el año y mes actuales
 const $ = id => document.getElementById(id);
 const S = {
   raw: [], D: [], P: Object.assign({}, C.DEF_P), cfg: null, db: null, dl: null, canEdit: false, mode: 'loading', err: '',
   guias: [], pkProf: [], pkErr: '', gdim: 'proveedor', gdAll: false, gcfg: null, gerr: '', gq: '', gpage: 0, lotByKey: new Map(),
-  F: {anio: '', mes: '', wk: '', producto: '', variedad: '', packing: '', zonal: '', proveedor: ''},
+  F: {anio: HOY.anio, mes: HOY.mes, wk: '', producto: '', variedad: '', packing: '', zonal: '', proveedor: ''},
   avg: 'simple', monthM: 'pagado', weekM: 'cu', topM: 'pagado', dim: 'proveedor',
   tbl: {month: false, week: false}, sort: {res: {k: 'pagado', d: -1}, lots: {k: 'fecha', d: -1}, guias: {k: 'fecha', d: -1}, gd: {k: 'dev', d: -1}},
   page: 0, q: '', flag: '', view: [], au: null
@@ -1811,12 +1812,15 @@ function setFilter(k, v) { S.F[k] = S.F[k] === v ? '' : v; S.last = k; S.page = 
 const ZONALES = CosteoNube.zonales;   // en la base de datos: este código es público
 const MESES_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
 // Los filtros se afectan entre sí: cada uno solo ofrece lo que existe dentro de lo que eligieron los demás
-// Mes y Semana se eligen sin año (p. ej. «Agosto», «Semana 33»); el Año se elige aparte
+// Mes y Semana se eligen sin año (p. ej. «Agosto», «33»); el Año se elige aparte
 const FV = (r, k) => k === 'mes' ? r.mm : k === 'wk' ? r.ww : r[k];
-const rowsFor = k => S.D.filter(r => Object.keys(S.F).every(u => u === k || !S.F[u] || FV(r, u) === S.F[u]));
+// El Año se ofrece completo aunque haya un mes puesto: si ese año no tiene el mes, el mes se limpia
+const rowsFor = k => S.D.filter(r => Object.keys(S.F).every(u => u === k || (k === 'anio' && (u === 'mes' || u === 'wk')) || !S.F[u] || FV(r, u) === S.F[u]));
+// El año y el mes actuales se ofrecen siempre, aunque todavía no tengan lotes
+const esHoy = k => (k === 'anio' || (k === 'mes' && (!S.F.anio || S.F.anio === HOY.anio))) && Object.keys(S.F).every(u => u === 'anio' || u === 'mes' || !S.F[u]);
 function filterOpts(k) {
-  const seen = new Map();
-  rowsFor(k).forEach(r => { const v = FV(r, k); if (!v || seen.has(v)) return; seen.set(v, k === 'mes' ? MESES_ES[+v - 1][0].toUpperCase() + MESES_ES[+v - 1].slice(1) : k === 'wk' ? 'Semana ' + (+v) : v); });
+  const seen = new Map(), vs = rowsFor(k).map(r => FV(r, k)); if (esHoy(k)) vs.push(HOY[k]);
+  vs.forEach(v => { if (!v || seen.has(v)) return; seen.set(v, k === 'mes' ? MESES_ES[+v - 1][0].toUpperCase() + MESES_ES[+v - 1].slice(1) : k === 'wk' ? String(+v) : v); });
   const ks = [...seen.keys()]; ks.sort((a, b) => k === 'mes' || k === 'wk' ? (a < b ? -1 : a > b ? 1 : 0) : String(a).localeCompare(String(b), 'es'));
   return ks.map(v => [v, seen.get(v)]);
 }
@@ -3470,17 +3474,20 @@ boot();
     })));
   }
 
-  /* ── Filtros: cada uno ofrece solo lo que existe con los demás ──
+  /* ── Filtros: cada uno ofrece solo lo que existe con los demás. Año y Mes abren en los actuales, que se ofrecen siempre;
+     el Año se ofrece completo aunque haya un mes puesto, y si ese año no lo tiene, el mes se limpia ──
      defs: [{k, l, v: fila → valor, t: valor → texto, inv: del más reciente al más antiguo}] */
+  const HOY = (d => ({ anio: String(d.getFullYear()), mes: String(d.getMonth() + 1).padStart(2, '0') }))(new Date());
   function filtros(host, F, filas, defs, cambia) {
-    const pasa = (r, salvo) => defs.every(d => d.k === salvo || !F[d.k] || String(d.v(r)) === F[d.k]);
+    const esHoy = k => (k === 'anio' || (k === 'mes' && (!F.anio || F.anio === HOY.anio))) && defs.every(d => d.k === 'anio' || d.k === 'mes' || !F[d.k]);
+    const pasa = (r, salvo) => defs.every(d => d.k === salvo || (salvo === 'anio' && d.k === 'mes') || !F[d.k] || String(d.v(r)) === F[d.k]);
     const sel = {}, limpia = E('button', { class: 'btn', type: 'button', text: 'Limpiar filtros', onclick: () => { Object.keys(F).forEach(k => { F[k] = ''; }); cambia(); } });
     host.textContent = '';
     defs.forEach(d => { sel[d.k] = E('select', { onchange: e => { F[d.k] = e.target.value; cambia(); } }); host.append(E('label', { class: 'fl' }, E('span', { text: d.l }), sel[d.k])); });
     host.append(limpia);
     return () => {
       defs.forEach(d => {
-        const hay = [...new Set(filas.filter(r => pasa(r, d.k)).map(r => d.v(r)).filter(v => v != null && v !== '').map(String))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }) * (d.inv ? -1 : 1));
+        const hay = [...new Set(filas.filter(r => pasa(r, d.k)).map(r => d.v(r)).concat(esHoy(d.k) ? HOY[d.k] : []).filter(v => v != null && v !== '').map(String))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }) * (d.inv ? -1 : 1));
         if (F[d.k] && hay.indexOf(F[d.k]) < 0) F[d.k] = '';
         sel[d.k].textContent = ''; sel[d.k].append(E('option', { value: '', text: d.todo || 'Todos' }), ...hay.map(v => E('option', { value: v, text: d.t ? d.t(v) : v, selected: v === F[d.k] })));
       });
@@ -3489,6 +3496,8 @@ boot();
     };
   }
   const F_ = (k, l, x) => Object.assign({ k: k, l: l, v: r => r[k] }, x);
+  const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const F_MES = F_('mes', 'Mes', { v: r => (r.mes || '').slice(5, 7), t: k => MESES[+k - 1] });   // solo el nombre, como en Materia Prima: el año se elige aparte
   function opciones(host, lista, actual, elige, rotulo) {
     host.textContent = ''; host.setAttribute('role', 'group'); host.setAttribute('aria-label', rotulo);
     lista.forEach(x => host.append(E('button', { type: 'button', 'aria-pressed': String(x[0] === actual), text: x[1], onclick: () => elige(x[0]) })));
@@ -3534,7 +3543,7 @@ boot();
     if (CONT) return CONT;
     const c = new Map(D.costeo_operaciones.map(x => [x.operacion, x]));
     CONT = D.operaciones.map(o => {
-      const r = Object.assign({}, o, c.get(o.operacion)); r.embarque = o.etd || o.fecha_despacho; r.mes = (r.embarque || '').slice(0, 7);
+      const r = Object.assign({}, o, c.get(o.operacion)); r.embarque = o.etd || o.fecha_despacho; r.mes = (r.embarque || '').slice(0, 7); r.anio = r.mes.slice(0, 4);
       r.neta = (r.venta_usd || 0) - (r.nota_credito_usd || 0) + (r.nota_debito_usd || 0); r.producto = nombre(r.producto);
       r.margen = r.neta ? r.utilidad_antes_ir_usd / r.neta : null; r.mpKg = r.kg_exportable ? r.costo_mp_usd / r.kg_exportable : null;
       return r;
@@ -3556,8 +3565,8 @@ boot();
     { k: 'obs', l: 'Observación', txt: 1, v: r => r.raro ? 'Costo por corregir' : r.costeo_completo === false ? 'Costeo incompleto' : r.documentos_pendientes ? 'Falta ' + r.documentos_pendientes : '', f: v => v }, { k: 'contenedor', l: 'Contenedor', txt: 1 }, { k: 'packing', l: 'Packing', txt: 1 }, { k: 'pais', l: 'País', txt: 1 }, { k: 'semana', l: 'Sem' },
     { k: 'nota_credito_usd', l: 'NC', f: n0 }, { k: 'resultado_explotacion_usd', l: 'Rdo. explotación', f: n0, sig: 1 }, { k: 'drawback_usd', l: 'Drawback', f: n0 }, { k: 'rebate_usd', l: 'Rebate', f: n0 }].map(c => Object.assign({ v: r => r[c.k] }, c));
 
-  const est = { operaciones: { F: {}, dim: 'cliente', res: { k: 'neta', d: -1 }, lista: { k: 'embarque', d: -1 }, q: '', sin: false }, produccion: { F: {}, dim: 'packing', res: { k: 'kg', d: -1 }, cam: { k: 'dias', d: -1 }, cru: { k: 'dif', d: -1 }, lista: { k: 'fecha_proceso', d: -1 }, q: '' },
-    clientes: { F: {}, res: { k: 'neta', d: -1 } }, precios: { F: null, tar: {}, mat: {} } };
+  const est = { operaciones: { F: { anio: HOY.anio, mes: HOY.mes }, dim: 'cliente', res: { k: 'neta', d: -1 }, lista: { k: 'embarque', d: -1 }, q: '', sin: false }, produccion: { F: { anio: HOY.anio, mes: HOY.mes }, dim: 'packing', res: { k: 'kg', d: -1 }, cam: { k: 'dias', d: -1 }, cru: { k: 'dif', d: -1 }, lista: { k: 'fecha_proceso', d: -1 }, q: '' },
+    clientes: { F: { anio: HOY.anio, mes: HOY.mes }, res: { k: 'neta', d: -1 } }, precios: { F: null, tar: {}, mat: {} } };
 
   const operaciones = cuerpo => contenedoresYPanel(cuerpo, false), dashboard = cuerpo => contenedoresYPanel(cuerpo, true);
   function contenedoresYPanel(cuerpo, panel) {   // comparten filtros: lo elegido en una pestaña sigue puesto en la otra
@@ -3565,7 +3574,7 @@ boot();
     const av = E('div'), fi = E('div', { class: 'filters' }), ti = E('div', { class: 'tiles' }), pyg = E('div'), gm = E('div'), gl = E('div'), gc = E('div'), ge = E('div'), segD = E('div', { class: 'seg' }), res = E('div'), lis = E('div'), nota = E('span');
     const q = E('input', { type: 'search', placeholder: 'Buscar operación, contenedor, cliente…', 'aria-label': 'Buscar contenedores', value: S.q, style: 'min-width:240px', oninput: e => { S.q = e.target.value; S.lista.p = 0; lista(); } });
     let L = [];
-    const filtra = filtros(fi, S.F, R, [F_('season', 'Campaña', { inv: 1, todo: 'Todas' }), F_('mes', 'Mes', { t: mes, inv: 1 }), F_('cliente', 'Cliente'), F_('producto', 'Producto'), F_('packing', 'Packing')], pintar);
+    const filtra = filtros(fi, S.F, R, [F_('anio', 'Año', { inv: 1 }), F_MES, F_('season', 'Campaña', { inv: 1, todo: 'Todas' }), F_('cliente', 'Cliente'), F_('producto', 'Producto'), F_('packing', 'Packing')], pintar);
     cuerpo.append(av, fi, ti, panel ? E('div', { class: 'grid' },
       tarjeta('c5', 'Estado de resultados', 'Suma de los contenedores del filtro', null, pyg),
       tarjeta('c7', 'Resultado por mes de embarque', 'Utilidad antes de IR en USD, por mes de ETD', null, gm, E('p', { class: 'ttl', text: 'Precio de venta y costo unitario (USD por kg)' }), gl),
@@ -3613,7 +3622,13 @@ boot();
       const f = [...agrupar(L, r => S.dim === 'semana' ? (r.season || '') + ' · S' + String(r.semana).padStart(2, '0') : r[S.dim] || '(vacío)')].map(x => Object.assign(totales(x[1]), { key: x[0] }));
       const C = [{ k: 'key', l: DIM[S.dim], txt: 1, f: v => S.dim === 'mes' && /^\d{4}-/.test(v) ? mes(v) : v }, { k: 'n', l: 'Contenedores', f: n0 }, { k: 'kg_exportable', l: 'Kg', f: n0 }, { k: 'pv', l: 'P.V. USD/kg', f: n2 }, { k: 'cu', l: 'C.U. USD/kg', f: n2 }, { k: 'neta', l: 'Venta neta', f: n0 }, { k: 'nota_credito_usd', l: 'NC', f: n0 }, { k: 'costo_total_usd', l: 'Costo total', f: n0 },
         { k: 'resultado_explotacion_usd', l: 'Rdo. explotación', f: n0, sig: 1 }, { k: 'utilidad_antes_ir_usd', l: 'Utilidad antes de IR', f: n0, sig: 1 }, { k: 'porCont', l: 'Por contenedor', f: n0, sig: 1 }, { k: 'margen', l: 'Margen', f: pc, sig: 1 }].map(c => Object.assign({ v: r => r[c.k] }, c));
-      tabla(res, C, f, S.res, { lim: 12, pie: Object.assign(totales(L), { key: 'Total' }), clic: S.dim === 'semana' || S.dim === 'pais' ? null : r => { S.F[S.dim] = S.F[S.dim] === r.key ? '' : r.key; pintar(); } });
+      tabla(res, C, f, S.res, { lim: 12, pie: Object.assign(totales(L), { key: 'Total' }), clic: S.dim === 'semana' || S.dim === 'pais' ? null : r => {
+        if (S.dim === 'mes') {   // la fila es el mes de un año concreto: fija los dos filtros
+          if (!/^\d{4}-/.test(r.key)) return;
+          const a = r.key.slice(0, 4), m = r.key.slice(5, 7), ya = S.F.anio === a && S.F.mes === m; S.F.anio = a; S.F.mes = ya ? '' : m;
+        } else S.F[S.dim] = S.F[S.dim] === r.key ? '' : r.key;
+        pintar();
+      } });
     }
     pintar(); return pintar;
   }
@@ -3651,7 +3666,7 @@ boot();
     const COL = [{ k: 'fecha_proceso', l: 'Proceso', txt: 1, f: fecha }, { k: 'packing', l: 'Packing', txt: 1 }, { k: 'pallet', l: 'Pallet', txt: 1 }, { k: 'fuc', l: 'FUC', txt: 1 }, { k: 'guia', l: 'Guía', txt: 1 }, { k: 'producto', l: 'Producto', txt: 1, v: r => r.producto + ' ' + nombre(r.variedad) }, { k: 'calibre', l: 'Calibre', txt: 1 }, { k: 'categoria', l: 'Categoría', txt: 1 }, { k: 'presentacion_kg', l: 'Caja (kg)' }, { k: 'cajas', l: 'Cajas', f: n0 }, { k: 'kg', l: 'Kg', f: n0 },
       { k: 'proveedor', l: 'Proveedor', txt: 1 }, { k: 'productor', l: 'Productor', txt: 1 }, { k: 'situacion', l: 'Situación', txt: 1 }, { k: 'operacion', l: 'Operación', txt: 1 }, { k: 'cliente', l: 'Cliente', txt: 1 }, { k: 'dias_camara', l: 'Días en cámara', f: n0 }].map(c => Object.assign({ v: r => r[c.k] }, c));
     let L = [];
-    const filtra = filtros(fi, S.F, PROD, [F_('anio', 'Año', { inv: 1 }), F_('mes', 'Mes', { t: mes, inv: 1 }), F_('producto', 'Producto'), F_('variedad', 'Variedad', { todo: 'Todas' }), F_('packing', 'Packing'), F_('proveedor', 'Proveedor'), F_('situacion', 'Situación', { todo: 'Todas' })], pintar);
+    const filtra = filtros(fi, S.F, PROD, [F_('anio', 'Año', { inv: 1 }), F_MES, F_('producto', 'Producto'), F_('variedad', 'Variedad', { todo: 'Todas' }), F_('packing', 'Packing'), F_('proveedor', 'Proveedor'), F_('situacion', 'Situación', { todo: 'Todas' })], pintar);
     cuerpo.append(av, fi, ti, gra, E('div', { class: 'grid' },
       tarjeta('c12', 'Resumen', 'Agrupa los pallets del filtro por lo que elijas', segD, res),
       tarjeta('c12', 'Sin despachar', nCam, null, cam),
@@ -3661,9 +3676,10 @@ boot();
     const busca = () => { const t = Core.nm(S.q); return t ? L.filter(r => Core.nm([r.pallet, r.fuc, r.guia, r.productor, r.proveedor, r.operacion, r.contenedor, r.cliente, r.trazabilidad].join(' ')).indexOf(t) >= 0) : L; };
     function lista() { const f = busca(); nota.textContent = plural(f.length, 'registro', 'registros') + ' · uno por pallet y calibre'; tabla(lis, COL, f, S.lista, { por: 25, vacio: 'Ningún pallet coincide.' }); }
     function pintar() {
-      L = filtra(); const kg = suma(L, 'kg'), dentro = L.filter(r => !r.fuera), sal = L.filter(r => r.fuera), kd = suma(dentro, 'kg'), viejo = dentro.filter(r => r.dias_camara > VIEJO), sp = L.filter(r => r.sobrepeso_kg != null);
+      L = filtra(); const kg = suma(L, 'kg'), dentro = L.filter(r => !r.fuera), sal = L.filter(r => r.fuera), kd = suma(dentro, 'kg'), sp0 = PROD.filter(r => !r.fuera && ['producto', 'variedad', 'packing', 'proveedor', 'situacion'].every(k => !S.F[k] || String(r[k]) === S.F[k])), viejo = sp0.filter(r => r.dias_camara > VIEJO),   // el aviso mira todos los meses
+        sp = L.filter(r => r.sobrepeso_kg != null);
       av.textContent = '';
-      if (viejo.length) av.append(E('div', { class: 'note' }, E('b', { text: n0(suma(viejo, 'kg')) + ' kg figuran en cámara desde hace más de ' + VIEJO + ' días. ' }), 'Es fruta fresca: lo más probable es que falte registrar el despacho o la baja de ' + (pallets(viejo) === 1 ? 'ese pallet' : 'esos ' + n0(pallets(viejo)) + ' pallets') + '. Con fecha normal quedan ' + n0(kd - suma(viejo, 'kg')) + ' kg.'));
+      if (viejo.length) av.append(E('div', { class: 'note' }, E('b', { text: n0(suma(viejo, 'kg')) + ' kg figuran en cámara desde hace más de ' + VIEJO + ' días. ' }), 'Es fruta fresca: lo más probable es que falte registrar el despacho o la baja de ' + (pallets(viejo) === 1 ? 'ese pallet' : 'esos ' + n0(pallets(viejo)) + ' pallets') + '. Con fecha normal quedan ' + n0(suma(sp0, 'kg') - suma(viejo, 'kg')) + ' kg. Cuenta todos los meses, no solo el del filtro.'));
       const t4 = suma(L.filter(r => r.presentacion_kg === 4), 'kg');
       indicadores(ti, [['Producto terminado (kg)', n0(kg), plural(new Set(L.map(r => r.fuc)).size, 'lote', 'lotes')], ['Cajas', n0(suma(L, 'cajas')), pc(kg ? t4 / kg : null) + ' de los kg en caja de 4'], ['Pallets', n0(pallets(L)), n0(kg / (pallets(L) || 1)) + ' kg por pallet'],
         ['Despachado (kg)', n0(kg - kd), pc(kg ? (kg - kd) / kg : null)], ['Sin despachar (kg)', n0(kd), plural(pallets(dentro), 'pallet', 'pallets')], ['Días en cámara', sal.length ? num(1)(sal.reduce((a, r) => a + r.dias_camara * r.kg, 0) / (suma(sal, 'kg') || 1)) : '—', 'promedio de lo despachado'],
@@ -3680,16 +3696,16 @@ boot();
     }
     function cruce() {   // lo empacado de cada lote tiene que parecerse a su kg exportable: de ahí sale el costo por kg
       const M = CosteoNube.base.lotes, f = [], raras = [];
+      const parcial = S.F.mes || S.F.anio || S.F.situacion, van = new Set(L.map(r => String(r.fuc).toUpperCase())), X = parcial ? PROD.filter(r => van.has(String(r.fuc).toUpperCase())) : L;   // cada lote se compara entero, aunque parte se procesara otro mes
       let sin = 0, n = 0;
-      agrupar(L, r => String(r.fuc).toUpperCase()).forEach((x, k) => {
+      agrupar(X, r => String(r.fuc).toUpperCase()).forEach((x, k) => {
         const l = M.get(k); if (!l) { sin++; return; } n++;
         const emp = suma(x, 'kg'), ex = l.kg_exportable || 0, ini = x.map(r => r.fecha_proceso).sort()[0];
         if (Math.abs(dias(l.fecha, ini)) > 60) raras.push(l.fuc + ' (ingreso ' + fecha(l.fecha) + ', proceso ' + fecha(ini) + ')');
         if (Math.abs(emp - ex) > 200 && Math.abs(emp - ex) > 0.1 * Math.max(ex, 1)) f.push({ fuc: l.fuc, proveedor: l.proveedor, ki: l.kg_ingreso, ex: ex, emp: emp, dif: Math.abs(emp - ex), sig: emp - ex, obs: emp > l.kg_ingreso + 1 ? 'Se empacó más de lo que ingresó' : '' });
       });
-      const parcial = S.F.mes || S.F.situacion;   // con parte de los pallets fuera, la comparación no vale
-      nCru.textContent = parcial ? 'Quita los filtros de Mes y Situación para comparar lotes enteros' : 'Lotes donde los kg empacados y los exportables de Materia Prima difieren más de 10%' + (f.length ? ': ' + n0(f.length) + ' de ' + n0(n) : '') + (sin ? ' · ' + plural(sin, 'lote empacado sin ingreso cargado', 'lotes empacados sin ingreso cargado') : '');
-      cru.textContent = ''; if (parcial) return;
+      nCru.textContent = 'Lotes donde los kg empacados y los exportables de Materia Prima difieren más de 10%' + (f.length ? ': ' + n0(f.length) + ' de ' + n0(n) : '') + (sin ? ' · ' + plural(sin, 'lote empacado sin ingreso cargado', 'lotes empacados sin ingreso cargado') : '');
+      cru.textContent = '';
       tabla(cru, [{ k: 'fuc', l: 'FUC', txt: 1 }, { k: 'proveedor', l: 'Proveedor', txt: 1 }, { k: 'ki', l: 'Kg ingreso', f: n0 }, { k: 'ex', l: 'Exportable', f: n0 }, { k: 'emp', l: 'Empacado', f: n0 }, { k: 'dif', l: 'Diferencia', f: (v, r) => (r.sig > 0 ? '+' : '') + n0(r.sig) }, { k: 'obs', l: 'Observación', txt: 1, f: v => v }].map(c => Object.assign({ v: r => r[c.k] }, c)), f, S.cru, { lim: 8, vacio: 'Los kg empacados coinciden con los exportables de cada lote.' });
       if (raras.length) cru.append(E('p', { class: 'hint', style: 'margin-top:8px', text: 'Fecha de ingreso que no concuerda con el proceso: ' + raras.join(', ') + '.' }));
     }
@@ -3710,7 +3726,7 @@ boot();
     const ficha1 = n => { const k = raiz(n); return cat.find(c => c.r === k) || cat.find(c => (c.r + ' ').indexOf(k + ' ') === 0 || (k + ' ').indexOf(c.r + ' ') === 0) || null; };
     const nom = new Map(); R.forEach(r => { if (!nom.has(r.cliente)) nom.set(r.cliente, ficha1(r.cliente)); });
     const fi = E('div', { class: 'filters' }), res = E('div'), nota = E('span'), sinF = [...nom].filter(x => !x[1]).map(x => x[0]);
-    const filtra = filtros(fi, S.F, R, [F_('season', 'Campaña', { inv: 1, todo: 'Todas' }), F_('producto', 'Producto'), F_('pais', 'País')], pintar);
+    const filtra = filtros(fi, S.F, R, [F_('anio', 'Año', { inv: 1 }), F_MES, F_('season', 'Campaña', { inv: 1, todo: 'Todas' }), F_('producto', 'Producto'), F_('pais', 'País')], pintar);
     cuerpo.append(fi, tarjeta('c12', 'Clientes', nota, null, res));
     function pintar() {
       const L = filtra(), filtrado = Object.keys(S.F).some(k => S.F[k]), por = agrupar(L, r => { const c = nom.get(r.cliente); return c ? c.cliente : r.cliente; });
@@ -3722,7 +3738,7 @@ boot();
       nota.textContent = plural(vend, 'cliente con ventas', 'clientes con ventas') + ' de ' + n0(filas.length) + ' · importes en USD · toca una fila para ver sus contenedores' + (sinF.length ? ' · sin ficha: ' + sinF.join(', ') : '');
       tabla(res, [{ k: 'cliente', l: 'Cliente', txt: 1 }, { k: 'n', l: 'Contenedores', f: n0 }, { k: 'kg_exportable', l: 'Kg', f: n0 }, { k: 'pv', l: 'P.V. USD/kg', f: n2 }, { k: 'neta', l: 'Venta neta', f: n0 }, { k: 'pnc', l: 'NC sobre venta', f: pc },
         { k: 'utilidad_antes_ir_usd', l: 'Utilidad antes de IR', f: n0, sig: 1 }, { k: 'porCont', l: 'Por contenedor', f: n0, sig: 1 }, { k: 'margen', l: 'Margen', f: pc, sig: 1 }, { k: 'tipo', l: 'Tipo', txt: 1 }, { k: 'pais', l: 'País', txt: 1 }, { k: 'dest', l: 'Destinos', txt: 1 }, { k: 'reb', l: 'Rebate por contenedor', txt: 1 }, { k: 'ult', l: 'Último embarque', txt: 1, f: fecha }].map(c => Object.assign({ v: r => r[c.k] }, c)),
-        filas, S.res, { pie: Object.assign(totales(L), { cliente: 'Total', tipo: '', pais: '', dest: '', reb: '', ult: null, pnc: suma(L, 'venta_usd') ? suma(L, 'nota_credito_usd') / suma(L, 'venta_usd') : null }), clic: r => { if (!r.op) return; const o = est.operaciones; o.F = { season: S.F.season || '', producto: S.F.producto || '', cliente: r.op }; o.lista.p = 0; location.hash = 'operaciones'; } });
+        filas, S.res, { pie: Object.assign(totales(L), { cliente: 'Total', tipo: '', pais: '', dest: '', reb: '', ult: null, pnc: suma(L, 'venta_usd') ? suma(L, 'nota_credito_usd') / suma(L, 'venta_usd') : null }), clic: r => { if (!r.op) return; const o = est.operaciones; o.F = { anio: S.F.anio || '', mes: S.F.mes || '', season: S.F.season || '', producto: S.F.producto || '', cliente: r.op }; o.lista.p = 0; location.hash = 'operaciones'; } });
       const mal = L.filter(r => r.raro); if (mal.length) res.append(E('p', { class: 'hint', style: 'margin-top:8px', text: 'Las cifras de ' + enLista([...new Set(mal.map(r => r.cliente))]) + ' incluyen ' + enLista(mal.map(r => r.operacion)) + ', con un costo de materia prima por corregir (ver Operaciones).' }));
     }
     pintar(); return null;
