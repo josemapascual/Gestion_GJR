@@ -107,9 +107,9 @@ El programa nació en Claude y está integrado por bloques dentro de `costeo_ope
 | `core` y `ui` | El programa: lectura y cálculo, y pantalla, con los cambios que hace la plataforma |
 | `ajustes` | Corrige dos fallos |
 | `puente` | Arma los documentos del programa con las secciones `completo_…` y devuelve a ellas lo que se carga o corrige en «Cargar información» |
-| `extras` | Los reportes propios de la plataforma: «Más reportes», al final de cada pestaña; y la letra de las tablas de Materia Prima |
+| `extras` | Lo que la plataforma añade a los reportes: la ficha de cada contenedor (al tocar una operación), el aviso de los lotes que descuadran los promedios y la letra de las tablas de Materia Prima |
 
-Cada pestaña tiene «Cargar información» y «Reportes», con su propia dirección (`#produccion`, `#produccion/carga`…; en Materia Prima, `#reportes` y `#carga`).
+Cada pestaña tiene «Cargar información» y «Reportes», con su propia dirección (`#produccion`, `#produccion/carga`…; en Materia Prima, `#reportes` y `#carga`). Los reportes son los del programa: los que la plataforma tenía aparte, en «Más reportes», se quitaron el 28/12/26 y siguen en el historial por si hicieran falta.
 
 **Actualizar los datos no necesita tocar el código:** se sube el archivo con «Subir XML completo», el botón general de la cabecera de Costeo operativo. Los lotes y guías se suman a lo que hay; las demás secciones se sustituyen enteras, también lo que se hubiera cambiado en la web (la ventana lo avisa antes de guardar).
 
