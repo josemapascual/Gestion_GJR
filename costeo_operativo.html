@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-28.2">
+<meta name="version" content="2026-12-28.3">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -160,6 +160,10 @@ img{max-width:100%}
 .gjr-status{white-space:nowrap}
 .gjr-header #hayNuevos{font-family:inherit;cursor:pointer;background:var(--acento) !important;border-color:var(--acento) !important;color:#3A2A00 !important}
 .gjr-header #hayNuevos[hidden]{display:none !important}
+.gjr-header #btnCopia{font-family:inherit;cursor:pointer;flex:none}
+.gjr-header #btnCopia em{font-style:normal;white-space:pre}
+.gjr-header #btnCopia:hover:not(:disabled){background:rgba(255,255,255,.18) !important}
+.gjr-header #btnCopia:disabled{opacity:.5;cursor:default}
 nav.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px}
 nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs .tab{font-family:inherit;white-space:nowrap;cursor:pointer;flex:none}
@@ -222,7 +226,7 @@ label.btn.pri{color:#fff !important}
   letter-spacing:0 !important;text-transform:none !important;color:var(--texto) !important}
 .fl select,.fl input{font-weight:400 !important}
 .fl small{font-size:11px;font-weight:400;letter-spacing:0;text-transform:none}
-.app input[type="file"][hidden],#modal input[type="file"][hidden]{display:none !important}
+.app input[type="file"][hidden],#modal input[type="file"][hidden],#copiaDlg input[type="file"][hidden]{display:none !important}
 input[type="checkbox"],input[type="radio"]{accent-color:var(--verde)}
 #manCtl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0}
 
@@ -237,12 +241,22 @@ table.man input,table.man select{padding:4px 6px !important;font-size:12px !impo
 .ov{z-index:100000}.tip{z-index:100001;border-radius:5px}.toast{z-index:100002;border-radius:5px}
 .dlg{border-radius:6px}
 .dlg h2{font-size:19px}
+#copiaOv{top:0;right:0;bottom:0;left:0}
+#copiaDlg .cab .btn{flex:none}
+#copiaDlg>p{margin:12px 0 8px;font-size:13px;line-height:1.5}
+#copiaDlg>p.hint{margin:8px 0 14px;font-size:12px}
+#copiaRes{margin-top:14px}#copiaRes:empty{margin:0}
+#copiaRes .sum+.hint{margin-top:8px}
+#copiaDlg:focus{outline:none !important}
 
 @media(max-width:900px){
   .gjr-header-sub{display:none !important}
   .app.app{padding:12px 12px 34px}
 }
 @media(max-width:560px){
+  .gjr-header #btnCopia em{display:none}
+  #copiaRes th,#copiaRes td{padding-left:4px !important;padding-right:4px !important;white-space:normal !important;letter-spacing:0 !important}
+  .gjr-header #hayNuevos:not([hidden])~#btnCopia{display:none !important}   /* no caben los dos: primero se actualiza la página */
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .filters .fl{flex:1 1 calc(50% - 10px);min-width:0}
   .filters select{width:100%}
@@ -262,6 +276,7 @@ table.man input,table.man select{padding:4px 6px !important;font-size:12px !impo
   </div>
   <div class="gjr-acciones">
     <button type="button" id="hayNuevos" hidden onclick="CosteoNube.recargar()">Hay datos nuevos · Actualizar</button>
+    <button type="button" id="btnCopia" class="gjr-btn-carga" disabled title="Actualiza todas las pestañas con el archivo del programa de costeo">Subir XML<em> completo</em></button>
     <span id="estadoNube" class="gjr-status"></span>
   </div>
 </div>
@@ -275,6 +290,19 @@ table.man input,table.man select{padding:4px 6px !important;font-size:12px !impo
   <button type="button" class="tab" role="tab" aria-selected="false" data-v="materiales">Materiales de empaque</button>
   <button type="button" class="tab" role="tab" aria-selected="false" data-v="dashboard">Dashboard</button>
 </nav>
+
+<!-- ═══ ACTUALIZAR TODO EL MÓDULO: la abre el botón general de la cabecera, desde cualquier pestaña ═══ -->
+<div class="ov" id="copiaOv" role="dialog" aria-modal="true" aria-labelledby="copiaTit" hidden>
+  <div class="dlg" id="copiaDlg" tabindex="-1">
+    <div class="cab"><div><h2 id="copiaTit">Actualizar todo el módulo</h2><p class="hint" id="copiaHoy"></p></div>
+      <button type="button" class="btn" id="copiaCerrar">Cerrar</button></div>
+    <p>En el programa de costeo pulsa «Exportar XML completo» y sube aquí el archivo tal como se descarga. Con ese archivo se actualizan todas las pestañas:</p>
+    <div class="sum" id="copiaPest"></div>
+    <p class="hint">Los lotes y guías que ya están se actualizan: no se duplican ni se borran. Las demás pestañas quedan como en el archivo.</p>
+    <div class="acts"><label class="btn pri" id="copiaElegir"><span>Elegir archivo (.zip o .xml)</span><input type="file" id="copiaArchivo" accept=".zip,.xml" hidden></label></div>
+    <div id="copiaRes"></div>
+  </div>
+</div>
 
 <div class="app" id="appMp">
   <div class="status" id="status" role="status"></div>
@@ -302,12 +330,6 @@ table.man input,table.man select{padding:4px 6px !important;font-size:12px !impo
     <div class="sum" id="manSum"></div>
     <div class="row" id="manCtl"></div>
     <div id="manTbl"></div>
-  </section>
-  <section class="card vc" id="copiaCard" hidden>
-    <div class="hd"><div><h2>Actualizar con el archivo del programa de costeo</h2>
-      <p class="hint">En el programa pulsa «Exportar a XML» y sube aquí el archivo tal como se descarga. Actualiza lotes, guías y documentos, y también producción, clientes, operaciones, precios y tarifas. Los lotes que ya están se actualizan: no se duplican ni se borran.</p></div>
-      <div class="acts"><label class="btn">Subir archivo (.zip o .xml)<input type="file" id="copiaArchivo" accept=".zip,.xml" hidden></label></div></div>
-    <div id="copiaRes"></div>
   </section>
   <div id="body" hidden>
     <div class="filters" id="filters"></div>
@@ -442,16 +464,13 @@ var CosteoNube = (function () {
       ajustes[t.bloque] = r[1];
       r[0].forEach(function (f) { if (f.actualizado_en > marca) marca = f.actualizado_en; });
       estado('Nube ✓');
-      if (tipo === 'guias') colocarCopia(); else avisarLotes();
+      if (tipo === 'guias') activarCopia(); else avisarLotes();
       return r[0].map(function (f) { return copiar(f.datos); });
     } catch (e) { estado('Sin conexión', true); throw new Error(legible(e)); }
   }
 
-  function colocarCopia() {   // el archivo del programa es la vía habitual de actualización: siempre lo primero
-    var t = $('copiaCard');
-    $('guiasCard').parentNode.insertBefore(t, $('guiasCard'));
-    t.querySelector('.btn').classList.toggle('pri', !base.lotes.size && !base.guias.size);
-    t.hidden = false;
+  function activarCopia() {   // el archivo se compara con los lotes y guías de la nube: hasta tenerlos, el botón general espera
+    $('btnCopia').disabled = false;
   }
 
   /* ── Secciones del archivo completo: una fila de ajustes por sección («completo_produccion»…);
@@ -523,7 +542,7 @@ var CosteoNube = (function () {
     await enviar(args);
     if (ahora) { base[tipo] = new Map(); ahora.forEach(function (r, k) { base[tipo].set(k, copiar(r)); }); }
     ajustes[t.bloque] = ajuste;
-    colocarCopia();
+    activarCopia();
   }
 
   /* ── Lo que pide el código de Renato: doc('ingreso_mp/c0'), doc('config/guias')… ── */
@@ -595,8 +614,9 @@ var CosteoNube = (function () {
 </script>
 <script id="copia">
 /* ══════════════════════════════════════════════════════════════
-   COPIA · Actualizar con el archivo del programa de costeo
-   Lee el archivo de «Exportar a XML» (el .zip o el .xml), recalcula
+   COPIA · Actualizar todo el módulo con el archivo del programa
+   Se abre con «Subir XML completo», el botón general de la cabecera.
+   Lee el archivo de «Exportar XML completo» (el .zip o el .xml), recalcula
    cada lote y cada contenedor, comprueba que da lo mismo que traía el
    archivo y, si se confirma, lo guarda todo en una única operación.
    Acepta los dos formatos: el de materia prima (costeo_materia_prima)
@@ -675,7 +695,7 @@ var CosteoNube = (function () {
   }
   function interpretar(xml) {
     var d = new DOMParser().parseFromString(xml, 'application/xml'), r = d.documentElement;
-    if (d.getElementsByTagName('parsererror').length || (r.tagName !== 'costeo_gjr' && r.tagName !== 'costeo_materia_prima')) throw new Error('no es un archivo de «Exportar a XML» del programa de costeo');
+    if (d.getElementsByTagName('parsererror').length || (r.tagName !== 'costeo_gjr' && r.tagName !== 'costeo_materia_prima')) throw new Error('no es un archivo de «Exportar XML completo» del programa de costeo');
     var sec = function (s, item) { return hijos(hijos(r, s)[0], item); };
     var docs = {}, res = { generado: r.getAttribute('generado') || '', actualizado: r.getAttribute('actualizado') || '', secciones: null, lotes: [], guias: [], docs: 0, distintos: [], sinValor: 0, tot: { ki: 0, inv: [0, 0], costo: [0, 0] } };
     sec('documentos', 'documento').forEach(function (n) {
@@ -727,14 +747,38 @@ var CosteoNube = (function () {
   function fechaHora(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }); }
   function plural(n, uno, varios) { return F0.format(n) + ' ' + (n === 1 ? uno : varios); }
 
+  /* ── La ventana ── */
+  var ov = $('copiaOv'), guardando = false;
+  function dia(s) { return /^\d{4}-\d{2}-\d{2}/.test(s || '') ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(2, 4) : ''; }
+  function vaciar() {
+    $('copiaRes').textContent = ''; $('copiaElegir').classList.add('pri'); $('copiaElegir').firstChild.textContent = 'Elegir archivo (.zip o .xml)';
+  }
+  function abrir() {
+    if ($('btnCopia').disabled) return;
+    vaciar(); ov.hidden = false; ov.scrollTop = 0;
+    try { $('copiaDlg').focus({ preventScroll: true }); } catch (e) { $('copiaDlg').focus(); }
+    var p = $('copiaPest'); p.textContent = '';
+    Array.prototype.forEach.call(document.querySelectorAll('#pestanas .tab'), function (b) { p.appendChild(nodo('span', null, b.textContent)); });
+    CosteoNube.secciones(['']).then(function (o) {
+      var m = o[''], de = m && fechaHora(m.generado);
+      $('copiaHoy').textContent = !m ? 'Todavía no se ha cargado ningún archivo completo.' : 'Último archivo completo cargado: ' + (de ? 'del ' + de : m.archivo) + (dia(m.actualizado) ? ' · datos al ' + dia(m.actualizado) : '');
+    }).catch(function () { $('copiaHoy').textContent = ''; });
+  }
+  function cerrar() { if (guardando || ov.hidden) return; ov.hidden = true; vaciar(); $('btnCopia').focus(); }
+  $('btnCopia').addEventListener('click', abrir);
+  $('copiaCerrar').addEventListener('click', cerrar);
+  ov.addEventListener('click', function (e) { if (e.target === ov && !$('copiaRes').firstChild) cerrar(); });   // con un archivo ya leído, solo se cierra a propósito
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrar(); });
+  CosteoNube.abrirCopia = abrir;
+
   async function subir(f) {
-    var caja = $('copiaRes'); caja.textContent = '';
-    if (!f) return;
+    var caja = $('copiaRes'); if (!f || guardando) return;
+    vaciar();
     caja.appendChild(nodo('p', 'hint', 'Leyendo ' + f.name + '…'));
     var r, L, G, previo = null;
     try { r = interpretar(await texto(f)); L = cruzar('lotes', r.lotes); G = cruzar('guias', r.guias); if (r.secciones) previo = (await CosteoNube.secciones(['']))['']; }
     catch (e) { caja.textContent = ''; var m = nodo('div', 'note', 'No se pudo leer ' + f.name + ': ' + (e.message || e) + '.'); m.style.background = 'var(--bad-soft)'; caja.appendChild(m); return; }
-    caja.textContent = '';
+    caja.textContent = ''; $('copiaElegir').classList.remove('pri'); $('copiaElegir').firstChild.textContent = 'Elegir otro archivo';
     var chip = function (t, c) { return nodo('span', c, t); };
     var S = r.secciones, cuantos = function (n) { return S && S[n] ? S[n].filas.length : 0; };
     caja.appendChild(nodo('p', 'ttl', 'Archivo del ' + (fechaHora(r.generado) || f.name)));
@@ -744,6 +788,8 @@ var CosteoNube = (function () {
       chip(plural(r.docs, 'documento de respaldo', 'documentos de respaldo')),
       S ? chip(plural(cuantos('operaciones'), 'contenedor', 'contenedores')) : null, S ? chip(plural(cuantos('produccion'), 'registro de producción', 'registros de producción')) : null,
       S ? chip(plural(cuantos('clientes'), 'cliente', 'clientes')) : null, S ? chip(plural(cuantos('precios_venta'), 'precio de venta', 'precios de venta')) : null, S ? chip(plural(cuantos('tarifas'), 'tarifa', 'tarifas')) : null]));
+    caja.appendChild(S ? nodo('p', 'hint', 'El archivo viene completo: al guardar se actualizan todas las pestañas.')
+      : nodo('div', 'note', 'Este archivo solo trae Materia Prima: las demás pestañas se quedan como están. Para actualizar todo, usa «Exportar XML completo» en el programa de costeo.'));
     var t = nodo('table', null, null, [nodo('thead', null, null, [nodo('tr', null, null, ['Comprobación', 'En el archivo', 'Recalculado aquí'].map(function (x, i) { return nodo('th', i ? null : 'tl', x); }))]),
       nodo('tbody', null, null, [['Kg ingreso', r.tot.ki, r.tot.ki], ['Inversión (S/)', r.tot.inv[0], r.tot.inv[1]], ['Costo neto (S/)', r.tot.costo[0], r.tot.costo[1]]].concat(r.control ? [['Venta de los contenedores (USD)', r.control.venta[0], r.control.venta[1]], ['Costo total de los contenedores (USD)', r.control.costo[0], r.control.costo[1]], ['Utilidad antes de IR (USD)', r.control.util[0], r.control.util[1]]] : []).map(function (x) {
         return nodo('tr', null, null, [nodo('td', 'tl', x[0]), nodo('td', null, F.format(x[1])), nodo('td', null, F.format(x[2]))]); }))]);
@@ -752,17 +798,18 @@ var CosteoNube = (function () {
     if (!r.distintos.length && Math.abs(r.tot.costo[0] - r.tot.costo[1]) > 0.004) caja.appendChild(nodo('p', 'hint', 'Cada lote da el mismo costo. La diferencia de céntimos en el total es del redondeo del archivo.'));
     if (r.distintos.length) caja.appendChild(nodo('div', 'note', plural(r.distintos.length, 'lote da', 'lotes dan') + ' un costo distinto al recalcular: ' + r.distintos.slice(0, 12).join(', ') + (r.distintos.length > 12 ? '…' : '') + '. En total, S/ ' + F.format(Math.abs(r.tot.costo[0] - r.tot.costo[1])) + '. Aquí se guarda el dato del lote y se muestra lo recalculado.'));
     if (r.control && r.control.distintos.length) caja.appendChild(nodo('div', 'note', plural(r.control.distintos.length, 'contenedor no cuadra', 'contenedores no cuadran') + ' al sumar sus partes: ' + r.control.distintos.slice(0, 12).join(', ') + (r.control.distintos.length > 12 ? '…' : '') + '.'));
-    if (L.ausentes.length) caja.appendChild(nodo('div', 'note', plural(L.ausentes.length, 'lote que ya está en el sistema no viene', 'lotes que ya están en el sistema no vienen') + ' en el archivo: ' + L.ausentes.slice(0, 12).join(', ') + (L.ausentes.length > 12 ? '…' : '') + '. Se conservan.'));
+    if (L.ausentes.length) caja.appendChild(nodo('div', 'note', plural(L.ausentes.length, 'lote que ya está en el sistema no viene', 'lotes que ya están en el sistema no vienen') + ' en el archivo: ' + L.ausentes.slice(0, 12).join(', ') + (L.ausentes.length > 12 ? '…' : '') + (L.ausentes.length === 1 ? '. Se conserva.' : '. Se conservan.')));
     if (r.sinValor) caja.appendChild(nodo('p', 'hint', plural(r.sinValor, 'lote', 'lotes') + ' con descarte y sin valor recuperado: quedan en el Paso 4 por completar.'));
     if (L.cambian.length + G.cambian.length) caja.appendChild(nodo('details', null, null, [nodo('summary', null, 'Ver lo que cambia de lo ya cargado'),
       nodo('ul', null, null, L.cambian.concat(G.cambian).slice(0, 60).map(function (x) { return nodo('li', null, x); }))]));
     if (previo && previo.generado > r.generado) caja.appendChild(nodo('div', 'note', 'Este archivo es más antiguo que el que ya está cargado (del ' + fechaHora(previo.generado) + '). Si lo guardas, volverás a esas cifras.'));
     var n = L.filas.length + G.filas.length + (S && !(previo && previo.generado === r.generado) ? 1 : 0), b = nodo('button', 'btn pri', n ? 'Guardar en la plataforma' : 'Ya estaba todo cargado'); b.type = 'button'; b.disabled = !n; b.id = 'copiaGuardar';
-    var x = nodo('button', 'btn', 'Cancelar'); x.type = 'button'; x.onclick = function () { caja.textContent = ''; };
+    var x = nodo('button', 'btn', 'Cancelar'); x.type = 'button'; x.onclick = vaciar;
     var err = nodo('span', 'hint'), pie = nodo('div', 'acts', null, [b, x, err]); pie.style.marginTop = '12px'; pie.style.alignItems = 'center';
     caja.appendChild(pie);
     b.onclick = async function () {
-      b.disabled = x.disabled = true; b.textContent = 'Guardando…'; err.textContent = '';
+      var g = $('manSave'); if (g && !g.disabled && !confirm('Tienes cambios sin guardar en el Paso 4. ¿Actualizar de todos modos?')) return;
+      guardando = true; b.disabled = x.disabled = true; b.textContent = 'Guardando…'; err.textContent = '';
       var hoy = new Date(), dia = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0'), A = CosteoNube.ajustes;
       if (r.actualizado) dia = r.actualizado;   // la fecha de los datos, no la de la carga
       var cfg = { ingreso_mp: Object.assign({ params: Core.DEF_P }, A.ingreso_mp, { updated: dia, count: CosteoNube.base.lotes.size + L.nuevos.length, source: 'Archivo ' + f.name }),
@@ -773,8 +820,9 @@ var CosteoNube = (function () {
       }
       try {
         await CosteoNube.enviar({ p_lotes: L.filas, p_guias: G.filas, p_config: cfg });
-        location.hash = 'reportes'; location.reload();
-      } catch (e) { b.disabled = x.disabled = false; b.textContent = 'Guardar en la plataforma'; err.textContent = 'No se pudo guardar: ' + e.message; }
+        if (location.hash === '#carga') location.hash = 'reportes';
+        location.reload();   // en la misma pestaña desde la que se abrió
+      } catch (e) { guardando = false; b.disabled = x.disabled = false; b.textContent = 'Guardar en la plataforma'; err.textContent = 'No se pudo guardar: ' + e.message; }
     };
   }
   $('copiaArchivo').addEventListener('change', function (e) { var f = e.target.files[0]; e.target.value = ''; subir(f); });
@@ -3799,11 +3847,11 @@ boot();
     try {
       await listo; if (mio !== turno) return;
       if (!meta) {
-        e.textContent = ''; c.append(E('div', { class: 'card empty' }, E('h2', { text: 'Todavía no se ha cargado el archivo completo' }), E('p', { text: 'En el programa de costeo pulsa «Exportar a XML» y sube aquí el archivo: trae producción, clientes, operaciones, precios y tarifas.' }), E('button', { class: 'btn pri', type: 'button', text: 'Subir el archivo', onclick: () => { location.hash = 'carga'; } }))); return;
+        e.textContent = ''; c.append(E('div', { class: 'card empty' }, E('h2', { text: 'Todavía no se ha cargado el archivo completo' }), E('p', { text: 'En el programa de costeo pulsa «Exportar XML completo» y sube aquí el archivo: trae producción, clientes, operaciones, precios y tarifas.' }), E('button', { class: 'btn pri', type: 'button', text: 'Subir XML completo', onclick: () => CosteoNube.abrirCopia() }))); return;
       }
       await Promise.all([traer(VISTAS[v][1]), Promise.race([CosteoNube.lotesListos, new Promise(r => setTimeout(r, 8000))])]); if (mio !== turno) return;
       const g = new Date(meta.generado || ''); e.textContent = '';
-      e.append(E('span', { text: 'Costeo al ' + fecha(meta.actualizado) + (isNaN(g) ? '' : ' · archivo del ' + g.toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' })) }), E('button', { class: 'btn', type: 'button', text: 'Subir archivo nuevo', onclick: () => { location.hash = 'carga'; } }));
+      e.append(E('span', { text: 'Costeo al ' + fecha(meta.actualizado) + (isNaN(g) ? '' : ' · archivo del ' + g.toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' })) }));
       repinta = VISTAS[v][0](c);
     } catch (x) {
       if (mio !== turno) return; c.textContent = ''; e.textContent = '';
