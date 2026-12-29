@@ -128,6 +128,7 @@ Cada pestaña tiene «Cargar información» y «Reportes», con su propia direcc
 - lo marcado con `plataforma:` (entre otras cosas, `unirProd` y `Traz.sinRepetir` en `prodDerive`, por las cajas repetidas) y las llamadas a `CosteoNube` (el enlace con `puente` y `extras` está al final de `ui`);
 - los filtros: abren en el año y mes actuales, cada uno ofrece lo que existe con los demás, y «Año» en Operaciones y Dashboard es el del embarque (la campaña va aparte);
 - el aspecto: los reportes conservan el diseño del programa (rótulos en minúscula, títulos oscuros, tablas compactas) y la plataforma pone cabecera, menús, letra y verde. Las tablas de Materia Prima y Producción entran sin barra horizontal desde 1366 px porque `encajar` (en `extras`) busca la letra que cabe; para sumar otra tabla, su id va en `LETRA` y en la regla de `--letra` de `estilosPlataforma`;
+- en Producción, el filtro «Fuc/Lote» en lugar del buscador, y la «Curva de Calibres» en la misma fila que las dos tablas de cámara (se dibuja después de ellas y toma su alto);
 - las direcciones de cada pestaña (`RUTAS`), las fechas en dd/mm/aa también en las ventanas y los avisos de error con su motivo, sin perder lo escrito;
 - en Materia Prima, lo que ya había: el ingreso por mes, el % de descarte, el ingreso por zonal en el Excel y el PDF, y la revisión de datos de los lotes anteriores.
 
