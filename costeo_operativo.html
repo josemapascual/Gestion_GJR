@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-29.4">
+<meta name="version" content="2026-12-29.5">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -224,9 +224,8 @@ nav.tabs .stab{flex:none;margin:0;padding:12px 14px 11px !important;font-size:13
 /* ── Inicio con mosaicos: las medidas de cada pantalla las pone el bloque «mosaicos» ── */
 .app:not([data-m=inicio]) .ini,.app[data-m=inicio] .status:empty{display:none}
 .app.app[data-m=inicio]{padding-top:22px;padding-bottom:16px}
-.ini #iniTit{margin:0;font-size:29px;line-height:1.15;color:var(--texto)}
-.ini p{margin:6px 0 0;font-size:14px;line-height:1.45;color:#4C5A50}.ini #iniFalta{margin-top:14px}
-.mos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:220px;grid-gap:16px;margin-top:18px}
+.ini p{margin:14px 0 0;font-size:14px;line-height:1.45;color:#4C5A50}
+.mos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:220px;grid-gap:16px}
 .mos a{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-width:0;padding:var(--aire,22px);border-radius:14px;overflow:hidden;color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .mos svg{display:block;flex:none;width:var(--icono,96px);height:var(--icono,96px);margin:-5px 0 0 -8px}
 .mos b{display:block;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:var(--nombre,24px);line-height:1.12}
@@ -235,7 +234,7 @@ nav.tabs .stab{flex:none;margin:0;padding:12px 14px 11px !important;font-size:13
 .mos.sin small{display:none}
 @media(hover:hover){.mos a:hover{filter:brightness(1.1)}}
 @media(max-width:900px){.app.app[data-m=inicio]{padding:20px 24px 16px}}
-@media(max-width:599px){.app.app[data-m=inicio]{padding:14px 14px 12px}.ini #iniTit{font-size:23px}.ini .sub{display:none}.mos{grid-gap:10px;margin-top:12px}}
+@media(max-width:599px){.app.app[data-m=inicio]{padding:14px 14px 12px}.mos{grid-gap:10px}}
 
 .app[data-espera]>div:not(.status){display:none}   /* mientras llegan los datos del XML completo */
 .note ul{margin:6px 0 8px;padding-left:18px}
@@ -421,9 +420,7 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
 
 <div class="app" data-m="mp" data-v="reportes">
   <div class="status" id="status" role="status"></div>
-  <section class="ini" id="inicio" aria-labelledby="iniTit">
-    <h2 id="iniTit">Elige un submódulo</h2>
-    <p class="sub" id="iniSub"><span></span></p>
+  <section class="ini" id="inicio">
     <nav class="mos" id="mosaicos" aria-label="Submódulos de Costeo operativo"></nav>
     <p id="iniFalta" hidden></p>
   </section>
@@ -695,7 +692,7 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
       <div id="cdBoard"></div>
     </div>
   </div>
-  <p class="hint" id="ver" style="margin-top:18px;text-align:center">Costeo operativo · realizado por Renato Ramos · versión del 28/12/26</p>
+  <p class="hint" id="ver" style="margin-top:18px;text-align:center"></p>
 </div>
 <div id="modal"></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
@@ -4361,8 +4358,6 @@ CosteoNube.mosaicos = (function () {
   function pintar() {   // solo se rehacen si cambian: así no se pierde un toque mientras llegan los datos
     const L = A.mios(), g = $('mosaicos'), f = $('iniFalta');
     if (puestos !== L.join()) { puestos = L.join(); g.textContent = ''; L.forEach(m => g.appendChild(mosaico(m))); }
-    $('iniSub').firstChild.textContent = !L.length ? '' : L.every(A.carga) ? 'Dentro de cada uno están «Cargar información» y «Reportes»' : 'Cada uno abre sus reportes' + (L.some(A.carga) ? '; donde te toca cargar, está además «Cargar información»' : '');
-    if (L.length && CosteoNube.ui) CosteoNube.extras.estado('', $('iniSub'));   // y de qué archivo son los datos, como en cada submódulo
     f.hidden = L.length === Object.keys(M).length; f.textContent = L.length ? '¿Te falta un submódulo? Pídeselo a quien administra los accesos.' : 'Todavía no tienes submódulos asignados. Pídeselos a quien administra los accesos.';
     medir();
   }
@@ -4374,6 +4369,8 @@ CosteoNube.mosaicos = (function () {
     const a = e.target.closest && e.target.closest('#mrc-lat a.on,#nvg-barra a.nvg-on'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault(); const L = $('mrc-lat'); if (L) L.classList.remove('abierto'); CosteoNube.ui.ir('inicio');   // en el celular, el menú se cierra
   });
+  const v = /^(\d\d)(\d\d)-(\d\d)-(\d\d)/.exec(document.querySelector('meta[name="version"]').content);   // al pie, el día de la última versión publicada
+  $('ver').textContent = 'Versión actualizada a la ' + v[4] + '/' + v[3] + '/' + v[2];
   window.addEventListener('resize', medir); window.addEventListener('load', medir); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', medir);   // la letra de los nombres llega después
   document.addEventListener('DOMContentLoaded', () => { if (window.GJRAcceso && GJRAcceso.comprobado) GJRAcceso.comprobado.then(aplicar, () => {}); });
   return { pintar: pintar, nombre: m => M[m].n, nombres: Object.keys(M).map(m => M[m].n) };

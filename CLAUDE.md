@@ -147,7 +147,7 @@ Cada submódulo tiene «Cargar información» y «Reportes», con su propia dire
 
 Los nombres e importes reales que traiga el programa (zonales, packing, proveedores, clientes, parámetros, ejemplos) no pueden estar en este repositorio: `const ZONALES = CosteoNube.zonales;` y lo demás, de los datos cargados. Si trae datos nuevos, haz que `puente` los lea y los guarde. Comprueba que las cifras de Reportes no cambian salvo que sea lo buscado, y que el XML que exporta la web dice lo mismo que el que se subió, salvo las cajas repetidas.
 
-**Cada vez que publiques un cambio en `costeo_operativo.html`, cambia su `<meta name="version">`** (`AAAA-MM-DD.n`): con ella, quien tenga guardada la página anterior pasa solo a la nueva.
+**Cada vez que publiques un cambio en `costeo_operativo.html`, cambia su `<meta name="version">`** (`AAAA-MM-DD.n`): con ella, quien tenga guardada la página anterior pasa solo a la nueva. El pie, «Versión actualizada a la dd/mm/aa», sale de esa etiqueta.
 
 ## Antes de publicar, comprueba
 
