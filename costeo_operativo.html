@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-28.10">
+<meta name="version" content="2026-12-28.11">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -331,7 +331,9 @@ table.man input,table.man select{padding:4px 6px !important;font-size:12px !impo
 #copiaCopia{margin:14px 0 0 !important}#copiaCopia .btn{margin-left:6px}
 .tiles:not(#tiles){grid-template-columns:repeat(auto-fit,minmax(132px,1fr)) !important}
 .cmp th,.cmp td{padding:6px 5px !important;font-size:12px !important}.cmp th{white-space:normal !important;letter-spacing:0 !important}
-@media(min-width:900px) and (max-width:1400px){.prm main.grid>.cs4{grid-column:span 6}.prm main.grid>.cs4:first-child{grid-column:span 12}}   /* con el menú lateral, tres tablas no caben en una fila */
+/* Producción: la curva y las dos tablas de cámara, en una fila. En una tableta, con el menú lateral, no caben: la curva va encima */
+@media(min-width:900px) and (max-width:1269px){.prm main.grid>.cs4{grid-column:span 6}.prm main.grid>.cs4:first-child{grid-column:span 12}}
+@media(min-width:1270px){.prm main.grid{grid-template-columns:minmax(0,11fr) minmax(0,10fr) minmax(0,9fr)}.prm main.grid>.cs4{grid-column:auto}.prm main.grid>.c12{grid-column:1/-1}}
 /* ── Tablas y formularios de «Cargar información» ── */
 .ov{top:0;right:0;bottom:0;left:0}   /* un iPad antiguo no entiende «inset» */
 .app[data-guardando] button,.app[data-guardando] .btn{pointer-events:none;opacity:.6}   /* un guardado a la vez */
@@ -4030,12 +4032,12 @@ function sortRows(rows, cols, s) {
 
 // ---- Columnas por mes ----
 function drawCols(host, data, o) {
-  const W = Math.max(260, host.clientWidth || 520), H = 250, m = {t: 20, r: 10, b: 30, l: o.noAxis ? 10 : 50};
+  const W = Math.max(260, host.clientWidth || 520), H = o.alto || 250, m = {t: 20, r: 10, b: 30, l: o.noAxis ? 10 : 50};
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
-  const ticks = niceTicks(0, Math.max(...data.map(d => d.v), 0) || 1, 4), ymax = ticks[ticks.length - 1] || 1;
+  const top = Math.max(...data.map(d => d.v), 0) || 1, ticks = niceTicks(0, top, 4), ymax = o.noAxis ? top : ticks[ticks.length - 1] || 1;   // plataforma: sin eje, la barra mayor llega arriba
   const svg = sv('svg', {width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.aria});
   ticks.forEach(t => { if (o.noAxis && t !== 0) return; const y = m.t + ih - t / ymax * ih; svg.append(sv('line', {class: t === 0 ? 'ax' : 'gr', x1: m.l, x2: W - m.r, y1: y, y2: y}), ...(o.noAxis ? [] : [sv('text', {class: 'tk', x: m.l - 8, y: y + 4, 'text-anchor': 'end'}, o.tk ? o.tk(t) : cmp(t))])); });
-  const band = iw / data.length, bw = Math.min(24, band * 0.62), every = o.all ? Math.max(1, Math.ceil(34 / band)) : Math.ceil(data.length / Math.max(1, Math.floor(iw / 48)));
+  const band = iw / data.length, bw = Math.min(24, band * 0.62), every = o.all ? Math.max(1, Math.ceil((o.sep || 34) / band)) : Math.ceil(data.length / Math.max(1, Math.floor(iw / 48)));
   const imax = data.reduce((b, d, i) => d.v > data[b].v ? i : b, 0);
   data.forEach((d, i) => {
     const cx = m.l + band * (i + 0.5), x = cx - bw / 2, bh = d.v > 0 ? Math.max(2, d.v / ymax * ih) : 0, y = m.t + ih - bh, r = Math.min(4, bh / 2, bw / 2);
@@ -4046,7 +4048,8 @@ function drawCols(host, data, o) {
     hit.addEventListener('focus', () => { const b = hit.getBoundingClientRect(); show(b.left + b.width / 2, b.top + 20); });
     hit.addEventListener('blur', hideTip);
     svg.append(hit, sv('path', {class: 'bar', 'pointer-events': 'none', d: 'M' + x + ',' + (y + bh) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + bw - r) + 'Q' + (x + bw) + ',' + y + ' ' + (x + bw) + ',' + (y + r) + 'V' + (y + bh) + 'Z'}));
-    if (i % every === 0) svg.append(sv('text', {class: 'tk', x: cx, y: H - 10, 'text-anchor': 'middle'}, d.label));
+    const largo = String(d.label).length * 6.3 > band, fin = largo && i === data.length - 1;   // plataforma: un rótulo más ancho que su columna («CAT-II») va más pequeño y, si es el último, pegado al borde
+    if (i % every === 0) svg.append(sv('text', {class: 'tk', x: fin ? W - 1 : cx, y: H - 10, 'text-anchor': fin ? 'end' : 'middle', style: largo ? 'font-size:9px' : ''}, d.label));
     if (o.all) { if (i % every === 0) svg.append(sv('text', {class: 'vl', x: cx, y: y - 6, 'text-anchor': 'middle'}, o.cap(d.v, band))); }
     else if ((i === imax || i === data.length - 1) && d.v > 0) svg.append(sv('text', {class: 'vl', x: Math.min(cx, W - 28), y: y - 6, 'text-anchor': cx > W - 28 ? 'end' : 'middle'}, o.cap(d.v)));
   });
@@ -5640,14 +5643,14 @@ async function exportXml(full) {
 // ---- Módulo Producción: cajas empacadas de cada packing, vinculadas a su lote (FUC) ----
 const PRD = Prod;
 const PS = {
-  mod: 'mp', F: {anio: '', mes: '', wk: '', producto: '', packing: '', proveedor: '', cliente: '', variedad: '', calibre: '', cat: '', estado: '', despacho: '', op: '', contenedor: ''}, q: '', last: '',
+  mod: 'mp', F: {anio: '', mes: '', wk: '', producto: '', packing: '', proveedor: '', cliente: '', variedad: '', calibre: '', cat: '', estado: '', despacho: '', op: '', contenedor: '', lote: ''}, last: '',
   rows: [], view: [], lots: [], dim: 'calibre', metric: 'cajas', page: {lot: 0, det: 0}, sort: {res: {k: 'gs', d: 1}, lot: {k: 'fuc', d: 1}, det: {k: 'fecha', d: -1}}
 };
 S.prod = {rows: [], cfg: null, err: ''}; PS.rep = {rows: [], quitadas: []};   // plataforma: rep, las cajas repetidas que no se cuentan (prodDerive)
 S.desp = {lists: [], docs: [], updated: ''};
 // campo de la fila derivada que usa cada filtro
-const PFK = {anio: 'anio', mes: 'mm', wk: 'ww', producto: 'espL', packing: 'pk', proveedor: 'provL', cliente: 'cliL', variedad: 'varL', calibre: 'calS', cat: 'catL', estado: 'est', despacho: 'despL', op: 'opL', contenedor: 'contL'};
-const PFL = {anio: 'Año', mes: 'Mes', wk: 'Semana', producto: 'Producto', packing: 'Packing', proveedor: 'Proveedor', cliente: 'Cliente', variedad: 'Variedad', calibre: 'Calibre', cat: 'Categoría', estado: 'Estado del pallet', despacho: 'Despacho', op: 'Operación', contenedor: 'Contenedor'};
+const PFK = {anio: 'anio', mes: 'mm', wk: 'ww', producto: 'espL', packing: 'pk', proveedor: 'provL', cliente: 'cliL', variedad: 'varL', calibre: 'calS', cat: 'catL', estado: 'est', despacho: 'despL', op: 'opL', contenedor: 'contL', lote: 'fuc'};
+const PFL = {anio: 'Año', mes: 'Mes', wk: 'Semana', producto: 'Producto', packing: 'Packing', proveedor: 'Proveedor', cliente: 'Cliente', variedad: 'Variedad', calibre: 'Calibre', cat: 'Categoría', estado: 'Estado del pallet', despacho: 'Despacho', op: 'Operación', contenedor: 'Contenedor', lote: 'Fuc/Lote'};   // plataforma: «Fuc/Lote» en lugar del buscador
 const PDIM = {calibre: ['Calibre', r => r.calS, r => typeof r.calibre === 'number' ? r.calibre : r.calS], env: ['Presentación', r => r.envL], destino: ['Destino', r => r.dest], cat: ['Categoría', r => r.catL],
   estado: ['Estado del pallet', r => r.est], productor: ['Productor', r => r.prodL], lote: ['Lote (FUC)', r => r.fuc], mes: ['Mes', r => r.ym ? mesLbl(r.ym) : '—', r => r.ym || ''], packing: ['Packing', r => r.pk], proveedor: ['Proveedor', r => r.provL], despacho: ['Despacho', r => r.despL], op: ['Operación', r => r.opL || '—'], cliente: ['Cliente', r => r.cliL || '—'], pallet: ['Pallet', r => r.pallet || '—']};
 
@@ -5749,28 +5752,21 @@ function pOpts(k) {
   return ks.map(v => [v, seen.get(v)]);
 }
 function pFix() { for (const k of Object.keys(PS.F)) if (k !== PS.last && PS.F[k] && !pOpts(k).some(o => o[0] === PS.F[k])) PS.F[k] = ''; }
-const pMatch = (r, q) => C.nm([r.fuc, r.lote, r.guia, r.productor, r.pallet, r.clp, r.fundo, r.traz].join(' ')).includes(q);
-function pFilter() {
-  const q = C.nm(PS.q);
-  PS.view = PS.rows.filter(r => Object.keys(PS.F).every(k => !PS.F[k] || PV(r, k) === PS.F[k]) && (!q || pMatch(r, q)));
-}
+function pFilter() { PS.view = PS.rows.filter(r => Object.keys(PS.F).every(k => !PS.F[k] || PV(r, k) === PS.F[k])); }
 function pSet(k, v) { PS.F[k] = v; PS.last = k; PS.page = {lot: 0, det: 0}; renderProd(); }
-function pClear() { Object.keys(PS.F).forEach(k => { PS.F[k] = ''; }); PS.q = ''; PS.last = ''; PS.page = {lot: 0, det: 0}; renderProd(); }
+function pClear() { Object.keys(PS.F).forEach(k => { PS.F[k] = ''; }); PS.last = ''; PS.page = {lot: 0, det: 0}; renderProd(); }
 function buildPFilters() {
   const host = $('pFilters'); host.textContent = '';
   Object.keys(PS.F).forEach(k => host.append(h('label', {class: 'fl'}, h('span', {text: PFL[k]}), h('select', {id: 'pf_' + k, onchange: e => pSet(k, e.target.value)}))));
-  host.append(h('label', {class: 'fl'}, h('span', {text: 'Buscar'}), h('input', {type: 'search', id: 'pq', placeholder: 'FUC, lote, guía, pallet, productor…', style: 'min-width:220px', oninput: e => { clearTimeout(pqT); const v = e.target.value; pqT = setTimeout(() => { PS.q = v; PS.page = {lot: 0, det: 0}; renderProd(true); }, 150); }})),
-    h('button', {class: 'btn', id: 'pClear', type: 'button', text: 'Limpiar filtros', onclick: pClear}));
+  host.append(h('button', {class: 'btn', id: 'pClear', type: 'button', text: 'Limpiar filtros', onclick: pClear}));
 }
-let pqT;
 function syncPFilters() {
   Object.keys(PS.F).forEach(k => {
     const el = $('pf_' + k); if (!el) return; const o = pOpts(k), sig = o.map(x => x.join('=')).join('|');
     if (el.dataset.sig !== sig) { el.textContent = ''; el.append(h('option', {value: '', text: 'Todos'}), ...o.map(([v, t]) => h('option', {value: v, text: t}))); el.dataset.sig = sig; }
     if (el.value !== PS.F[k]) el.value = PS.F[k];
   });
-  const q = $('pq'); if (q && q.value !== PS.q) q.value = PS.q;
-  $('pClear').hidden = !(Object.values(PS.F).some(Boolean) || PS.q);
+  $('pClear').hidden = !Object.values(PS.F).some(Boolean);
 }
 
 // ---- Agregados ----
@@ -5812,7 +5808,10 @@ function renderPChart() {
   const tc = [...m.values()].reduce((a, x) => a + x.cajas, 0), tk = [...m.values()].reduce((a, x) => a + x.kg, 0);
   const data = [...m.values()].sort((a, b) => (+a.k - +b.k) || String(a.k).localeCompare(String(b.k))).map(a => ({v: tk ? a.kg / tk * 100 : 0, label: a.k,
     rows: [{l: '% de los kg', v: pc(tk ? a.kg / tk : null)}, {l: 'Kg PT', v: n0(a.kg)}, {l: 'Cajas', v: n0(a.cajas)}, {l: '% de las cajas', v: pc(tc ? a.cajas / tc : null)}]}));
-  drawCols(host, data, {aria: 'Curva de calibres: % de los kg por calibre, ' + data.length + ' calibres', fmt: v => Math.round(v) + ' %', cap: v => Math.round(v) + ' %', tk: t => t + ' %', all: true, noAxis: true});
+  // plataforma: comparte fila con las tablas de cámara. Toma el alto que ellas le dan y, si hay muchos calibres, las cifras van sin el signo para que se lean todas
+  const caja = host.parentNode, alto = caja.getBoundingClientRect().bottom - host.getBoundingClientRect().top - (parseFloat(getComputedStyle(caja).paddingBottom) || 0), corto = (host.clientWidth - 20) / data.length < 27;
+  drawCols(host, data, {aria: 'Curva de calibres: % de los kg por calibre, ' + data.length + ' calibres', fmt: v => Math.round(v) + ' %', cap: v => Math.round(v) + (corto ? '' : ' %'), tk: t => t + ' %', all: true, noAxis: true, alto: Math.min(400, Math.max(250, Math.floor(alto) - (corto ? 26 : 0))), sep: 14});
+  if (corto) host.append(h('p', {class: 'hint', text: '% de los kg por calibre'}));
 }
 const presOf = r => r.peso_caja ? r.peso_caja + ' kg' : '—', calPres = (a, b) => (+a.cal - +b.cal) || String(a.cal).localeCompare(String(b.cal)) || String(a.pr).localeCompare(String(b.pr), 'es', {numeric: true});
 // Calibres: lo que queda sin despachar, en pallets completos e incompletos (con sus cajas)
@@ -6031,7 +6030,7 @@ function drawPU() {
 // ---- Exportar a Excel (lo que muestra el filtro) ----
 async function exportProd() {
   if (typeof XLSX === 'undefined') { toast('No se pudo cargar el generador de Excel en esta vista.'); return; }
-  const wb = XLSX.utils.book_new(), fl = Object.keys(PS.F).filter(k => PS.F[k]).map(k => PFL[k] + ': ' + (pOpts(k).find(o => o[0] === PS.F[k]) || [0, PS.F[k]])[1]).concat(PS.q ? ['Búsqueda: ' + PS.q] : []).join(' · ') || 'Sin filtros';
+  const wb = XLSX.utils.book_new(), fl = Object.keys(PS.F).filter(k => PS.F[k]).map(k => PFL[k] + ': ' + (pOpts(k).find(o => o[0] === PS.F[k]) || [0, PS.F[k]])[1]).join(' · ') || 'Sin filtros';
   const sheet = (name, cols, rows, widths) => {
     const aoa = [cols.map(c => c.l)].concat(rows.map(r => cols.map(c => { const v = c.x ? c.x(r) : c.get(r); return v == null ? '' : v; })));
     const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = widths.map(w => ({wch: w})); ws['!autofilter'] = {ref: XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: aoa.length - 1, c: cols.length - 1}})};
@@ -6057,7 +6056,7 @@ function renderProd(keepFocus) {
   if (!$('pf_anio')) buildPFilters();
   syncPFilters(); renderPCarga(); renderPDesp();
   if (!has) return;
-  renderPTiles(); renderPChart(); renderPCal(); renderPSal(); renderPDet();
+  renderPTiles(); renderPCal(); renderPSal(); renderPChart(); renderPDet();   // plataforma: la curva, después de las tablas: toma su alto
 }
 function setMod(m) {
   PDEL = '';
