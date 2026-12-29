@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-29.1">
+<meta name="version" content="2026-12-29.2">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -298,9 +298,10 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--verde)}
 .app td{padding:7px 9px !important;border-bottom:1px solid var(--line) !important}
 .app tfoot td{background:none !important;border-top:0 !important;border-bottom:0 !important}
 /* Las de Materia Prima y Producción entran enteras en su tarjeta: el bloque «extras» da la letra que cabe (--letra) */
-#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td,#tblAgObs th,#tblAgObs td,#pDet th,#pDet td,#pdTbl th,#pdTbl td,#clRepT th,#clRepT td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
-#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th,#tblAgObs th,#pDet th,#pdTbl th,#clRepT th{white-space:normal;vertical-align:bottom}
+#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td,#tblAgObs th,#tblAgObs td,#pDet th,#pDet td,#pdTbl th,#pdTbl td,#clRepT th,#clRepT td,#fvTbl th,#fvTbl td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
+#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th,#tblAgObs th,#pDet th,#pdTbl th,#clRepT th,#fvTbl th{white-space:normal;vertical-align:bottom}
 #body .una th{white-space:nowrap}
+#fvTbl th,#fvTbl td{padding:.5em .6em !important}#fvTbl td.wrap{min-width:16.5em}#fvTbl .hint{margin:0;font-size:inherit}#fvBox td.wrap,#fvFicha td.wrap{overflow-wrap:break-word;min-width:10em}#fvBox .drop{margin-top:12px}
 #tblLots th,#tblLots td{padding:.45em .22em !important}#tblLots th:nth-child(19),#tblLots td:nth-child(19){padding-left:.6em !important}
 #tblLots td:nth-child(5),#tblLots td:nth-child(7),#tblLots td:nth-child(8),#tblLots td:nth-child(21),#tblLots td:nth-child(22){white-space:normal;max-width:none}
 #tblLots td:nth-child(5){min-width:6.6em}#tblLots td:nth-child(7){min-width:0}#tblLots td:nth-child(8){min-width:8em}#tblLots td:nth-child(21){min-width:8.6em}#tblLots td:nth-child(22){min-width:5.6em}   /* packing, variedad, proveedor, observaciones y zonal: dos líneas como mucho */
@@ -658,6 +659,12 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
   </div>
   <div class="cdm" id="cdApp">
     <p class="hint avisoCarga vc" data-m="dash" hidden></p>
+    <section class="card vc" id="fvCard" style="margin-bottom:14px">
+      <div class="hd"><div><h2>Facturas, notas de crédito y notas de débito</h2><p class="hint">Sube en PDF las facturas de venta y sus notas, tal como las entrega SUNAT. La factura se une a su operación por el contenedor o la guía de remisión; la nota, por la factura que modifica. La de crédito resta y la de débito suma en «NC / ND». Montos en USD.</p></div><div class="acts" id="fvActs"></div></div>
+      <div class="sum" id="fvSum"></div>
+      <div class="tw" id="fvTbl" style="margin-top:10px"></div>
+      <div id="fvPie"></div>
+    </section>
     <section class="card vc" id="cdParCard">
       <div class="hd"><div><h2>Parámetros de costeo</h2><p class="hint">Valores generales que usa el costeo de cada operación: tipo de cambio, drawback, renta, seguro y costo de operaciones por contenedor.</p></div></div>
       <div id="cdParams"></div>
@@ -3390,6 +3397,11 @@ CosteoNube.puente = (function () {
     if (r.otro) { CosteoNube.hayNuevos(); throw new Error('otra persona cargó o cambió datos mientras tanto. Pulsa «Actualizar», arriba, y vuelve a hacerlo'); }
     await CosteoNube.enviar({ p_config: r.config }); r.listo();
   }
+  /* Un cambio del costeo junto con una fila que no es del archivo (las facturas de venta): se guarda todo o nada */
+  const guardarCon = (aplicar, extra) => enTurno(async () => {
+    const r = aplicar ? await preparar(aplicar) : null; if (r && r.otro) { CosteoNube.hayNuevos(); throw new Error('otra persona cargó o cambió datos mientras tanto. Pulsa «Actualizar», arriba, y vuelve a hacerlo'); }
+    await CosteoNube.enviar({ p_config: Object.assign({}, r ? r.config : {}, await extra()) }); if (r) r.listo();
+  });
   /* Un lote o una guía que cambian en Materia Prima mueven el costo de sus contenedores: se guarda todo junto */
   async function conLotes(tipo, o) {
     if (!pedido || !CosteoNube.ui) return null;
@@ -3420,7 +3432,7 @@ CosteoNube.puente = (function () {
   /* ¿Cambió lo que hay en la base desde que se abrió la página? */
   async function cambio() { if (!pedido) return false; await pedido; await turno; return !igual((await CosteoNube.secciones(['']))[''] || null, meta); }
 
-  return { traer: traer, doc: doc, enTurno: enTurno, conLotes: conLotes, cifras: cifras, lista: lista, cambio: cambio, DE_MAS: DE_MAS, meta: () => meta, hay: s => !!T[s], ORDEN: ORDEN };
+  return { traer: traer, doc: doc, enTurno: enTurno, guardarCon: guardarCon, conLotes: conLotes, cifras: cifras, lista: lista, cambio: cambio, DE_MAS: DE_MAS, meta: () => meta, hay: s => !!T[s], ORDEN: ORDEN };
 })();
 </script>
 <script id="extras">
@@ -3554,7 +3566,7 @@ CosteoNube.extras = (function () {
   });
   /* Tablas sin barra horizontal: cada una toma la letra más grande con la que entra en su tarjeta, con los encabezados en una línea si se puede.
      Si ni con la mínima entra (celular), letra cómoda y se desliza. Letra mayor y mínima de cada tabla: */
-  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10], tblAgri: [13, 10], tblAgObs: [13, 10], pDet: [13, 10], pdTbl: [13, 10], clRepT: [13, 10] }, UNA_LINEA = 10.5, COMODA = 11;
+  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10], tblAgri: [13, 10], tblAgObs: [13, 10], pDet: [13, 10], pdTbl: [13, 10], clRepT: [13, 10], fvTbl: [13, 10] }, UNA_LINEA = 10.5, COMODA = 11;
   function encajar(id) {
     const h = $(id); if (!h.clientWidth) return;
     const prueba = (una, min) => {   // baja desde la mayor hasta que entra
@@ -4018,6 +4030,259 @@ CosteoNube.clientes = (function () {
     ].forEach(f => { try { f(); } catch (e) { try { console.error('Reporte por cliente:', e); } catch (x) { /* nada */ } } });   // si una parte falla, las demás se siguen viendo
   }
   return { pintar: pintar, filtro: F };
+})();
+</script>
+<script id="facturas">
+/* ══════════════════════════════════════════════════════════════
+   FACTURAS DE VENTA Y SUS NOTAS · Dashboard › Cargar información
+   Lee los PDF de SUNAT que Grupo Juan Ruiz emite a sus clientes
+   (factura, nota de crédito y nota de débito electrónicas) y los une a
+   su operación: la factura, por el contenedor o la guía de remisión que
+   lleva escritos; la nota, por la factura que modifica.
+   · Las notas pasan a «Nota de crédito NC» y «Nota de débito ND» de la
+     operación, los campos que ya se escribían a mano. La factura se
+     compara con la venta del costeo: si no coincide, quien la carga
+     decide si la diferencia va a «Ajuste de venta».
+   · Se guardan en gjr_costeo_config, clave «facturas_venta»: {filas: […]},
+     una por documento y sin el PDF. «Subir XML completo» no las toca; si
+     luego el costeo no lleva lo que dicen las notas, la tabla lo avisa.
+   ══════════════════════════════════════════════════════════════ */
+CosteoNube.facturas = (function () {
+  'use strict';
+  const $ = id => document.getElementById(id), U = () => CosteoNube.ui, h = function () { return U().h.apply(null, arguments); };
+  const GJR = '20609313162', NOMBRE = { F: 'Factura', NC: 'Nota de crédito', ND: 'Nota de débito' }, CAMPO = { NC: 'nc', ND: 'nd' };
+  const limpio = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim(), r2 = v => Math.round(v * 100) / 100, unicos = L => [...new Set(L.filter(Boolean))], enLista = L => L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1];
+  const hoy = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const cifra = s => { const v = parseFloat(String(s).replace(/,/g, '')); return isFinite(v) ? v : null; }, dia = s => { const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s || ''); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; };
+  const todos = (s, re) => { const L = []; let m; while ((m = re.exec(s))) L.push(m); return L; }, SERIE = '([EFB][A-Z0-9]\\w{2})\\s*-\\s*(\\d{1,8})\\b', numero = m => m ? m[1].toUpperCase() + '-' + parseInt(m[2], 10) : '';
+  const motivo = F => 'Factura ' + enLista(F.map(d => d.n)), frase = s => { const x = limpio(s).toLowerCase(); return x.charAt(0).toUpperCase() + x.slice(1); };   // DESCUENTO GLOBAL → Descuento global
+
+  /* ── Leer el PDF ── */
+  function campo(P, rotulo) {   // el valor de un rótulo puede ocupar varias líneas, repartidas por encima y por debajo de él
+    const I = P.filter(i => limpio(i.s)), r = I.find(i => rotulo.test(limpio(i.s))), junto = r && /:\s*(.+)$/.exec(limpio(r.s)); if (!r || junto) return junto ? junto[1] : '';
+    const dos = I.filter(i => /^:/.test(limpio(i.s)) && Math.abs(i.y - r.y) < 2.5 && i.x > r.x).sort((a, b) => a.x - b.x)[0], x0 = dos ? dos.x : r.x + (r.w || 0), otros = I.filter(i => i !== r && Math.abs(i.x - r.x) < 4).map(i => i.y);
+    const L = I.filter(i => i !== r && i.x >= x0 && i.x < x0 + 25 && !otros.some(y => Math.abs(y - i.y) < Math.abs(r.y - i.y)))   // cada línea es del rótulo que tiene más cerca
+      .map(i => ({ d: i.y - r.y, s: limpio(i.s).replace(/^:\s*/, '') })).filter(v => v.s);
+    return limpio(L.filter(v => Math.abs(v.d) < 2.5 || L.some(w => Math.abs(w.d + v.d) < 1.6)).sort((a, b) => b.d - a.d).map(v => v.s).join(' '));
+  }
+  function leer(paginas) {
+    const P = paginas[0] || [], T = Guia.toLines(paginas).map(l => l.t), all = T.join('\n'), cab = T.slice(0, 8).join('\n'), E = [], W = [], d = {}, fin = () => ({ rec: d, E: E, W: W, texto: T });
+    d.t = /NOTA DE CR[EÉ]DITO/i.test(cab) ? 'NC' : /NOTA DE D[EÉ]BITO/i.test(cab) ? 'ND' : /FACTURA ELECTR/i.test(cab) ? 'F' : '';
+    if (!d.t) { E.push(T.length ? 'No es una factura ni una nota de crédito o débito electrónica de SUNAT.' : 'No tiene texto que leer: parece una foto o un escaneo.'); return fin(); }
+    if ((/R\.?U\.?C\.?\s*:?\s*(\d{11})/i.exec(all) || [])[1] !== GJR) { E.push('No la emitió Grupo Juan Ruiz. Las facturas de cosecha y transporte se suben en Análisis de Materia Prima › Cargar información, Paso 3.'); return fin(); }
+    const i0 = all.search(/Fecha de Emisi/i);
+    d.n = numero(new RegExp('\\b' + SERIE).exec(i0 < 0 ? cab : all.slice(0, i0))); d.f = dia((/Fecha de Emisi[oó]n\s*:?\s*([\d/]+)/i.exec(all) || [])[1]); d.cli = campo(P, /^Se[ñn]or/i);
+    const mon = campo(P, /^Tipo de Moneda/i) || (/\b(D[OÓ]LAR(?:ES)?(?: AMERICANOS?)?|EUROS?|SOL(?:ES)?)\b/i.exec(all) || [''])[0], tot = /Importe Total\s*:?\s*[^\d\n-]*(-?[\d,]+\.\d{2})/i.exec(all); if (tot) d.v = Math.abs(cifra(tot[1]));
+    if (d.t === 'F') {
+      d.cont = unicos(todos(all.toUpperCase(), /([A-Z]{3}U)[\s-]?(\d{6})[\s-]?(\d)(?!\d)/g).map(m => m[1] + m[2] + m[3]));   // tres letras, U y siete cifras: así no se confunde con el BL
+      const g = /GU[IÍ]A\s+DE\s+REMISI[OÓ]N(?:\s+REMITENTE)?\s*:?\s*([^\n]+)/i.exec(all); d.gr = unicos(todos((g ? g[1] : all).toUpperCase(), /\b([A-Z][A-Z0-9]\d{2})\s*-?\s*0*(\d{1,8})\b/g).map(m => Guia.key(m[1], m[2])).filter(k => k.replace(/-0*/, '-') !== d.n));
+      const bl = /BL\s*:\s*([A-Z0-9]{8,16})/i.exec(all), kg = /P\.?\s*N\.?\s*:?\s*([\d,]+(?:\.\d+)?)\s*KG/i.exec(all), cj = todos(all, /^([\d,]+(?:\.\d+)?)\s+CAJAS?\b/gim); if (bl) d.bl = bl[1].toUpperCase(); if (kg) d.kg = cifra(kg[1]); if (cj.length) d.cj = cj.reduce((a, m) => a + cifra(m[1]), 0);
+    } else {
+      const m = new RegExp('modifica[^]*?' + SERIE + '([^\\n]*)', 'i').exec(all); d.ref = numero(m); d.tipo = m ? limpio(m[3]) : ''; d.mot = campo(P, /^Motivo/i);
+      if (!d.ref) W.push('No encontré qué factura modifica.');
+    }
+    if (!d.n) E.push('No encontré su número.'); if (d.v == null) E.push('No encontré el importe total.');
+    if (!/D[OÓ]LAR/i.test(mon)) E.push(mon ? 'Está en ' + mon.toLowerCase() + ' y el costeo lleva dólares: escribe su monto a mano en los datos de la operación.' : 'No encontré la moneda.');
+    if (!d.f) W.push('No encontré la fecha de emisión.');
+    return fin();
+  }
+  /* En el Paso 3 de Materia Prima, una factura propia avisa de dónde va */
+  Doc.parse = (antes => paginas => { const r = antes(paginas); if (r.E.length) { const x = leer(paginas); if (x.rec.t && x.texto.length && !/No la emitió/.test(x.E.join())) r.E = ['Es una ' + NOMBRE[x.rec.t].toLowerCase() + ' de venta de Grupo Juan Ruiz: se sube en Dashboard › Cargar información.']; } return r; })(Doc.parse);
+
+  /* ── Unir a la operación ── */
+  const clave = d => d.t + ' ' + d.n, partes = s => String(s || '').split('·').map(limpio).filter(Boolean), guiaDe = s => { const m = /([A-Z]\w{3})\s*-?\s*0*(\d{1,8})/i.exec(s); return m ? Guia.key(m[1], m[2]) : ''; };
+  const raiz = s => Core.nm(s).replace(/\b(s a c|s a|s l|b v|e u|sac|sa|sl|bv|co|lp|ltd|gmbh|inc|llc)\b/g, ' ').replace(/\s+/g, ' ').trim(), misma = (a, b) => { const x = raiz(a), y = raiz(b); return !!x && !!y && ((x + ' ').indexOf(y + ' ') === 0 || (y + ' ').indexOf(x + ' ') === 0); };
+  function unir(c, R, facturas, previo) {   // R: los contenedores · facturas: las que se conocen, guardadas o de esta carga
+    const d = c.rec, con = f => R.filter(f).map(x => x.o.op); c.op = c.por = ''; c.av = [];
+    if (c.asigna) { c.op = c.asigna; c.por = 'la elegiste tú'; }
+    else if (d.t === 'F') {
+      const C = con(x => partes(x.o.cont).some(k => d.cont.indexOf(Emb.normCnt(k)) >= 0)), G = con(x => partes(x.o.gr).some(k => d.gr.indexOf(guiaDe(k)) >= 0)), T = C.length ? C : G, cn = d.cont.length ? 'contenedor ' + d.cont.join(', ') : '', gn = d.gr.length ? 'guía ' + d.gr.join(', ') : '', choca = C.length === 1 && G.length && G.indexOf(C[0]) < 0;
+      if (T.length === 1 && !choca) { c.op = T[0]; c.por = [C.length ? cn : '', G.length ? gn : ''].filter(Boolean).join(' y '); }   // manda el contenedor: una misma guía puede amparar dos operaciones
+      else if (choca) c.av.push('El contenedor es de la ' + C[0] + ' y la guía, de la ' + enLista(G) + ': elige a cuál va.');
+      else if (T.length) c.av.push((C.length ? 'Nombra varias operaciones (' : 'Su guía está en varias operaciones (') + enLista(T) + '): elige a cuál va.');
+      else c.av.push(cn || gn ? 'Ninguna operación tiene ' + (cn ? 'ese ' + cn : '') + (cn && gn ? ' ni la ' : gn ? 'la ' : '') + gn + ': elige a cuál va, o carga antes esa operación.' : 'No dice el contenedor ni la guía de remisión: elige a qué operación va.');
+    } else {
+      const f = facturas.find(x => x.n === d.ref); if (f) { c.op = f.op; c.por = 'modifica la factura ' + d.ref; }
+      else c.av.push(d.ref ? 'La factura ' + d.ref + ' que modifica no está cargada: súbela también o elige la operación.' : 'Elige a qué operación va.');
+    }
+    if (!c.op && previo) { c.op = previo.op; c.por = 'la que ya tenía'; c.av = []; }
+    const o = (R.find(x => x.o.op === c.op) || {}).o; if (!o || d.t !== 'F') return;
+    const suyos = partes(o.cont).map(Emb.normCnt), suyas = partes(o.gr).map(guiaDe).filter(k => d.gr.some(g => g.split('-')[0] === k.split('-')[0]));   // las guías, solo si son de la misma serie
+    if (d.cont.length && suyos.length && !suyos.some(k => d.cont.indexOf(k) >= 0)) c.av.push('Dice el contenedor ' + d.cont.join(', ') + ' y el de la ' + c.op + ' es ' + suyos.join(', ') + '.');
+    if (d.gr.length && suyas.length && !suyas.some(k => d.gr.indexOf(k) >= 0)) c.av.push('Dice la guía ' + d.gr.join(', ') + ' y la de la ' + c.op + ' es ' + suyas.join(', ') + '.');
+    const cl = U().cliFind(o.cliente), suya = x => x.t === 'F' && x.cli && Core.nm(x.cli) === Core.nm(d.cli) && (R.find(y => y.o.op === x.op) || { o: {} }).o.cliente === o.cliente;   // un nombre que ya se aceptó para este cliente no se vuelve a avisar
+    if (d.cli && o.cliente && ![o.cliente, o.viaL, cl && cl.cliente].concat((cl && cl.alias) || []).some(n => n && misma(n, d.cli)) && !(filas || []).some(suya)) c.av.push('Está a nombre de ' + d.cli.replace(/\.$/, '') + ' y la operación es de ' + o.cliente.replace(/\.$/, '') + '.');
+    if (d.cj && o.cajas && d.cj !== o.cajas) c.av.push('Factura ' + U().n0(d.cj) + ' cajas y la operación tiene ' + U().n0(o.cajas) + '.'); else if (d.kg && o.kg && Math.abs(d.kg - o.kg) > 1) c.av.push('Dice ' + U().n0(d.kg) + ' kg y la operación tiene ' + U().n0(o.kg) + '.');
+  }
+  /* Lo que suman los documentos de una operación. Una nota que anula la factura entera no es un descuento: ni ella ni esa factura cuentan */
+  function suma(L) {
+    const F = L.filter(d => d.t === 'F'), anula = d => d.t === 'NC' && /ANULACI/i.test(d.tipo || '') && !F.some(f => f.n === d.ref && Math.abs(f.v - d.v) >= 0.01), A = L.filter(anula), no = A.map(d => d.ref), tot = X => r2(X.reduce((a, d) => a + d.v, 0));
+    const o = { F: F.filter(f => no.indexOf(f.n) < 0), anuladas: F.filter(f => no.indexOf(f.n) >= 0), A: A, NC: L.filter(d => d.t === 'NC' && A.indexOf(d) < 0), ND: L.filter(d => d.t === 'ND') };
+    return Object.assign(o, { fac: tot(o.F), nc: tot(o.NC), nd: tot(o.ND) });
+  }
+
+  const hayNota = (s, k) => (k === 'nc' ? s.NC : s.ND).length > 0;
+
+  /* ── La base: se parte siempre de lo último guardado, y el costeo se guarda en la misma operación ── */
+  let filas = null, pidiendo = null, fallo = '';
+  const orden = (a, b) => (b.f || '') < (a.f || '') ? -1 : (b.f || '') > (a.f || '') ? 1 : b.n.localeCompare(a.n, 'es', { numeric: true });
+  async function traer() { const d = await (await window.claude.use('db')).doc('config/facturas_venta').get(); return (d.exists && d.data().filas) || []; }
+  function cargar() { return pidiendo || (pidiendo = traer().then(L => { filas = L; fallo = ''; }, e => { fallo = e && e.message ? e.message : String(e); }).then(() => { pidiendo = null; pintar(); })); }
+  async function guardar(cambio, costeo) {   // cambio: filas → filas · costeo: {operación: {nc, nd, ajVenta, ajVentaNota}}
+    let o = null, L;
+    await CosteoNube.puente.guardarCon(Object.keys(costeo).length ? () => { o = U().cstCon(costeo); U().poner('costeo', o)(); } : null, async () => { L = cambio(await traer()); return { facturas_venta: { filas: L, actualizado: hoy() } }; });
+    filas = L; if (o) U().cstPuesto(o, costeo); pintar();
+  }
+
+  /* ── Tarjeta: los documentos de cada operación ── */
+  let todas = false; const VER = 12;
+  const cuantos = L => ['F', 'NC', 'ND'].map(t => { const n = L.filter(d => d.t === t).length; return n ? U().n0(n) + ' ' + (n === 1 ? NOMBRE[t] : NOMBRE[t].replace(/^(\S+)/, '$1s')).toLowerCase() : ''; }).filter(Boolean);
+  function porOperacion() {
+    const m = new Map(), R = new Map(U().cstAll().map(x => [x.o.op, x])); (filas || []).slice().sort(orden).forEach(d => { if (!m.has(d.op)) m.set(d.op, []); m.get(d.op).push(d); });
+    return [...m].map(([op, L]) => { const x = R.get(op), man = U().cstMan(op), s = suma(L), K = x ? ['nc', 'nd'] : []; return Object.assign(s, { op: op, x: x, L: L, venta: x ? x.c.venta : null, dif: x && s.F.length ? r2(s.fac - x.c.venta) : null, falta: K.filter(k => hayNota(s, k) && r2(+man[k] || 0) !== s[k]), vacias: K.filter(k => s[k] && !+man[k]), sinDoc: K.filter(k => !hayNota(s, k) && +man[k]), man: man }); });
+  }
+  function pintar() {
+    if (!U().S.db) return; if (!filas && !pidiendo && !fallo) cargar();
+    const n0 = U().n0, n2 = U().n2, f = U().fechaDMY, acts = $('fvActs'), sum = $('fvSum'), host = $('fvTbl'), pie = $('fvPie'); acts.textContent = sum.textContent = host.textContent = pie.textContent = '';
+    if (U().S.canEdit) acts.append(h('button', { class: 'btn pri', id: 'fvSubir', type: 'button', text: 'Subir facturas y notas (PDF)', onclick: abrirCarga }));
+    if (fallo) { host.append(h('div', { class: 'note', style: 'background:var(--bad-soft)' }, 'No pude leer las facturas guardadas (' + fallo + '). ', h('button', { class: 'btn', type: 'button', text: 'Volver a intentarlo', onclick: () => { fallo = ''; pintar(); } }))); return; }
+    if (!filas) { host.append(h('p', { class: 'hint', text: 'Leyendo…' })); return; }
+    if (!filas.length) { host.append(h('p', { class: 'hint', text: 'Todavía no hay documentos cargados.' })); return; }
+    const O = porOperacion(), linea = (t, c) => h('div', { class: c || null, text: t }), nada = '—', mal = O.filter(o => o.falta.length).length, sin = O.filter(o => o.vacias.length);
+    cuantos(filas).forEach(t => sum.append(h('span', { text: t }))); if (mal) sum.append(h('span', { class: 'tkw', text: n0(mal) + (mal === 1 ? ' operación' : ' operaciones') + ' con notas que no coinciden con el costeo' }));
+    if (sin.length && U().S.canEdit) acts.prepend(h('button', { class: 'btn', id: 'fvPasarTodas', type: 'button', text: 'Pasar las notas al costeo (' + n0(sin.length) + ')', onclick: pasarTodas }));
+    const nota = (o, t) => { const L = o[t].map(d => linea(d.n + ' · ' + n2(d.v))).concat(t === 'NC' ? o.A.map(d => linea(d.n + ' · anula la factura', 'hint')) : []); const k = CAMPO[t], v = n2(+o.man[k] || 0); if (o.falta.indexOf(k) >= 0) L.push(linea('En el costeo: ' + v, 'tk pend')); if (o.sinDoc.indexOf(k) >= 0) L.push(linea(v + ' · sin su nota', 'hint')); return L.length ? h('div', {}, ...L) : nada; };
+    host.append(U().mkTable([{ k: 'op', l: 'Operación', get: o => o.op, cls: 'tl' }, { k: 'cli', l: 'Cliente', get: o => o.x ? o.x.o.cliente : 'Ya no está en Operaciones', cls: 'tl wrap' },
+      { k: 'F', l: 'Factura', cls: 'tl', el: o => o.F.length + o.anuladas.length ? h('div', {}, ...o.F.map(d => linea(d.n + ' · ' + f(d.f))), ...o.anuladas.map(d => linea(d.n + ' · anulada', 'hint'))) : h('span', { class: 'tk pend', text: 'Sin su factura' }) },
+      { k: 'fac', l: 'Facturado', get: o => o.F.length ? o.fac : null, f: v => v == null ? nada : n2(v) }, { k: 'venta', l: 'Venta del costeo', get: o => o.venta, f: v => v == null ? nada : n2(v) },
+      { k: 'dif', l: 'Diferencia', el: o => o.dif == null ? nada : h('span', { class: Math.abs(o.dif) < 1 ? null : 'tk pend', text: n2(o.dif) }) },
+      { k: 'NC', l: 'Notas de crédito', cls: 'tl', el: o => nota(o, 'NC') }, { k: 'ND', l: 'Notas de débito', cls: 'tl', el: o => nota(o, 'ND') }, { k: 'neto', l: 'Neto', get: o => o.F.length ? r2(o.fac - o.nc + o.nd) : null, f: v => v == null ? nada : n2(v) },
+      { k: 'ac', l: '', cls: 'tl', el: o => h('button', { class: 'btn', type: 'button', text: 'Ver', 'aria-label': 'Ver los documentos de ' + o.op, onclick: () => ficha(o.op) }) }], todas ? O : O.slice(0, VER), {}));
+    if (O.length > VER) pie.append(h('button', { class: 'btn', id: 'fvTodas', type: 'button', style: 'margin-top:10px', text: todas ? 'Ver solo las últimas' : 'Ver todas (' + n0(O.length) + ')', onclick: () => { todas = !todas; pintar(); } }));
+  }
+  /* Después de un XML nuevo, el costeo queda como en ese archivo: las notas cargadas aquí se vuelven a pasar de una vez. Lo escrito a mano no se toca */
+  async function pasarTodas(e) {
+    const b = e.target, c = {}, L = porOperacion().filter(o => o.vacias.length); L.forEach(o => { c[o.op] = {}; o.vacias.forEach(k => { c[o.op][k] = o[k]; }); }); b.disabled = true;
+    try { await guardar(X => X, c); U().toast('Notas pasadas al costeo de ' + U().n0(L.length) + (L.length === 1 ? ' operación' : ' operaciones') + '.'); } catch (x) { b.disabled = false; U().toast('No se pudo guardar: ' + (x && x.message ? x.message : x) + '.'); }
+  }
+
+  /* ── Los documentos de una operación: quitar uno mal subido o volver a pasar sus notas al costeo ── */
+  function alQuitar(o, d) {   // lo que cambia en el costeo al quitarlo: solo lo que puso él, no lo que se escribió a mano
+    const s = suma(o.L.filter(x => x !== d)), c = {}, dicho = [], n2 = U().n2; if (!o.x) return { c: c, dicho: dicho };
+    ['nc', 'nd'].forEach(k => { if (s[k] !== o[k] && o.falta.indexOf(k) < 0) { c[k] = s[k]; dicho.push((k === 'nc' ? 'la nota de crédito' : 'la nota de débito') + ' pasa de ' + n2(o[k]) + ' a ' + n2(s[k])); } });
+    if (d.t === 'F' && +o.man.ajVenta && limpio(o.man.ajVentaNota) === motivo(o.F)) { c.ajVenta = 0; c.ajVentaNota = ''; dicho.push('se quita su ajuste de venta (' + n2(+o.man.ajVenta) + ')'); }
+    return { c: c, dicho: dicho };
+  }
+  function ficha(op, seguro, error) {
+    const o = porOperacion().find(x => x.op === op); if (!o) { U().closeModal(); return; }
+    const n2 = U().n2, f = U().fechaDMY, puede = U().S.canEdit, dq = seguro && o.L.find(d => clave(d) === seguro), q = dq && alQuitar(o, dq);
+    const hacer = async (cambio, costeo, dicho) => { try { await guardar(cambio, costeo); U().toast(dicho); if ($('fvFicha')) ficha(op); } catch (e) { if ($('fvFicha')) ficha(op, null, 'No se pudo guardar: ' + (e && e.message ? e.message : e) + '.'); } };
+    const quitar = e => { e.target.disabled = true; hacer(X => X.filter(x => clave(x) !== seguro), Object.keys(q.c).length ? { [op]: q.c } : {}, NOMBRE[dq.t] + ' ' + dq.n + ' quitada'); };
+    const det = d => d.t === 'F' ? [(d.cont || []).length ? 'Contenedor ' + d.cont.join(', ') : '', (d.gr || []).length ? 'guía ' + d.gr.join(', ') : '', d.cj ? U().n0(d.cj) + ' cajas' : '', d.kg ? U().n0(d.kg) + ' kg' : ''].filter(Boolean).join(' · ') : [d.ref ? 'Modifica la ' + d.ref : '', frase(d.mot || d.tipo)].filter(Boolean).join(' · ');
+    const lugar = { F: 0, NC: 1, ND: 2 }, cols = [{ k: 'd', l: 'Documento', get: d => NOMBRE[d.t] + ' ' + d.n, cls: 'tl' }, { k: 'f', l: 'Fecha', get: d => f(d.f), cls: 'tl' }, { k: 'v', l: 'Monto (USD)', get: d => d.v, f: v => n2(v) }, { k: 'x', l: 'Detalle', get: det, cls: 'tl wrap' }, { k: 'a', l: 'Archivo', get: d => d.archivo || '—', cls: 'tl wrap' }];
+    if (puede) cols.push({ k: 'q', l: '', cls: 'tl', el: d => d === dq ? h('button', { class: 'btn', id: 'fvQuitar', type: 'button', style: 'color:var(--bad)', text: 'Sí, quitar', onclick: quitar }) : h('button', { class: 'btn', type: 'button', text: 'Quitar', 'aria-label': 'Quitar ' + d.n, onclick: () => ficha(op, clave(d)) }) });
+    U().openModal(h('div', { id: 'fvFicha' }, h('h2', { text: 'Documentos de la ' + op }), h('p', { class: 'hint', text: o.x ? o.x.o.cliente : 'Esta operación ya no está en Operaciones.' }), error ? h('div', { class: 'note', style: 'background:var(--bad-soft)', text: error }) : null,
+      h('div', { class: 'tw' }, U().mkTable(cols, o.L.slice().sort((a, b) => lugar[a.t] - lugar[b.t] || orden(b, a)), {})),
+      dq ? h('p', { class: 'hint', id: 'fvAlQuitar', style: 'margin-top:10px', text: 'Al quitar la ' + NOMBRE[dq.t].toLowerCase() + ' ' + dq.n + ', ' + (q.dicho.length ? enLista(q.dicho) + ' en el costeo.' : 'el costeo queda igual.') }) : null,
+      o.falta.length ? h('div', { class: 'note', style: 'margin-top:12px' }, h('p', { style: 'margin:0 0 8px', text: 'El costeo no lleva lo que dicen sus notas: ' + o.falta.map(k => (k === 'nc' ? 'crédito ' : 'débito ') + n2(o[k]) + ' en los documentos y ' + n2(+o.man[k] || 0) + ' en el costeo').join('; ') + '.' }), puede ? h('button', { class: 'btn pri', id: 'fvPasar', type: 'button', text: 'Pasar las notas al costeo', onclick: e => { const c = {}; e.target.disabled = true; o.falta.forEach(k => { c[k] = o[k]; }); hacer(X => X, { [op]: c }, 'Notas pasadas al costeo de la ' + op); } }) : null) : null,
+      h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', text: 'Cerrar', onclick: () => U().closeModal() }))), true);
+  }
+
+  /* ── Ventana «Subir facturas y notas» ── */
+  let V = {};
+  function abrirCarga() { V = { res: [], n: 0, pick: new Map() }; U().openModal(h('div', { id: 'fvBox' }), true); ventana(); cargar().then(() => { if ($('fvBox') && V.res.length) ventana(); }); }
+  async function leerPdf(a) {
+    try {
+      if (a.size > 15e6) throw new Error('pesa más de 15 MB');
+      const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(await a.arrayBuffer()), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, verbosity: 0 }).promise, P = [];
+      for (let p = 1; p <= Math.min(pdf.numPages, 5); p++) P.push((await (await pdf.getPage(p)).getTextContent()).items.map(i => ({ s: i.str, x: i.transform[4], y: i.transform[5], w: i.width })));
+      try { pdf.destroy(); } catch (e) { /* nada */ }
+      return Object.assign(leer(P), { archivo: a.name });
+    } catch (e) { return { archivo: a.name, rec: {}, W: [], texto: [], E: [e && e.name === 'PasswordException' ? 'El PDF está protegido con contraseña.' : 'No pude leer este PDF' + (e && e.message ? ' (' + e.message + ')' : '') + '.'] }; }
+  }
+  async function leerVarios(lista) {
+    const L = [...lista].filter(a => /\.pdf$/i.test(a.name) || a.type === 'application/pdf'), esta = V = { res: [], n: L.length, pick: new Map() };
+    if (!L.length) { V.err = 'Elige archivos PDF.'; ventana(); return; }
+    V.prog = 'Preparando el lector de PDF…'; ventana();
+    try { await U().loadPdf(); } catch (e) { V.prog = ''; V.err = 'No se pudo cargar el lector de PDF (' + (e && e.message ? e.message : e) + '). Revisa la conexión y vuelve a intentarlo.'; ventana(); return; }
+    for (let i = 0; i < L.length; i++) { if (V !== esta) return; V.prog = 'Leyendo ' + (i + 1) + ' de ' + L.length + ': ' + L[i].name; ventana(); V.res.push(await leerPdf(L[i])); }
+    if (V !== esta) return; V.prog = ''; ventana();
+  }
+  const fila = c => { const d = c.rec, o = { t: d.t, n: d.n, f: d.f, v: d.v, op: c.op, cli: d.cli, cont: d.cont, gr: d.gr, bl: d.bl, kg: d.kg, cj: d.cj, ref: d.ref, tipo: d.tipo, mot: d.mot, archivo: c.archivo }; Object.keys(o).forEach(k => { if (o[k] == null || o[k] === '' || (Array.isArray(o[k]) && !o[k].length)) delete o[k]; }); return o; };
+  const igual = (a, b) => { const s = x => { const o = Object.assign({}, x); delete o.archivo; delete o.cargado; return CosteoNube.firma(o); }; return s(a) === s(b); };
+  function plan() {   // a qué operación va cada documento y qué cambia en su costeo
+    const R = U().cstAll(), antes = filas || [], hay = new Map(antes.map(d => [clave(d), d])), ult = new Map(); V.res.forEach(c => { if (!c.E.length) ult.set(clave(c.rec), c); });   // si uno viene dos veces, vale el último
+    const L = [...ult.values()], pon = (X, fac) => X.forEach(c => unir(c, R, fac, hay.get(clave(c.rec)))); V.res.forEach(c => { c.rep = !c.E.length && ult.get(clave(c.rec)) !== c; });
+    pon(L.filter(c => c.rec.t === 'F'), []); pon(L.filter(c => c.rec.t !== 'F'), L.filter(c => c.rec.t === 'F' && c.op).map(c => ({ n: c.rec.n, op: c.op })).concat(antes.filter(d => d.t === 'F' && !ult.has(clave(d)))));
+    const van = L.filter(c => c.op).map(fila); L.forEach(c => { const a = hay.get(clave(c.rec)); c.que = !c.op ? 'falta' : !a ? 'nuevo' : igual(a, fila(c)) ? 'igual' : 'cambia'; });
+    const deEstos = new Set(van.map(clave)), junto = antes.filter(d => !deEstos.has(clave(d))).concat(van), ops = unicos(van.map(d => d.op).concat(antes.filter(d => deEstos.has(clave(d))).map(d => d.op))), costeo = [];
+    ops.forEach(op => {
+      const x = R.find(y => y.o.op === op); if (!x) return; const man = U().cstMan(op), a = suma(antes.filter(d => d.op === op)), b = suma(junto.filter(d => d.op === op)), docs = X => X.map(d => d.n + (d.mot || d.tipo ? ' · ' + frase(d.mot || d.tipo) : '')).join(' + ');
+      if (b.F.length && van.some(d => d.op === op && d.t === 'F')) {
+        const dif = r2(b.fac - x.c.venta), n2 = U().n2; costeo.push({ op: op, k: 'venta', l: 'Venta', viejo: r2(x.c.venta), nuevo: b.fac, dif: dif, igual: Math.abs(dif) < 1, F: b.F, det: Math.abs(dif) < 0.005 ? 'Lo facturado coincide con la venta del costeo' : Math.abs(dif) < 1 ? 'Lo facturado y el costeo solo difieren en el redondeo (' + n2(dif) + ')'
+          : (b.F.length > 1 ? 'Sus ' + b.F.length + ' facturas (' + enLista(b.F.map(d => d.n)) + ') no suman la venta del costeo (' + (dif > 0 ? '+' : '') + n2(dif) + '). Si una reemplaza a otra, quita la que no va; si no, corrige Precios de Venta o marca la casilla' : x.c.venta ? 'Lo facturado no coincide con la venta del costeo (' + (dif > 0 ? '+' : '') + n2(dif) + '). Corrige Precios de Venta o marca la casilla' : 'La operación todavía no tiene venta: falta su precio en Precios de Venta. Complétalo o marca la casilla') + ' para llevar la diferencia a «Ajuste de venta»' });
+      }
+      ['NC', 'ND'].forEach(t => {
+        const k = CAMPO[t], suyos = L.filter(c => c.op === op && c.rec.t === t), viejo = r2(+man[k] || 0), nuevo = hayNota(a, k) || hayNota(b, k) ? b[k] : viejo, ok = !viejo || viejo === a[k]; if (!suyos.length && a[k] === b[k]) return;   // si no hay notas que cuenten, se queda lo escrito a mano
+        const anula = b.A.filter(d => suyos.some(c => c.rec.n === d.n)); costeo.push({ op: op, k: k, l: NOMBRE[t], viejo: viejo, nuevo: nuevo, igual: viejo === nuevo, ok: ok, det: viejo !== nuevo ? (b[t].length ? docs(b[t]) : 'Ya no tiene notas') + (ok ? '' : ' · Difiere de lo que tenías: marca la casilla para reemplazarlo')
+          : t === 'NC' && anula.length ? docs(anula) + ' · anula la factura entera: no se resta como descuento. Sube la factura que la reemplaza' : suyos.every(c => c.que === 'igual') ? 'Ya está en el costeo' : nuevo ? 'Ya estaba en el costeo: se añade su documento' : 'Es por 0.00: no cambia el costeo' });
+      });
+    });
+    costeo.forEach(c => { const k = c.op + '|' + c.k; if (!c.igual && !V.pick.has(k)) V.pick.set(k, !!c.ok); });
+    return { L: L, van: van, costeo: costeo, nuevos: L.filter(c => c.que === 'nuevo' || c.que === 'cambia').length, iguales: L.filter(c => c.que === 'igual').length, faltan: L.filter(c => c.que === 'falta').length };
+  }
+  function ventana() {
+    const box = $('fvBox'); if (!box) return; box.textContent = '';
+    const n0 = U().n0, n2 = U().n2, f = U().fechaDMY, cierra = h('button', { class: 'btn', type: 'button', text: 'Cerrar', disabled: V.guardando, onclick: () => { V = { res: [] }; U().closeModal(); } }), td = (t, c) => h('td', { class: c || null, text: t == null || t === '' ? '—' : t }), cab = L => h('thead', {}, h('tr', {}, ...L.map(x => h('th', { scope: 'col', class: x[1] ? 'tl' : null, text: x[0] }))));
+    box.append(h('h2', { text: 'Subir facturas, notas de crédito y notas de débito (PDF)' }), h('p', { class: 'hint', text: 'Elige uno o varios PDF de SUNAT, mezclados si hace falta. Antes de guardar ves a qué operación va cada uno y qué cambia en su costeo. Si un documento ya estaba cargado, no se suma dos veces.' }));
+    if (V.err) box.append(h('div', { class: 'note', style: 'background:var(--bad-soft)', text: V.err }));
+    if (V.prog || (V.res.length && !filas && !fallo)) { box.append(h('p', { class: 'hint', style: 'margin:14px 0', text: V.prog || 'Leyendo lo que ya está guardado…' }), h('div', { class: 'row' }, cierra)); return; }
+    if (!V.res.length) {
+      const fi = h('input', { type: 'file', id: 'fvArchivo', accept: '.pdf,application/pdf', multiple: true, hidden: true, onchange: e => leerVarios(e.target.files) }), dz = h('div', { class: 'drop' }, h('p', { text: 'Arrastra aquí las facturas y notas en PDF' }), h('label', { class: 'btn pri' }, 'Elegir PDF', fi));
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); }); dz.addEventListener('dragleave', () => dz.classList.remove('over')); dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); leerVarios(e.dataTransfer.files); });
+      box.append(dz, h('div', { class: 'row' }, cierra)); return;
+    }
+    if (fallo) { box.append(h('div', { class: 'note', style: 'background:var(--bad-soft)' }, 'No pude leer lo que ya está guardado (' + fallo + '). ', h('button', { class: 'btn', type: 'button', text: 'Volver a intentarlo', onclick: () => { fallo = ''; cargar().then(ventana); } })), h('div', { class: 'row' }, cierra)); return; }
+    const p = plan(), peso = c => c.que === 'falta' ? 0 : c.E.length ? 1 : (c.av || []).length || c.W.length ? 2 : 3;
+    if (V.res.length > VER && !V.visto) { const pos = new Map(V.res.map((c, i) => [c, peso(c) * 1e4 + i])); V.res.sort((a, b) => pos.get(a) - pos.get(b)); } V.visto = true;   // si son muchos, arriba los que piden algo (solo al leerlos: luego las filas no se mueven)
+    const mal = V.res.filter(c => c.E.length).length, chip = (t, c) => h('span', { class: c || null, text: t }), sum = h('div', { class: 'sum' }, chip(n0(V.n) + (V.n === 1 ? ' archivo leído' : ' archivos leídos')), ...cuantos(p.L.map(c => c.rec)).map(t => chip(t)));
+    if (p.faltan) sum.append(chip(n0(p.faltan) + ' sin operación', 'w')); if (p.iguales) sum.append(chip(n0(p.iguales) + (p.iguales === 1 ? ' ya estaba cargado' : ' ya estaban cargados'))); if (mal) sum.append(chip(n0(mal) + ' con error', 'e'));
+    const alDia = () => {
+      const hay = p.nuevos || p.costeo.some(c => !c.igual && V.pick.get(c.op + '|' + c.k)); $('fvGuardar').disabled = !!V.guardando || !hay;
+      $('fvDice').textContent = hay ? (p.faltan ? 'Los que no tienen operación no se guardan.' : '') : p.faltan ? 'Elige a qué operación va cada documento.' : p.iguales ? 'Ya estaban cargados, sin cambios.' : 'No hay documentos que guardar.';
+    };
+    const ops = U().opRows().filter(o => o.op).sort((a, b) => (b.etd || b.fd || '').localeCompare(a.etd || a.fd || '') || b.op.localeCompare(a.op));
+    const elige = c => { const suya = o => c.rec.cli && misma(o.cliente, c.rec.cli), opt = o => h('option', { value: o.op, text: o.op + ' · ' + (o.cliente || 's/cliente') + (o.cont ? ' · ' + o.cont : '') }), A = ops.filter(suya), B = ops.filter(o => !suya(o)); return h('select', { 'aria-label': 'Operación de ' + (c.rec.n || c.archivo), onchange: e => { const i = V.res.indexOf(c); [c.op, e.target.value].forEach(op => ['venta', 'nc', 'nd'].forEach(k => V.pick.delete(op + '|' + k))); c.asigna = e.target.value; ventana(); const s = $('fvRead').tBodies[0].rows[i].querySelector('select'); if (s) s.focus(); } }, h('option', { value: '', text: 'Elige la operación…' }), ...(A.length && B.length ? [h('optgroup', { label: 'De este cliente' }, ...A.map(opt)), h('optgroup', { label: 'Las demás' }, ...B.map(opt))] : ops.map(opt))); };
+    box.append(h('p', { class: 'ttl', text: 'Lo que se leyó' }), sum, h('div', { class: 'tw', style: 'margin-top:10px' }, h('table', { id: 'fvRead' }, cab([['', 1], ['Documento', 1], ['Fecha', 1], ['Cliente', 1], ['Monto (USD)'], ['Se une a', 1], ['Por', 1]]),
+      h('tbody', {}, ...V.res.map(c => { const d = c.rec, s = c.E.length ? ['er', '✕', 'No se guarda'] : c.rep || (c.av || []).length || c.W.length ? ['wr', '!', 'Se leyó, con avisos'] : ['ok', '✓', 'Se leyó todo'];
+        return h('tr', {}, h('td', { class: 'tl' }, h('span', { class: 'mk ' + s[0], title: s[2], text: s[1] })), td(d.n ? NOMBRE[d.t] + ' ' + d.n : c.archivo, 'tl'), td(d.f ? f(d.f) : '', 'tl'), td(d.cli, 'tl wrap'), td(d.v == null ? null : n2(d.v)),
+          c.E.length || c.rep ? td('', 'tl') : c.op && !c.asigna ? h('td', { class: 'tl' }, h('b', { text: c.op })) : h('td', { class: 'tl' }, (() => { const e = elige(c); e.value = c.op || ''; return e; })()), td(c.E.length ? 'No se guarda' : c.rep ? 'Repetido en esta carga' : c.que === 'igual' ? c.por + ' · ya estaba cargado' : c.por, 'tl wrap')); })))));
+    if (p.costeo.length) {
+      const cambian = p.costeo.filter(c => !c.igual), quedan = p.costeo.filter(c => c.igual), corta = quedan.length > VER / 2;   // lo que no cambia, plegado si es mucho
+      const tabla = (L, id) => h('div', { class: 'tw' }, h('table', { id: id }, cab([['', 1], ['Operación', 1], ['Dato', 1], ['Antes (USD)'], ['Nuevo (USD)'], ['Detalle', 1]]), h('tbody', {}, ...L.map(c => { const k = c.op + '|' + c.k; return h('tr', {}, h('td', { class: 'tl' }, c.igual ? '' : h('input', { type: 'checkbox', checked: V.pick.get(k), 'aria-label': c.l + ' de ' + c.op, onchange: e => { V.pick.set(k, e.target.checked); alDia(); } })), td(c.op, 'tl'), td(c.l, 'tl'), td(c.viejo || c.igual ? n2(c.viejo) : null), h('td', {}, h('b', { text: n2(c.nuevo) })), td(c.det + '.', 'tl wrap')); }))));
+      box.append(h('p', { class: 'ttl', text: 'Qué cambia en el costeo' })); if (!corta) box.append(tabla(p.costeo, 'fvPlan'));
+      else box.append(cambian.length ? tabla(cambian, 'fvPlan') : h('p', { class: 'hint', text: 'Nada: todo coincide con lo que ya tiene.' }), h('details', { style: 'margin-top:8px' }, h('summary', { text: 'Ver los ' + n0(quedan.length) + ' datos que ya coinciden' }), tabla(quedan, 'fvIgual')));
+    }
+    const av = []; V.res.forEach(c => { const q = (c.rec.n ? NOMBRE[c.rec.t] + ' ' + c.rec.n + ' · ' : '') + c.archivo; c.E.forEach(e => av.push(['✕', q, e])); if (!c.E.length && !c.rep) c.W.concat(c.av || []).forEach(w => av.push(['!', q, w])); });
+    if (av.length) box.append(h('p', { class: 'ttl', text: 'Avisos' }), h('div', { id: 'fvAv' }, ...av.map(m => h('div', { class: 'ad' }, h('span', { class: 'ic w', style: m[0] === '✕' ? 'color:var(--bad)' : null, text: m[0] }), h('div', { class: 'tx' }, h('div', { text: m[2] }), h('small', { text: m[1] }))))));
+    box.append(h('details', { style: 'margin-top:12px' }, h('summary', { text: 'Ver el texto que se leyó de cada PDF' }), ...V.res.map(c => h('details', { class: 'gf' }, h('summary', { text: c.archivo }), h('pre', { class: 'raw', text: c.texto.length ? c.texto.join('\n') : '(sin texto)' })))));
+    box.append(h('div', { class: 'row' }, h('button', { class: 'btn pri', id: 'fvGuardar', type: 'button', text: V.guardando ? 'Guardando…' : 'Guardar' + (p.nuevos ? ' (' + n0(p.nuevos) + ')' : ''), onclick: () => guardarLeido(p) }), h('button', { class: 'btn', type: 'button', disabled: V.guardando, text: 'Elegir otros PDF', onclick: abrirCarga }), cierra, h('span', { class: 'hint', id: 'fvDice' })));
+    alDia();
+  }
+  async function guardarLeido(p) {
+    const esta = V, costeo = {}; V.guardando = true; V.err = ''; ventana();
+    p.costeo.forEach(c => {
+      if (c.igual || !V.pick.get(c.op + '|' + c.k)) return; const o = costeo[c.op] = costeo[c.op] || {}, man = U().cstMan(c.op);
+      if (c.k === 'venta') { const m = motivo(c.F), a = limpio(man.ajVentaNota); o.ajVenta = r2((+man.ajVenta || 0) + c.dif); o.ajVentaNota = !a || /^Factura [\w-]+((, | y )[\w-]+)*$/.test(a) ? m : a.indexOf(m) >= 0 ? a : a + ' · ' + m; if (!o.ajVenta) o.ajVentaNota = ''; } else o[c.k] = c.nuevo;
+    });
+    const van = p.L.filter(c => c.que === 'nuevo' || c.que === 'cambia').map(c => Object.assign(fila(c), { cargado: hoy() })), ids = new Set(van.map(clave));
+    try {
+      await guardar(L => L.filter(d => !ids.has(clave(d))).concat(van), costeo);
+      if (V === esta && $('fvBox')) { V = { res: [] }; U().closeModal(); }
+      const ops = unicos(van.map(d => d.op)); U().toast('Listo: ' + (van.length ? enLista(cuantos(van)) + ' en ' + (ops.length < 3 ? enLista(ops) : U().n0(ops.length) + ' operaciones') : 'costeo actualizado') + '.');
+    } catch (e) { esta.guardando = false; const m = 'No se pudo guardar: ' + (e && e.message ? e.message : e) + '.'; esta.err = m + ' Lo leído sigue aquí: vuelve a intentarlo.'; if (V !== esta || !$('fvBox')) { U().toast(m); return; } ventana(); $('fvBox').querySelector('.note').scrollIntoView(false); }
+  }
+  return { pintar: pintar, leer: leer, suma: suma };
 })();
 </script>
 <script id="ui">
@@ -7587,6 +7852,17 @@ async function persistCst(params, ops) {
   S.cst = {params, ops, updated: upd, err: ''}; renderStatus(); renderDash();
 }
 const cstP = () => Object.assign({}, Cst.DEF_PARAMS, S.cst.params);
+// plataforma: lo que cambian las facturas y notas cargadas (bloque «facturas»), {operación: {nc, nd, ajVenta, ajVentaNota}}
+function cstCon(cambios) {
+  const ops = Object.assign({}, S.cst.ops);
+  Object.keys(cambios).forEach(op => { const k = C.nm(op), m = Object.assign({}, ops[k]); Object.keys(cambios[op]).forEach(c => { if (cambios[op][c]) m[c] = cambios[op][c]; else delete m[c]; }); if (Object.keys(m).length) ops[k] = m; else delete ops[k]; });
+  return {params: S.cst.params, ops, updated: todayStr()};
+}
+function cstPuesto(o, cambios) {   // ya guardado: en pantalla y, si esa operación está abierta en el formulario, también ahí
+  S.cst = Object.assign({}, o, {err: ''}); const t = x => x == null ? '' : String(x);
+  if (CDM.op && cambios[CDM.op]) { const m = cstMan(CDM.op); Object.assign(CDM, {nc: t(m.nc), nd: t(m.nd), ajV: t(m.ajVenta), ajVN: t(m.ajVentaNota)}); }
+  renderStatus(); renderDash();
+}
 
 // contexto con los datos de la plataforma
 function cstCtx(op) {
@@ -7674,7 +7950,7 @@ function renderCstList() {
   const cols = [{k: 'op', l: 'Operación', get: r => r.o.op, cls: 'tl'}, {k: 'cli', l: 'Cliente', get: r => r.o.cliente, cls: 'tl'}, {k: 'pk', l: 'Packing', get: r => r.o.packing, cls: 'tl'}, {k: 'etd', l: 'ETD', get: r => r.o.etd || r.o.fd || '', f: v => v ? fechaDMY(v) : '', cls: 'tl'},
     {k: 'et', l: 'Etapa', get: r => cstMan(r.o.op).etapa || null, f: v => v == null ? '—' : String(v)}, {k: 'be', l: 'B.E.', get: r => cstMan(r.o.op).be || '', f: v => v === 'si' ? 'Sí' : v === 'no' ? 'No' : '—', cls: 'tl'}, {k: 'ca', l: 'C.A (USD)', get: r => cstMan(r.o.op).ca == null ? null : cstMan(r.o.op).ca, f: v => v == null ? '—' : n2(v)},
     {k: 'st', l: 'Costeo', get: r => r.c.completo ? 'Completo' : 'Falta ' + r.c.falta.length, cls: 'tl', f: (v, r) => v, el: r => h('span', {style: 'font-weight:600;color:' + (r.c.completo ? 'var(--ok)' : 'var(--warn)'), title: r.c.falta.join('\n'), text: r.c.completo ? 'Completo' : 'Falta ' + r.c.falta.length + (r.c.falta.length === 1 ? ' dato' : ' datos')})},
-    {k: 'ac', l: '', get: r => '', cls: 'tl', el: r => !S.canEdit ? '' : h('button', {class: 'btn cdEdit', type: 'button', text: 'Editar datos', onclick: () => { cstPick(r.o.op); window.scrollTo(0, 0); }})}];
+    {k: 'ac', l: '', get: r => '', cls: 'tl', el: r => !S.canEdit ? '' : h('button', {class: 'btn cdEdit', type: 'button', text: 'Editar datos', onclick: () => { cstPick(r.o.op); window.scrollTo(0, Math.max(0, $('cdOpCard').getBoundingClientRect().top + window.pageYOffset - 98)); }})}];   // plataforma: al formulario, que está debajo de las facturas y los parámetros
   host.append(mkTable(cols, all, {}));
 }
 
@@ -7865,7 +8141,7 @@ async function exportDashPdf() {
 function renderDash() {
   avisoCarga('dash');
   const has = opRows().some(r => r.op);
-  [() => { $('cdEmpty').hidden = has; $('cdRep').hidden = !has; }, drawCstParams, drawCstOp, renderCstList, () => { if (has) renderDashRep(); }]
+  [() => { $('cdEmpty').hidden = has; $('cdRep').hidden = !has; }, CosteoNube.facturas.pintar, drawCstParams, drawCstOp, renderCstList, () => { if (has) renderDashRep(); }]
     .forEach(f => { try { f(); } catch (e) { try { console.error('Dashboard:', e); } catch (x) { /* nada */ } } });
 }
 
@@ -8109,7 +8385,7 @@ const PONER = {   // cada documento del programa, en su sitio
   precios: o => { S.pv = {rows: o.rows.map(a => ({a: String(a[0]), s: +a[1], c: a[2], p: a[3], v: a[4] || '', k: String(a[5]), pr: +a[6]})), updated: o.updated, chunks: 1, err: ''}; },
   tarifas: o => { S.tar = {rows: o.rows, updated: o.updated, err: ''}; }, materiales: o => { S.mte = {rows: o.rows, updated: o.updated, err: ''}; }, costeo: o => { S.cst = {params: o.params, ops: o.ops, updated: o.updated, err: ''}; }
 };
-CosteoNube.ui = {S, PS, OS, PVS, DBF, PFK, drawCols, renderDashRep, pintarReporte, C, h, sv, seg, mkTable, sortRows, showTip, hideTip, toast, openModal, closeModal, n0, n2, pc, fechaDMY, mesNom, HOY, loadPdf, renderStatus, opRows, cstAll, cstMan, cliFind, ir, uniq, comparar, poner: (quien, o) => () => PONER[quien](o), leerPrecios: pvfParse, exportarTodo: () => exportXml(true), xml: () => buildXml(true)};
+CosteoNube.ui = {S, PS, OS, PVS, DBF, PFK, drawCols, renderDashRep, pintarReporte, C, h, sv, seg, mkTable, sortRows, showTip, hideTip, toast, openModal, closeModal, n0, n2, pc, fechaDMY, mesNom, HOY, loadPdf, renderStatus, opRows, cstAll, cstMan, cstCon, cstPuesto, cliFind, ir, uniq, comparar, poner: (quien, o) => () => PONER[quien](o), leerPrecios: pvfParse, exportarTodo: () => exportXml(true), xml: () => buildXml(true)};
 applyView(); PS.mod = leerRuta().m; document.querySelector('.app').dataset.m = PS.mod;
 document.querySelectorAll('.tab[data-m]').forEach(b => { const on = b.dataset.m === PS.mod; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
 boot();
