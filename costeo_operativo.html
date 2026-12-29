@@ -333,7 +333,7 @@ table.man input,table.man select{padding:4px 6px !important;font-size:12px !impo
 .cmp th,.cmp td{padding:6px 5px !important;font-size:12px !important}.cmp th{white-space:normal !important;letter-spacing:0 !important}
 /* Producción: la curva y las dos tablas de cámara, en una fila. En una tableta, con el menú lateral, no caben: la curva va encima */
 @media(min-width:900px) and (max-width:1269px){.prm main.grid>.cs4{grid-column:span 6}.prm main.grid>.cs4:first-child{grid-column:span 12}}
-@media(min-width:1270px){.prm main.grid{grid-template-columns:minmax(0,11fr) minmax(0,10fr) minmax(0,9fr)}.prm main.grid>.cs4{grid-column:auto}.prm main.grid>.c12{grid-column:1/-1}}
+@media(min-width:1270px){.prm main.grid{grid-template-columns:minmax(0,11fr) minmax(0,10fr) minmax(0,9fr)}.prm main.grid>.cs4{grid-column:auto}.prm main.grid>.c12{grid-column:1/-1}.prm .cmp th{height:43px}}   /* 43px: encabezado de dos líneas en las dos tablas, para que sus filas queden a la par */
 /* ── Tablas y formularios de «Cargar información» ── */
 .ov{top:0;right:0;bottom:0;left:0}   /* un iPad antiguo no entiende «inset» */
 .app[data-guardando] button,.app[data-guardando] .btn{pointer-events:none;opacity:.6}   /* un guardado a la vez */
