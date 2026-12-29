@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-28.14">
+<meta name="version" content="2026-12-29.1">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -3870,19 +3870,17 @@ CosteoNube.agricultores = (function () {
    El tablero que GJR llevaba en Power BI: contenedores, kg por semana,
    rentabilidad, presentación, calibres y precio frente a costo. No
    guarda ni calcula nada aparte: toma el costeo de cada contenedor
-   (cstAll, el mismo del Dashboard) y las cajas del reporte del packing.
-   En «Precios | Calibres» y «Precio vs Costo | Unit Calibre» el
-   promedio es el del Power BI, simple: cada fila del packing cuenta
-   igual. Lo demás son montos entre kg.
+   (cstAll, el mismo del Dashboard). Todo precio o costo por kg es el
+   monto entre los kg. En el Power BI, «Precios | Calibres» y «Precio vs
+   Costo | Unit Calibre» promediaban las filas del packing sin mirar los
+   kg: ahí las cifras no tienen por qué coincidir, a petición de GJR.
    ══════════════════════════════════════════════════════════════ */
 CosteoNube.clientes = (function () {
   'use strict';
   const $ = id => document.getElementById(id), U = () => CosteoNube.ui, h = function () { return U().h.apply(null, arguments); }, sv = function () { return U().sv.apply(null, arguments); };
-  const PROMEDIO = 'simple';   // 'simple': como el Power BI · 'kg': ponderado por los kg
   const F = { cliente: '', producto: '', season: '', mes: '' }, ROTULO = { cliente: 'Cliente', producto: 'Producto', season: 'Season', mes: 'Mes' };
   const PV = 'var(--cr-pv)', CU = 'var(--cr-cu)', CT = 'var(--cr-ct)', FCL = 'var(--cr-fcl)', PRES = { 4: 'var(--cr-p4)', 10: 'var(--bar)' };
   const junta = L => [].concat.apply([], L), usd = v => (v < 0 ? '-$' : '$') + U().n2(Math.abs(v));
-  const media = L => { const a = L.filter(v => v != null && isFinite(v)); return a.length ? a.reduce((s, v) => s + v, 0) / a.length : null; };
   let abierto = false;
 
   /* ── Filtros: abren en el año y mes actuales y cada uno ofrece solo lo que existe con los demás ── */
@@ -3910,29 +3908,16 @@ CosteoNube.clientes = (function () {
   }
 
   /* ── Datos: de los contenedores elegidos a semanas y calibres ── */
-  let cajas = {};
-  function filasDe(o) {   // las filas del packing de un contenedor
-    const P = U().PS.rows; if (cajas.de !== P) { cajas = { de: P, m: new Map() }; P.forEach(r => { if (r.dl) { if (!cajas.m.has(r.dl)) cajas.m.set(r.dl, []); cajas.m.get(r.dl).push(r); } }); }
-    return junta(o.ids.map(id => cajas.m.get(id) || []));
-  }
-  function detalle(x) {   // cada fila con el precio de su calibre y lo que costó su fruta, en USD por kg
-    const pv = new Map(x.c.cal.map(k => [String(k.cal), k.pv]));
-    return filasDe(x.o).map(r => ({ cal: String(r.calibre), pv: pv.get(String(r.calibre)) || null, cu: r.lot && r.lot.cu != null && x.c.tc ? r.lot.cu / x.c.tc : null }));
-  }
-  const prom = (L, porKg) => { const s = PROMEDIO === 'kg' ? null : media(L); return s == null ? porKg : s; };
   function semanas(S) {
     const m = new Map();
     S.forEach(x => { const k = x.season + '|' + (x.c.sem == null ? '99' : String(x.c.sem).padStart(2, '0')); if (!m.has(k)) m.set(k, { sem: x.c.sem == null ? 's/f' : String(x.c.sem), season: x.season, L: [] }); m.get(k).L.push(x); });
     return [...m.keys()].sort().map(k => {
-      const s = m.get(k), t = Cst.sum(s.L.map(x => x.c)), d = junta(s.L.map(detalle)), por = v => t.kg && v ? v / t.kg : null;
-      return Object.assign(s, { fcl: s.L.length, kg: t.kg, venta: t.venta, costo: t.costo, pv: por(t.venta), cu: por(t.costo), pvU: prom(d.map(f => f.pv), por(t.venta)), cuU: prom(d.map(f => f.cu), por(t.costos.mp)) });
+      const s = m.get(k), t = Cst.sum(s.L.map(x => x.c)), por = v => t.kg && v ? v / t.kg : null;
+      return Object.assign(s, { fcl: s.L.length, kg: t.kg, pv: por(t.venta), cu: por(t.costo), fruta: por(t.costos.mp) });
     });
   }
   const orden = (a, b) => { const x = +a.cal, y = +b.cal; return isFinite(x) && isFinite(y) ? x - y : isFinite(x) ? -1 : isFinite(y) ? 1 : a.cal.localeCompare(b.cal); };
-  function calibres(S, t) {
-    const m = new Map(); junta(S.map(detalle)).forEach(f => { if (!m.has(f.cal)) m.set(f.cal, []); m.get(f.cal).push(f.pv); });
-    return t.cal.map(c => ({ cal: String(c.cal), kg: c.kg, cajas: c.cajas, venta: c.vt, pct: t.kg ? c.kg / t.kg : 0, pv: prom(m.get(String(c.cal)) || [], c.pv || null) })).sort(orden);
-  }
+  const calibres = t => t.cal.map(c => ({ cal: String(c.cal), kg: c.kg, cajas: c.cajas, venta: c.vt, pct: t.kg ? c.kg / t.kg : 0, pv: c.pv || null })).sort(orden);
 
   /* ── Gráfico de líneas, con columnas detrás si las lleva. Cada cifra va escrita; si no caben todas, se alternan y el resto sale al pasar el cursor ── */
   function suave(P) {   // curva que pasa por todos los puntos sin inventar máximos ni mínimos
@@ -3998,19 +3983,18 @@ CosteoNube.clientes = (function () {
 
   /* ── La pantalla ── */
   function armar() {
-    const n = PROMEDIO === 'kg' ? 'Ponderado por kg' : 'Promedio simple de las filas del packing';
     const caja = h('div', { class: 'vr', id: 'crCaja' }, h('div', { class: 'filters', id: 'crFiltros' }), h('p', { class: 'hint', id: 'crNada', text: 'No hay operaciones con este filtro.' }), h('div', { class: 'note', id: 'crAviso', hidden: true }), h('div', { class: 'crg', id: 'crTablero' },
       h('div', { class: 'crl' },
         h('div', { class: 'crt' }, tarjeta('Rentabilidad', 'crPyg'), h('div', { class: 'crs' }, h('section', { class: 'card crn' }, h('b', { id: 'crFcl' }), h('span', { text: '# FCL' })), h('section', { class: 'card crw' }, h('div', { class: 'tw', id: 'crSem' }))), tarjeta('Kg % | Presentación', 'crPres')),
-        tarjeta('Curva de Calibres', 'crCal'), tarjeta('Precios | Calibres', 'crPre', { nota: 'USD por kg · ' + n.charAt(0).toLowerCase() + n.slice(1) })),
-      h('div', { class: 'crr' }, tarjeta('Precio vs Costo | Unit Calibre', 'crUnit', { nota: n + ' · C.U. de la fruta', ley: [['$ C.U.', CU], ['$ P.V.', PV]] }), tarjeta('FCL vs Precio vs Costo | Semana', 'crFclSem', { nota: 'Venta y costo total entre los kg', ley: [['# FCL', FCL, 1], ['$ P.V.', PV], ['$ C.U.', CT]] }))));
+        tarjeta('Curva de Calibres', 'crCal'), tarjeta('Precios | Calibres', 'crPre', { nota: 'USD por kg' })),
+      h('div', { class: 'crr' }, tarjeta('Precio vs Costo | Unit Calibre', 'crUnit', { nota: 'Venta y costo de la fruta entre los kg', ley: [['$ C.U.', CU], ['$ P.V.', PV]] }), tarjeta('FCL vs Precio vs Costo | Semana', 'crFclSem', { nota: 'Venta y costo total entre los kg', ley: [['# FCL', FCL, 1], ['$ P.V.', PV], ['$ C.U.', CT]] }))));
     $('clEmpty').before(caja); return caja;
   }
   function pintar() {
     const caja = $('crCaja') || armar(), n0 = U().n0, n2 = U().n2, R = U().cstAll().map(x => { const c = U().cliFind(x.o.cliente); return { o: x.o, c: x.c, cliente: c ? c.cliente : x.o.cliente, producto: x.o.producto, season: String(x.o.anio || ''), mes: x.o.mesK }; });
     caja.hidden = !R.length; if (!R.length) return;
     filtros(R); const S = R.filter(x => pasa(x)); $('crNada').hidden = !!S.length; $('crTablero').hidden = $('crAviso').hidden = !S.length; if (!S.length || !caja.clientWidth) return;
-    const t = Cst.sum(S.map(x => x.c)), W = semanas(S), C = calibres(S, t), varias = U().uniq(W.map(s => s.season)).length > 1, v = x => x == null ? '—' : usd(x);
+    const t = Cst.sum(S.map(x => x.c)), W = semanas(S), C = calibres(t), varias = U().uniq(W.map(s => s.season)).length > 1, v = x => x == null ? '—' : usd(x);
     const xs = W.map(s => ({ l: s.sem, grupo: varias ? s.season : '', cab: 'Semana ' + s.sem + (varias ? ' de ' + s.season : '') })), pie = s => [{ l: 'Kg.Neto', v: n0(s.kg) }, { l: '# FCL', v: n0(s.fcl) }];
     const dosLineas = (id, o, a, b, cb, lb) => lineas($(id), Object.assign({ eje: 1, min: 220, xs: xs, series: [{ color: PV, v: W.map(s => s[a]) }, { color: cb, v: W.map(s => s[b]) }], tip: i => [{ color: PV, l: '$ P.V.', v: v(W[i][a]) }, { color: cb, l: lb, v: v(W[i][b]) }].concat(pie(W[i])) }, o));
     [() => {   // el contenedor que descuadra: el mismo aviso que da su ficha en Operaciones
@@ -4029,7 +4013,7 @@ CosteoNube.clientes = (function () {
       U().drawCols(host, C.map(c => ({ v: c.pct * 100, label: c.cal, rows: [{ l: '% de los kg', v: U().pc(c.pct) }, { l: 'Kg', v: n0(c.kg) }, { l: 'Cajas', v: n0(c.cajas) }] })), { aria: 'Curva de calibres: % de los kg por calibre, ' + C.length + ' calibres', fmt: x => Math.round(x) + ' %', cap: x => Math.round(x) + (corto ? '' : ' %'), all: true, noAxis: true, alto: corto ? 150 : 168, sep: 14, ancho: 42 });
       if (corto) host.append(h('p', { class: 'hint', text: '% de los kg por calibre' }));
     }, () => lineas($('crPre'), { aria: 'Precio de venta por calibre, en USD por kg', alto: 146, xs: C.map(c => ({ l: c.cal, cab: 'Calibre ' + c.cal, grupo: '' })), series: [{ color: PV, v: C.map(c => c.pv) }], tip: i => [{ color: PV, l: '$ P.V.', v: v(C[i].pv) }, { l: 'Kg', v: n0(C[i].kg) }, { l: 'Venta USD', v: n2(C[i].venta) }] }),
-    () => dosLineas('crUnit', { aria: 'Precio de venta y costo de la fruta por semana, en USD por kg' }, 'pvU', 'cuU', CU, '$ C.U. de la fruta'),
+    () => dosLineas('crUnit', { aria: 'Precio de venta y costo de la fruta por semana, en USD por kg' }, 'pv', 'fruta', CU, '$ C.U. de la fruta'),
     () => dosLineas('crFclSem', { aria: 'Contenedores, precio de venta y costo total por semana, en USD por kg', barras: { v: W.map(s => s.fcl) } }, 'pv', 'cu', CT, '$ C.U.')
     ].forEach(f => { try { f(); } catch (e) { try { console.error('Reporte por cliente:', e); } catch (x) { /* nada */ } } });   // si una parte falla, las demás se siguen viendo
   }
