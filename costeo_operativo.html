@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-29.2">
+<meta name="version" content="2026-12-29.3">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -193,7 +193,7 @@ img{max-width:100%}
 .gjr-header .gjr-titulo{display:flex;flex-direction:column;min-width:0}
 .gjr-status{white-space:nowrap}
 .gjr-header #hayNuevos{font-family:inherit;cursor:pointer;background:var(--acento) !important;border-color:var(--acento) !important;color:#3A2A00 !important}
-.gjr-header #hayNuevos[hidden]{display:none !important}
+.gjr-header #hayNuevos[hidden],.gjr-header #btnCopia[hidden]{display:none !important}
 .gjr-header #btnCopia{font-family:inherit;cursor:pointer;flex:none}
 .gjr-header #btnCopia em{font-style:normal;white-space:pre}
 .gjr-header #btnCopia:hover:not(:disabled){background:rgba(255,255,255,.18) !important}
@@ -224,8 +224,36 @@ nav.tabs .tab.pend::after{content:'pendiente';margin-left:6px;font-size:9.5px;fo
 .trk,.fil{border-radius:2px}
 .rb .val{font-size:12.5px !important;font-weight:500 !important}
 
-/* ── Las ocho pestañas ── */
-@media(min-width:600px){nav.tabs{flex-wrap:wrap}}   /* en tableta, ninguna pestaña queda escondida */
+/* ── Inicio con mosaicos: las medidas de cada pantalla las pone el bloque «mosaicos» ── */
+.app:not([data-m=inicio]) .ini,.app[data-m=inicio] .subtabs,.app[data-m=inicio] .status:empty{display:none}
+.app.app[data-m=inicio]{padding-top:22px;padding-bottom:16px}
+.ini #iniTit{margin:0;font-size:29px;line-height:1.15;color:var(--texto)}
+.ini p{margin:6px 0 0;font-size:14px;line-height:1.45;color:#4C5A50}.ini #iniFalta{margin-top:14px}
+.mos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:220px;grid-gap:16px;margin-top:18px}
+.mos a{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-width:0;padding:var(--aire,22px);border-radius:14px;overflow:hidden;color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.mos svg{display:block;flex:none;width:var(--icono,96px);height:var(--icono,96px);margin:-5px 0 0 -8px}
+.mos b{display:block;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:var(--nombre,24px);line-height:1.12}
+.mos small{display:block;margin-top:6px;font-size:var(--dice,13.5px);line-height:1.35;color:#E8F5E9}
+.mos .claro{color:#122E16}.mos .claro small{color:#2B2A08}
+.mos.sin small{display:none}
+@media(hover:hover){.mos a:hover{filter:brightness(1.1)}}
+@media(max-width:900px){.app.app[data-m=inicio]{padding:20px 24px 16px}}
+@media(max-width:599px){.app.app[data-m=inicio]{padding:14px 14px 12px}.ini #iniTit{font-size:23px}.ini .sub{display:none}.mos{grid-gap:10px;margin-top:12px}}
+
+/* ── Las ocho pestañas, con la vuelta a los mosaicos. Donde no caben en una fila queda solo la abierta, como título ── */
+nav.tabs{align-items:center}
+nav.tabs .tab{padding-left:10px !important;padding-right:10px !important}
+nav.tabs #irInicio{display:inline-flex;align-items:center;flex:none;height:30px;margin:4px 10px 4px 0;padding:0 11px;border:1px solid #C2CFBF;border-radius:8px;background:#fff;color:var(--verde);font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap}
+nav.tabs #irInicio:hover{background:var(--verde-pale)}
+nav.tabs #irInicio svg{width:14px;height:14px;margin-right:7px;flex:none}
+@media(max-width:1345px){nav.tabs #irInicio span{display:none}nav.tabs #irInicio svg{margin-right:0}}
+@media(max-width:1240px){
+  nav.tabs .tab:not(.on){display:none}
+  nav.tabs .tab.on{padding:0 4px !important;border-bottom:0 !important;color:var(--texto) !important;font-family:'DM Serif Display',Georgia,serif !important;font-size:20px !important;font-weight:400 !important;line-height:1.1;cursor:default;white-space:normal;text-align:left;flex:0 1 auto}
+  nav.tabs #irInicio{height:42px;margin:5px 12px 5px 0;padding:0 14px;font-size:14px}
+  nav.tabs #irInicio span{display:inline}nav.tabs #irInicio svg{width:16px;height:16px;margin-right:8px}
+}
+@media(max-width:480px){nav.tabs .tab.on{font-size:18px !important}nav.tabs #irInicio{margin-right:8px}}
 .app[data-espera]>div:not(.status){display:none}   /* mientras llegan los datos del XML completo */
 .note ul{margin:6px 0 8px;padding-left:18px}
 .note li{margin:3px 0}
@@ -391,6 +419,7 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
   </div>
 </div>
 <nav class="tabs" id="pestanas" role="tablist" aria-label="Apartados del costeo">
+  <a id="irInicio" href="#inicio" title="Volver a los mosaicos" aria-label="Volver a los mosaicos"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z" fill="currentColor"/></svg><span>Mosaicos</span></a>
   <button type="button" class="tab on" role="tab" aria-selected="true" data-m="mp">Análisis de Materia Prima</button>
   <button type="button" class="tab" role="tab" aria-selected="false" data-m="prod">Producción</button>
   <button type="button" class="tab" role="tab" aria-selected="false" data-m="cli">Clientes</button>
@@ -418,6 +447,12 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
 <div class="app" data-m="mp" data-v="reportes">
   <div class="status" id="status" role="status"></div>
   <nav class="subtabs" id="subtabs" role="tablist" aria-label="Apartados del módulo"></nav>
+  <section class="ini" id="inicio" aria-labelledby="iniTit">
+    <h2 id="iniTit">Elige un submódulo</h2>
+    <p class="sub" id="iniSub"><span></span></p>
+    <nav class="mos" id="mosaicos" aria-label="Submódulos de Costeo operativo"></nav>
+    <p id="iniFalta" hidden></p>
+  </section>
   <div class="card empty" id="sinArchivo" hidden><h2>Todavía no se ha cargado el archivo completo</h2><p>En el programa de costeo pulsa «Exportar XML completo» y sube aquí el archivo: trae producción, clientes, operaciones, precios y tarifas.</p><button class="btn pri" type="button" onclick="CosteoNube.abrirCopia()">Subir XML completo</button></div>
   <div class="mpm">
   <section class="card vc" id="guiasCard" hidden>
@@ -4285,6 +4320,87 @@ CosteoNube.facturas = (function () {
   return { pintar: pintar, leer: leer, suma: suma };
 })();
 </script>
+<script id="mosaicos">
+/* ══════════════════════════════════════════════════════════════
+   INICIO CON MOSAICOS · y qué submódulos ve cada usuario
+   Costeo operativo abre aquí (#inicio): un mosaico por submódulo, que
+   lleva a sus Reportes y a «Cargar información».
+
+   ACCESOS. Con «costeo» en su lista de módulos (erp_usuario.modulos), o
+   sin lista, se ven los ocho y se carga en todos, como siempre. Si la
+   lista trae además claves de submódulo, solo valen esas:
+     costeo_produccion          ve sus Reportes
+     costeo_produccion_editar   además carga y corrige
+   y lo mismo con materia_prima, clientes, operaciones, precios, tarifas,
+   materiales y dashboard. «Subir XML completo» sustituye los datos de
+   todos: solo sale a quien carga en los ocho.
+   Esto decide qué se enseña. Lo que protege los datos es la base: no
+   asignar claves de submódulo hasta que sus políticas hagan lo mismo.
+   ══════════════════════════════════════════════════════════════ */
+CosteoNube.accesos = (function () {
+  'use strict';
+  const CLAVE = { mp: 'materia_prima', prod: 'produccion', cli: 'clientes', ops: 'operaciones', pv: 'precios', tar: 'tarifas', mte: 'materiales', dash: 'dashboard' }, TODOS = Object.keys(CLAVE);
+  const claves = () => { const p = window.GJRAcceso && GJRAcceso.perfil && GJRAcceso.perfil(), L = ((p && p.modulos) || []).filter(x => /^costeo_/.test(x)); return L.length ? L : null; };   // null: los ocho
+  const carga = m => { const L = claves(); return !L || L.indexOf('costeo_' + CLAVE[m] + '_editar') >= 0; };
+  const ve = m => { const L = claves(); return !L || L.indexOf('costeo_' + CLAVE[m]) >= 0 || carga(m); };
+  return { ve: ve, carga: carga, mios: () => TODOS.filter(ve), todo: () => TODOS.every(carga), porClave: () => !!claves() };
+})();
+CosteoNube.mosaicos = (function () {
+  'use strict';
+  const $ = id => document.getElementById(id), A = CosteoNube.accesos, NS = 'http://www.w3.org/2000/svg';
+  /* d: lo que hay dentro · f: color, del verde claro de la fruta al ámbar del resultado · p: trazos del ícono · a: su parte de color · x: trazos sobre ella */
+  const M = {
+    mp: { d: 'Guías, liquidaciones y costos', f: '#2E7D32', p: 'M24 4.5c-5.2 0-7.3 4.6-8.8 9.8C13.2 21 8 24.6 8 32c0 7 6.9 11.5 16 11.5S40 39 40 32c0-7.4-5.2-11-7.2-17.7C31.3 9.1 29.2 4.5 24 4.5Z', a: 'M17.5 31a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0' },
+    prod: { d: 'Cajas, calibres y saldos en cámara', f: '#2E7D32', p: 'M9.5 31h29a5.5 5.5 0 0 1 0 11h-29a5.5 5.5 0 0 1 0-11ZM10.5 36.5h.01M24 36.5h.01M37.5 36.5h.01M8 12h16v15.5H8ZM16 12v5.5', a: 'M28 21.7a5.8 5.8 0 1 0 11.6 0a5.8 5.8 0 1 0-11.6 0' },
+    cli: { d: 'Rentabilidad y despachos', f: '#1B5E20', p: 'M11 15.5a7 7 0 1 0 14 0a7 7 0 1 0-14 0M5 41c0-8.5 5.5-13.5 13-13.5S31 32.5 31 41M35.5 28.6C40.3 30 43 34.3 43 41', a: 'M29.5 17.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0' },
+    ops: { d: 'Contenedores y embarques', f: '#1B5E20', p: 'M4.5 28.5h39L38 38.5H11ZM12 17.5h11.5v11H12ZM23.5 17.5H35v11H23.5ZM17.5 6.5H29v11H17.5ZM4 44.2c2.5 0 2.5-1.8 5-1.8s2.5 1.8 5 1.8 2.5-1.8 5-1.8 2.5 1.8 5 1.8 2.5-1.8 5-1.8 2.5 1.8 5 1.8 2.5-1.8 5-1.8 2.5 1.8 5 1.8', a: 'M23.5 17.5H35v11H23.5Z' },
+    pv: { d: 'Precio por operación y calibre', f: '#1D4423', p: 'M26 5.5h13.5a3 3 0 0 1 3 3V22L24.1 40.4a3.4 3.4 0 0 1-4.8 0L7.6 28.7a3.4 3.4 0 0 1 0-4.8ZM26.3 23c-.9-1.2-2.3-1.8-3.9-1.8-2.2 0-3.8 1.1-3.8 2.7 0 3.7 7.8 1.6 7.8 5.3 0 1.7-1.7 2.9-4 2.9-1.8 0-3.3-.7-4.2-2M22.4 18.8v2.4M22.4 32.1v2.4', a: 'M31.1 13.7a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0' },
+    tar: { d: 'Maquila por packing y destino', f: '#1D4423', p: 'M34.5 19V9A3.5 3.5 0 0 0 31 5.5H12A3.5 3.5 0 0 0 8.5 9v30a3.5 3.5 0 0 0 3.5 3.5h9.5M15 14.5h13M15 21.5h9M15 28.5h5', a: 'M24 33.5a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0-19 0', x: 'M36.7 31c-.7-.9-1.8-1.4-3.1-1.4-1.7 0-3 .8-3 2.1 0 2.9 6.1 1.3 6.1 4.1 0 1.4-1.4 2.2-3.2 2.2-1.4 0-2.5-.5-3.3-1.5M33.6 27.7v1.9M33.6 38v1.8' },
+    mte: { d: 'Precio por material y proveedor', f: '#1D4423', p: 'M7 24.3V34.5l17 8 17-8V24.3M24 21.5v21M7 15.5l17 6-4 7.5L3.5 22.5ZM41 15.5l-17 6 4 7.5 16.5-6.5ZM7 15.5 24 9l17 6.5', a: 'M30.5 34.3l6.5-2.7v4.4l-6.5 2.9Z' },
+    dash: { d: 'Costo y rentabilidad', f: '#F9A825', claro: true, p: 'M6.5 6v35.5h36M13 41.5V29h6v12.5M23 41.5V21h6v20.5M33 41.5V12h6v29.5', a: 'M33 12h6v29.5h-6Z' }
+  };
+  const nombre = m => document.querySelector('#pestanas .tab[data-m="' + m + '"]').textContent;
+  const trazo = (d, o) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); Object.keys(o).forEach(k => p.setAttribute(k, o[k])); return p; };
+  function mosaico(m) {
+    const d = M[m], a = document.createElement('a'), s = document.createElementNS(NS, 'svg'), t = document.createElement('span'), b = document.createElement('b'), i = document.createElement('small'), linea = { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+    a.href = '#' + CosteoNube.ui.rutaDe(m, 'reportes'); a.style.background = d.f; if (d.claro) a.className = 'claro'; a.setAttribute('data-m', m);
+    s.setAttribute('viewBox', '0 0 48 48'); s.setAttribute('aria-hidden', 'true'); s.appendChild(trazo(d.a, { fill: d.claro ? '#1B5E20' : '#F9A825' })); s.appendChild(trazo(d.p, Object.assign({ stroke: 'currentColor', 'stroke-width': 2.2 }, linea))); if (d.x) s.appendChild(trazo(d.x, Object.assign({ stroke: d.f, 'stroke-width': 1.7 }, linea)));
+    b.textContent = nombre(m).replace('Materia Prima', 'Materia\u00A0Prima'); i.textContent = d.d; t.appendChild(b); t.appendChild(i); a.appendChild(s); a.appendChild(t); return a;
+  }
+  /* Los mosaicos llenan la pantalla sin tener que deslizar: cuántos por fila, su alto y el tamaño de ícono y nombre salen del espacio que hay */
+  function medir() {
+    const g = $('mosaicos'), n = g.children.length, w = g.clientWidth; if (!n || !w) return;
+    const cel = w < 560, hueco = cel ? 10 : 16, r = g.getBoundingClientRect(), pon = (k, v) => g.style.setProperty(k, v);
+    const libre = window.innerHeight - r.top - window.pageYOffset - (document.querySelector('.app').getBoundingClientRect().bottom - r.bottom) - 24;   // sin lo que va debajo ni la barra de estado
+    const reparte = col => { const filas = Math.ceil(n / col), ancho = (w - hueco * (col - 1)) / col, alto = Math.max(108, Math.min(cel ? 200 : 300, Math.floor((libre - hueco * (filas - 1)) / filas))); return { col: col, ancho: ancho, alto: alto, vale: Math.min(ancho, alto * 1.3, 340) }; };
+    const T = (n < 4 ? [cel ? 1 : n] : n === 5 || n === 6 ? [3, 2] : [4, 2]).map(reparte).reduce((a, b) => b.vale > a.vale ? b : a);   // el reparto con los mosaicos más holgados
+    g.style.gridGap = hueco + 'px'; g.style.gridTemplateColumns = 'repeat(' + T.col + ',minmax(0,1fr))'; g.style.gridAutoRows = T.alto + 'px'; g.classList.toggle('sin', T.alto < (T.ancho < 215 ? 210 : 150));
+    pon('--aire', (T.ancho < 215 ? 13 : T.alto < 200 ? 17 : 21) + 'px'); pon('--dice', (T.ancho > 340 ? 15 : 13.5) + 'px');
+    for (let i = 0; i < n; i++) g.children[i].style.gridColumn = i === n - 1 && T.col === 2 && n % 2 ? 'span 2' : '';   // el que queda solo en su fila la ocupa entera
+    for (let k = 1; k > 0.55; k -= 0.07) {   // si un nombre no cabe, bajan todos a la vez
+      pon('--icono', Math.round(Math.max(40, Math.min(124, T.ancho * 0.42, T.alto * 0.45) * k)) + 'px'); pon('--nombre', Math.max(16, Math.min(29, T.ancho * 0.06 + 8.5) * k).toFixed(1) + 'px');
+      if (!Array.from(g.children).some(a => a.scrollHeight > a.clientHeight)) break;
+    }
+  }
+  let puestos = '';
+  function pintar() {   // solo se rehacen si cambian: así no se pierde un toque mientras llegan los datos
+    const L = A.mios(), g = $('mosaicos'), f = $('iniFalta');
+    if (puestos !== L.join()) { puestos = L.join(); g.textContent = ''; L.forEach(m => g.appendChild(mosaico(m))); }
+    $('iniSub').firstChild.textContent = !L.length ? '' : L.every(A.carga) ? 'Dentro de cada uno están «Cargar información» y «Reportes»' : 'Cada uno abre sus reportes' + (L.some(A.carga) ? '; donde te toca cargar, está además «Cargar información»' : '');
+    if (L.length && CosteoNube.ui) CosteoNube.extras.estado('', $('iniSub'));   // y de qué archivo son los datos, como en cada pestaña
+    f.hidden = L.length === Object.keys(M).length; f.textContent = L.length ? '¿Te falta un submódulo? Pídeselo a quien administra los accesos.' : 'Todavía no tienes submódulos asignados. Pídeselos a quien administra los accesos.';
+    medir();
+  }
+  function aplicar() {   // con el usuario ya comprobado: sus pestañas y el botón del XML
+    document.querySelectorAll('#pestanas .tab').forEach(b => { b.hidden = !A.ve(b.dataset.m); });
+    $('btnCopia').hidden = !A.todo(); $('irInicio').hidden = A.mios().length === 1;
+    if (A.porClave()) CosteoNube.ui.alCambiarAccesos();
+  }
+  window.addEventListener('resize', medir); window.addEventListener('load', medir); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', medir);   // la letra de los nombres llega después
+  document.addEventListener('DOMContentLoaded', () => { if (window.GJRAcceso && GJRAcceso.comprobado) GJRAcceso.comprobado.then(aplicar, () => {}); });
+  return { pintar: pintar, nombre: nombre };
+})();
+</script>
 <script id="ui">
 (() => {
 'use strict';
@@ -4299,6 +4415,7 @@ const S = {
   tbl: {month: false, week: false}, sort: {res: {k: 'pagado', d: -1}, lots: {k: 'fecha', d: -1}, guias: {k: 'fecha', d: -1}, gd: {k: 'dev', d: -1}},
   page: 0, q: '', flag: '', view: [], au: null
 };
+{ let puede = false; Object.defineProperty(S, 'canEdit', {get: () => puede && CosteoNube.accesos.carga(PS.mod), set: v => { puede = v; }}); }   // plataforma: en la pestaña que solo se ve, ni se carga ni se corrige
 
 // ---- DOM (todo texto entra por textContent / nodos de texto, nunca como HTML) ----
 function h(tag, a, ...kids) {
@@ -4427,6 +4544,10 @@ function syncFilters() {
 // ---- Estado superior ----
 const updatedDate = () => { const u = S.cfg && S.cfg.updated; return /^\d{4}-\d{2}-\d{2}/.test(u || '') ? u.slice(0, 10) : todayStr(); };
 function renderStatus() {   // plataforma: lo del XML completo llega aparte y se dice de qué archivo sale
+  if (PS.mod === 'inicio') {   // los mosaicos no esperan a los datos; si no se pudieron leer, se dice
+    delete document.querySelector('.app').dataset.espera; $('sinArchivo').hidden = true; if (S.mode === 'error') renderStatus0(); else { $('status').textContent = ''; if (S.resto === 'error') $('status').append(h('span', {text: 'No se pudieron leer los datos: ' + S.rerr + '.'}), h('button', {class: 'btn', type: 'button', text: 'Reintentar', onclick: cargarResto})); }
+    CosteoNube.mosaicos.pintar(); return;
+  }
   const el = $('status'), app = document.querySelector('.app'), otra = PS.mod !== 'mp', falta = otra && S.mode === 'ready' && S.resto !== 'listo';
   if (falta || (otra && S.mode !== 'ready')) app.dataset.espera = '1'; else delete app.dataset.espera;
   $('sinArchivo').hidden = !otra || S.mode !== 'ready' || falta || !!CosteoNube.puente.meta();
@@ -5818,25 +5939,34 @@ function drawDM() {
 
 // ---- Apartados del módulo: «Cargar información» y «Reportes» (el mismo esquema irá en cada módulo) ----
 const VIEWS = {carga: 'Cargar información', reportes: 'Reportes', agricultores: 'BD - Agricultores'};   // plataforma: la base de agricultores, solo en Materia Prima
-// plataforma: cada pestaña y cada apartado tienen su dirección: #reportes, #carga y #agricultores (Materia Prima), #produccion, #produccion/carga…
-const RUTAS = {mp: '', prod: 'produccion', cli: 'clientes', ops: 'operaciones', pv: 'precios', tar: 'tarifas', mte: 'materiales', dash: 'dashboard'};
+const ACC = CosteoNube.accesos;   // plataforma: qué submódulos ve cada usuario y en cuáles carga (bloque «mosaicos»)
+// plataforma: cada pestaña y cada apartado tienen su dirección: #inicio (los mosaicos, también sin nada), #reportes, #carga y #agricultores (Materia Prima), #produccion, #produccion/carga…
+const RUTAS = {inicio: 'inicio', mp: '', prod: 'produccion', cli: 'clientes', ops: 'operaciones', pv: 'precios', tar: 'tarifas', mte: 'materiales', dash: 'dashboard'};
 const rutaDe = (m, v) => m === 'mp' ? v : RUTAS[m] + (v === 'carga' ? '/carga' : '');
-function leerRuta() { const p = (location.hash || '').replace('#', '').split('/'), m = Object.keys(RUTAS).find(k => RUTAS[k] && RUTAS[k] === p[0]) || 'mp'; return {m, v: (m === 'mp' ? p[0] : p[1]) === 'carga' ? 'carga' : m === 'mp' && p[0] === 'agricultores' ? p[0] : 'reportes'}; }
+function leerRuta() { const p = (location.hash || '').replace('#', '').split('/'), m = Object.keys(RUTAS).find(k => RUTAS[k] && RUTAS[k] === p[0]) || (VIEWS[p[0]] ? 'mp' : 'inicio'); return {m, v: (m === 'mp' ? p[0] : p[1]) === 'carga' ? 'carga' : m === 'mp' && p[0] === 'agricultores' ? p[0] : 'reportes'}; }
 let VIEW = leerRuta().v;
-function ir(m, v) { const r = '#' + rutaDe(m, v); if (location.hash !== r) location.hash = r; else mostrarRuta(); window.scrollTo(0, 0); }
+function ir(m, v) {
+  if (m !== 'inicio') { if (!ACC.ve(m)) { toast('No tienes acceso a ' + CosteoNube.mosaicos.nombre(m) + '.'); return; } if (!ACC.carga(m)) v = 'reportes'; }
+  const r = '#' + rutaDe(m, v); if (location.hash !== r) location.hash = r; else mostrarRuta(); window.scrollTo(0, 0);
+}
+function desvio(r) {   // plataforma: a dónde va quien no tiene esa dirección, o null si es suya
+  const mios = ACC.mios(); if (r.m === 'inicio') return mios.length === 1 ? rutaDe(mios[0], 'reportes') : null;   // con un solo submódulo entra directo
+  if (!ACC.ve(r.m)) { toast('No tienes acceso a ' + CosteoNube.mosaicos.nombre(r.m) + '.'); return 'inicio'; }
+  return r.v !== 'reportes' && !ACC.carga(r.m) ? rutaDe(r.m, 'reportes') : null;
+}
 function mostrarRuta() {
-  const r = leerRuta(), v = r.v !== VIEW; hideTip(); VIEW = r.v;
+  const r = leerRuta(), v = r.v !== VIEW, d = desvio(r); if (d) { location.replace('#' + d); return; } hideTip(); VIEW = r.v;
   if (r.m !== PS.mod) { applyView(); setMod(r.m); return; }
   if (v) { applyView(); renderStatus(); if (VIEW === 'reportes') pintarReporte(); else if (VIEW === 'agricultores') CosteoNube.agricultores.abrir(true); }   // los gráficos se miden al verse
 }
 const REPORTE = {mp: () => S.D.length && render(), prod: () => renderProd(), cli: () => { renderClRep(); CosteoNube.clientes.pintar(); }, ops: () => OS.rows.length && renderOpsRep(), pv: () => S.pv.rows.length && renderPVRep(), tar: () => S.tar.rows.length && renderTarRep(), mte: () => S.mte.rows.length && renderMteRep(), dash: () => S.desp.lists.some(l => l.op) && renderDashRep()};
-function pintarReporte() { if (S.mode === 'ready') REPORTE[PS.mod](); }
+function pintarReporte() { if (S.mode === 'ready' && REPORTE[PS.mod]) REPORTE[PS.mod](); }
 function applyView() { const a = document.querySelector('.app'); if (a) a.dataset.v = VIEW; renderView(); if (VIEW === 'agricultores') CosteoNube.agricultores.abrir(); }
 function renderView() {
-  const nav = $('subtabs'); if (!nav) return; nav.textContent = '';
+  const nav = $('subtabs'); if (!nav) return; nav.textContent = ''; if (PS.mod === 'inicio') return;
   const np = S.raw.filter(pendMan).length;
   Object.keys(VIEWS).forEach(k => {
-    if (k === 'agricultores' && PS.mod !== 'mp') return;
+    if ((k === 'agricultores' && PS.mod !== 'mp') || (k !== 'reportes' && !ACC.carga(PS.mod))) return;
     const b = h('button', {type: 'button', class: 'stab' + (k === VIEW ? ' on' : ''), role: 'tab', 'aria-selected': String(k === VIEW), onclick: () => ir(PS.mod, k)}, VIEWS[k]);
     if (k === 'carga' && np && PS.mod === 'mp') b.append(h('span', {class: 'bdg', title: n0(np) + (np === 1 ? ' lote' : ' lotes') + ' por completar a mano (Paso 4)', text: n0(np)}));
     nav.append(b); if (k === VIEW && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = b.offsetLeft - nav.offsetLeft - 12;   // en el celular no caben los tres: se deslizan
@@ -6599,9 +6729,9 @@ function renderProd(keepFocus) {
 }
 function setMod(m) {
   PDEL = '';
-  PS.mod = m; const a = document.querySelector('.app'); a.dataset.m = m;
+  PS.mod = m; const a = document.querySelector('.app'); a.dataset.m = m; $('pestanas').hidden = m === 'inicio';   // plataforma
   document.querySelectorAll('.tab[data-m]').forEach(t => { const on = t.dataset.m === m; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); if (on) { const n = t.parentElement, x = t.getBoundingClientRect(), y = n.getBoundingClientRect(); if (x.left < y.left || x.right > y.right) n.scrollLeft += x.left - y.left - 16; } });
-  if (m === 'mp') pintarReporte();
+  if (m === 'mp') { if (S.mode === 'ready' && ACC.porClave()) rebuild(); else pintarReporte(); }   // plataforma: con accesos por submódulo, los pasos de cargar se dibujan al entrar
   if (m === 'prod') renderProd();
   if (m === 'cli') renderCli();
   if (m === 'ops') renderOps();
@@ -8385,8 +8515,8 @@ const PONER = {   // cada documento del programa, en su sitio
   precios: o => { S.pv = {rows: o.rows.map(a => ({a: String(a[0]), s: +a[1], c: a[2], p: a[3], v: a[4] || '', k: String(a[5]), pr: +a[6]})), updated: o.updated, chunks: 1, err: ''}; },
   tarifas: o => { S.tar = {rows: o.rows, updated: o.updated, err: ''}; }, materiales: o => { S.mte = {rows: o.rows, updated: o.updated, err: ''}; }, costeo: o => { S.cst = {params: o.params, ops: o.ops, updated: o.updated, err: ''}; }
 };
-CosteoNube.ui = {S, PS, OS, PVS, DBF, PFK, drawCols, renderDashRep, pintarReporte, C, h, sv, seg, mkTable, sortRows, showTip, hideTip, toast, openModal, closeModal, n0, n2, pc, fechaDMY, mesNom, HOY, loadPdf, renderStatus, opRows, cstAll, cstMan, cstCon, cstPuesto, cliFind, ir, uniq, comparar, poner: (quien, o) => () => PONER[quien](o), leerPrecios: pvfParse, exportarTodo: () => exportXml(true), xml: () => buildXml(true)};
-applyView(); PS.mod = leerRuta().m; document.querySelector('.app').dataset.m = PS.mod;
+CosteoNube.ui = {S, PS, OS, PVS, DBF, PFK, drawCols, renderDashRep, pintarReporte, C, h, sv, seg, mkTable, sortRows, showTip, hideTip, toast, openModal, closeModal, n0, n2, pc, fechaDMY, mesNom, HOY, loadPdf, renderStatus, opRows, cstAll, cstMan, cstCon, cstPuesto, cliFind, ir, rutaDe, alCambiarAccesos: () => { const d = desvio(leerRuta()); if (d) location.replace('#' + d); else { applyView(); setMod(PS.mod); } }, uniq, comparar, poner: (quien, o) => () => PONER[quien](o), leerPrecios: pvfParse, exportarTodo: () => exportXml(true), xml: () => buildXml(true)};
+PS.mod = leerRuta().m; document.querySelector('.app').dataset.m = PS.mod; applyView(); $('pestanas').hidden = PS.mod === 'inicio';
 document.querySelectorAll('.tab[data-m]').forEach(b => { const on = b.dataset.m === PS.mod; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
 boot();
 })();
