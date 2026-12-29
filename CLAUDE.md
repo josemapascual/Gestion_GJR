@@ -106,7 +106,7 @@ El programa nació en Claude y está integrado por bloques dentro de `costeo_ope
 | `nube` | Conecta el programa con la base y guarda los lotes y las guías |
 | `copia` | «Subir XML completo»: lee el archivo de «Exportar XML completo» (raíz `costeo_gjr`; también acepta el de solo materia prima, `costeo_materia_prima`) |
 | `core` y `ui` | El programa: lectura y cálculo, y pantalla, con los cambios que hace la plataforma |
-| `ajustes` | Corrige dos fallos |
+| `ajustes` | Corrige dos fallos y descuenta de la cámara las cajas repetidas (`Traz.sinRepetir`): las que salieron en un pallet conformado, armado con saldos de varios, y que el reporte del packing deja en su pallet de origen |
 | `puente` | Arma los documentos del programa con las secciones `completo_…` y devuelve a ellas lo que se carga o corrige en «Cargar información» |
 | `agricultores` | «BD - Agricultores», el tercer apartado de Materia Prima: lee el Certificado de Lugar de Producción del SENASA (PDF) y guarda una fila por certificado; la tabla enseña el más reciente de cada lugar y cultivo. «Observaciones» lista los CLP de guías, lotes y «Cajas empacadas» sin certificado, desde `revDesde` (01/12/26) o todos; el XML no trae el CLP de «Cajas empacadas», solo lo que se carga en la web. «Subir XML completo» no toca la base |
 | `extras` | Lo que la plataforma añade a los reportes: la ficha de cada contenedor (al tocar una operación), el aviso de los lotes que descuadran los promedios y la letra de las tablas de Materia Prima |
@@ -120,17 +120,18 @@ Cada pestaña tiene «Cargar información» y «Reportes», con su propia direcc
 - Las cifras de cada contenedor son las del archivo. Al corregir algo en la web, el programa calcula antes y después, y solo se aplica la diferencia.
 - Las columnas conservan su orden y las nuevas van al final: `gjr_metas_ingresos` lee `completo_produccion` por posición (el orden está en `ORDEN`, en `puente`).
 - Lo que el XML no trae va en una columna más, `programa`, o en `completo_embarque_web` (documentos de embarque cargados en la web y packing list sin número de operación).
+- En `completo_produccion` esas cajas repetidas pueden estar dos veces, como «Despachado» y como «Sin despachar»: los reportes las descuentan al leer y lo guardado se limpia al cargar el siguiente reporte del packing. Se reconocen porque el lote suma más que su exportable. «Cargar información» las lista, con el pallet de origen y el de salida.
 - `completo`, a secas, dice qué archivo está cargado y, en `editado`, qué secciones se cambiaron después. Antes de guardar se comprueba que nadie la haya cambiado mientras tanto.
 
 **Para traer una versión nueva del programa:** sustituye `core`, `ui`, sus estilos y el HTML de `.app` por los nuevos, y conserva los demás bloques, la cabecera y los menús. Después vuelve a poner los cambios de la plataforma, que se ven comparando con la versión anterior:
 
-- lo marcado con `plataforma:` y las llamadas a `CosteoNube` (el enlace con `puente` y `extras` está al final de `ui`);
+- lo marcado con `plataforma:` (entre otras cosas, `unirProd` y `Traz.sinRepetir` en `prodDerive`, por las cajas repetidas) y las llamadas a `CosteoNube` (el enlace con `puente` y `extras` está al final de `ui`);
 - los filtros: abren en el año y mes actuales, cada uno ofrece lo que existe con los demás, y «Año» en Operaciones y Dashboard es el del embarque (la campaña va aparte);
 - el aspecto: los reportes conservan el diseño del programa (rótulos en minúscula, títulos oscuros, tablas compactas) y la plataforma pone cabecera, menús, letra y verde. Las tablas de Materia Prima entran sin barra horizontal desde 1366 px porque `encajar` (en `extras`) busca la letra que cabe; para sumar otra tabla, su id va en `LETRA` y en la regla de `--letra` de `estilosPlataforma`;
 - las direcciones de cada pestaña (`RUTAS`), las fechas en dd/mm/aa también en las ventanas y los avisos de error con su motivo, sin perder lo escrito;
 - en Materia Prima, lo que ya había: el ingreso por mes, el % de descarte, el ingreso por zonal en el Excel y el PDF, y la revisión de datos de los lotes anteriores.
 
-Los nombres e importes reales que traiga el programa (zonales, packing, proveedores, clientes, parámetros, ejemplos) no pueden estar en este repositorio: `const ZONALES = CosteoNube.zonales;` y lo demás, de los datos cargados. Si trae datos nuevos, haz que `puente` los lea y los guarde. Comprueba que las cifras de Reportes no cambian salvo que sea lo buscado, y que el XML que exporta la web dice lo mismo que el que se subió.
+Los nombres e importes reales que traiga el programa (zonales, packing, proveedores, clientes, parámetros, ejemplos) no pueden estar en este repositorio: `const ZONALES = CosteoNube.zonales;` y lo demás, de los datos cargados. Si trae datos nuevos, haz que `puente` los lea y los guarde. Comprueba que las cifras de Reportes no cambian salvo que sea lo buscado, y que el XML que exporta la web dice lo mismo que el que se subió, salvo las cajas repetidas.
 
 **Cada vez que publiques un cambio en `costeo_operativo.html`, cambia su `<meta name="version">`** (`AAAA-MM-DD.n`): con ella, quien tenga guardada la página anterior pasa solo a la nueva.
 
