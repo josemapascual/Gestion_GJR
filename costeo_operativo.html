@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-28.11">
+<meta name="version" content="2026-12-28.12">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -549,7 +549,7 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
       <div class="tw" id="opTbl" style="margin-top:10px"></div>
     </section>
     <section class="card vc" id="emCard" style="margin-top:14px">
-      <div class="hd"><div><h2>Documentos del embarque</h2><p class="hint">Sube la confirmación de booking y la guía de remisión de exportación (PDF). Se unen a la operación por el número de booking o de contenedor y completan nave, viaje, ETD, ETA, puertos, GR, DAM y kg. Solo se llenan los datos que faltan.</p></div></div>
+      <div class="hd"><div><h2>Documentos del embarque</h2><p class="hint">Sube la confirmación de booking (CMA CGM o MSC) y la guía de remisión de exportación (PDF). Se unen a la operación por el número de booking o de contenedor y completan nave, viaje, ETD, ETA, puertos, GR, DAM y kg. Solo se llenan los datos que faltan.</p></div></div>
       <div class="sum" id="emSum"></div>
       <div class="tw" id="emPend" style="margin-top:10px"></div>
       <div class="tw" id="emTbl" style="margin-top:10px"></div>
@@ -2983,10 +2983,10 @@ return {parse, parseLiq, parseFac, guiaKeysIn, plan, apply, lotNum, DOCF};
 </script>
 <script id="ajustes">
 /* ══════════════════════════════════════════════════════════════
-   AJUSTES · Tres correcciones sobre el código de Renato
-   Van aparte para no tocarlo y para que no se pierdan cuando
-   entregue una versión nueva. Si ya trae las dos primeras, aquí no
-   hacen nada; la tercera es por lo que el XML no cuenta.
+   AJUSTES · Lo que la plataforma corrige o añade al código de Renato
+   Va aparte para no tocarlo y para que no se pierda cuando entregue
+   una versión nueva. Si ya trae las dos primeras, aquí no hacen nada;
+   la tercera es por lo que el XML no cuenta, y la cuarta, un formato más.
    ══════════════════════════════════════════════════════════════ */
 /* 1. Paso 2: el reporte de un packing que aún no tiene lotes daba error («Core.title is not a function») */
 if (!Core.title) Core.title = function (s) {
@@ -3053,6 +3053,42 @@ Traz.sinRepetir = function (filas, sale, kgDe, desde) {
   });
   return { rows: rows, quitadas: quitadas };
 };
+/* 4. Operaciones: la confirmación de booking de MSC. El programa solo leía la de CMA CGM, y esta la tomaba por un BL porque sus
+      condiciones lo nombran. Es un formulario: cada dato va a la derecha de su rótulo, hasta el rótulo siguiente de la misma fila. */
+(function (leer) {
+  const ROTULO = /^(BOOKING (REFERENCE|DATE)|ORIGINAL\/SEA WAYBILL.*|EDI TRANSACTION.*|GATE IN AT TERMINAL|CONTACT DETAILS|PLACE OF ORIGIN|PORT OF (LOADING|DISCHARGE|TRANSHIPMENT.*)|VESSEL NAME.*|CONNECTING VESSEL.*|TERMINAL OF DISCHARGE|FINAL DESTINATION|EST\. TIME OF .*|VOYAGE NUMBER|CARRIER.S HAULAGE.*|EQUIP\.TYPE.*|QUANTITY|HAZARDOUS|S\.O\.C)$/i;
+  const fechas = s => { const L = [], re = /(\d{2})\/(\d{2})\/(\d{4})/g; let m; while ((m = re.exec(s))) L.push(m[3] + '-' + m[2] + '-' + m[1]); return L; };
+  function msc(lineas) {
+    const P = [].concat.apply([], lineas.map(l => l.items)), rot = P.filter(i => ROTULO.test(i.s)), d = { naviera: 'MSC' }, W = [], E = [];
+    const alLado = (r, i) => Math.abs(i.y - r.y) <= 6 && i.x > r.x + 5;
+    const rotulo = re => rot.find(i => re.test(i.s)), enFila = (r, re) => r && rot.find(i => alLado(r, i) && re.test(i.s));
+    const dato = r => {   // lo que hay entre un rótulo y el siguiente
+      if (!r) return ''; const fin = Math.min.apply(null, rot.filter(i => alLado(r, i)).map(i => i.x).concat(Infinity));
+      return Core.clean(P.filter(i => !ROTULO.test(i.s) && alLado(r, i) && i.x < fin - 1).sort((a, b) => a.x - b.x).map(i => i.s).join(' '));
+    };
+    const pon = (k, v) => { if (v) d[k] = v; };
+    const pol = rotulo(/^PORT OF LOADING$/i), nave = rotulo(/^VESSEL NAME/i), pod = rotulo(/^PORT OF DISCHARGE$/i);
+    pon('booking', ((/\b[A-Z0-9]{8,}\b/i.exec(dato(rotulo(/^BOOKING REFERENCE$/i))) || /\b[A-Z0-9]{8,}\b/i.exec(dato(rotulo(/^EDI TRANSACTION/i))) || [''])[0]).toUpperCase());
+    pon('nave', dato(nave).replace(/\s*\(LLOYDS.*$/i, '').replace(/\s*\/\s*[A-Z]{2}$/i, ''));   // «NAVE (LLOYDS NO. 0000000) / bandera»
+    pon('viaje', dato(enFila(nave, /^VOYAGE/i)));
+    pon('pol', dato(pol)); pon('pod', dato(pod));
+    const sale = fechas(dato(enFila(pol, /^EST\. TIME OF/i))); pon('etd', sale[sale.length - 1]);   // llegada y salida de la nave en el puerto de embarque
+    pon('eta', fechas(dato(enFila(pod, /^EST\. TIME OF/i)))[0]);
+    pon('terminal', dato(rotulo(/^GATE IN AT TERMINAL$/i))); pon('cont_tipo', dato(rotulo(/^EQUIP\.TYPE/i)).split('/')[0].trim());
+    if (!d.booking) E.push('Es un booking de MSC, pero no encontré su número.');
+    if (!d.nave) W.push('No encontré la nave.');
+    if (!d.etd) W.push('No encontré el ETD.'); else if (sale.length === 1) W.push('En el puerto de embarque hay una sola fecha: la tomé como ETD. Compruébala.');
+    if (d.etd && d.eta && d.eta < d.etd) W.push('El ETA sale antes que el ETD: comprueba las fechas en el PDF.');
+    return { tipo: 'booking', key: { booking: d.booking || '' }, data: d, W: W, E: E };
+  }
+  Emb.parse = function (paginas) {
+    const lineas = Guia.toLines(paginas), texto = lineas.map(l => l.t).join('\n');
+    if (/BOOKING CONFIRMATION/i.test(texto) && /MSC MEDITERRANEAN SHIPPING/i.test(texto) && /PORT OF LOADING/i.test(texto)) return msc(lineas);
+    const r = leer(paginas), i = r.E.findIndex(x => /^No reconozco este documento/.test(x));
+    if (i >= 0) r.E[i] = 'No reconozco este documento. Leo la confirmación de booking de CMA CGM y de MSC, y la guía de remisión de exportación. Para otra naviera hace falta agregar su formato con un ejemplo.';
+    return r;
+  };
+})(Emb.parse);
 </script>
 <script id="puente">
 /* ══════════════════════════════════════════════════════════════
@@ -6586,7 +6622,7 @@ async function doSaveEm() {
 }
 function drawEM() {
   const box = $('emBox'); if (!box) return; box.textContent = '';
-  box.append(h('h2', {text: 'Cargar documentos del embarque'}), h('p', {class: 'hint', text: 'Sube el PDF de la confirmación de booking y/o la guía de remisión de exportación (uno o varios a la vez). El booking se une a la operación por su número de booking; la guía, por el número de contenedor. Solo se completan los datos que faltan; si algo es distinto, tú decides si lo reemplazas.'}));
+  box.append(h('h2', {text: 'Cargar documentos del embarque'}), h('p', {class: 'hint', text: 'Sube el PDF de la confirmación de booking (CMA CGM o MSC) y/o la guía de remisión de exportación (uno o varios a la vez). El booking se une a la operación por su número de booking; la guía, por el número de contenedor. Solo se completan los datos que faltan; si algo es distinto, tú decides si lo reemplazas.'}));
   if (EM.err) box.append(h('div', {class: 'note', style: 'background:var(--bad-soft)', text: EM.err}));
   const close = h('button', {class: 'btn', type: 'button', text: 'Cerrar', onclick: closeModal});
   if (EM.busy) { box.append(h('p', {class: 'hint', style: 'margin:14px 0', text: EM.prog || 'Leyendo…'}), h('div', {class: 'row'}, close)); return; }
