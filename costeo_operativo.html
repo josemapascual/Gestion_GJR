@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-28.9">
+<meta name="version" content="2026-12-28.10">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -275,14 +275,16 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--verde)}
 .app th{padding:7px 9px !important}
 .app td{padding:7px 9px !important;border-bottom:1px solid var(--line) !important}
 .app tfoot td{background:none !important;border-top:0 !important;border-bottom:0 !important}
-/* Las de Materia Prima entran enteras en su tarjeta: el bloque «extras» da la letra que cabe (--letra) */
-#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td,#tblAgObs th,#tblAgObs td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
-#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th,#tblAgObs th{white-space:normal;vertical-align:bottom}
+/* Las de Materia Prima y Producción entran enteras en su tarjeta: el bloque «extras» da la letra que cabe (--letra) */
+#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td,#tblAgObs th,#tblAgObs td,#pDet th,#pDet td,#pdTbl th,#pdTbl td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
+#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th,#tblAgObs th,#pDet th,#pdTbl th{white-space:normal;vertical-align:bottom}
 #body .una th{white-space:nowrap}
 #tblLots th,#tblLots td{padding:.45em .22em !important}#tblLots th:nth-child(19),#tblLots td:nth-child(19){padding-left:.6em !important}
 #tblLots td:nth-child(5),#tblLots td:nth-child(7),#tblLots td:nth-child(8),#tblLots td:nth-child(21),#tblLots td:nth-child(22){white-space:normal;max-width:none}
 #tblLots td:nth-child(5){min-width:6.6em}#tblLots td:nth-child(7){min-width:0}#tblLots td:nth-child(8){min-width:8em}#tblLots td:nth-child(21){min-width:8.6em}#tblLots td:nth-child(22){min-width:5.6em}   /* packing, variedad, proveedor, observaciones y zonal: dos líneas como mucho */
 #tblLots .tl+.tl,#tblLots td:not(.tl)+.tl,#tblLots th:not(.tl)+.tl{padding-left:.4em !important}
+#pDet th,#pDet td{padding:.5em .42em !important}#pDet th:last-child{min-width:6.8em}   /* «¿Con lote en el costeo?», en dos líneas */
+#pdTbl td:nth-child(2),#pdTbl td:nth-child(4){white-space:normal}#pdTbl td:nth-child(2){min-width:10em}#pdTbl td:nth-child(4){min-width:8em}#pdTbl td.wrap{min-width:8em}#pdTbl th:nth-child(8){min-width:5.4em}   /* cliente, rebate y archivo: dos líneas como mucho, las que ya ocupan los botones */
 th{cursor:default}
 th[tabindex]{cursor:pointer}
 table.man td{padding:4px 6px !important}
@@ -3446,7 +3448,7 @@ CosteoNube.extras = (function () {
   });
   /* Tablas sin barra horizontal: cada una toma la letra más grande con la que entra en su tarjeta, con los encabezados en una línea si se puede.
      Si ni con la mínima entra (celular), letra cómoda y se desliza. Letra mayor y mínima de cada tabla: */
-  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10], tblAgri: [13, 10], tblAgObs: [13, 10] }, UNA_LINEA = 10.5, COMODA = 11;
+  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10], tblAgri: [13, 10], tblAgObs: [13, 10], pDet: [13, 10], pdTbl: [13, 10] }, UNA_LINEA = 10.5, COMODA = 11;
   function encajar(id) {
     const h = $(id); if (!h.clientWidth) return;
     const prueba = (una, min) => {   // baja desde la mayor hasta que entra

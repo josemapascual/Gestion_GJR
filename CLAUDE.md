@@ -109,7 +109,7 @@ El programa nació en Claude y está integrado por bloques dentro de `costeo_ope
 | `ajustes` | Corrige dos fallos y descuenta de la cámara las cajas repetidas (`Traz.sinRepetir`): las que salieron en un pallet conformado, armado con saldos de varios, y que el reporte del packing deja en su pallet de origen |
 | `puente` | Arma los documentos del programa con las secciones `completo_…` y devuelve a ellas lo que se carga o corrige en «Cargar información» |
 | `agricultores` | «BD - Agricultores», el tercer apartado de Materia Prima: lee el Certificado de Lugar de Producción del SENASA (PDF) y guarda una fila por certificado; la tabla enseña el más reciente de cada lugar y cultivo. «Observaciones» lista los CLP de guías, lotes y «Cajas empacadas» sin certificado, desde `revDesde` (01/12/26) o todos; el XML no trae el CLP de «Cajas empacadas», solo lo que se carga en la web. «Subir XML completo» no toca la base |
-| `extras` | Lo que la plataforma añade a los reportes: la ficha de cada contenedor (al tocar una operación), el aviso de los lotes que descuadran los promedios y la letra de las tablas de Materia Prima |
+| `extras` | Lo que la plataforma añade a los reportes: la ficha de cada contenedor (al tocar una operación), el aviso de los lotes que descuadran los promedios y la letra de las tablas de Materia Prima y Producción |
 
 Cada pestaña tiene «Cargar información» y «Reportes», con su propia dirección (`#produccion`, `#produccion/carga`…; en Materia Prima, `#reportes`, `#carga` y `#agricultores`). Los reportes son los del programa: los que la plataforma tenía aparte, en «Más reportes», se quitaron el 28/12/26 y siguen en el historial por si hicieran falta.
 
@@ -127,7 +127,7 @@ Cada pestaña tiene «Cargar información» y «Reportes», con su propia direcc
 
 - lo marcado con `plataforma:` (entre otras cosas, `unirProd` y `Traz.sinRepetir` en `prodDerive`, por las cajas repetidas) y las llamadas a `CosteoNube` (el enlace con `puente` y `extras` está al final de `ui`);
 - los filtros: abren en el año y mes actuales, cada uno ofrece lo que existe con los demás, y «Año» en Operaciones y Dashboard es el del embarque (la campaña va aparte);
-- el aspecto: los reportes conservan el diseño del programa (rótulos en minúscula, títulos oscuros, tablas compactas) y la plataforma pone cabecera, menús, letra y verde. Las tablas de Materia Prima entran sin barra horizontal desde 1366 px porque `encajar` (en `extras`) busca la letra que cabe; para sumar otra tabla, su id va en `LETRA` y en la regla de `--letra` de `estilosPlataforma`;
+- el aspecto: los reportes conservan el diseño del programa (rótulos en minúscula, títulos oscuros, tablas compactas) y la plataforma pone cabecera, menús, letra y verde. Las tablas de Materia Prima y Producción entran sin barra horizontal desde 1366 px porque `encajar` (en `extras`) busca la letra que cabe; para sumar otra tabla, su id va en `LETRA` y en la regla de `--letra` de `estilosPlataforma`;
 - las direcciones de cada pestaña (`RUTAS`), las fechas en dd/mm/aa también en las ventanas y los avisos de error con su motivo, sin perder lo escrito;
 - en Materia Prima, lo que ya había: el ingreso por mes, el % de descarte, el ingreso por zonal en el Excel y el PDF, y la revisión de datos de los lotes anteriores.
 
