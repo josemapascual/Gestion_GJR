@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-28.12">
+<meta name="version" content="2026-12-28.13">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -252,6 +252,10 @@ table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
 #tblAgri td{padding-top:.7em !important;padding-bottom:.7em !important}#tblAgri th:nth-child(8),#tblAgri th:nth-child(9){min-width:8.6em}#tblAgri td:nth-child(2){min-width:13em}#tblAgri td:nth-child(5){min-width:11em}#tblAgri td:nth-child(4){min-width:6em}
 #agRead th{white-space:normal}#agRead td,#agRead th{padding:6px 6px !important;font-size:12px !important}
 .tk.mal{color:var(--bad);font-weight:600}
+
+/* ── Paso 3 · el reparto de un recibo entre sus guías ── */
+#dmRead td:nth-child(2){min-width:9.5em}#dmRep tr.doc td{font-weight:600;background:#F6F8F5;white-space:normal}#dmRep tr.tot td{font-weight:600}
+@media(max-width:560px){#dmRep th,#dmRep td{padding:7px 4px !important;font-size:12px !important}#dmRep th{white-space:normal;vertical-align:bottom}}
 #agFicha .row{margin-top:16px}
 
 /* ── Botones y campos: la hoja común trata toda etiqueta como rótulo ── */
@@ -2761,11 +2765,26 @@ const after = (T, re, k) => { const i = T.findIndex(t => re.test(t)); return i <
 
 // Claves de guía que menciona un texto: «EG07 1400», «EG07 - 00001350», «EG07-00001394»
 // También entiende la lista abreviada «EG07-0001, 0002, 0003», «EG07-0001/0002» o «EG07-0001 y 0002» (misma serie)
+// plataforma: y la que va unida con guiones, «EG07-0001-0002-0003», como la escriben en los recibos por honorarios. Ahí solo vale un número
+// cercano al primero (las guías de un documento son seguidas) y sin unidad detrás: así no se toma por guía un año, unos kg o unas jabas.
+// Lo dudoso no se calla: se avisa al leer el documento (dudosas), por si fuera una guía mal escrita
+const UNIDAD = '\\s*(?:KGS?|KILOS?|JA[BV]AS?|CAJAS?|SOLES|TN|TM|UND)\\b(?!\\s*(?::|COSECHAD|PROCESAD|TOTAL|NET[OA]))';
+const LISTA_GUION = new RegExp('\\b(EG\\d{2})\\s*-?\\s*(\\d{1,8})((?:\\s*(?:[-–—,;\\/&]|\\bY\\b)\\s*\\d{3,8}\\b(?![.,]\\d)(?:' + UNIDAD + ')?)+)', 'g');
+function enLista(text) {
+  const o = [];
+  todos(String(text).toUpperCase(), LISTA_GUION).forEach(m => todos(m[3], new RegExp('(\\d+)(' + UNIDAD + ')?', 'g')).forEach(x => o.push({k: Guia.key(m[1], x[1]), t: x[0].trim(), cerca: Math.abs(x[1] - m[2]) <= 300, un: !!x[2]})));
+  return o;
+}
+function dudosas(text) {
+  const g = guiaKeysIn(text), n = enLista(text).filter(x => x.cerca === x.un && !g.includes(x.k)).map(x => '«' + x.t + '»');
+  return n.length ? 'Junto a las guías aparece ' + n.join(', ') + ', que no tomé como guía: revisa que no falte ninguna.' : '';
+}
 function guiaKeysIn(text) {
   const out = [], add = (a, b) => { const k = Guia.key(a, b); if (!out.includes(k)) out.push(k); };
   for (const m of todos(String(text).toUpperCase(), /\b(EG\d{2})\s*-?\s*(\d{1,8})\b((?:\s*(?:[,\/&]|\bY\b)\s*\d{1,8}\b(?![\d]|\s*-\s*\d))*)/g)) {
     add(m[1], m[2]); (m[3].match(/\d+/g) || []).forEach(n => add(m[1], n));
   }
+  enLista(text).forEach(x => { if (x.cerca && !x.un && !out.includes(x.k)) out.push(x.k); });
   return out;
 }
 // «KILOS COSECHADOS: 10000» (total de kg que declara el documento; sirve para comprobar el reparto entre guías)
@@ -2829,6 +2848,7 @@ function parseFac(T) {
   if (!rec.concepto) W.push('No pude saber si es mano de obra de cosecha o flete (descripción: «' + (rec.desc || 'no encontrada') + '»).');
   const g = guiaKeysIn(all); rec.guias = g; { const kd = kgDocIn(all); if (kd != null) rec.kg_doc = kd; }
   if (!g.length) W.push('La factura no menciona ninguna guía de remisión.');
+  if (dudosas(all)) W.push(dudosas(all));
   return {rec, W, E};
 }
 
@@ -2852,6 +2872,7 @@ function parseRhe(T) {
   rec.desc = clean(((/Por concepto de\s+(.*?)(?:\s+Observaci[oó]n|$)/i.exec(all)) || [0, ''])[1]);
   if (!rec.concepto) W.push('No pude saber si es mano de obra o flete.');
   rec.guias = guiaKeysIn(all); const kd = kgDocIn(all); if (kd != null) rec.kg_doc = kd;
+  if (dudosas(all)) W.push(dudosas(all));
   return {rec, W, E};
 }
 
@@ -2876,26 +2897,52 @@ const lotNum = fuc => { const m = /(\d+)\s*$/.exec(String(fuc)); return m ? pars
 const near = (a, b) => Math.abs(a - b) <= 0.005;
 
 // Reparte el importe de un documento que menciona varias guías: proporcional al peso de cada guía (kg de la guía de remisión).
-// Devuelve {parts:[{lot, v, kg}], kgTot, warn} o {msg, sinLote} si no se puede repartir con certeza.
+// Devuelve {parts:[{lot, v, kg}], det:[{guia, lot, kg, v}], kgTot, warn} o {msg, sinLote} si no se puede repartir con certeza.
+// plataforma: una guía que ya tiene su peso (Paso 1) pero aún no su lote entra en el reparto: los demás lotes reciben su parte y la de ella queda esperando
+const cuadra = (v, kg) => Math.abs(Math.round(v * 1000 / kg) / 1000 * kg - v) < 0.0051;   // plataforma: ¿es un precio por kg de hasta tres decimales por esos kg?
 function splitMulti(c, byKey, gmap) {
-  const miss = [], nokg = [], per = new Map();
+  const miss = [], nokg = [], per = new Map(), det = [];
   c.guias.forEach(k => {
-    const lot = byKey.get(k); if (!lot) { miss.push(k); return; }
-    const g = gmap.get(k), ks = Guia.keys(lot.guia);
+    const lot = byKey.get(k), g = gmap.get(k), ks = lot ? Guia.keys(lot.guia) : []; if (!lot && !g) { miss.push(k); return; }
     const kg = g && g.kg != null ? +g.kg : (ks.length === 1 && lot.kg_guia != null ? +lot.kg_guia : null);
     if (kg == null || !isFinite(kg) || kg <= 0) { nokg.push(k); return; }
-    const x = per.get(lot.fuc) || {lot, kg: 0, guias: []}; x.kg += kg; x.guias.push(k); per.set(lot.fuc, x);
+    det.push({guia: k, lot: lot || null, kg});
   });
-  if (miss.length) return {msg: 'guías sin lote: ' + miss.join(', ') + ' (cárgalas con el reporte del packing y vuelve a subir el documento)', sinLote: true};
+  if (miss.length) return {msg: (miss.length === 1 ? 'falta cargar la guía ' : 'falta cargar las guías ') + miss.join(', ') + ' (Paso 1). Sin su peso no se puede repartir el monto: cárgala' + (miss.length === 1 ? '' : 's') + ' y vuelve a subir el documento.', sinLote: true};
   if (nokg.length) return {msg: 'no tengo el peso de las guías ' + nokg.join(', ') + ' para repartir: carga esas guías (Paso 1).'};
-  const parts = [...per.values()], kgTot = r2(parts.reduce((a, x) => a + x.kg, 0));
-  // reparto en centavos (método del mayor resto): la suma es exactamente el total del documento
+  if (!det.some(x => x.lot)) return {msg: 'sus guías (' + c.guias.join(', ') + ') todavía no tienen lote. Cárgalas con el reporte del packing (Paso 2) y vuelve a subir el documento.', sinLote: true};
   const cents = Math.round(c.valor * 100); let used = 0;
-  parts.forEach(x => { const ex = cents * x.kg / kgTot; x.c = Math.floor(ex + 1e-9); x.fr = ex - x.c; used += x.c; });
-  let rest = cents - used; parts.slice().sort((a, b) => b.fr - a.fr || b.kg - a.kg).forEach(x => { if (rest > 0) { x.c++; rest--; } });
-  parts.forEach(x => { x.v = x.c / 100; x.kg = r2(x.kg); });
+  // plataforma: el recibo suele salir de un precio por kg por los kg enteros de cada guía. Si con ellos el precio sale exacto, se reparte con los kg enteros y cada guía lleva justo su precio × kg
+  [Math.round, Math.floor].some(f => {
+    const k = det.map(x => f(x.kg)); if (k.includes(0) || !cuadra(c.valor, k.reduce((a, b) => a + b, 0))) return false;
+    det.forEach((x, i) => { x.kg = k[i]; }); return true;
+  });
+  const kgTot = r2(det.reduce((a, x) => a + x.kg, 0));
+  // reparto en centavos (método del mayor resto): la suma es exactamente el total del documento
+  det.forEach(x => { const ex = cents * x.kg / kgTot; x.c = Math.floor(ex + 1e-9); x.fr = ex - x.c; used += x.c; });
+  let rest = cents - used; det.slice().sort((a, b) => b.fr - a.fr || b.kg - a.kg).forEach(x => { if (rest > 0) { x.c++; rest--; } });
+  det.forEach(x => {
+    x.v = x.c / 100; if (!x.lot) return;
+    const y = per.get(x.lot.fuc) || {lot: x.lot, kg: 0, c: 0, guias: []}; y.kg += x.kg; y.c += x.c; y.guias.push(x.guia); per.set(x.lot.fuc, y);
+  });
+  const parts = [...per.values()]; parts.forEach(x => { x.v = x.c / 100; x.kg = r2(x.kg); });
   let warn = null; if (c.kg_doc != null && Math.abs(c.kg_doc - kgTot) > 1) warn = 'Los kg de las guías (' + kgTot.toLocaleString('en-US') + ') no coinciden con los kilos que declara el documento (' + c.kg_doc.toLocaleString('en-US') + '): revisa el reparto.';
-  return {parts, kgTot, warn};
+  return {parts, det, kgTot, warn};
+}
+// plataforma: la MO por kg de guía que se viene pagando (la del medio) en los lotes del mismo producto de los dos meses anteriores al documento
+function moUsual(c, lots, prod) {
+  const d = c.fecha ? Date.parse(c.fecha + 'T00:00:00Z') : NaN; if (!isFinite(d)) return null;
+  const v = lots.filter(l => { const f = Date.parse((l.fecha || '') + 'T00:00:00Z'); return l.mo > 0 && l.kg_guia > 0 && (l.producto || '') === (prod || '') && f >= d - 60 * 864e5 && f <= d && !(l.mo_docs || []).some(x => x.n === c.n && (x.r || '') === (c.ruc || '')); }).map(l => l.mo / l.kg_guia).sort((a, b) => a - b);
+  return v.length < 3 ? null : (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2;
+}
+// Con esa MO se comprueba el documento: muy por encima, casi siempre es que falta una guía; cerca pero sin cuadrar, que el recibo se hizo con otros pesos
+function avisaMo(r, kg, lots, prod, varias) {
+  const c = r.rec; if (c.concepto !== 'mo' || !(kg > 0)) return;
+  const u = moUsual(c, lots, prod), v = c.valor / kg, k = Math.round(kg), cent = x => Math.round(x * 100) / 100, m = x => x.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const p = u ? (Math.abs(u - cent(u)) < 0.003 ? cent(u) : 0) : v >= 0.1 ? cent(v) : 0, dif = r2(c.valor - p * k); let t = '';   // p: el precio redondo con el que se compara
+  if (u && v > u * 1.3) t = 'Sale a S/ ' + m(v) + ' por kg, y en los lotes de estos dos meses la MO va a S/ ' + m(u) + '. Revisa si falta alguna guía o si un peso está mal.';
+  else if (varias && p && !cuadra(c.valor, kg) && Math.abs(v - p) <= p * 0.1 && Math.abs(dif) > 1) t = 'No cuadra exacto: a S/ ' + m(p) + ' por kg' + (u ? ', lo de estos dos meses,' : '') + ' sus guías suman S/ ' + m(p * k) + ' y el documento trae S/ ' + m(Math.abs(dif)) + (dif > 0 ? ' más' : ' menos') + ' (' + Math.round(Math.abs(dif) / p).toLocaleString('en-US') + ' kg). Revisa los pesos o el monto.';
+  if (t && !r.W.includes(t)) r.W.push(t);
 }
 
 function plan(results, lots, assign, guias, P) {
@@ -2924,14 +2971,15 @@ function plan(results, lots, assign, guias, P) {
       }
       if (!pick && c.guias.length > 1) {
         const sp = splitMulti(c, byKey, gmap);
-        if (sp.msg) { if (sp.sinLote) out.sinLote.push({r, what: what + ' (' + sp.msg + ')', multi: true}); else out.pend.push({r, msg: what + ' menciona varias guías (' + c.guias.join(', ') + '): ' + sp.msg}); continue; }
+        if (sp.msg) { if (sp.sinLote) out.sinLote.push({r, what: what + ': ' + sp.msg, multi: true}); else out.pend.push({r, msg: what + ' menciona varias guías (' + c.guias.join(', ') + '): ' + sp.msg}); continue; }
         const k = 'fac|' + (c.ruc || '') + '|' + c.n; if (seen.has(k)) out.dups.push(r.name); seen.set(k, r);
         sp.parts.forEach(x => {
           const p = slot(x.lot), d = {n: c.n, r: c.ruc || undefined, v: x.v, e: c.emisor || undefined, t: c.rhe ? 'RHE' : undefined, tot: c.valor, kg: x.kg, kt: sp.kgTot};
           const arr = p[c.concepto], i = arr.findIndex(y => dkey(y) === dkey(d)); if (i >= 0) arr[i] = d; else arr.push(d);
         });
-        out.prorr.push({r, parts: sp.parts.map(x => ({fuc: x.lot.fuc, kg: x.kg, v: x.v})), kgTot: sp.kgTot});
+        out.prorr.push({r, parts: sp.parts.map(x => ({fuc: x.lot.fuc, kg: x.kg, v: x.v})), kgTot: sp.kgTot, det: sp.det.map(x => ({guia: x.guia, fuc: x.lot ? x.lot.fuc : '', kg: x.kg, v: x.v}))});
         if (sp.warn && !r.W.includes(sp.warn)) r.W.push(sp.warn);
+        avisaMo(r, sp.kgTot, lots, sp.parts[0].lot.producto, true);
         out.nDocs++; continue;
       }
       const lot = pick ? lots.find(l => l.fuc === pick) : byKey.get(c.guias[0]);
@@ -2939,6 +2987,7 @@ function plan(results, lots, assign, guias, P) {
       const k = 'fac|' + (c.ruc || '') + '|' + c.n; if (seen.has(k)) out.dups.push(r.name); seen.set(k, r);
       const p = slot(lot), d = {n: c.n, r: c.ruc || undefined, v: c.valor, e: c.emisor || undefined, t: c.rhe ? 'RHE' : undefined};
       const arr = p[c.concepto], i = arr.findIndex(x => dkey(x) === dkey(d)); if (i >= 0) arr[i] = d; else arr.push(d);
+      if (!pick) { const g = gmap.get(c.guias[0]); avisaMo(r, g && g.kg != null ? +g.kg : +lot.kg_guia, lots, lot.producto); }
       out.nDocs++;
     }
   }
@@ -2951,7 +3000,8 @@ function plan(results, lots, assign, guias, P) {
     // el valor anterior «es del sistema» si coincide con la suma de sus documentos; si no (histórico o escrito a mano) pide tu visto bueno
     const fromDocs = olds.length > 0 && old != null && near(old, sumDocs(olds));
     const faja = lot.modalidad === 'Pasado faja' && f !== 'mp';   // pasado faja: MO y flete son 0, salvo lo que facturen por temas operativos
-    const needsOk = old != null && !near(old, val) && !fromDocs && !(faja && near(old, 0));
+    const redondeo = old != null && p[f].some(d => d.kt) && Math.abs(old - val) <= 1;   // plataforma: ya estaba puesto a mano y al repartir el documento cambia solo en céntimos
+    const needsOk = old != null && !near(old, val) && !fromDocs && !redondeo && !(faja && near(old, 0));
     const w = [];
     if (faja) w.push('lote «Pasado faja»: se carga como ' + (f === 'mo' ? 'mano de obra' : 'flete') + ' adicional por temas operativos');
     if (f === 'mp' && lot.modalidad === 'Compra en campo' && lot.precio_mp != null) w.push('el lote tiene precio pactado (S/ ' + lot.precio_mp + ' por kg): la MP se calcula con ese precio × kg de la guía y esta liquidación queda solo de respaldo');
@@ -5133,7 +5183,7 @@ function renderDoc() {
   const acts = $('docActs'); acts.textContent = '';
   const sinMp = S.raw.filter(r => r.mp == null).length, nMp = S.raw.filter(r => (r.mp_docs || []).length).length, nMo = S.raw.filter(r => (r.mo_docs || []).length).length, nFl = S.raw.filter(r => (r.flete_docs || []).length).length;
   if (S.canEdit) acts.append(h('button', {class: 'btn' + (sinMp ? ' pri' : ''), type: 'button', text: 'Cargar liquidaciones y facturas', onclick: openDoc}));
-  $('hDoc').textContent = 'Liquidación de materia prima (PDF del sistema de liquidaciones) → MP del lote: liquidación total menos descuentos. Facturas (PDF de SUNAT) de cosecha → MO y de transporte → flete, en soles sin IGV. Todo se une al lote por el N° de guía de remisión que traen. Sube PDF sueltos o varios a la vez, mezclados.';
+  $('hDoc').textContent = 'Liquidación de materia prima (PDF del sistema de liquidaciones) → MP del lote: liquidación total menos descuentos. Facturas y recibos por honorarios (PDF de SUNAT) de cosecha → MO y de transporte → flete, en soles sin IGV. Todo se une al lote por el N° de guía de remisión que traen; si un documento trae varias guías, su monto se reparte según el peso de cada una. Sube PDF sueltos o varios a la vez, mezclados.';
   const sum = $('docSum'); sum.textContent = '';
   const chip = t => h('span', {text: t});
   sum.append(chip(n0(sinMp) + (sinMp === 1 ? ' lote sin MP' : ' lotes sin MP') + ' (esperan su liquidación)'), chip(n0(nMp) + ' con MP de liquidación'), chip(n0(nMo) + ' con factura de cosecha'), chip(n0(nFl) + ' con factura de flete'));
@@ -5233,7 +5283,7 @@ function drawDM() {
   const box = $('dmBox'); if (!box) return;
   box.textContent = '';
   box.append(h('h2', {text: 'Cargar liquidaciones y facturas (PDF)'}),
-    h('p', {class: 'hint', text: 'Sube los PDF tal como los tienes. Cada uno se reconoce solo (liquidación de materia prima, factura de cosecha, factura de transporte) y se une al lote por el N° de guía. Antes de guardar ves qué cambia en cada lote.'}));
+    h('p', {class: 'hint', text: 'Sube los PDF tal como los tienes. Cada uno se reconoce solo (liquidación de materia prima, factura o recibo por honorarios de cosecha, factura de transporte) y se une al lote por el N° de guía. Antes de guardar ves qué cambia en cada lote.'}));
   if (DM.err) box.append(h('div', {class: 'note', style: 'background:var(--bad-soft)', text: DM.err}));
   const close = h('button', {class: 'btn', type: 'button', text: 'Cerrar', onclick: closeModal});
   if (DM.busy) { box.append(h('p', {class: 'hint', style: 'margin:14px 0', text: DM.prog || 'Preparando el lector de PDF…'}), h('div', {class: 'row'}, close)); return; }
@@ -5268,8 +5318,22 @@ function drawDM() {
     const con = r.kind === 'liq' ? 'MP' : r.kind === 'fac' ? (c.concepto === 'mo' ? 'MO (cosecha)' : c.concepto === 'flete' ? 'Flete' : null) : null;
     const monto = r.kind === 'liq' ? (c.mp != null ? n2(c.mp) : null) : r.kind === 'fac' ? (c.valor != null ? n2(c.valor) : null) : null;
     return h('tr', {}, h('td', {class: 'tl'}, h('span', {class: 'mk ' + s, title: s === 'ok' ? 'Se leyó todo' : s === 'wr' ? 'Se leyó, con avisos' : 'No se puede cargar', text: {er: '✕', wr: '!', ok: '✓'}[s]})),
-      td(r.name, 'tl wrap'), td(kindOf(r), 'tl'), td(doc, 'tl wrap'), td(guia, 'tl'), td(con, 'tl'), td(monto)); };
+      td(r.name, 'tl wrap'), td(kindOf(r), 'tl'), td(doc, 'tl wrap'), r.kind === 'fac' && (c.guias || []).length > 1 ? h('td', {class: 'tl wrap'}, ...c.guias.map((g, i) => [i ? ', ' : null, h('span', {style: 'white-space:nowrap', text: g})])) : td(guia, 'tl'), td(con, 'tl'), td(monto)); };
   box.append(h('div', {class: 'tw'}, h('table', {id: 'dmRead'}, h('thead', {}, h('tr', {}, ...['', 'Archivo', 'Tipo', 'Documento', 'N° de guía', 'Va a', 'Monto S/ (MP; o valor sin IGV)'].map((t, i) => h('th', {scope: 'col', class: i < 6 ? 'tl' : null, text: t})))), h('tbody', {}, ...res.map(rtr)))));
+  // plataforma: la cuenta del reparto, para comprobarla: el total del documento entre los kg de sus guías da el precio por kg, y ese precio por el peso de cada guía, su monto
+  if (p.prorr.length) {
+    const pkg = v => (Math.abs(v * 100 - Math.round(v * 100)) < 0.05 ? F2 : NF(3)).format(v), esp = [];
+    const tb = h('tbody', {}, ...p.prorr.map(x => {
+      const c = x.r.rec, u = pkg(c.valor / x.kgTot), doc = (c.rhe ? 'Recibo ' : 'Factura ') + c.n;
+      x.det.forEach(d => { if (!d.fuc) esp.push('La guía ' + d.guia + ' todavía no tiene lote: sus S/ ' + n2(d.v) + ' se cargan cuando venga en el reporte del packing (Paso 2) y vuelvas a subir ' + (c.rhe ? 'el recibo ' : 'la factura ') + c.n + '.'); });
+      return [h('tr', {class: 'doc'}, h('td', {class: 'tl', colspan: '5', text: doc + (c.emisor ? ' · ' + c.emisor : '') + ' · ' + DOCNAME[c.concepto]}))].concat(
+        x.det.map(d => h('tr', {}, td(d.guia, 'tl'), td(d.fuc || 'Sin lote aún', 'tl'), td(n0(d.kg)), td(u), td(n2(d.v)))),
+        [h('tr', {class: 'tot'}, h('td', {class: 'tl', colspan: '2', text: 'Total'}), td(n0(x.kgTot)), td(u), td(n2(c.valor)))]);
+    }));
+    box.append(h('p', {class: 'ttl', text: 'Reparto por el peso de cada guía'}),
+      h('div', {class: 'tw'}, h('table', {id: 'dmRep'}, h('thead', {}, h('tr', {}, ...['N° de guía', 'Lote (FUC)', 'Peso de guía (kg)', 'S/ por kg', 'Monto S/'].map((t, i) => h('th', {scope: 'col', class: i < 2 ? 'tl' : null, text: t})))), tb)),
+      ...esp.map(t => h('p', {class: 'hint', text: t})));
+  }
   // cambios por lote
   if (p.items.length) {
     box.append(h('p', {class: 'ttl', text: 'Qué cambia en cada lote'}));
@@ -5303,7 +5367,7 @@ function drawDM() {
   // lo que no se carga
   const msgs = [];
   p.conflicts.forEach(x => msgs.push(['✕', x.r.name, x.msg])); p.pend.forEach(x => msgs.push(['?', x.r.name, x.msg]));
-  p.sinLote.forEach(x => msgs.push(['!', x.r.name, x.multi ? x.what + '. No se carga hasta poder repartir el monto entre todas sus guías.' : x.what + ': todavía no hay un lote con esa guía. Cárgalo cuando subas el reporte del packing (Paso 2).']));
+  p.sinLote.forEach(x => msgs.push(['!', x.r.name, x.multi ? x.what : x.what + ': todavía no hay un lote con esa guía. Cárgalo cuando subas el reporte del packing (Paso 2).']));
   res.forEach(r => { r.E.forEach(m => msgs.push(['✕', r.name, m])); if (!r.E.length) r.W.forEach(m => msgs.push(['!', r.name, m])); });
   if (msgs.length) box.append(h('p', {class: 'ttl', text: 'Avisos y lo que no se carga'}), h('div', {id: 'dmMsgs'}, ...msgs.map(m => h('div', {class: 'ad'}, h('span', {class: 'ic w', style: m[0] === '✕' ? 'color:var(--bad)' : null, text: m[0]}), h('div', {class: 'tx'}, h('div', {text: m[2]}), h('small', {text: m[1]}))))));
   box.append(h('details', {style: 'margin-top:12px'}, h('summary', {text: 'Ver el texto que se leyó de cada PDF'}),
