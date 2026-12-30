@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-29.6">
+<meta name="version" content="2026-12-30.1">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -651,7 +651,7 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
   <div class="mtm" id="mtApp">
     <p class="hint avisoCarga vc" data-m="mte" hidden></p>
     <section class="card vc" id="mtFormCard">
-      <div class="hd"><div><h2>Registrar precio de material</h2><p class="hint">Precio de cada material de empaque (cajas y otros) por proveedor y presentación (4 kg o 10 kg), en USD por unidad. Cuando se negocie un precio nuevo, regístralo con su fecha «Vigente desde»: el anterior queda guardado y las operaciones ya costeadas no se tocan.</p></div></div>
+      <div class="hd"><div><h2>Registrar precio de material</h2><p class="hint">Precio de cada material de empaque (cajas y otros) por proveedor, packing y presentación (4 kg o 10 kg), en USD por unidad. Cuando se negocie un precio nuevo, regístralo con su fecha «Vigente desde»: el anterior queda guardado y las operaciones ya costeadas no se tocan.</p></div></div>
       <div id="mtForm"></div>
     </section>
     <section class="card vc" id="mtListCard" style="margin-top:14px">
@@ -2518,7 +2518,7 @@ return {NUM, PRES, DEST, destGrupo, key, mq, calc, at, hasta, find, lookup, save
 const Mte = (() => {
 'use strict';
 const nm = Core.nm, r6 = Tar.r6;
-const key = r => [nm(r.material), nm(r.proveedor), r.pres || ''].join('|');
+const key = r => [nm(r.material), nm(r.proveedor), r.pres || '', nm(r.packing || '')].join('|');   // plataforma: también por packing; vacío = todos
 const find = (rows, q) => { const k = key(q); return rows.find(r => key(r) === k) || null; };
 // USD por kg equivalente, para presentaciones de 4 o 10 kg (el Excel costea la caja como precio/kg de la presentación)
 const porKg = (precio, pres) => precio == null || !pres ? null : r6(precio / +pres);
@@ -2529,19 +2529,26 @@ function lookup(rows, q, date) {
   for (const row of c) { const v = Tar.at(row, date); if (v) return {row, v}; }
   return null;
 }
+// plataforma: los precios que valen para un packing en una fecha, uno por proveedor. Si ese packing tiene precio propio vigente, solo cuentan los suyos; si no, los de «Todos»
+function para(rows, q, date) {
+  const m = nm(q.material), k = nm(q.packing || ''), pres = q.pres || '', c = rows.filter(r => nm(r.material) === m && (!r.pres || r.pres === pres) && (!r.packing || nm(r.packing) === k))
+    .sort((a, b) => (b.pres ? 1 : 0) - (a.pres ? 1 : 0)).map(r => ({r, v: Tar.at(r, date)})).filter(x => x.v && x.v.precio != null), suyos = c.filter(x => x.r.packing), by = new Map();
+  (suyos.length ? suyos : c).forEach(x => { if (!by.has(nm(x.r.proveedor))) by.set(nm(x.r.proveedor), {precio: x.v.precio, proveedor: x.r.proveedor}); });
+  return [...by.values()];
+}
 function save(rows, i) {
   rows = rows.map(r => Object.assign({}, r, {v: r.v.map(v => Object.assign({}, v))}));
   const desde = i.desde || '', precio = i.precio == null || i.precio === '' ? null : r6(i.precio);
   const base = {desde, precio, nota: (i.nota || '').trim(), reg: i.hoy || '', id: 'V' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)};
   let row = find(rows, i), accion;
-  if (!row) { row = {id: 'M' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), material: i.material.trim(), proveedor: i.proveedor.trim(), pres: i.pres || '', v: []}; rows.push(row); }
+  if (!row) { row = {id: 'M' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), material: i.material.trim(), proveedor: i.proveedor.trim(), pres: i.pres || '', v: []}; if (i.packing) row.packing = i.packing.trim(); rows.push(row); }
   const j = row.v.findIndex(v => (v.desde || '') === desde);
   if (j >= 0) { const old = row.v[j]; const ant = (old.ant || []).concat([{reg: old.reg, nota: old.nota, vals: {precio: old.precio}}]); row.v[j] = Object.assign({}, base, {id: old.id, ant}); accion = 'correccion'; }
   else { row.v.push(base); accion = row.v.length === 1 ? 'nueva' : 'version'; }
   row.v = Tar.sortV(row.v);
   return {rows, row, accion};
 }
-return {key, find, lookup, save, porKg};
+return {key, find, lookup, para, save, porKg};
 })();
 // ---- Costeo de una operación (contenedor): venta, costos y rentabilidad, con lo que falte para completarlo ----
 // Misma lógica del Excel: venta = kg x precio de venta (cliente, semana del ETD, calibre); costo de MP = kg x C.U. del lote;
@@ -2557,7 +2564,7 @@ const tcReq = op => { const m = /^(\d{2})\s*EXP\D*(\d+)/i.exec(String(op || ''))
 const presOf = r => String(r.peso_caja) === '4' ? '4' : String(r.peso_caja) === '10' ? '10' : '';
 const MAT = {'4': 'Caja de cartón', '10': 'Caja de plástico'}, BE_MAT = 'Sobre de etileno', FIL_MAT = 'Filtro de etileno', TER_MAT = 'Termógrafo';
 // o: {op, cliente, pais, pod, etd, fd, anio, producto, packing, rbFcl, cont}; rs: filas de producción de la operación
-// ctx: {P, man, week(fecha), pvFor(anio, sem, cliente, producto, variedad, calibre) -> precio|null, tar(q, fecha) -> {v}|null, caja(material, pres, fecha, texto) -> {precio, proveedor}|{amb:true}|null, grupo(pais)}
+// ctx: {P, man, week(fecha), pvFor(anio, sem, cliente, producto, variedad, calibre) -> precio|null, tar(q, fecha) -> {v}|null, caja(material, pres, fecha, texto, packing) -> {precio, proveedor}|{amb:true}|{otro:true}|null (otro: solo lo tienen otros packing), grupo(pais)}
 function calc(o, rs, ctx) {
   const P = Object.assign({}, DEF_PARAMS, ctx.P || {}), man = ctx.man || {}, falta = [], date = o.fd || o.etd || '';
   const tc = +man.tc > 0 ? +man.tc : P.tc, sem = o.etd || o.fd ? ctx.week(o.etd || o.fd) : null, anio = o.anio, camp = +man.camp || +anio || null;
@@ -2569,7 +2576,7 @@ function calc(o, rs, ctx) {
     const c = cal.get(ck) || {cal: ck, kg: 0, cajas: 0, vt: 0, pv: null, byPres: {}}; cal.set(ck, c);
     c.kg += k; c.cajas += cj; (c.byPres[p] = c.byPres[p] || {cajas: 0, kg: 0}); c.byPres[p].cajas += cj; c.byPres[p].kg += k;
     const q = pres[p] = pres[p] || {cajas: 0, kg: 0, env: ''}; q.cajas += cj; q.kg += k; if (!q.env && r.env) q.env = r.env;
-    const x = pk.get(packing + '|' + p) || {packing, pres: p, kg: 0}; x.kg += k; pk.set(packing + '|' + p, x);
+    const x = pk.get(packing + '|' + p) || {packing, pres: p, kg: 0, cajas: 0, env: ''}; x.kg += k; x.cajas += cj; if (!x.env && r.env) x.env = r.env; pk.set(packing + '|' + p, x);
     // precio propio de la operación (pactado aparte de la tabla de Precios de venta): por calibre, o '*' para todos
     const fx = man.pvFijo && typeof man.pvFijo === 'object' ? (man.pvFijo[ck] != null ? +man.pvFijo[ck] : man.pvFijo['*'] != null ? +man.pvFijo['*'] : null) : null;
     const pv = fx != null && isFinite(fx) ? fx : sem == null ? null : ctx.pvFor(anio, sem, o.cliente, o.producto, r.variedad, r.calibre);
@@ -2605,24 +2612,27 @@ function calc(o, rs, ctx) {
   let emb = 0, badE = [];
   // Si la operación trae el embalaje fijo (p. ej. cargado del Excel), se usa ese monto y no los precios de Materiales de empaque
   const embFijo = man.embFijo != null && man.embFijo !== '' && isFinite(+man.embFijo) ? +man.embFijo : null;
+  // plataforma: cada packing con el precio de sus cajas
+  const sinP = (que, c, k) => que + (c && c.amb ? ' (hay varios proveedores: no sé cuál usar)' : c && c.otro ? ' para ' + k : ''), pon = x => { if (badE.indexOf(x) < 0) badE.push(x); };
   if (embFijo == null) Object.keys(pres).forEach(p => {
-    if (!p) { badE.push('presentación sin 4 o 10 kg'); return; }
-    const c = ctx.caja(MAT[p], p, date, pres[p].env);
-    if (!c || c.amb) badE.push(MAT[p] + ' ' + p + ' kg' + (c && c.amb ? ' (hay varios proveedores: no sé cuál usar)' : '')); else emb += pres[p].cajas * c.precio;
+    if (!p) { pon('presentación sin 4 o 10 kg'); return; }
+    pk.forEach(x => { if (x.pres !== p) return; const c = ctx.caja(MAT[p], p, date, x.env || pres[p].env, x.packing); if (!c || c.precio == null) pon(sinP(MAT[p] + ' ' + p + ' kg', c, x.packing)); else emb += x.cajas * c.precio; });
   });
   if (embFijo != null) costos.emb = embFijo; else if (badE.length) falta.push('Precio de ' + badE.join(', ') + ' en Materiales de empaque'); else costos.emb = emb;
   // complementarios = F/T (por contenedor) + B.E. (un sobre de etileno por caja, solo si la operación los lleva; su precio sale de Materiales de empaque)
   const num = v => v != null && v !== '' && isFinite(+v) ? +v : null;
   // F/T: filtros de etileno y termógrafos (normalmente 2 y 2; a veces más filtros). Precio de Materiales de empaque si lo hay, si no el de los parámetros
-  const unit = (mat, def) => { const b = ctx.caja(mat, '', date, ''); return b && !b.amb && b.precio != null ? b.precio : def; };
+  const mayor = ([...pk.values()].sort((a, b) => b.kg - a.kg)[0] || {}).packing;   // plataforma: van por contenedor, con el precio del packing que más pesa
+  const unit = (mat, def) => { const b = ctx.caja(mat, '', date, '', mayor); return b && !b.amb && b.precio != null ? b.precio : def; };
   const nf = num(man.nf) != null ? num(man.nf) : P.nf, nt = num(man.nt) != null ? num(man.nt) : P.nt, ft = nf * unit(FIL_MAT, P.pf) + nt * unit(TER_MAT, P.pt);
   const compFijo = num(man.compFijo);
   let ftUsd = null, beUsd = null;   // detalle de los complementarios (F/T y B.E.), para el XML; con complementarios fijos no aplica
   if (compFijo != null) costos.comp = compFijo;
   else if (man.be === 'no') { costos.comp = ft; ftUsd = ft; beUsd = 0; }
   else if (man.be === 'si') {
-    const b = ctx.caja(BE_MAT, '', date, '');
-    if (!b || b.amb) falta.push('Precio de ' + BE_MAT + ' en Materiales de empaque' + (b && b.amb ? ' (hay varios proveedores: no sé cuál usar)' : '')); else { costos.comp = ft + cajas * b.precio; ftUsd = ft; beUsd = cajas * b.precio; }
+    const porPk = new Map(), mal = []; pk.forEach(x => porPk.set(x.packing, (porPk.get(x.packing) || 0) + x.cajas)); let be = 0;
+    porPk.forEach((n, k) => { const b = ctx.caja(BE_MAT, '', date, '', k); if (!b || b.precio == null) { const m = 'Precio de ' + BE_MAT + ' en Materiales de empaque' + sinP('', b, k); if (mal.indexOf(m) < 0) mal.push(m); } else be += n * b.precio; });
+    if (mal.length) falta.push(...mal); else { costos.comp = ft + be; ftUsd = ft; beUsd = be; }
   } else falta.push('¿La operación lleva sobres de etileno (B.E.)? Elige Sí o No');
   costos.qi = num(man.qi) != null ? num(man.qi) : P.qi;   // Q.I.: inspección de calidad, USD por contenedor
   costos.ca = num(man.ca) != null ? num(man.ca) : 0;      // C.A: costos adicionales de la operación, a mano
@@ -3220,13 +3230,18 @@ CosteoNube.puente = (function () {
   const DE_MAS = ['lote', 'clp', 'fundo', 'cultivo', 'protocolo', 'cod_env', 'env', 'plu', 'cli_dest', 'estado', 'destino', 'pre_packing', 'f_ing', 'marca', 'imp'];   // datos del reporte del packing que el XML no lleva
   /* El XML no dice de qué proveedor eran las cajas. Si hay varios, es el que da el embalaje que trae el archivo para ese contenedor */
   function cajas() {
-    const M = materiales(), de = new Map(), pres = juntar(lista('costeo_presentaciones'), r => nm(r.operacion)), emb = new Map(lista('costeo_operaciones').map(r => [nm(r.operacion), num(r.costo_embalaje_usd)]));
+    const M = materiales(), de = new Map(), pres = juntar(lista('costeo_presentaciones'), r => nm(r.operacion)), emb = new Map(lista('costeo_operaciones').map(r => [nm(r.operacion), num(r.costo_embalaje_usd)])), por = new Map();
+    lista('produccion').forEach(r => { if (r.situacion !== 'Despachado' || r.operacion === SIN_OP) return; const k = nm(r.operacion) + '|' + txt(r.presentacion_kg), m = por.get(k) || por.set(k, new Map()).get(k), q = txt(r.packing); m.set(q, (m.get(q) || 0) + (num(r.cajas) || 0)); });   // cada packing puede tener su precio
     lista('operaciones').forEach(o => {
       const k = nm(o.operacion), P = (pres.get(k) || []).filter(x => Cst.MAT[txt(x.presentacion_kg)]), total = emb.get(k), dia = o.fecha_despacho || o.etd || ''; if (total == null || !P.length) return;
-      const op = P.map(x => { const p = txt(x.presentacion_kg), m = Cst.MAT[p], vistos = new Set(); return M.filter(r => nm(r.material) === nm(m) && (!r.pres || r.pres === p)).sort((a, b) => (b.pres ? 1 : 0) - (a.pres ? 1 : 0)).map(r => ({ p: p, m: m, prov: r.proveedor, v: Tar.at(r, dia), n: num(x.cajas) || 0 })).filter(y => y.v && y.v.precio != null && !vistos.has(nm(y.prov)) && vistos.add(nm(y.prov))); });
+      const op = P.map(x => {   // por presentación, los proveedores posibles y lo que costarían sus cajas
+        const p = txt(x.presentacion_kg), m = Cst.MAT[p], partes = por.get(k + '|' + p) || new Map([[txt(o.packing), num(x.cajas) || 0]]), G = [...partes].map(y => ({ n: y[1], L: Mte.para(M, { material: m, pres: p, packing: y[0] }, dia) })), dudas = [...new Set([].concat.apply([], G.filter(g => g.L.length > 1).map(g => g.L.map(y => y.proveedor))))];
+        if (G.some(g => !g.L.length)) return [];
+        return (dudas.length ? dudas : ['']).map(v => ({ p: p, m: m, prov: v, usd: G.reduce((a, g) => { const y = g.L.length === 1 ? g.L[0] : g.L.find(z => nm(z.proveedor) === nm(v)); return a + (y ? g.n * y.precio : NaN); }, 0) })).filter(y => isFinite(y.usd));
+      });
       if (!op.some(l => l.length > 1) || op.some(l => !l.length)) return;
       let combos = [[]]; op.forEach(l => { combos = [].concat.apply([], combos.map(c => l.map(y => c.concat(y)))); });
-      const ok = combos.find(c => Math.abs(c.reduce((a, y) => a + y.n * y.v.precio, 0) - total) < 0.03); if (ok) ok.forEach(y => de.set(k + '|' + y.p, y.m + ' · ' + y.prov));
+      const ok = combos.find(c => Math.abs(c.reduce((a, y) => a + y.usd, 0) - total) < 0.03); if (ok) ok.forEach(y => { if (y.prov) de.set(k + '|' + y.p, y.m + ' · ' + y.prov); });
     });
     return de;
   }
@@ -3307,8 +3322,8 @@ CosteoNube.puente = (function () {
     const r = x[1][0]; return { id: id('T', x[0]), packing: txt(r.packing), producto: txt(r.producto), etapa: num(r.etapa), camp: num(r.campana), pres: txt(r.presentacion), dest: txt(r.destino),
       v: Tar.sortV(x[1].map((v, i) => version(v, i, { emp: num(v.empaque_usd_kg), fung: num(v.fungicida_usd_kg), arm: num(v.armado_usd_kg), mat: num(v.materiales_usd_kg), opl: num(v.opl_usd_contenedor), otros: num(v.otros_usd_contenedor) }))) };
   });
-  const materiales = () => [...juntar(lista('materiales_empaque'), r => [r.material, r.proveedor, r.presentacion_kg].map(x => nm(txt(x))).join('|'))].map(x => {
-    const r = x[1][0]; return { id: id('M', x[0]), material: txt(r.material), proveedor: txt(r.proveedor), pres: txt(r.presentacion_kg), v: Tar.sortV(x[1].map((v, i) => version(v, i, { precio: num(v.precio_usd) }))) };
+  const materiales = () => [...juntar(lista('materiales_empaque'), r => [r.material, r.proveedor, r.presentacion_kg].concat(r.packing || []).map(x => nm(txt(x))).join('|'))].map(x => {
+    const r = x[1][0]; return { id: id('M', x[0]), material: txt(r.material), proveedor: txt(r.proveedor), pres: txt(r.presentacion_kg), packing: txt(r.packing), v: Tar.sortV(x[1].map((v, i) => version(v, i, { precio: num(v.precio_usd) }))) };
   });
   const PARAM = { tipo_cambio: 'tc', drawback: 'dwb', renta: 'renta', seguro: 'seguro', costo_operaciones_usd: 'cop', qi_usd: 'qi', filtro_usd: 'pf', termografo_usd: 'pt', filtros_por_contenedor: 'nf', termografos_por_contenedor: 'nt' };
   function costeo(leerPrecios) {
@@ -3348,7 +3363,7 @@ CosteoNube.puente = (function () {
 
   /* ── Guardar: antes y después según el programa, y se corrige solo lo que cambia ── */
   const CLAVE = { produccion: ['fuc', 'pallet', 'calibre', 'presentacion_kg', 'trazabilidad'], operaciones: ['operacion'], clientes: ['cliente'], clientes_rebates: ['cliente', 'season', 'producto', 'destino'], clientes_destinos: ['cliente', 'puerto'],
-    precios_venta: ['season', 'semana', 'cliente', 'producto', 'variedad', 'calibre'], tarifas: ['campana', 'etapa', 'packing', 'producto', 'presentacion', 'destino', 'vigente_desde'], materiales_empaque: ['material', 'presentacion_kg', 'proveedor', 'vigente_desde'], parametros_costeo: ['clave'],
+    precios_venta: ['season', 'semana', 'cliente', 'producto', 'variedad', 'calibre'], tarifas: ['campana', 'etapa', 'packing', 'producto', 'presentacion', 'destino', 'vigente_desde'], materiales_empaque: ['material', 'presentacion_kg', 'proveedor', 'packing', 'vigente_desde'], parametros_costeo: ['clave'],
     costeo_datos_operacion: ['operacion'], costeo_operaciones: ['operacion'], costeo_calibres: ['operacion', 'calibre'], costeo_proveedores: ['operacion', 'proveedor'], costeo_presentaciones: ['operacion', 'presentacion_kg'] };
   const SUMA = { costeo_operaciones: ['kg_exportable', 'cajas', 'venta_usd', 'ajuste_venta_usd', 'nota_credito_usd', 'nota_debito_usd', 'costo_mp_usd', 'costo_maquila_usd', 'costo_embalaje_usd', 'costo_complementarios_usd', 'complementarios_filtros_termografos_usd', 'complementarios_sobres_etileno_usd', 'costo_qi_usd', 'costo_opl_usd', 'costo_otros_usd', 'costo_adicional_usd', 'costo_operaciones_usd', 'rebate_usd'],
     costeo_calibres: ['kg_neto', 'cajas', 'venta_usd'], costeo_proveedores: ['kg_neto'], costeo_presentaciones: ['kg_neto', 'cajas'] };
@@ -6182,7 +6197,7 @@ const XF_PVE = [['season', 'string', 'Campaña (año)', r => r.a], ['semana', 'i
 const XF_TAR = [['campana', 'string', 'Campaña', r => r.camp], ['etapa', 'integer', 'Etapa', r => sI(r.etapa)], ['packing', 'string', 'Packing', r => r.packing], ['producto', 'string', 'Producto', r => r.producto], ['presentacion', 'string', 'Presentación, si aplica', r => r.pres], ['destino', 'string', 'Destino, si aplica', r => r.dest],
   ['vigente_desde', 'date', 'Vigente desde (vacío = desde siempre)', r => r.v.desde], ['registrado', 'date', 'Fecha de registro de esta versión', r => r.v.reg], ['empaque_usd_kg', 'decimal', 'Maquila: empaque (USD por kg)', r => r4x(r.v.emp)], ['fungicida_usd_kg', 'decimal', 'Maquila: fungicida (USD por kg)', r => r4x(r.v.fung)], ['armado_usd_kg', 'decimal', 'Maquila: armado (USD por kg)', r => r4x(r.v.arm)],
   ['materiales_usd_kg', 'decimal', 'Maquila: materiales (USD por kg)', r => r4x(r.v.mat)], ['opl_usd_contenedor', 'decimal', 'OPL (USD por contenedor)', r => r4x(r.v.opl)], ['otros_usd_contenedor', 'decimal', 'Otros (USD por contenedor)', r => r4x(r.v.otros)], ['nota', 'string', 'Motivo o nota', r => r.v.nota], ['vigente_hasta', 'date', 'Hasta cuándo rige esta versión (vacío = sigue vigente)', r => r.vigHasta], ['vigente_hoy', 'boolean', 'true = es la versión que rige hoy', r => r.vigHoy ? 'true' : 'false']];
-const XF_MAT = [['material', 'string', 'Material', r => r.material], ['presentacion_kg', 'string', 'Presentación (kg), vacío = todas', r => r.pres], ['proveedor', 'string', 'Proveedor', r => r.proveedor], ['vigente_desde', 'date', 'Vigente desde', r => r.v.desde], ['registrado', 'date', 'Fecha de registro de esta versión', r => r.v.reg], ['precio_usd', 'decimal', 'Precio unitario (USD)', r => r4x(r.v.precio)], ['nota', 'string', 'Nota', r => r.v.nota], ['vigente_hasta', 'date', 'Hasta cuándo rige esta versión (vacío = sigue vigente)', r => r.vigHasta], ['vigente_hoy', 'boolean', 'true = es la versión que rige hoy', r => r.vigHoy ? 'true' : 'false']];
+const XF_MAT = [['material', 'string', 'Material', r => r.material], ['presentacion_kg', 'string', 'Presentación (kg), vacío = todas', r => r.pres], ['proveedor', 'string', 'Proveedor', r => r.proveedor], ['vigente_desde', 'date', 'Vigente desde', r => r.v.desde], ['registrado', 'date', 'Fecha de registro de esta versión', r => r.v.reg], ['precio_usd', 'decimal', 'Precio unitario (USD)', r => r4x(r.v.precio)], ['nota', 'string', 'Nota', r => r.v.nota], ['vigente_hasta', 'date', 'Hasta cuándo rige esta versión (vacío = sigue vigente)', r => r.vigHasta], ['vigente_hoy', 'boolean', 'true = es la versión que rige hoy', r => r.vigHoy ? 'true' : 'false'], ['packing', 'string', 'Packing, vacío = todos', r => r.packing]];
 const XML_SECS_X = [['produccion', 'pallet', XF_PAL, 'Producción: una fila por pallet y calibre, con su estado, operación y días en cámara'], ['operaciones', 'operacion', XF_OPE, 'Operaciones de exportación y sus datos de embarque'],
   ['costeo_operaciones', 'costeo', XF_CST, 'Costeo y rentabilidad por operación (importes en USD)'], ['costeo_calibres', 'calibre', XF_CCAL, 'Kg, cajas y venta por calibre de cada operación'], ['costeo_proveedores', 'proveedor', XF_CPRV, 'Kg y costo unitario de materia prima por proveedor de cada operación'], ['costeo_presentaciones', 'presentacion', XF_CPRE, 'Cajas y kg por presentación de cada operación'],
   ['parametros_costeo', 'parametro', XF_PAR, 'Parámetros generales del costeo'], ['clientes', 'cliente', XF_CLI, 'Catálogo de clientes'], ['clientes_rebates', 'rebate', XF_REB, 'Rebates por cliente, campaña y producto'], ['clientes_destinos', 'destino', XF_DST, 'Destinos adicionales de los clientes con varios destinos'],
@@ -7841,8 +7856,9 @@ function renderTar() {
 // ---- Módulo Materiales de empaque: precio por material, proveedor y presentación, con historial ----
 S.mte = {rows: [], updated: '', err: ''};
 const MT_MATS = ['Caja de cartón', 'Caja de plástico', 'Sobre de etileno', 'Filtro de etileno', 'Termógrafo'], MT_PROV = [];
-const MTF = {material: '', proveedor: '', pres: '', asof: ''}, MTS = {k: 'material', d: 1};
+const MTF = {material: '', proveedor: '', packing: '', pres: '', asof: ''}, MTS = {k: 'material', d: 1};
 const mtPres = r => r.pres ? (Tar.PRES[r.pres] || r.pres + ' kg') : 'Todas';
+const mtPack = r => r.packing || 'Todos';   // plataforma: el precio puede ser de un packing
 const mtKg = (v, r) => { const x = v && v.precio != null ? Mte.porKg(v.precio, r.pres) : null; return x == null ? '—' : tfK(x); };
 
 async function loadMte() {
@@ -7858,16 +7874,16 @@ async function persistMte(rows) {
 const uniqNm = list => { const m = new Map(); list.filter(Boolean).forEach(p => { if (!m.has(C.nm(p))) m.set(C.nm(p), p); }); return [...m.values()]; };
 const mtMats = () => uniqNm(MT_MATS.concat(S.mte.rows.map(r => r.material))), mtProvs = () => uniqNm(MT_PROV.concat(S.mte.rows.map(r => r.proveedor)));
 const mtCanon = (list, t) => { const k = C.nm(t); return list.find(p => C.nm(p) === k) || String(t).trim(); };
-const sortMteRows = rs => rs.slice().sort((a, b) => a.material.localeCompare(b.material, 'es') || a.proveedor.localeCompare(b.proveedor, 'es') || (a.pres || '').localeCompare(b.pres || '', 'es', {numeric: true}));
+const sortMteRows = rs => rs.slice().sort((a, b) => a.material.localeCompare(b.material, 'es') || a.proveedor.localeCompare(b.proveedor, 'es') || (a.pres || '').localeCompare(b.pres || '', 'es', {numeric: true}) || (a.packing || '').localeCompare(b.packing || '', 'es'));
 
 // ---- Formulario ----
-const MTM = {material: '', proveedor: '', pres: '', presTouched: false, desde: '', precio: '', nota: '', confirm: '', err: '', info: '', hist: ''};
-function mtReset() { Object.assign(MTM, {material: '', proveedor: '', pres: '', presTouched: false, desde: '', precio: '', nota: '', confirm: '', err: '', info: ''}); }
-const mtQ = () => ({material: mtCanon(mtMats(), MTM.material), proveedor: mtCanon(mtProvs(), MTM.proveedor), pres: MTM.pres});
+const MTM = {material: '', proveedor: '', packing: '', pres: '', presTouched: false, desde: '', precio: '', nota: '', confirm: '', err: '', info: '', hist: ''};
+function mtReset() { Object.assign(MTM, {material: '', proveedor: '', packing: '', pres: '', presTouched: false, desde: '', precio: '', nota: '', confirm: '', err: '', info: ''}); }
+const mtQ = () => ({material: mtCanon(mtMats(), MTM.material), proveedor: mtCanon(mtProvs(), MTM.proveedor), pres: MTM.pres, packing: MTM.packing});
 const mtRow = () => MTM.material.trim() && MTM.proveedor.trim() ? Mte.find(S.mte.rows, mtQ()) : null;
 function mtSync() { MTM.err = '';   // al elegir una combinación que ya existe se trae su precio vigente
   const row = mtRow(); MTM.confirm = '';
-  if (row) { const v = Tar.at(row); MTM.precio = v && v.precio != null ? tfK(v.precio) : ''; MTM.info = 'Este material con ese proveedor y presentación ya tiene ' + row.v.length + (row.v.length === 1 ? ' precio' : ' precios') + '. El vigente rige ' + (v.desde ? 'desde el ' + fechaDMY(v.desde) : 'desde el inicio') + '. Lo que guardes será un precio nuevo desde la fecha que indiques: los anteriores quedan en el historial.'; }
+  if (row) { const v = Tar.at(row); MTM.precio = v && v.precio != null ? tfK(v.precio) : ''; MTM.info = 'Este material con ese proveedor, packing y presentación ya tiene ' + row.v.length + (row.v.length === 1 ? ' precio' : ' precios') + '. El vigente rige ' + (v.desde ? 'desde el ' + fechaDMY(v.desde) : 'desde el inicio') + '. Lo que guardes será un precio nuevo desde la fecha que indiques: los anteriores quedan en el historial.'; }
   else MTM.info = '';
   drawMteForm();
 }
@@ -7877,14 +7893,14 @@ async function mtSave() {
   const mat = mtCanon(mtMats(), MTM.material), prov = mtCanon(mtProvs(), MTM.proveedor);
   if (!mat) return mtErr('Escribe el material.'); if (!prov) return mtErr('Escribe el proveedor.');
   const precio = Tar.calc(MTM.precio); if (precio == null || !isFinite(precio) || precio < 0) return mtErr('Escribe el precio en USD por unidad, por ejemplo 0.25 o 1/4.');
-  const row = Mte.find(S.mte.rows, {material: mat, proveedor: prov, pres: MTM.pres}), desde = MTM.desde || '';
+  const row = Mte.find(S.mte.rows, {material: mat, proveedor: prov, pres: MTM.pres, packing: MTM.packing}), desde = MTM.desde || '';
   if (row && !desde) return mtErr('Indica desde qué fecha rige este precio. El anterior queda vigente hasta el día anterior.');
   if (row) {
     const vs = Tar.sortV(row.v), last = vs[vs.length - 1], same = vs.find(v => (v.desde || '') === desde), ask = same ? 'same' : (last.desde && desde < last.desde ? 'back' : '');
     if (ask && MTM.confirm !== ask) { MTM.confirm = ask; drawMteForm(); return; }
-  }
+  } else if (MTM.packing && !desde && MTM.confirm !== 'todo' && S.mte.rows.some(r => C.nm(r.material) === C.nm(mat))) { MTM.confirm = 'todo'; drawMteForm(); return; }   // plataforma: sin fecha cambiaría lo ya costeado de ese packing
   try {
-    const r = Mte.save(S.mte.rows, {material: mat, proveedor: prov, pres: MTM.pres, desde, precio, nota: MTM.nota, hoy: todayStr()});
+    const r = Mte.save(S.mte.rows, {material: mat, proveedor: prov, pres: MTM.pres, packing: MTM.packing, desde, precio, nota: MTM.nota, hoy: todayStr()});
     await persistMte(r.rows);
     const msg = r.accion === 'nueva' ? 'Precio registrado' : r.accion === 'correccion' ? 'Versión corregida (el valor anterior queda en el historial)' : 'Precio nuevo desde el ' + fechaDMY(desde) + ' (el anterior queda en el historial)';
     mtReset(); drawMteForm(); toast(msg + (S.mode === 'nodb' ? ' · sin guardar' : ''));
@@ -7901,8 +7917,10 @@ function drawMteForm() {
     h('div', {class: 'row'},
       h('label', {class: 'fl'}, h('span', {text: 'Material *'}), h('input', {type: 'text', id: 'mtMa', value: MTM.material, list: 'mtMats', placeholder: 'Elige o escribe', style: 'min-width:190px', oninput: e => { MTM.material = e.target.value; clr(); }, onchange: e => { MTM.material = mtCanon(mtMats(), e.target.value); if (!MTM.presTouched && !MTM.pres) { if (/cart[oó]n/i.test(MTM.material)) MTM.pres = '4'; else if (/pl[aá]stic/i.test(MTM.material)) MTM.pres = '10'; } mtSync(); }})),
       h('label', {class: 'fl'}, h('span', {text: 'Proveedor *'}), h('input', {type: 'text', id: 'mtPv', value: MTM.proveedor, list: 'mtProvs', placeholder: 'Elige o escribe', style: 'min-width:170px', oninput: e => { MTM.proveedor = e.target.value; clr(); }, onchange: e => { MTM.proveedor = mtCanon(mtProvs(), e.target.value); mtSync(); }})),
+      h('label', {class: 'fl'}, h('span', {text: 'Packing'}), h('select', {id: 'mtPk', onchange: e => { MTM.packing = e.target.value; mtSync(); }}, h('option', {value: '', text: 'Todos'}), ...uniqNm(tarPackings().concat(MTM.packing)).map(k => h('option', {value: k, selected: C.nm(k) === C.nm(MTM.packing), text: k})))),
       h('label', {class: 'fl'}, h('span', {text: 'Presentación'}), h('select', {id: 'mtPs', onchange: e => { MTM.pres = e.target.value; MTM.presTouched = true; mtSync(); }}, h('option', {value: '', text: 'Todas'}), ...Object.entries(Tar.PRES).map(([k, l]) => h('option', {value: k, selected: k === MTM.pres, text: l})))),
       h('label', {class: 'fl'}, h('span', {text: 'Vigente desde' + (row ? ' *' : '')}), dateField('mtDe', MTM.desde, v => { MTM.desde = v; clr(); }))));
+  host.append(h('p', {class: 'hint', text: 'Packing en «Todos» sirve de precio general. Si registras uno para un packing, las operaciones de ese packing se costean con el suyo y las demás con el general.'}));
   if (!row) host.append(h('p', {class: 'hint', text: 'Para un material nuevo puedes dejar «Vigente desde» vacío: el precio rige desde el inicio. Cuando después se negocie otro, regístralo con su fecha y este quedará guardado.'}));
   if (MTM.info) host.append(h('div', {class: 'note', id: 'mtInfo', text: MTM.info}));
   host.append(h('div', {class: 'row', style: 'align-items:end'},
@@ -7910,8 +7928,8 @@ function drawMteForm() {
     h('div', {class: 'fl'}, h('span', {text: 'Equivale a (USD x kg)'}), h('div', {id: 'mtEq', class: 'num', style: 'font-weight:600;padding:6px 0;min-width:90px'})),
     h('label', {class: 'fl'}, h('span', {text: 'Motivo o nota (opcional)'}), h('input', {type: 'text', id: 'mtNo', value: MTM.nota, placeholder: 'Ej.: negociado con el proveedor', style: 'min-width:260px', oninput: e => { MTM.nota = e.target.value; }}))));
   host.append(h('p', {class: 'hint', text: 'La unidad es una caja, un sachet, etc. Puedes escribir una cuenta, como 1/4. Para 4 o 10 kg se muestra el equivalente por kg.'}));
-  if (MTM.confirm) host.append(h('div', {class: 'note', id: 'mtCf', text: MTM.confirm === 'same' ? 'Ya hay un precio que rige desde esa fecha. Si sigues, lo corriges: el valor anterior queda guardado en su historial.' : 'Esa fecha es anterior al último precio: cambiará el precio de las operaciones de ese período, incluso las que ya estén costeadas. Si solo cambia hacia adelante, usa una fecha posterior al último.'}));
-  host.append(h('div', {class: 'row'}, h('button', {class: 'btn pri', id: 'mtSave', type: 'button', text: MTM.confirm === 'same' ? 'Corregir esa versión' : MTM.confirm === 'back' ? 'Sí, aplicar con esa fecha' : row ? 'Guardar precio nuevo' : 'Registrar precio', onclick: mtSave}),
+  if (MTM.confirm) host.append(h('div', {class: 'note', id: 'mtCf', text: MTM.confirm === 'same' ? 'Ya hay un precio que rige desde esa fecha. Si sigues, lo corriges: el valor anterior queda guardado en su historial.' : MTM.confirm === 'todo' ? 'Sin «Vigente desde», este precio se aplica a todas las operaciones de ' + MTM.packing + ', incluso las que ya estén costeadas. Si solo rige desde una compra, elige su fecha.' : 'Esa fecha es anterior al último precio: cambiará el precio de las operaciones de ese período, incluso las que ya estén costeadas. Si solo cambia hacia adelante, usa una fecha posterior al último.'}));
+  host.append(h('div', {class: 'row'}, h('button', {class: 'btn pri', id: 'mtSave', type: 'button', text: MTM.confirm === 'same' ? 'Corregir esa versión' : MTM.confirm === 'back' ? 'Sí, aplicar con esa fecha' : MTM.confirm === 'todo' ? 'Sí, aplicar desde el inicio' : row ? 'Guardar precio nuevo' : 'Registrar precio', onclick: mtSave}),
     (row || MTM.material || MTM.precio) ? h('button', {class: 'btn', id: 'mtCancel', type: 'button', text: 'Limpiar', onclick: () => { mtReset(); drawMteForm(); }}) : null));
   mtEq();
 }
@@ -7919,7 +7937,7 @@ function mtEq() { const el = $('mtEq'); if (!el) return; const p = Tar.calc(MTM.
 
 // ---- Materiales registrados (vigentes hoy) ----
 let MTDEL = '';
-const mtCols = acts => [{k: 'material', l: 'Material', get: r => r.row.material, cls: 'tl'}, {k: 'proveedor', l: 'Proveedor', get: r => r.row.proveedor, cls: 'tl'}, {k: 'pres', l: 'Presentación', get: r => r.row.pres || '', f: (x, r) => mtPres(r.row), cls: 'tl'},
+const mtCols = acts => [{k: 'material', l: 'Material', get: r => r.row.material, cls: 'tl'}, {k: 'proveedor', l: 'Proveedor', get: r => r.row.proveedor, cls: 'tl'}, {k: 'packing', l: 'Packing', get: r => mtPack(r.row), cls: 'tl'}, {k: 'pres', l: 'Presentación', get: r => r.row.pres || '', f: (x, r) => mtPres(r.row), cls: 'tl'},
   {k: 'desde', l: 'Rige desde', get: r => r.v ? (r.v.desde || '') : 'z', f: (x, r) => r.v ? tfD(r.v.desde) : 'Aún no rige', cls: 'tl'},
   {k: 'precio', l: 'Precio (USD x unidad)', get: r => r.v ? r.v.precio : null, f: (x, r) => r.v ? tfK(r.v.precio) : '—'},
   {k: 'xkg', l: 'USD x kg', get: r => r.v && r.row.pres ? Mte.porKg(r.v.precio, r.row.pres) : null, f: (x, r) => mtKg(r.v, r.row)},
@@ -7928,33 +7946,33 @@ const mtRowsAt = (rows, date) => rows.map(row => ({row, v: Tar.at(row, date)}));
 function renderMteList() {
   const host = $('mtList'); if (!host) return; host.textContent = '';
   const rows = sortMteRows(S.mte.rows);
-  $('hMtList').textContent = rows.length ? n0(rows.length) + (rows.length === 1 ? ' combinación' : ' combinaciones') + ' de material, proveedor y presentación. Se muestra el precio vigente hoy; cada cambio guarda una versión nueva.' : 'Aún no hay materiales';
+  $('hMtList').textContent = rows.length ? n0(rows.length) + (rows.length === 1 ? ' combinación' : ' combinaciones') + ' de material, proveedor, packing y presentación. Se muestra el precio vigente hoy; cada cambio guarda una versión nueva.' : 'Aún no hay materiales';
   if (S.mte.err) host.append(h('div', {class: 'note', text: S.mte.err}));
   if (!rows.length) { host.append(h('p', {class: 'hint', text: 'Registra el primer precio con el formulario de arriba.'})); return; }
   const acts = {k: 'ac', l: '', get: r => '', cls: 'tl', el: r => !S.canEdit ? '' : (MTDEL === r.row.id
     ? h('span', {class: 'acts', style: 'display:inline-flex;gap:6px;white-space:nowrap'}, h('button', {class: 'btn mtYes', type: 'button', text: r.row.v.length > 1 ? 'Sí, quitar el último precio' : 'Sí, quitar el material', onclick: async () => { MTDEL = ''; try { await persistMte(Tar.dropLast(S.mte.rows, r.row.id)); if (MTM.hist && !S.mte.rows.some(x => x.id === MTM.hist)) MTM.hist = ''; renderMteHist(); toast('Listo'); } catch (e) { toast('No se pudo guardar: ' + (e && e.message ? e.message : e)); } }}), h('button', {class: 'btn', type: 'button', text: 'No', onclick: () => { MTDEL = ''; renderMteList(); }}))
     : h('span', {class: 'acts', style: 'display:inline-flex;gap:6px;white-space:nowrap'},
-      h('button', {class: 'btn mtChg', type: 'button', text: 'Cambiar precio', onclick: () => { mtReset(); Object.assign(MTM, {material: r.row.material, proveedor: r.row.proveedor, pres: r.row.pres || '', presTouched: true}); mtSync(); window.scrollTo(0, 0); const d = $('mtDe'); if (d) d.focus(); }}),
+      h('button', {class: 'btn mtChg', type: 'button', text: 'Cambiar precio', onclick: () => { mtReset(); Object.assign(MTM, {material: r.row.material, proveedor: r.row.proveedor, packing: r.row.packing || '', pres: r.row.pres || '', presTouched: true}); mtSync(); window.scrollTo(0, 0); const d = $('mtDe'); if (d) d.focus(); }}),
       h('button', {class: 'btn mtHist', type: 'button', text: 'Historial', onclick: () => { MTM.hist = MTM.hist === r.row.id ? '' : r.row.id; renderMteHist(); const c = $('mtHistCard'); if (c && MTM.hist) c.scrollIntoView({block: 'nearest'}); }}),
-      h('button', {class: 'btn mtDel', type: 'button', text: r.row.v.length > 1 ? 'Deshacer último cambio' : 'Quitar', onclick: () => { MTDEL = r.row.id; renderMteList(); }})))};
+      h('button', {class: 'btn mtDel', type: 'button', title: r.row.v.length > 1 ? 'Deshacer el último cambio de precio' : 'Quitar este precio', text: r.row.v.length > 1 ? 'Deshacer' : 'Quitar', onclick: () => { MTDEL = r.row.id; renderMteList(); }})))};
   host.append(mkTable(mtCols(acts), mtRowsAt(rows, todayStr()), {}));
 }
 const mtHistRows = row => { const vs = Tar.sortV(row.v); return vs.map((v, i) => ({row, v, hasta: Tar.hasta(row, v), n: i + 1})).reverse(); };
-const mtHistCols = withRow => (withRow ? [{k: 'material', l: 'Material', get: r => r.row.material, cls: 'tl'}, {k: 'proveedor', l: 'Proveedor', get: r => r.row.proveedor, cls: 'tl'}, {k: 'pres', l: 'Presentación', get: r => r.row.pres || '', f: (x, r) => mtPres(r.row), cls: 'tl'}] : [])
+const mtHistCols = withRow => (withRow ? [{k: 'material', l: 'Material', get: r => r.row.material, cls: 'tl'}, {k: 'proveedor', l: 'Proveedor', get: r => r.row.proveedor, cls: 'tl'}, {k: 'packing', l: 'Packing', get: r => mtPack(r.row), cls: 'tl'}, {k: 'pres', l: 'Presentación', get: r => r.row.pres || '', f: (x, r) => mtPres(r.row), cls: 'tl'}] : [])
   .concat([{k: 'n', l: 'Versión', get: r => r.n}, {k: 'desde', l: 'Rige desde', get: r => r.v.desde || '', f: (x, r) => tfD(r.v.desde), cls: 'tl'}, {k: 'hasta', l: 'Hasta', get: r => r.hasta || 'z', f: (x, r) => r.hasta ? fechaDMY(r.hasta) : 'Vigente', cls: 'tl'},
     {k: 'precio', l: 'Precio (USD x unidad)', get: r => r.v.precio, f: (x, r) => tfK(r.v.precio)}, {k: 'xkg', l: 'USD x kg', get: r => r.row.pres ? Mte.porKg(r.v.precio, r.row.pres) : null, f: (x, r) => mtKg(r.v, r.row)},
     {k: 'nota', l: 'Motivo', get: r => r.v.nota || '', cls: 'tl wrap'}, {k: 'reg', l: 'Registrada', get: r => r.v.reg || '', f: (x, r) => (r.v.reg ? fechaDMY(r.v.reg) : '') + (r.v.ant && r.v.ant.length ? ' · corregida ' + r.v.ant.length + (r.v.ant.length === 1 ? ' vez' : ' veces') : ''), cls: 'tl'}]);
 function renderMteHist() {
   const card = $('mtHistCard'); if (!card) return; const row = S.mte.rows.find(r => r.id === MTM.hist); card.hidden = !row; if (!row) return;
-  $('hMtHist').textContent = row.material + ' · ' + row.proveedor + ' · presentación ' + mtPres(row).toLowerCase() + ': cada fila es una versión. Una operación se costea con la que regía en su fecha de despacho.';
+  $('hMtHist').textContent = row.material + ' · ' + row.proveedor + ' · packing ' + (row.packing || 'todos') + ' · presentación ' + mtPres(row).toLowerCase() + ': cada fila es una versión. Una operación se costea con la que regía en su fecha de despacho.';
   const host = $('mtHist'); host.textContent = ''; host.append(mkTable(mtHistCols(false), mtHistRows(row), {}));
   host.append(h('div', {class: 'row', style: 'margin-top:8px'}, h('button', {class: 'btn', id: 'mtHistX', type: 'button', text: 'Cerrar historial', onclick: () => { MTM.hist = ''; renderMteHist(); }})));
 }
 
 // ---- Reportes ----
-const MTK = {material: 'Material', proveedor: 'Proveedor', pres: 'Presentación'};
-const mtVal = (r, k) => k === 'pres' ? (r.pres || '_') : r[k];
-const mtLbl = (k, v) => k === 'pres' ? (v === '_' ? 'Todas' : Tar.PRES[v] || v) : v;
+const MTK = {material: 'Material', proveedor: 'Proveedor', packing: 'Packing', pres: 'Presentación'};
+const mtVal = (r, k) => k === 'pres' || k === 'packing' ? (r[k] || '_') : r[k];
+const mtLbl = (k, v) => k === 'packing' ? (v === '_' ? 'General' : v) : k === 'pres' ? (v === '_' ? 'Todas' : Tar.PRES[v] || v) : v;
 const mtOpts = k => [...new Set(S.mte.rows.map(r => mtVal(r, k)))].sort((a, b) => a.localeCompare(b, 'es', {numeric: true}));
 const mtAsof = () => MTF.asof || todayStr();
 const mtFiltered = () => sortMteRows(S.mte.rows.filter(r => Object.keys(MTK).every(k => !MTF[k] || mtVal(r, k) === MTF[k])));
@@ -7984,11 +8002,11 @@ function renderMteRep(keep) {
 async function exportMte() {
   if (typeof XLSX === 'undefined') { toast('No se pudo cargar el generador de Excel en esta vista.'); return; }
   const rows = mtFiltered(), date = mtAsof(), wb = XLSX.utils.book_new();
-  const vig = [['Material', 'Proveedor', 'Presentación', 'Rige desde', 'Precio (USD x unidad)', 'USD x kg']].concat(mtRowsAt(rows, date).map(x => [x.row.material, x.row.proveedor, mtPres(x.row.pres ? x.row : {}), x.v ? (x.v.desde || 'Desde el inicio') : 'Aún no rige', x.v ? x.v.precio : null, x.v && x.row.pres ? Mte.porKg(x.v.precio, x.row.pres) : null]));
-  const his = [['Material', 'Proveedor', 'Presentación', 'Versión', 'Rige desde', 'Hasta', 'Precio (USD x unidad)', 'USD x kg', 'Motivo', 'Registrada']].concat([].concat(...rows.map(r => mtHistRows(r).reverse())).map(x => [x.row.material, x.row.proveedor, mtPres(x.row), x.n, x.v.desde || 'Desde el inicio', x.hasta || 'Vigente', x.v.precio, x.row.pres ? Mte.porKg(x.v.precio, x.row.pres) : null, x.v.nota || '', x.v.reg || '']));
-  const mk = (aoa, c0) => { const ws = XLSX.utils.aoa_to_sheet(aoa); for (let i = 1; i < aoa.length; i++) for (let c = 0; c < aoa[0].length; c++) { const cell = ws[XLSX.utils.encode_cell({r: i, c})]; if (cell && typeof cell.v === 'number' && c >= c0) cell.z = '0.0000'; } ws['!cols'] = aoa[0].map((_, i) => ({wch: i < 3 ? 22 : 15})); return ws; };
+  const vig = [['Material', 'Proveedor', 'Packing', 'Presentación', 'Rige desde', 'Precio (USD x unidad)', 'USD x kg']].concat(mtRowsAt(rows, date).map(x => [x.row.material, x.row.proveedor, mtPack(x.row), mtPres(x.row.pres ? x.row : {}), x.v ? (x.v.desde || 'Desde el inicio') : 'Aún no rige', x.v ? x.v.precio : null, x.v && x.row.pres ? Mte.porKg(x.v.precio, x.row.pres) : null]));
+  const his = [['Material', 'Proveedor', 'Packing', 'Presentación', 'Versión', 'Rige desde', 'Hasta', 'Precio (USD x unidad)', 'USD x kg', 'Motivo', 'Registrada']].concat([].concat(...rows.map(r => mtHistRows(r).reverse())).map(x => [x.row.material, x.row.proveedor, mtPack(x.row), mtPres(x.row), x.n, x.v.desde || 'Desde el inicio', x.hasta || 'Vigente', x.v.precio, x.row.pres ? Mte.porKg(x.v.precio, x.row.pres) : null, x.v.nota || '', x.v.reg || '']));
+  const mk = (aoa, c0) => { const ws = XLSX.utils.aoa_to_sheet(aoa); for (let i = 1; i < aoa.length; i++) for (let c = 0; c < aoa[0].length; c++) { const cell = ws[XLSX.utils.encode_cell({r: i, c})]; if (cell && typeof cell.v === 'number' && c >= c0) cell.z = '0.0000'; } ws['!cols'] = aoa[0].map((_, i) => ({wch: i < 4 ? 22 : 15})); return ws; };
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Grupo Juan Ruiz - Materiales de empaque'], ['Actualizado al ' + fechaDMY(S.mte.updated)], ['Precio vigente al ' + fechaDMY(date)], ['Combinaciones: ' + rows.length]]), 'Resumen');
-  XLSX.utils.book_append_sheet(wb, mk(vig, 4), 'Vigentes'); XLSX.utils.book_append_sheet(wb, mk(his, 6), 'Historial');
+  XLSX.utils.book_append_sheet(wb, mk(vig, 5), 'Vigentes'); XLSX.utils.book_append_sheet(wb, mk(his, 7), 'Historial');
   try { const buf = XLSX.write(wb, {bookType: 'xlsx', type: 'array'}); await S.dl.save({filename: 'Materiales_empaque_GJR_' + todayStr() + '.xlsx', data: new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}); }
   catch (e) { if (!e || e.code !== 'declined') toast('No se pudo descargar el archivo.'); }
 }
@@ -8032,11 +8050,10 @@ function cstCtx(op) {
   return {P: cstP(), man: S.cst.ops[C.nm(op)] || {}, week: d => C.isoWeek(d).w,
     pvFor: (a, s, c, p, v, k) => { const x = pvFor(a, s, c, p, v, k); return x ? x.pr : null; },
     tar: (q, d) => Tar.lookup(S.tar.rows, q, d), grupo: p => Tar.destGrupo(p),
-    caja: (mat, pres, date, env) => {
-      const m = C.nm(mat), en = C.nm(env || ''), by = new Map();
-      S.mte.rows.filter(r => C.nm(r.material) === m && (!r.pres || r.pres === pres)).sort((a, b) => (b.pres ? 1 : 0) - (a.pres ? 1 : 0)).forEach(r => { const v = Tar.at(r, date); if (v && v.precio != null && !by.has(C.nm(r.proveedor))) by.set(C.nm(r.proveedor), {precio: v.precio, proveedor: r.proveedor}); });
-      if (!by.size) return null; if (by.size === 1) return [...by.values()][0];
-      const hit = [...by.entries()].filter(([k]) => en.includes(k)); return hit.length === 1 ? hit[0][1] : {amb: true};
+    caja: (mat, pres, date, env, packing) => {   // plataforma: con el precio de ese packing, si lo tiene
+      const en = C.nm(env || ''), L = Mte.para(S.mte.rows, {material: mat, pres, packing}, date);
+      if (!L.length) return S.mte.rows.some(r => r.packing && C.nm(r.material) === C.nm(mat) && C.nm(r.packing) !== C.nm(packing || '')) ? {otro: true} : null; if (L.length === 1) return L[0];
+      const hit = L.filter(x => en.includes(C.nm(x.proveedor))); return hit.length === 1 ? hit[0] : {amb: true};
     }};
 }
 let CRUDO = false;   // plataforma: true mientras se compara el antes y el después de un cambio (bloque «puente»)

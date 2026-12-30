@@ -143,6 +143,7 @@ Cada submódulo tiene «Cargar información» y «Reportes», con su propia dire
 - el aspecto: los reportes conservan el diseño del programa (rótulos en minúscula, títulos oscuros, tablas compactas) y la plataforma pone cabecera, menús, letra y verde. Las tablas de Materia Prima y Producción entran sin barra horizontal desde 1366 px porque `encajar` (en `extras`) busca la letra que cabe; para sumar otra tabla, su id va en `LETRA` y en la regla de `--letra` de `estilosPlataforma`;
 - en Producción, el filtro «Fuc/Lote» en lugar del buscador, y la «Curva de Calibres» en la misma fila que las dos tablas de cámara (se dibuja después de ellas y toma su alto);
 - el inicio con mosaicos y los accesos: `inicio` en `RUTAS`, `desvio`, `S.canEdit` (que depende del submódulo abierto) y lo suyo en `renderStatus`, `renderView` y `setMod`;
+- en Materiales, el precio por packing (`Mte.para`: el del packing si lo tiene, si no el de «Todos») y, en `Cst.calc`, las cajas y los sobres contados por packing. El XML lo lleva en la columna `packing`; el del programa original no la trae;
 - las fechas del packing list con `dateField`, como las de Tarifas y Materiales, para que salga el calendario;
 - las direcciones de cada submódulo (`RUTAS`), las fechas en dd/mm/aa también en las ventanas y los avisos de error con su motivo, sin perder lo escrito;
 - en Materia Prima, lo que ya había: el ingreso por mes, el % de descarte, el ingreso por zonal en el Excel y el PDF, y la revisión de datos de los lotes anteriores.
