@@ -912,7 +912,7 @@
         </div>
         <div class="field" style="margin-top:8px">
           <label>Responsable</label>
-          <input type="text" id="inputResponsable" placeholder="Nombre del responsable"
+          <input type="text" id="inputResponsable" placeholder="Nombre del responsable" oninput="hayCambios()"
             style="border:1.5px solid var(--acento);font-size:13px">
         </div>
         <div id="editPreciosPanel" style="display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--verde-border);">
@@ -3143,6 +3143,7 @@ function seleccionarFUC(fucCodigo) {
   document.getElementById('btnConfirmar').style.background = '';
   document.getElementById('inputAdelanto').value = '';
   document.getElementById('inputDescuento').value = '';
+  document.getElementById('inputResponsable').value = '';
   document.getElementById('btnConfirmar').textContent = '✓ Confirmar y guardar';
   document.getElementById('btnConfirmar').disabled = false;
   document.getElementById('liqGuardadaBadge').style.display = 'none';
@@ -3387,7 +3388,7 @@ function renderLiquidacion() {
 
   const sinPrecio = calibresSinPrecio(state.liqActual);
   // Precios de esa misma semana, pero de una campaña pasada
-  const anio = anioDeSemana(fuc), base = state.operaciones && !state._viewingFromHistorial ? filaDeSemana(state.operaciones.preciosBase, String(fuc.semana), anio) : null;
+  const anio = anioDeSemana(fuc), base = state.operaciones && !state._editingHistorialId ? filaDeSemana(state.operaciones.preciosBase, String(fuc.semana), anio) : null;
   const temporadas = base ? aniosDeTemporada(base.temporada) : [];
   const avisoTemporada = anio && temporadas.length && temporadas.every(t => t < anio)
     ? '<div style="background:#FFF3E0;border:1px solid #FFCC80;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:12.5px;color:#E65100">'
@@ -3396,7 +3397,7 @@ function renderLiquidacion() {
   const avisoPrecio = sinPrecio
     ? '<div style="background:#FFEBEE;border:1px solid #FFCDD2;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:12.5px;color:#C62828">'
       + '<strong>Faltan precios en la semana ' + fuc.semana + diasDeSemana(fuc) + '.</strong> Se están valorando a cero: ' + sinPrecio + '. '
-      + (state._viewingFromHistorial ? '' : !state.operaciones ? 'Falta subir la Plantilla de Operaciones.'
+      + (state._editingHistorialId ? '' : !state.operaciones ? 'Falta subir la Plantilla de Operaciones.'
         : 'Ponlos en la hoja PRECIOS_BASE de la plantilla, en la semana ' + fuc.semana + ', vuelve a subirla y elige el lote otra vez.')
       + '</div>'
     : '';
@@ -3508,6 +3509,7 @@ function recalcularPago() {
   state.liqActual.descuento = descuento;
   state.liqActual.porPagar = redondo(state.liqActual.totalLiq - adelanto - descuento);
   renderLiquidacion();
+  hayCambios();
 }
 
 // ─── IMPRIMIR ───
@@ -3759,7 +3761,20 @@ function confirmarGuardar() {
   }
   var liq = state.liqActual;
   var hist = cargarHistorial();
-  var editingId = state._editingHistorialId || null;
+  var ahora = new Date().toLocaleString('es-PE');
+  var editingId = state._editingHistorialId || null;   // abierta desde el historial, o ya guardada y vuelta a cambiar
+  var anterior = null;                                 // la que se sustituye
+
+  if (editingId) {
+    anterior = hist.filter(function(h){ return h.id === editingId; })[0] || null;
+  } else {
+    // New record - check duplicate
+    anterior = hist.filter(function(h) {
+      var otraGuia = h.guia && liq.fuc.guia && soloGuia(h.guia) !== soloGuia(liq.fuc.guia);
+      return h.fuc === liq.fuc.fuc && h.semana === String(liq.fuc.semana) && !otraGuia;
+    })[0] || null;
+    if (anterior && !confirm('Ya existe liquidacion para FUC ' + liq.fuc.fuc + ' semana ' + liq.fuc.semana + '. Reemplazar?')) return;
+  }
 
   // Build snapshot with current values (including any edits to prices/kg/adelantos)
   var adelanto  = parseFloat(document.getElementById('inputAdelanto').value) || 0;
@@ -3770,10 +3785,8 @@ function confirmarGuardar() {
 
   var snapshot = {
     id: editingId || Date.now(),
-    fechaEmision: editingId
-      ? (hist.filter(function(h){return h.id===editingId;})[0]||{}).fechaEmision || new Date().toLocaleString('es-PE')
-      : new Date().toLocaleString('es-PE'),
-    fechaModificacion: editingId ? new Date().toLocaleString('es-PE') : null,
+    fechaEmision: (editingId && anterior && anterior.fechaEmision) || ahora,
+    fechaModificacion: editingId ? ahora : null,
     semana: String(liq.fuc.semana),
     fuc: liq.fuc.fuc,
     productor: liq.fuc.productor,
@@ -3800,48 +3813,34 @@ function confirmarGuardar() {
     estado: 'EMITIDA'
   };
 
-  if (editingId) {
-    // Replace existing record
-    var found = false;
-    for (var i = 0; i < hist.length; i++) {
-      if (hist[i].id === editingId) {
-        hist[i] = snapshot;
-        found = true;
-        break;
-      }
-    }
-    if (!found) hist.push(snapshot);
-    guardarHistorial(hist);
-    state._editingHistorialId = null;
-    state._viewingFromHistorial = false;
-    var btn = document.getElementById('btnConfirmar');
-    if (btn) { btn.textContent = 'Guardado'; btn.disabled = true; btn.style.background = ''; }
-    var badge = document.getElementById('liqGuardadaBadge');
-    if (badge) { badge.style.display = 'block'; badge.querySelector('span').textContent = 'Cambios guardados'; }
-    showStatus('Liquidacion actualizada correctamente');
-    actualizarFiltrosHistorial();
-  } else {
-    // New record - check duplicate
-    var existe = null;
-    for (var j = 0; j < hist.length; j++) {
-      var otraGuia = hist[j].guia && liq.fuc.guia && soloGuia(hist[j].guia) !== soloGuia(liq.fuc.guia);
-      if (hist[j].fuc === liq.fuc.fuc && hist[j].semana === String(liq.fuc.semana) && !otraGuia) {
-        existe = hist[j]; break;
-      }
-    }
-    if (existe) {
-      if (!confirm('Ya existe liquidacion para FUC ' + liq.fuc.fuc + ' semana ' + liq.fuc.semana + '. Reemplazar?')) return;
-      hist.splice(hist.indexOf(existe), 1);
-    }
+  if (editingId && anterior) hist[hist.indexOf(anterior)] = snapshot;
+  else {
+    if (anterior) hist.splice(hist.indexOf(anterior), 1);
     hist.push(snapshot);
-    guardarHistorial(hist);
-    var btn2 = document.getElementById('btnConfirmar');
-    if (btn2) { btn2.textContent = 'Guardada'; btn2.disabled = true; btn2.style.background = ''; }
-    var badge2 = document.getElementById('liqGuardadaBadge');
-    if (badge2) { badge2.style.display = 'block'; badge2.querySelector('span').textContent = 'Guardada en historial'; }
-    showStatus('FUC ' + liq.fuc.fuc + ' guardado');
-    actualizarFiltrosHistorial();
   }
+  guardarHistorial(hist);
+
+  state._editingHistorialId = snapshot.id;   // si después se cambia algo, se guarda sobre esta misma
+  state._viewingFromHistorial = false;
+  var btn = document.getElementById('btnConfirmar');
+  btn.textContent = editingId ? 'Guardado' : 'Guardada';
+  btn.disabled = true;
+  btn.style.background = '';
+  var badge = document.getElementById('liqGuardadaBadge');
+  badge.style.display = 'block';
+  badge.querySelector('span').textContent = editingId ? 'Cambios guardados' : 'Guardada en historial';
+  showStatus(editingId ? 'Liquidacion actualizada correctamente' : 'FUC ' + liq.fuc.fuc + ' guardado');
+  actualizarFiltrosHistorial();
+}
+
+// Lo que se cambia después de guardar se puede volver a guardar: el botón se quedaba bloqueado
+// y el PDF salía con un importe distinto del que había en el historial
+function hayCambios() {
+  var btn = document.getElementById('btnConfirmar');
+  btn.disabled = false;
+  btn.textContent = state._editingHistorialId ? 'Guardar cambios' : '✓ Confirmar y guardar';
+  btn.style.background = state._editingHistorialId ? '#E65100' : '';
+  document.getElementById('liqGuardadaBadge').style.display = 'none';
 }
 
 function toggleEditPrecios() {
@@ -3900,6 +3899,7 @@ function aplicarPreciosManuales() {
   if (changed > 0) {
     recalcularTotales(state.liqActual);
     renderLiquidacion();
+    hayCambios();
     toggleEditPrecios();
     showStatus(`✓ ${changed} precio(s) actualizados`);
   } else {
@@ -3919,6 +3919,7 @@ function restaurarPreciosOriginales() {
   recalcularTotales(liq);
 
   renderLiquidacion();
+  hayCambios();
   pintarPrecios();
   showStatus('✓ Precios restaurados a los originales');
 }
@@ -4061,6 +4062,7 @@ function verLiquidacion(id) {
   setTimeout(dashRender, 200);
   document.getElementById('inputAdelanto').value = h.adelanto||'';
   document.getElementById('inputDescuento').value = h.descuento||'';
+  document.getElementById('inputResponsable').value = h.responsable||'';
   document.getElementById('liqContainer').style.display = 'block';
   var btn = document.getElementById('btnConfirmar');
   if (btn) { btn.textContent = 'Guardar cambios'; btn.disabled = false; btn.style.background = '#E65100'; }
@@ -6523,6 +6525,7 @@ function aplicarKilos() {
   repartirPesos(todas, pesos);
   recalcularTotales(state.liqActual);
   renderLiquidacion();
+  hayCambios();
   toggleEditKilos();
   showStatus('Kilos actualizados. Sobrepeso, contramuestra y deshidratado repartidos de nuevo.');
 }
@@ -6542,6 +6545,7 @@ function restaurarKilos() {
   });
   recalcularTotales(state.liqActual);
   renderLiquidacion();
+  hayCambios();
   toggleEditKilos();
   showStatus('Kilos restaurados a los originales');
 }
