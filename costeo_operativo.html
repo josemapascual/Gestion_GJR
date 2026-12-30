@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-30.1">
+<meta name="version" content="2026-12-30.2">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1114,12 +1114,18 @@ var CosteoNube = (function () {
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrar(); });
   CosteoNube.abrirCopia = abrir;
 
+  /* El programa anterior no lleva el packing en los materiales: los precios por packing registrados aquí se guardan con el archivo y, al abrir la página, vuelven a su sitio (puente.reponer) */
+  function conPacking(nuevo, hoy, m) {
+    if (nuevo && nuevo.campos.indexOf('packing') >= 0) return null;
+    var suyas = function (t) { var i = t && t.campos ? t.campos.indexOf('packing') : -1; return i < 0 ? [] : t.filas.filter(function (x) { return x[i]; }).map(function (x) { var o = {}; t.campos.forEach(function (k, j) { if (x[j] != null) o[k] = x[j]; }); return o; }); };
+    var L = suyas(hoy).concat((m && m.packing) || []); return L.length ? L : null;
+  }
   async function subir(f) {
     var caja = $('copiaRes'); if (!f || guardando) return;
     vaciar();
     caja.appendChild(nodo('p', 'hint', 'Leyendo ' + f.name + '…'));
-    var r, L, G, previo = null;
-    try { r = interpretar(await texto(f)); L = cruzar('lotes', r.lotes); G = cruzar('guias', r.guias); if (r.secciones) previo = (await CosteoNube.secciones(['']))['']; }
+    var r, L, G, previo = null, porPk = null;
+    try { r = interpretar(await texto(f)); L = cruzar('lotes', r.lotes); G = cruzar('guias', r.guias); if (r.secciones) { var hayYa = await CosteoNube.secciones(['', 'materiales_empaque']); previo = hayYa['']; porPk = conPacking(r.secciones.materiales_empaque, hayYa.materiales_empaque, previo); } }
     catch (e) { caja.textContent = ''; var m = nodo('div', 'note', 'No se pudo leer ' + f.name + ': ' + (e.message || e) + '.'); m.style.background = 'var(--bad-soft)'; caja.appendChild(m); return; }
     caja.textContent = ''; $('copiaElegir').classList.remove('pri'); $('copiaElegir').firstChild.textContent = 'Elegir otro archivo';
     var chip = function (t, c) { return nodo('span', c, t); };
@@ -1146,6 +1152,7 @@ var CosteoNube = (function () {
     if (L.cambian.length + G.cambian.length) caja.appendChild(nodo('details', null, null, [nodo('summary', null, 'Ver lo que cambia de lo ya cargado'),
       nodo('ul', null, null, L.cambian.concat(G.cambian).slice(0, 60).map(function (x) { return nodo('li', null, x); }))]));
     if (S && previo && CosteoNube.cambios(previo).length) caja.appendChild(nodo('div', 'note', 'Después de la última carga se cambiaron datos aquí: ' + CosteoNube.cambios(previo).join(', ') + '. Al guardar este archivo, esos submódulos quedan como en el programa: si algún cambio no se hizo también allí, se pierde.'));
+    if (porPk) caja.appendChild(nodo('div', 'note', 'Este archivo no trae el packing de los materiales de empaque. ' + (porPk.length === 1 ? 'Se conserva el precio por packing registrado aquí, y sus operaciones se vuelven a costear con él.' : 'Se conservan los ' + porPk.length + ' precios por packing registrados aquí, y sus operaciones se vuelven a costear con ellos.')));
     if (previo && previo.generado > r.generado) caja.appendChild(nodo('div', 'note', 'Este archivo es más antiguo que el que ya está cargado (del ' + fechaHora(previo.generado) + '). Si lo guardas, volverás a esas cifras.'));
     var n = L.filas.length + G.filas.length + (S && !(previo && previo.generado === r.generado && !previo.editado) ? 1 : 0), b = nodo('button', 'btn pri', n ? 'Guardar en la plataforma' : 'Ya estaba todo cargado'); b.type = 'button'; b.disabled = !n; b.id = 'copiaGuardar';
     var x = nodo('button', 'btn', 'Cancelar'); x.type = 'button'; x.onclick = vaciar;
@@ -1161,7 +1168,7 @@ var CosteoNube = (function () {
       if (S) {
         var hay = {}; Object.keys(S).forEach(function (k) { cfg[CosteoNube.claveSeccion(k)] = S[k]; hay[k] = S[k].filas.length; });
         cfg[CosteoNube.claveSeccion('embarque_web')] = {};   // lo que se cargó aquí de los embarques ya viene en el archivo
-        cfg[CosteoNube.claveSeccion('')] = { archivo: f.name, generado: r.generado, actualizado: r.actualizado, secciones: hay };
+        cfg[CosteoNube.claveSeccion('')] = { archivo: f.name, generado: r.generado, actualizado: r.actualizado, secciones: hay }; if (porPk) cfg[CosteoNube.claveSeccion('')].packing = porPk;
       }
       try {
         await CosteoNube.enviar({ p_lotes: L.filas, p_guias: G.filas, p_config: cfg });
@@ -3322,7 +3329,7 @@ CosteoNube.puente = (function () {
     const r = x[1][0]; return { id: id('T', x[0]), packing: txt(r.packing), producto: txt(r.producto), etapa: num(r.etapa), camp: num(r.campana), pres: txt(r.presentacion), dest: txt(r.destino),
       v: Tar.sortV(x[1].map((v, i) => version(v, i, { emp: num(v.empaque_usd_kg), fung: num(v.fungicida_usd_kg), arm: num(v.armado_usd_kg), mat: num(v.materiales_usd_kg), opl: num(v.opl_usd_contenedor), otros: num(v.otros_usd_contenedor) }))) };
   });
-  const materiales = () => [...juntar(lista('materiales_empaque'), r => [r.material, r.proveedor, r.presentacion_kg].concat(r.packing || []).map(x => nm(txt(x))).join('|'))].map(x => {
+  const materiales = L => [...juntar(L || lista('materiales_empaque'), r => [r.material, r.proveedor, r.presentacion_kg].concat(r.packing || []).map(x => nm(txt(x))).join('|'))].map(x => {
     const r = x[1][0]; return { id: id('M', x[0]), material: txt(r.material), proveedor: txt(r.proveedor), pres: txt(r.presentacion_kg), packing: txt(r.packing), v: Tar.sortV(x[1].map((v, i) => version(v, i, { precio: num(v.precio_usd) }))) };
   });
   const PARAM = { tipo_cambio: 'tc', drawback: 'dwb', renta: 'renta', seguro: 'seguro', costo_operaciones_usd: 'cop', qi_usd: 'qi', filtro_usd: 'pf', termografo_usd: 'pt', filtros_por_contenedor: 'nf', termografos_por_contenedor: 'nt' };
@@ -3419,6 +3426,7 @@ CosteoNube.puente = (function () {
     if (!toca.length) return null;
     if (!igual((await CosteoNube.secciones(['']))[''] || null, meta)) return { otro: true };
     const m = Object.assign({}, base, { editado: Object.assign({}, base.editado), secciones: Object.assign({}, base.secciones) }), p = {};
+    if (cfg.materiales_empaque && aplicar.repone) delete m.packing;
     toca.forEach(s => { m.editado[s] = ahora; }); Object.keys(cfg).forEach(s => { p[CosteoNube.claveSeccion(s)] = cfg[s]; if (cfg[s].filas) m.secciones[s] = cfg[s].filas.length; });
     p[CosteoNube.claveSeccion('')] = m;
     return { config: p, listo: () => { Object.assign(T, cfg); meta = m; IDX = null; } };
@@ -3460,10 +3468,16 @@ CosteoNube.puente = (function () {
       'delete': async function () {}
     };
   }
+  /* Los precios por packing que el archivo subido no traía: se suman a los suyos y se corrige el costo de esas operaciones. Si falla, se intenta la próxima vez que se abra */
+  async function reponer() {
+    const L = meta && meta.packing; if (!L || !L.length) return 0;
+    const ya = materiales(), van = materiales(L).filter(r => !Mte.find(ya, r)), o = { rows: ya.concat(van), updated: fechaDe('materiales_empaque') }, poner = CosteoNube.ui.poner('materiales', o);
+    poner.repone = true; if (!van.length) return 0; await guardar(poner); poner(); return van.length;
+  }
   /* ¿Cambió lo que hay en la base desde que se abrió la página? */
   async function cambio() { if (!pedido) return false; await pedido; await turno; return !igual((await CosteoNube.secciones(['']))[''] || null, meta); }
 
-  return { traer: traer, doc: doc, enTurno: enTurno, guardarCon: guardarCon, conLotes: conLotes, cifras: cifras, lista: lista, cambio: cambio, DE_MAS: DE_MAS, meta: () => meta, hay: s => !!T[s], ORDEN: ORDEN };
+  return { traer: traer, doc: doc, reponer: reponer, enTurno: enTurno, guardarCon: guardarCon, conLotes: conLotes, cifras: cifras, lista: lista, cambio: cambio, DE_MAS: DE_MAS, meta: () => meta, hay: s => !!T[s], ORDEN: ORDEN };
 })();
 </script>
 <script id="extras">
@@ -8517,6 +8531,11 @@ async function cargarResto() {
   catch (e) { S.resto = 'error'; S.rerr = e && e.message ? e.message : String(e); }
   if (S.mode !== 'ready') return;   // aún se leen los lotes: al terminar se pinta todo
   if (PS.mod !== 'mp') setMod(PS.mod); else { renderStatus(); if (VIEW === 'agricultores') CosteoNube.agricultores.abrir(); }
+  reponer();
+}
+async function reponer() {   // plataforma: tras subir un archivo sin packing, los precios de materiales por packing vuelven a su sitio
+  if (S.mode !== 'ready' || S.resto !== 'listo' || !ACC.todo()) return;
+  try { const n = await CosteoNube.puente.reponer(); if (n) { setMod(PS.mod); toast(n === 1 ? 'Se conservó el precio de material por packing' : 'Se conservaron ' + n + ' precios de materiales por packing'); } } catch (e) { console.warn('Precios por packing sin reponer todavía:', e); }
 }
 async function boot() {
   S.mode = 'loading'; renderStatus();
@@ -8526,7 +8545,7 @@ async function boot() {
   S.db = db; S.dl = dl;
   try { S.canEdit = user ? !!(await user.canEdit()) : !cl; } catch (e) { S.canEdit = false; }
   if (!db) { S.mode = 'nodb'; S.raw = []; rebuild(); return; }
-  try { await withTimeout(loadAll(), 10000); S.mode = 'ready'; rebuild(); }
+  try { await withTimeout(loadAll(), 10000); S.mode = 'ready'; rebuild(); reponer(); }
   catch (e) { S.mode = 'error'; S.err = 'No pude leer los datos guardados (' + (e && e.message ? e.message : e) + ').'; renderStatus(); }
 }
 let qT, rT;
