@@ -3545,6 +3545,8 @@ function imprimirLiquidacion() {
     '.tpay .l{font-size:9px;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:3px}' +
     '.tpay .v{font-size:22px;font-weight:700;color:#F9A825}' +
     '.footer{margin-top:14px;text-align:center;font-size:8px;color:#aaa;border-top:1px solid #E8F5E9;padding-top:8px}' +
+    // El estilo común de la plataforma agranda las filas: con 11 calibres, la firma se iba a una segunda hoja
+    '#gjr_print_layer td{padding:4px 10px!important;line-height:1.35}#gjr_print_layer .hdr-left .lbl{color:white!important}' +
     '@media print{@page{margin:.8cm}body{padding:0}}';
 
   var html = '<!DOCTYPE html><html><head><meta charset="UTF-8">';
