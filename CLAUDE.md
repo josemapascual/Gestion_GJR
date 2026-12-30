@@ -77,7 +77,7 @@ La base aplica los permisos de quien ha entrado: quien no tiene un módulo recib
 **Cuidado al cruzar lotes:**
 
 - La **guía de remisión** es la clave más fiable: está en Costeo, Liquidaciones, Descarte y Evaluación. Compárala por serie y número (`EG07-00001407`); en algunos registros viene con «N°» delante o sin ceros.
-- El **FUC lo numera cada planta a su manera** (`6735`, `PHJ-000086`, `SF-0012`, `26TT-6735`). No enlaces por el número suelto: `SF-0086` y `PHJ-000086` son lotes distintos. Usa planta y número, o la guía.
+- El **FUC lo numera cada planta a su manera** (`6735`, `PHJ-000086`, `SF-0012`, `26TT-6735`). No enlaces por el número suelto: `SF-0086` y `PHJ-000086` son lotes distintos. Usa planta y número, o la guía. Safresco numera aparte cada variedad y vuelve a empezar cada campaña: `PHJ-000001` (Hass) y `PZJ-000001` (Zutano) no son el mismo.
 - Productor y proveedor: compara sin tildes, mayúsculas ni forma societaria. Si hay duda, enséñala; no los unas por tu cuenta.
 - Muestra siempre cuántos registros quedaron sin enlazar.
 
@@ -99,6 +99,20 @@ Si tu sesión no tiene el conector de Supabase, trabaja con lo descrito arriba; 
 Verde `#1B5E20`, ámbar `#F9A825`, fondo `#EFF2ED`; DM Serif Display en títulos y DM Sans en el resto. Cabecera verde con el logotipo, tarjetas blancas, botones sobrios y sin emojis. En GJR, miles con coma y decimales con punto (`1,234.50`). Tiene que verse bien en móvil y funcionar en un iPad antiguo (iOS 12: evita `?.`, `??` y `replaceAll`).
 
 Costeo operativo lleva además, a petición de GJR, el diseño de su hoja «Producción Diaria»: el verde del logotipo, `#007852`, sobre crema, `#FFFCF5` (bloques `hoja` y `papel`). Solo dentro de su contenido: la cabecera, las pestañas, los menús y los mosaicos del inicio siguen con lo de arriba.
+
+## Liquidaciones
+
+`leerReportePlanta` reconoce el Excel de cada planta por sus hojas y columnas, no por el nombre del archivo, y deja todos los lotes con la misma estructura:
+
+| Planta | Hojas | Lote | Semana de precio |
+|---|---|---|---|
+| TyT | REPORTE DE PRODUCCION (una fila por lote) y CAJAS EMPACADAS | OPR | la de la fecha de ingreso |
+| Safresco, desde dic. de 2026 | Balance (una fila por FUC) y Producción CJ (una por pallet, calibre y FUC) | FUC | la de la fecha de proceso |
+| Safresco, antes | BD Reporte, con las cajas por calibre en columnas fijas | FUC | la que trae escrita |
+
+- La semana es la del calendario, de lunes a domingo, y es la misma para las dos plantas y para la Plantilla de Operaciones. La que Safresco escribe a mano en Balance no se usa: la del 28/12/26 vino como «1» y es la 53.
+- Los kilos del lote y los de sus calibres salen de hojas distintas: si no coinciden, el lote sale con «REVISAR» y la liquidación lo explica (`revisarLote`).
+- `evaluacion_productores.html` tiene su propia copia de los lectores de TyT y del BD Reporte. Todavía no lee Balance + Producción CJ.
 
 ## Costeo operativo
 
