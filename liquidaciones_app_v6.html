@@ -2455,10 +2455,10 @@ function parsearPreciosBase(rows) {
     if (!semana) continue;
     const entry = { semana, temporada: String(row[1]||'').trim(), cat1: {}, cat2: {}, descarte: 0 };
     CALS.forEach(cal => {
-      if (colsCat1[cal] !== undefined) entry.cat1[cal] = Number(row[colsCat1[cal]]) || 0;
-      if (colsCat2[cal] !== undefined) entry.cat2[cal] = Number(row[colsCat2[cal]]) || 0;
+      if (colsCat1[cal] !== undefined) entry.cat1[cal] = numeroDeCelda(row[colsCat1[cal]]);
+      if (colsCat2[cal] !== undefined) entry.cat2[cal] = numeroDeCelda(row[colsCat2[cal]]);
     });
-    if (colDesc >= 0) entry.descarte = Number(row[colDesc]) || 0;
+    if (colDesc >= 0) entry.descarte = numeroDeCelda(row[colDesc]);
     precios.push(entry);
   }
   return precios;
@@ -2504,10 +2504,10 @@ function parsearPreciosExcep(rows) {
       cat1: {}, cat2: {}, descarte: 0,
     };
     CALS.forEach(cal => {
-      if (colsCat1[cal] !== undefined) entry.cat1[cal] = Number(row[colsCat1[cal]]) || 0;
-      if (colsCat2[cal] !== undefined) entry.cat2[cal] = Number(row[colsCat2[cal]]) || 0;
+      if (colsCat1[cal] !== undefined) entry.cat1[cal] = numeroDeCelda(row[colsCat1[cal]]);
+      if (colsCat2[cal] !== undefined) entry.cat2[cal] = numeroDeCelda(row[colsCat2[cal]]);
     });
-    if (colDesc >= 0) entry.descarte = Number(row[colDesc]) || 0;
+    if (colDesc >= 0) entry.descarte = numeroDeCelda(row[colDesc]);
     excep.push(entry);
   }
   return excep;
@@ -3275,6 +3275,32 @@ function generarLiquidacion() {
   renderLiquidacion();
 }
 
+// ─── CALIBRES SIN PRECIO ───
+// Un calibre con kilos y sin precio se pagaría a cero sin que nadie lo note
+function calibresSinPrecio(liq) {
+  const filas = (liq.filasCat1 || []).concat(liq.filasCat2 || []).filter(f => f.totalKg > 0), sin = filas.filter(f => !(f.precio > 0));
+  if (sin.length > 1 && sin.length === filas.length) return 'todos los calibres (' + fmtKg(sin.reduce((s, f) => s + f.totalKg, 0)) + ' kg)';
+  return sin.map(f => f.categoria.replace('CAT', 'CAT ') + ' calibre ' + f.cal + ' (' + fmtKg(f.totalKg) + ' kg)').join(' · ');
+}
+// Lunes de una semana del calendario, y año al que pertenece la del lote: la 53 de 2026 acaba en enero de 2027
+function lunesDeSemana(anio, sem) {
+  const d = new Date(Date.UTC(anio, 0, 4));
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() || 7) - 1) + (sem - 1) * 7);
+  return d;
+}
+function anioDeSemana(fuc) {
+  const d = parseFechaES(fuc.fechaProceso || fuc.fecha), sem = Number(fuc.semana);
+  if (!d.getTime() || !sem) return null;
+  return [-1, 0, 1].map(k => d.getUTCFullYear() + k)
+    .sort((a, b) => Math.abs(d - lunesDeSemana(a, sem)) - Math.abs(d - lunesDeSemana(b, sem)))[0];
+}
+function diasDeSemana(fuc) {
+  const anio = anioDeSemana(fuc);
+  if (!anio) return '';
+  const l = lunesDeSemana(anio, Number(fuc.semana));
+  return ' (del ' + fechaTexto(l) + ' al ' + fechaTexto(new Date(l.getTime() + 6 * 86400000)) + ')';
+}
+
 // ─── RENDER LIQUIDACIÓN ───
 function renderLiquidacion() {
   const { fuc, filasCat1, filasCat2, kgDescarte, precioDesc, totalLiq, adelanto, descuento, porPagar, totalKgPagar } = state.liqActual;
@@ -3365,8 +3391,17 @@ function renderLiquidacion() {
       + '<strong>Revisa este lote antes de emitir.</strong> ' + fuc.avisos.join(' ') + ' Pide a la planta el reporte corregido.</div>'
     : '';
 
+  const sinPrecio = calibresSinPrecio(state.liqActual);
+  const avisoPrecio = sinPrecio
+    ? '<div style="background:#FFEBEE;border:1px solid #FFCDD2;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:12.5px;color:#C62828">'
+      + '<strong>Faltan precios en la semana ' + fuc.semana + diasDeSemana(fuc) + '.</strong> Se están valorando a cero: ' + sinPrecio + '. '
+      + (state._viewingFromHistorial ? '' : !state.operaciones ? 'Falta subir la Plantilla de Operaciones.'
+        : 'Ponlos en la hoja PRECIOS_BASE de la plantilla, en la semana ' + fuc.semana + ', vuelve a subirla y elige el lote otra vez.')
+      + '</div>'
+    : '';
+
   document.getElementById('liqDoc').innerHTML = `
-    ${avisoLote}
+    ${avisoPrecio}${avisoLote}
     <div class="liq-header">
       <div class="liq-header-left">
         <p style="font-size:10px;opacity:0.65;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Productor</p>
@@ -3600,6 +3635,10 @@ function imprimirLiquidacion() {
   html += '<div class="mi"><span class="l">Deshidratado</span><span class="v">' + fmtKg(fuc.deshidratado||0) + '</span></div>';
   html += '</div>';
 
+  var sinPrecio = calibresSinPrecio(liq);
+  if (sinPrecio) html += '<div style="background:#FFEBEE;border:1px solid #FFCDD2;border-radius:6px;padding:8px 12px;margin:10px 16px 0;color:#C62828;font-size:10px;line-height:1.5">' +
+    '<strong>Faltan precios en la semana ' + fuc.semana + '.</strong> Calibres valorados a cero: ' + sinPrecio + '.</div>';
+
   html += '<div class="body">';
 
   // Calibres por categoria
@@ -3631,7 +3670,7 @@ function imprimirLiquidacion() {
   html += '<div class="footer">Grupo Juan Ruiz &mdash; Sistema de Liquidaciones &mdash; ' + new Date().toLocaleDateString('es-PE') + '</div>';
   html += '</div></body></html>';
 
-  gjrOpenPDF(html);
+  gjrOpenPDF(html, 'Liquidacion - ' + (String(fuc.guia || '').trim() || fuc.fuc));
 }
 
 // ─── NUEVA LIQUIDACIÓN ───
@@ -3737,6 +3776,8 @@ function confirmarGuardar() {
     jabas: liq.fuc.jabas || 0,
     kgIngresados: liq.fuc.kgIngresados || 0,
     sobrepeso: liq.fuc.sobrepeso || 0,
+    contramuestra: liq.fuc.contramuestra || 0,
+    deshidratado: liq.fuc.deshidratado || 0,
     kgExportableCat1: liq.fuc.kgExportableCat1 || 0,
     kgExportableCat2: liq.fuc.kgExportableCat2 || 0,
     kgMercadoNacional: liq.fuc.kgMercadoNacional || 0,
@@ -3983,10 +4024,17 @@ function renderHistorial() {
 function verLiquidacion(id) {
   var h = cargarHistorial().filter(function(x){return x.id===id;})[0];
   if (!h) return;
+  // Las guardadas antes del 30/12/2026 no traen estos totales, pero sus filas sí: se suman
+  var deCabecera = function(total, fila) {
+    return h[total] !== undefined ? h[total] : (h.filasCat1||[]).concat(h.filasCat2||[]).reduce(function(s,f){ return s + (f[fila]||0); }, 0);
+  };
   state.liqActual = {
     fuc:{fuc:h.fuc,semana:h.semana,productor:h.productor,guia:h.guia,fecha:h.fecha,
          jabas:h.jabas,kgIngresados:h.kgIngresados,sobrepeso:h.sobrepeso,
-         kgExportableCat1:h.kgExportableCat1,kgExportableCat2:h.kgExportableCat2},
+         contramuestra:deCabecera('contramuestra','cm'),deshidratado:deCabecera('deshidratado','dh'),
+         kgMercadoNacional:h.kgMercadoNacional||h.kgDescarte||0,
+         kgExportableCat1:h.kgExportableCat1,kgExportableCat2:h.kgExportableCat2,
+         kgExportableTotal:(h.kgExportableCat1||0)+(h.kgExportableCat2||0)},
     filasCat1:JSON.parse(JSON.stringify(h.filasCat1)),
     filasCat2:JSON.parse(JSON.stringify(h.filasCat2)),
     kgDescarte:h.kgDescarte,precioDesc:h.precioDesc,
@@ -10061,7 +10109,13 @@ async function gjrUploadToGithub(html, filename) {
   return 'https://josemapascual.github.io/Gestion_GJR/' + path;
 }
 
-function gjrOpenPDF(html) {
+var _gjrTituloPagina = null;
+function gjrOpenPDF(html, titulo) {
+  // El navegador propone como nombre del archivo el título de la página
+  if (titulo) {
+    if (_gjrTituloPagina === null) _gjrTituloPagina = document.title;
+    document.title = titulo.replace(/[\\/:*?"<>|]/g, '-');
+  } else if (_gjrTituloPagina !== null) { document.title = _gjrTituloPagina; _gjrTituloPagina = null; }
   // Always show the overlay (works on all devices)
   var old = document.getElementById('gjr_print_layer');
   if (old) old.parentNode.removeChild(old);
@@ -10129,6 +10183,7 @@ function gjrOpenPDF(html) {
 }
 
 function gjrClosePrint() {
+  if (_gjrTituloPagina !== null) { document.title = _gjrTituloPagina; _gjrTituloPagina = null; }
   var layer = document.getElementById('gjr_print_layer');
   var style = document.getElementById('gjr_print_style');
   if (layer) layer.parentNode.removeChild(layer);
