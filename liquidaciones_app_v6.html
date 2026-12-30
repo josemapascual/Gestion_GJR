@@ -3217,6 +3217,14 @@ function repartirPesos(filas, pesos) {
 }
 
 const importeDescarte = liq => redondo((liq.kgDescarte || 0) * (liq.precioDesc || 0));
+// «Total KG a Pagar» es siempre ingresados − descarte. Si además se paga descarte, se dice al lado
+const notaDescarte = (liq, estilo) => importeDescarte(liq)
+  ? '<div style="' + estilo + '">más ' + fmtKg(liq.kgDescarte) + ' kg de descarte a S/ ' + fmtNum(liq.precioDesc) + '</div>' : '';
+
+// Lo que se paga en una liquidación: sus calibres y, si tiene precio, el descarte
+const lineasPagadas = h => (h.filasCat1 || []).concat(h.filasCat2 || [], importeDescarte(h)
+  ? [{ cal: '—', categoria: 'DESCARTE', kgExp: 0, sp: 0, cm: 0, dh: 0, totalKg: h.kgDescarte, precio: h.precioDesc, total: importeDescarte(h) }] : []);
+const kgPagados = h => (h.totalKgPagar || 0) + (importeDescarte(h) ? h.kgDescarte : 0);
 
 // Importe de cada línea, con los kilos y el precio que se ven en el papel, y totales
 function recalcularTotales(liq) {
@@ -3246,21 +3254,13 @@ function generarLiquidacion() {
   const filasCat2 = calcFilas(fuc.cat2 || {}, 'CAT2');
   repartirPesos(filasCat1.concat(filasCat2), { sp: fuc.sobrepeso, cm: fuc.contramuestra, dh: fuc.deshidratado });
 
-  // Descarte
-  const precioDesc = state.operaciones ? (() => {
-    const base = (state.operaciones.preciosBase || []).find(p =>
-      String(p['SEMANA']||'') === String(fuc.semana) &&
-      String(p['CATEGORÍA']||p['CATEGORIA']||'').toUpperCase().includes('DESCARTE')
-    );
-    return base ? (Number(base['Precio\nS/']) || 0) : 0;
-  })() : 0;
-
   state.liqActual = {
     fuc: fuc,
     filasCat1: filasCat1,
     filasCat2: filasCat2,
     kgDescarte: fuc.kgMercadoNacional || 0,
-    precioDesc: precioDesc,
+    // El de la columna DESCARTE de la plantilla. Si no se ha puesto nada, el descarte sale a cero
+    precioDesc: obtenerPrecio(fuc.productor, fuc.semana, 'DESCARTE', '', fuc.fuc, anioLote),
     adelanto: Number(document.getElementById('inputAdelanto').value) || 0,
     descuento: Number(document.getElementById('inputDescuento').value) || 0
   };
@@ -3487,6 +3487,7 @@ function renderLiquidacion() {
         <div class="resumen-box">
           <label>Total KG a Pagar</label>
           <div class="valor">${fmtKg(totalKgPagar)}</div>
+          ${notaDescarte(state.liqActual, 'font-size:11px;color:var(--texto-suave);margin-top:3px')}
         </div>
         <div class="resumen-box acento">
           <label>Total a Pagar</label>
@@ -3538,6 +3539,7 @@ function imprimirLiquidacion() {
 
   var totKg = cat1.concat(cat2).reduce(function(s,f){return s+f.totalKg;},0);
   var totS  = cat1.concat(cat2).reduce(function(s,f){return s+f.total;},0);
+  if (importeDescarte(liq)) { totKg += liq.kgDescarte; totS += importeDescarte(liq); }
 
   // CAT1 section
   var cat1Rows = '';
@@ -3661,7 +3663,7 @@ function imprimirLiquidacion() {
 
   // Totales
   html += '<div class="tots">';
-  html += '<div class="tkg"><span class="l">Total KG a Pagar</span><span class="v">' + fmtKg(liq.totalKgPagar) + '</span></div>';
+  html += '<div class="tkg"><span class="l">Total KG a Pagar</span><span class="v">' + fmtKg(liq.totalKgPagar) + '</span>' + notaDescarte(liq, 'font-size:9px;color:#5C6060;margin-top:2px') + '</div>';
   html += '<div class="tpay"><span class="l">Total a Pagar</span><span class="v">S/ ' + fmtNum(liq.porPagar) + '</span></div>';
   html += '</div>';
 
@@ -3859,7 +3861,14 @@ function toggleEditPrecios() {
           id="editPrecio_${i}"
           style="width:90px; padding:5px 8px; border:1px solid var(--verde-border); border-radius:5px; font-size:13px; font-weight:600;"
           placeholder="${f.precio}">
-      </div>`).join('');
+      </div>`).join('') + (state.liqActual.kgDescarte > 0 ? `
+      <div style="display:flex; align-items:center; gap:8px; padding:4px 0;">
+        <span style="min-width:60px; font-size:12px; font-weight:700;"><span class="badge badge-desc">DESCARTE</span></span>
+        <span style="font-size:11px; color:var(--texto-suave); flex:1;">Actual: S/ ${(state.liqActual.precioDesc||0).toFixed(2)}</span>
+        <input type="number" step="0.01" value="${state.liqActual.precioDesc||0}"
+          id="editPrecio_desc"
+          style="width:90px; padding:5px 8px; border:1px solid var(--verde-border); border-radius:5px; font-size:13px; font-weight:600;">
+      </div>` : '');
   }
 
   panel.style.display = visible ? 'none' : 'block';
@@ -3881,6 +3890,11 @@ function aplicarPreciosManuales() {
     }
   });
 
+  // En el descarte, dejarlo vacío es pagarlo a cero
+  const celdaDesc = document.getElementById('editPrecio_desc');
+  const precioDesc = celdaDesc ? parseFloat(celdaDesc.value) || 0 : state.liqActual.precioDesc;
+  if (precioDesc !== state.liqActual.precioDesc) { state.liqActual.precioDesc = precioDesc; changed++; }
+
   if (changed > 0) {
     recalcularTotales(state.liqActual);
     renderLiquidacion();
@@ -3901,6 +3915,7 @@ function restaurarPreciosOriginales() {
     delete f.precioManual;
     f.precio = obtenerPrecio(fuc.productor, fuc.semana, f.categoria, f.cal, fuc.fuc, anioDeSemana(fuc));
   });
+  liq.precioDesc = obtenerPrecio(fuc.productor, fuc.semana, 'DESCARTE', '', fuc.fuc, anioDeSemana(fuc));
   recalcularTotales(liq);
 
   renderLiquidacion();
@@ -4097,7 +4112,7 @@ function exportarHistorialExcel() {
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'LIQUIDACIONES');
   var det = [];
   hist.forEach(function(h) {
-    (h.filasCat1||[]).concat(h.filasCat2||[]).forEach(function(f) {
+    lineasPagadas(h).forEach(function(f) {
       det.push({FUC:h.fuc, Semana:h.semana, Productor:h.productor,
                 Cat:f.categoria, Calibre:f.cal, 'KG Exp':f.kgExp, 'Sobre Peso':f.sp,
                 'Contramuestra':f.cm||0, 'Deshidratado':f.dh||0,
@@ -4125,7 +4140,7 @@ function renderEstadisticas() {
   }
 
   // Totales generales
-  const totalKg    = hist.reduce((s,h) => s + (h.totalKgPagar||0), 0);
+  const totalKg    = hist.reduce((s,h) => s + kgPagados(h), 0);
   const totalLiq   = hist.reduce((s,h) => s + (h.totalLiq||0), 0);
   const totalPagar = hist.reduce((s,h) => s + (h.porPagar||0), 0);
   const totalSP    = hist.reduce((s,h) => s + (h.sobrepeso||0), 0);
@@ -4135,7 +4150,7 @@ function renderEstadisticas() {
   // PMP calibre = Σ(kg × precio) / Σ(kg)
   const calibreStats = {};
   hist.forEach(h => {
-    [...(h.filasCat1||[]), ...(h.filasCat2||[])].forEach(f => {
+    lineasPagadas(h).forEach(f => {
       const key = `${f.cal}_${f.categoria}`;
       if (!calibreStats[key]) calibreStats[key] = { cal: f.cal, cat: f.categoria, kgTotal: 0, valorTotal: 0, count: 0 };
       calibreStats[key].kgTotal   += f.totalKg || 0;
@@ -4229,7 +4244,7 @@ function renderEstadisticas() {
           ${Object.values(hist.reduce((acc, h) => {
             if (!acc[h.productor]) acc[h.productor] = { prod: h.productor, fucs: 0, kg: 0, liq: 0, pagar: 0 };
             acc[h.productor].fucs++;
-            acc[h.productor].kg    += h.totalKgPagar || 0;
+            acc[h.productor].kg    += kgPagados(h);
             acc[h.productor].liq   += h.totalLiq || 0;
             acc[h.productor].pagar += h.porPagar || 0;
             return acc;
@@ -4381,7 +4396,7 @@ function exportarEstadisticasExcel(semana) {
   // PMP por calibre
   const calibreStats = {};
   hist.forEach(h => {
-    [...(h.filasCat1||[]), ...(h.filasCat2||[])].forEach(f => {
+    lineasPagadas(h).forEach(f => {
       const key = `${f.cal}_${f.categoria}`;
       if (!calibreStats[key]) calibreStats[key] = { Calibre: f.cal, Categoría: f.categoria, 'KG Total': 0, 'Valor Total S/': 0 };
       calibreStats[key]['KG Total']      += f.totalKg || 0;
