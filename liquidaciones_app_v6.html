@@ -2348,11 +2348,13 @@ function setTab(tab) {
 }
 
 // ─── STATUS ───
+let _ocultaEstado = 0;
 function showStatus(msg, error=false) {
   const bar = document.getElementById('statusBar');
   bar.textContent = msg;
   bar.className = 'status-bar visible' + (error ? ' error' : '');
-  if (!error) setTimeout(() => bar.classList.remove('visible'), 3500);
+  clearTimeout(_ocultaEstado);   // el de un aviso anterior escondía el error que viniera detrás
+  if (!error) _ocultaEstado = setTimeout(() => bar.classList.remove('visible'), 3500);
 }
 
 // ─── FORMATO ───
@@ -2990,7 +2992,7 @@ function poblarFiltros() {
   const productores = [...new Set(state.bdReporte.map(f => f.productor).filter(Boolean))].sort();
   const selProd = document.getElementById('selProductor');
   selProd.innerHTML = '<option value="">Todos</option>';
-  productores.forEach(p => selProd.innerHTML += `<option value="${p}">${p}</option>`);
+  productores.forEach(p => selProd.add(new Option(p)));   // el nombre puede llevar comillas
 
   // Fechas iniciales — todas ordenadas cronológicamente
   actualizarFechasFiltro('');
@@ -3047,7 +3049,7 @@ function renderFUCList() {
     ].filter(Boolean).join(' ');
 
     return `
-    <div class="fuc-item" onclick="seleccionarFUC('${f.fuc}')">
+    <div class="fuc-item" onclick="seleccionarFUC('${f.fuc}', ${state.bdReporte.indexOf(f)})">
       <div class="fuc-item-left">
         <div class="fuc-codigo">${f.fuc}</div>
         <div class="fuc-productor">${f.productor}</div>
@@ -3072,8 +3074,8 @@ function soltarEdicion() {
 }
 
 // ─── SELECCIONAR FUC ───
-function seleccionarFUC(fucCodigo) {
-  const fuc = state.bdReporte.find(f => f.fuc === fucCodigo);
+function seleccionarFUC(fucCodigo, indice) {
+  const fuc = state.bdReporte[indice] || state.bdReporte.find(f => f.fuc === fucCodigo);
   if (!fuc) return;
   state.fucSeleccionado = fuc;
   // Es una liquidación nueva: si había una abierta desde el historial, guardar esta no puede reemplazarla
@@ -3262,8 +3264,7 @@ function renderLiquidacion() {
           <tbody>${rows}</tbody>
           <tfoot>
             <tr>
-              <td>Total ${labelCat}</td>
-              <td></td><td></td><td></td><td></td>
+              <td colspan="5">Total ${labelCat}</td>
               <td>${fmtKg(totKg)}</td>
               <td></td>
               <td>S/ ${fmtNum(totS)}</td>
@@ -3485,7 +3486,7 @@ function imprimirLiquidacion() {
     var t1s  = cat1.reduce(function(s,f){return s+f.total;},0);
     cat1Rows = '<tr><td colspan="8" style="background:#1B5E20;color:white;font-weight:700;font-size:9px;text-transform:uppercase;letter-spacing:.5px;padding:4px 8px;text-align:left">CAT 1</td></tr>';
     cat1Rows += buildCatRows(cat1, '#E8F5E9');
-    cat1Rows += '<tr style="background:#E8F5E9"><td style="text-align:left;color:#1B5E20;font-weight:700">Total CAT 1</td><td></td><td></td><td></td><td></td><td style="font-weight:700">' + fmtKg(t1kg) + '</td><td></td><td style="font-weight:700">S/ ' + fmtNum(t1s) + '</td></tr>';
+    cat1Rows += '<tr style="background:#E8F5E9"><td colspan="5" style="text-align:left;color:#1B5E20;font-weight:700">Total CAT 1</td><td style="font-weight:700">' + fmtKg(t1kg) + '</td><td></td><td style="font-weight:700">S/ ' + fmtNum(t1s) + '</td></tr>';
   }
 
   // CAT2 section
@@ -3495,14 +3496,14 @@ function imprimirLiquidacion() {
     var t2s  = cat2.reduce(function(s,f){return s+f.total;},0);
     cat2Rows = '<tr><td colspan="8" style="background:#E65100;color:white;font-weight:700;font-size:9px;text-transform:uppercase;letter-spacing:.5px;padding:4px 8px;text-align:left">CAT 2</td></tr>';
     cat2Rows += buildCatRows(cat2, '#FFF3E0');
-    cat2Rows += '<tr style="background:#FFF3E0"><td style="text-align:left;color:#E65100;font-weight:700">Total CAT 2</td><td></td><td></td><td></td><td></td><td style="font-weight:700">' + fmtKg(t2kg) + '</td><td></td><td style="font-weight:700">S/ ' + fmtNum(t2s) + '</td></tr>';
+    cat2Rows += '<tr style="background:#FFF3E0"><td colspan="5" style="text-align:left;color:#E65100;font-weight:700">Total CAT 2</td><td style="font-weight:700">' + fmtKg(t2kg) + '</td><td></td><td style="font-weight:700">S/ ' + fmtNum(t2s) + '</td></tr>';
   }
 
   // Descarte row
   var descRow = '';
   if ((liq.kgDescarte||0) > 0) {
     descRow = '<tr><td colspan="8" style="background:#880E4F;color:white;font-weight:700;font-size:9px;text-transform:uppercase;letter-spacing:.5px;padding:4px 8px;text-align:left">DESCARTE / MERCADO NACIONAL</td></tr>';
-    descRow += '<tr style="background:#FCE4EC"><td style="text-align:left">Mercado Nacional</td><td></td><td></td><td></td><td></td>';
+    descRow += '<tr style="background:#FCE4EC"><td colspan="5" style="text-align:left">Mercado Nacional</td>';
     descRow += '<td>' + fmtKg(liq.kgDescarte) + '</td>';
     descRow += '<td>S/ ' + fmtNum(liq.precioDesc||0) + '</td>';
     descRow += '<td style="font-weight:700">S/ ' + fmtNum(importeDescarte(liq)) + '</td></tr>';
@@ -3586,7 +3587,7 @@ function imprimirLiquidacion() {
   html += '<div class="st">Detallado por Calibre</div>';
   html += '<table><thead><tr><th>Calibre</th><th>Kg Export.</th><th>Sobre Peso</th><th>C. Muestra</th><th>Deshidrat.</th><th>Total KG</th><th>Precio</th><th>S/ Total</th></tr></thead>';
   html += '<tbody>' + cat1Rows + cat2Rows + descRow + '</tbody>';
-  html += '<tfoot><tr><td>TOTAL GENERAL</td><td></td><td></td><td></td><td></td><td>' + fmtKg(totKg) + '</td><td></td><td>S/ ' + fmtNum(totS) + '</td></tr></tfoot>';
+  html += '<tfoot><tr><td colspan="5">TOTAL GENERAL</td><td>' + fmtKg(totKg) + '</td><td></td><td>S/ ' + fmtNum(totS) + '</td></tr></tfoot>';
   html += '</table>';
 
   // Pago
@@ -3699,6 +3700,7 @@ function confirmarGuardar() {
     showStatus('Genera una liquidacion antes de guardar', true); return;
   }
   var liq = state.liqActual;
+  if (sinAplicar() && !confirm('Hay precios o kilos escritos sin pulsar «Aplicar». ¿Guardar sin esos cambios?')) return;
   var hist = cargarHistorial();
   var ahora = new Date().toLocaleString('es-PE');
   var editingId = state._editingHistorialId || null;   // abierta desde el historial, o ya guardada y vuelta a cambiar
@@ -3769,6 +3771,15 @@ function confirmarGuardar() {
   badge.querySelector('span').textContent = editingId ? 'Cambios guardados' : 'Guardada en historial';
   showStatus(editingId ? 'Liquidacion actualizada correctamente' : 'FUC ' + liq.fuc.fuc + ' guardado');
   actualizarFiltrosHistorial();
+}
+
+// ¿Hay algo escrito en las casillas de precios o de kilos que no se ha aplicado?
+function sinAplicar() {
+  var filas = state.liqActual.filasCat1.concat(state.liqActual.filasCat2);
+  var abierto = function(id) { return document.getElementById(id).style.display !== 'none'; };
+  var distinto = function(id, valor) { var e = document.getElementById(id); return !!e && Math.abs((parseFloat(e.value) || 0) - (valor || 0)) > 0.004; };
+  return (abierto('editPreciosPanel') && (distinto('editPrecio_desc', state.liqActual.precioDesc) || filas.some(function(f, i){ return distinto('editPrecio_' + i, f.precio); })))
+      || (abierto('editKilosPanel') && filas.some(function(f, i){ return distinto('ek_' + i, f.kgExp); }));
 }
 
 // Lo que se cambia después de guardar se puede volver a guardar: el botón se quedaba bloqueado
