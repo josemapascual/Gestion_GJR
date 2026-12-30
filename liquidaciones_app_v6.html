@@ -3124,6 +3124,7 @@ function renderFUCList() {
 // Los editores de precios y kilos guardan los valores del lote anterior: se cierran al cambiar de lote
 function soltarEdicion() {
   state._kilosOrig = null;
+  state._preciosOrig = null;
   document.getElementById('editPreciosPanel').style.display = 'none';
   document.getElementById('btnEditPrecios').textContent = 'Editar precios';
   document.getElementById('editKilosPanel').style.display = 'none';
@@ -3849,30 +3850,31 @@ function toggleEditPrecios() {
   const visible = panel.style.display !== 'none';
 
   if (!visible) {
-    // Populate editable price fields before showing
-    if (!state.liqActual) return;
-    const todas = [...(state.liqActual.filasCat1||[]), ...(state.liqActual.filasCat2||[])];
-    const container = document.getElementById('preciosEditables');
-    container.innerHTML = todas.map((f, i) => `
-      <div style="display:flex; align-items:center; gap:8px; padding:4px 0;">
-        <span style="min-width:60px; font-size:12px; font-weight:700;">${f.cal} <span class="badge ${f.categoria==='CAT1'?'badge-cat1':'badge-cat2'}">${f.categoria}</span></span>
-        <span style="font-size:11px; color:var(--texto-suave); flex:1;">Actual: S/ ${f.precio.toFixed(2)}</span>
-        <input type="number" step="0.01" value="${f.precio}"
-          id="editPrecio_${i}"
-          style="width:90px; padding:5px 8px; border:1px solid var(--verde-border); border-radius:5px; font-size:13px; font-weight:600;"
-          placeholder="${f.precio}">
-      </div>`).join('') + (state.liqActual.kgDescarte > 0 ? `
-      <div style="display:flex; align-items:center; gap:8px; padding:4px 0;">
-        <span style="min-width:60px; font-size:12px; font-weight:700;"><span class="badge badge-desc">DESCARTE</span></span>
-        <span style="font-size:11px; color:var(--texto-suave); flex:1;">Actual: S/ ${(state.liqActual.precioDesc||0).toFixed(2)}</span>
-        <input type="number" step="0.01" value="${state.liqActual.precioDesc||0}"
-          id="editPrecio_desc"
-          style="width:90px; padding:5px 8px; border:1px solid var(--verde-border); border-radius:5px; font-size:13px; font-weight:600;">
-      </div>` : '');
+    const liq = state.liqActual;
+    if (!liq) return;
+    // Los precios de partida, para «Restaurar originales»
+    if (!state._preciosOrig) state._preciosOrig = { filas: liq.filasCat1.concat(liq.filasCat2).map(f => f.precio), desc: liq.precioDesc };
+    pintarPrecios();
   }
 
   panel.style.display = visible ? 'none' : 'block';
-  btn.textContent = visible ? '✏️ Editar precios' : '✕ Cerrar edición';
+  btn.textContent = visible ? 'Editar precios' : 'Cerrar precios';
+}
+
+// Una casilla por calibre y, si el lote tiene descarte, la suya
+function pintarPrecios() {
+  const liq = state.liqActual;
+  const casilla = (id, nombre, precio) => `
+      <div style="display:flex; align-items:center; gap:8px; padding:4px 0;">
+        <span style="min-width:60px; font-size:12px; font-weight:700;">${nombre}</span>
+        <span style="font-size:11px; color:var(--texto-suave); flex:1;">Actual: S/ ${fmtNum(precio)}</span>
+        <input type="number" step="0.01" value="${precio || 0}" id="editPrecio_${id}"
+          style="width:90px; padding:5px 8px; border:1px solid var(--verde-border); border-radius:5px; font-size:13px; font-weight:600;">
+      </div>`;
+  document.getElementById('preciosEditables').innerHTML = liq.filasCat1.concat(liq.filasCat2)
+    .map((f, i) => casilla(i, `${f.cal} <span class="badge ${f.categoria==='CAT1'?'badge-cat1':'badge-cat2'}">${f.categoria}</span>`, f.precio))
+    .concat(liq.kgDescarte > 0 ? casilla('desc', '<span class="badge badge-desc">DESCARTE</span>', liq.precioDesc) : [])
+    .join('');
 }
 
 function aplicarPreciosManuales() {
@@ -3906,20 +3908,18 @@ function aplicarPreciosManuales() {
 }
 
 function restaurarPreciosOriginales() {
-  const liq = state.liqActual;
-  if (!liq) return;
+  const liq = state.liqActual, orig = state._preciosOrig;
+  if (!liq || !orig) return;
 
-  // Recalcular precios originales desde la lógica de precios
-  const fuc = liq.fuc;
-  [...liq.filasCat1, ...liq.filasCat2].forEach(f => {
-    delete f.precioManual;
-    f.precio = obtenerPrecio(fuc.productor, fuc.semana, f.categoria, f.cal, fuc.fuc, anioDeSemana(fuc));
-  });
-  liq.precioDesc = obtenerPrecio(fuc.productor, fuc.semana, 'DESCARTE', '', fuc.fuc, anioDeSemana(fuc));
+  // Los de la plantilla. Si no está subida o no trae esa semana, los que tenía la liquidación al abrirla
+  const fuc = liq.fuc, anio = anioDeSemana(fuc);
+  const precio = (categoria, cal, antes) => obtenerPrecio(fuc.productor, fuc.semana, categoria, cal, fuc.fuc, anio) || antes || 0;
+  liq.filasCat1.concat(liq.filasCat2).forEach((f, i) => { f.precio = precio(f.categoria, f.cal, orig.filas[i]); });
+  liq.precioDesc = precio('DESCARTE', '', orig.desc);
   recalcularTotales(liq);
 
   renderLiquidacion();
-  renderPreciosEditables();
+  pintarPrecios();
   showStatus('✓ Precios restaurados a los originales');
 }
 
@@ -4285,33 +4285,6 @@ function exportarEstXLS() {
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(r2),'PMP');
   XLSX.writeFile(wb,'Stats_Sem'+semana+'_JuanRuiz.xlsx');
   showStatus('Excel exportado');
-}
-
-function renderPreciosEditables() {
-  const liq = state.liqActual;
-  if (!liq) return;
-  const container = document.getElementById('preciosEditables');
-  const todasFilas = [...liq.filasCat1, ...liq.filasCat2];
-
-  container.innerHTML = `
-    <div style="display:grid; grid-template-columns:80px 60px 1fr 110px; gap:6px; align-items:center;
-                font-size:10px; font-weight:700; color:var(--texto-suave); text-transform:uppercase;
-                padding:0 4px; margin-bottom:4px;">
-      <span>Calibre</span><span>Cat.</span><span>Precio actual</span><span>Precio manual</span>
-    </div>
-    ${todasFilas.map((f, i) => `
-      <div style="display:grid; grid-template-columns:80px 60px 1fr 110px; gap:6px; align-items:center;
-                  background:${i%2===0?'var(--verde-pale)':'white'}; padding:4px 6px; border-radius:4px;">
-        <span style="font-weight:700; font-size:13px;">${f.cal}</span>
-        <span class="badge ${f.categoria==='CAT1'?'badge-cat1':'badge-cat2'}">${f.categoria}</span>
-        <span style="font-size:12px; color:var(--texto-suave);">S/ ${fmtNum(f.precio)}</span>
-        <input type="number" step="0.01" placeholder="${fmtNum(f.precio)}"
-          id="precioEdit_${i}"
-          style="border:1.5px solid var(--verde-border); border-radius:4px; padding:5px 8px;
-                 font-size:13px; font-weight:600; width:100%; font-family:inherit;"
-          value="${f.precioManual !== undefined ? f.precioManual : ''}"
-          oninput="this.style.borderColor=this.value?'var(--acento)':'var(--verde-border)'">
-      </div>`).join('')}`;
 }
 
 function aplicarPreciosEditados() {
