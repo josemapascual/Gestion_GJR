@@ -6522,45 +6522,21 @@ function aplicarKilos() {
     return;
   }
 
-  // Apply new kg and recalculate sobrepeso proportionally
-  // Sobrepeso total original
-  var _fuente = state._kilosOrig || todas;
-  var spTotal = _fuente.reduce(function(s,f){ return s + (f.sp||0); }, 0);
-  var cmTotal = _fuente.reduce(function(s,f){ return s + (f.cm||0); }, 0);
-  var dhTotal = _fuente.reduce(function(s,f){ return s + (f.dh||0); }, 0);
-
-  var changed = 0;
-  todas.forEach(function(f, i) {
-    var newKgExp = nuevosKg[i];
-    if (Math.abs(newKgExp - f.kgExp) > 0.001) {
-      // Sobrepeso proporcional al nuevo kgExp vs total nuevo
-      var cuota  = totalNuevo > 0 ? (newKgExp / totalNuevo) : 0;
-      var spProp = cuota * spTotal;
-      var cmProp = cuota * cmTotal;
-      var dhProp = cuota * dhTotal;
-      f.kgExp  = newKgExp;
-      f.sp     = Math.round(spProp * 100) / 100;
-      f.cm     = Math.round(cmProp * 100) / 100;
-      f.dh     = Math.round(dhProp * 100) / 100;
-      f.totalKg = Math.round((newKgExp + spProp + cmProp + dhProp) * 100) / 100;
-      f.total   = Math.round(f.totalKg * f.precio * 100) / 100;
-      changed++;
-    }
-  });
-
-  if (changed > 0) {
-    // Recalc totals
-    var totalLiq = todas.reduce(function(s,f){ return s + f.total; }, 0)
-      + (state.liqActual.kgDescarte||0) * (state.liqActual.precioDesc||0);
-    state.liqActual.totalLiq  = totalLiq;
-    state.liqActual.totalKgPagar = totalNuevo + spTotal + cmTotal + dhTotal;
-    state.liqActual.porPagar  = totalLiq - (state.liqActual.adelanto||0) - (state.liqActual.descuento||0);
-    renderLiquidacion();
-    toggleEditKilos();
-    showStatus(changed + ' calibre(s) con kilos actualizados. Sobrepeso recalculado.');
-  } else {
+  if (nuevosKg.every(function(kg, i){ return Math.abs(kg - todas[i].kgExp) < 0.005; })) {
     showStatus('Sin cambios en los kilos');
+    return;
   }
+
+  // Con otros kilos cambia la parte que toca a cada calibre: se reparte de nuevo todo el peso
+  // del lote, no solo en los calibres que se han tocado
+  var origen = state._kilosOrig || todas;
+  var pesos = { sp: suma(origen, 'sp'), cm: suma(origen, 'cm'), dh: suma(origen, 'dh') };
+  todas.forEach(function(f, i) { f.kgExp = redondo(nuevosKg[i]); });
+  repartirPesos(todas, pesos);
+  recalcularTotales(state.liqActual);
+  renderLiquidacion();
+  toggleEditKilos();
+  showStatus('Kilos actualizados. Sobrepeso, contramuestra y deshidratado repartidos de nuevo.');
 }
 
 function restaurarKilos() {
@@ -6574,16 +6550,12 @@ function restaurarKilos() {
       f.cm      = orig.cm || 0;
       f.dh      = orig.dh || 0;
       f.totalKg = orig.totalKg;
-      f.total   = Math.round(f.totalKg * f.precio * 100) / 100;
     }
   });
-  var totalLiq = todas.reduce(function(s,f){ return s + f.total; }, 0)
-    + (state.liqActual.kgDescarte||0) * (state.liqActual.precioDesc||0);
-  state.liqActual.totalLiq = totalLiq;
-  state.liqActual.porPagar = totalLiq - (state.liqActual.adelanto||0) - (state.liqActual.descuento||0);
+  recalcularTotales(state.liqActual);
   renderLiquidacion();
   toggleEditKilos();
-  showStatus('Kilos restaurados a los originales del Excel');
+  showStatus('Kilos restaurados a los originales');
 }
 
 
