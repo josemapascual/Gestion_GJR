@@ -2371,37 +2371,28 @@ function cargarOperaciones(event) {
   reader.onload = e => {
     try {
       const wb = XLSX.read(e.target.result, {type:'array'});
-      const ops = {};
-
-      // PRODUCTORES
-      if (wb.SheetNames.includes('PRODUCTORES')) {
-        const ws = wb.Sheets['PRODUCTORES'];
-        ops.productores = XLSX.utils.sheet_to_json(ws, {range:2, defval:''});
-      } else ops.productores = [];
-
-      // PRECIOS BASE
-      if (wb.SheetNames.includes('PRECIOS_BASE')) {
-        const ws = wb.Sheets['PRECIOS_BASE'];
-        ops.preciosBase = parsearPreciosBase(XLSX.utils.sheet_to_json(ws, {header:1, defval:''}));
-      } else ops.preciosBase = [];
-
-      // PRECIOS EXCEPCION
-      if (wb.SheetNames.includes('PRECIOS_EXCEPCION')) {
-        const ws = wb.Sheets['PRECIOS_EXCEPCION'];
-        ops.preciosExcep = parsearPreciosExcep(XLSX.utils.sheet_to_json(ws, {header:1, defval:''}));
-      } else ops.preciosExcep = [];
-
-      // PAGOS TERCEROS
-      if (wb.SheetNames.includes('PAGOS_TERCEROS')) {
-        const ws = wb.Sheets['PAGOS_TERCEROS'];
-        ops.terceros = XLSX.utils.sheet_to_json(ws, {range:2, defval:''});
-      } else ops.terceros = [];
+      // El nombre de cada hoja vale con o sin tildes, espacios o guiones
+      const filas = (hoja, opciones) => {
+        const ws = wb.Sheets[wb.SheetNames.find(n => cabNorm(n) === hoja)];
+        return ws ? XLSX.utils.sheet_to_json(ws, Object.assign({defval:''}, opciones)) : [];
+      };
+      const ops = {
+        productores:  filas('productores', {range:2}),
+        preciosBase:  parsearPreciosBase(filas('preciosbase', {header:1})),
+        preciosExcep: parsearPreciosExcep(filas('preciosexcepcion', {header:1})),
+        terceros:     filas('pagosterceros', {range:2}),
+      };
+      if (!ops.preciosBase.length && !ops.preciosExcep.length) {   // si ya había una cargada, se queda
+        showStatus('! Este Excel no trae precios. La Plantilla de Operaciones lleva la hoja PRECIOS_BASE, con una fila por semana. Hojas del archivo: ' + wb.SheetNames.join(', ') + '.', true);
+        return;
+      }
 
       state.operaciones = ops;
       document.getElementById('okOps').style.display = 'block';
       document.getElementById('zoneOps').classList.add('loaded');
       showStatus(`✓ Plantilla cargada — ${ops.productores.length} productores, ${ops.preciosBase.length} semanas de precios`);
-      poblarFiltros();
+      // Un lote abierto, sin guardar ni ajustar a mano, toma ya los precios nuevos
+      if (state.liqActual && !state._editingHistorialId && !state._preciosOrig && !state._kilosOrig) generarLiquidacion();
     } catch(err) {
       showStatus('Error al leer la plantilla: ' + err.message, true);
     }
@@ -2410,109 +2401,55 @@ function cargarOperaciones(event) {
 }
 
 
-// ─── PARSEAR PRECIOS BASE ───
-function parsearPreciosBase(rows) {
-  if (rows.length < 4) return [];
-  let hRow = -1;
-  for (let i = 0; i < Math.min(8, rows.length); i++) {
-    if (rows[i].some(c => String(c).toUpperCase().trim() === 'SEMANA')) { hRow = i; break; }
-  }
-  if (hRow === -1) return [];
+// ─── PRECIOS DE LA PLANTILLA ───
+// Dónde está cada precio. Manda el título de la columna («Cal 14 S/»): se pueden añadir calibres, como el 35
+// o el 84, sin que se corran los demás. Si el título no dice el calibre, por su orden.
+function columnasDePrecios(rows) {
+  const fila = rows.slice(0, 8).findIndex(r => r.some(c => cabNorm(c) === 'semana'));
+  if (fila < 0) return null;
+  const grupos = (rows[fila - 1] || []).map(cabNorm), cab = rows[fila].map(c => String(c).replace(/\s+/g, ' ').trim());
+  const calibre = i => {
+    const m = String(cab[i] || '').match(/^(?:cal(?:ibre)?\.? *)?(\d\d|SC|S(?!\/))\b/i), c = m ? m[1].toUpperCase() : '';
+    return c === 'S' ? '32' : c;
+  };
+  const entre = (desde, hasta) => {
+    const cols = {};
+    for (let i = desde; i < hasta; i++) if (calibre(i) && cols[calibre(i)] === undefined) cols[calibre(i)] = i;
+    if (!Object.keys(cols).length) ['12','14','16','18','20','22','24','26','28','30','32','SC']
+      .forEach((c, k) => { if (desde + k < hasta) cols[c] = desde + k; });
+    return cols;
+  };
+  const i1 = grupos.findIndex(g => /cat(egoria)?1/.test(g)), i2 = grupos.findIndex(g => /cat(egoria)?2/.test(g));
+  let iDesc = grupos.findIndex(g => g.includes('descarte'));
+  if (iDesc < 0) iDesc = cab.findIndex(c => /descarte|^precio/i.test(c));
+  const fin = iDesc > Math.max(i1, i2) ? iDesc : cab.length;
+  if (i1 >= 0) return { fila, cat1: entre(i1, i2 > i1 ? i2 : fin), cat2: i2 >= 0 ? entre(i2, fin) : {}, descarte: iDesc };
 
-  const grupoRow = hRow > 0 ? rows[hRow - 1] : [];
-  const CALS = ['12','14','16','18','20','22','24','26','28','30','32','SC'];
-
-  let iCat1 = -1, iCat2 = -1, iDesc = -1;
-  grupoRow.forEach((g, i) => {
-    const gu = String(g).toUpperCase();
-    if (gu.includes('CAT 1') && iCat1 === -1) iCat1 = i;
-    else if (gu.includes('CAT 2') && iCat2 === -1) iCat2 = i;
-    else if (gu.includes('DESCARTE') && iDesc === -1) iDesc = i;
-  });
-
-  const colsCat1 = {}, colsCat2 = {};
-  let colDesc = -1;
-
-  if (iCat1 !== -1 && iCat2 !== -1) {
-    CALS.forEach((cal, i) => { if (iCat1 + i < iCat2) colsCat1[cal] = iCat1 + i; });
-    CALS.forEach((cal, i) => { const idx = iCat2 + i; if (iDesc === -1 || idx < iDesc) colsCat2[cal] = idx; });
-    colDesc = iDesc;
-  } else {
-    const headers = rows[hRow].map(h => String(h).replace(/\n/g,' ').trim());
-    let cat1Done = false;
-    headers.forEach((h, i) => {
-      const m = h.match(/Cal\s+(\w+)\s+S\//i);
-      if (!m) return;
-      const cal = m[1].toUpperCase();
-      if (!cat1Done) { colsCat1[cal] = i; if (cal === 'SC') cat1Done = true; }
-      else colsCat2[cal] = i;
-    });
-    colDesc = rows[hRow].findIndex(h => String(h).toLowerCase().includes('precio'));
-  }
-
-  const precios = [];
-  for (let r = hRow + 1; r < rows.length; r++) {
-    const row = rows[r];
-    const semana = String(row[0]||'').trim();
-    if (!semana) continue;
-    const entry = { semana, temporada: String(row[1]||'').trim(), cat1: {}, cat2: {}, descarte: 0 };
-    CALS.forEach(cal => {
-      if (colsCat1[cal] !== undefined) entry.cat1[cal] = numeroDeCelda(row[colsCat1[cal]]);
-      if (colsCat2[cal] !== undefined) entry.cat2[cal] = numeroDeCelda(row[colsCat2[cal]]);
-    });
-    if (colDesc >= 0) entry.descarte = numeroDeCelda(row[colDesc]);
-    precios.push(entry);
-  }
-  return precios;
+  // Sin la fila que agrupa por categoría: los calibres salen dos veces, primero los de CAT 1
+  const cat1 = {}, cat2 = {};
+  cab.forEach((c, i) => { const cal = /^cal/i.test(c) && calibre(i); if (cal) (cat1[cal] === undefined ? cat1 : cat2)[cal] = i; });
+  return { fila, cat1, cat2, descarte: iDesc };
 }
-
-// ─── PARSEAR PRECIOS EXCEPCION ───
+function preciosDeFila(row, cols) {
+  const lee = cat => { const o = {}; Object.keys(cat).forEach(cal => { o[cal] = numeroDeCelda(row[cat[cal]]); }); return o; };
+  return {
+    semana: (String(row[0]).match(/\d+/) || [''])[0].replace(/^0+(?=\d)/, ''),   // «53», «Semana 53»
+    temporada: String(row[1] || '').trim(),
+    cat1: lee(cols.cat1), cat2: lee(cols.cat2), descarte: cols.descarte >= 0 ? numeroDeCelda(row[cols.descarte]) : 0
+  };
+}
+function parsearPreciosBase(rows) {
+  const cols = columnasDePrecios(rows);
+  return cols ? rows.slice(cols.fila + 1).map(r => preciosDeFila(r, cols)).filter(p => p.semana) : [];
+}
 function parsearPreciosExcep(rows) {
-  if (rows.length < 4) return [];
-  let hRow = -1;
-  for (let i = 0; i < Math.min(8, rows.length); i++) {
-    if (rows[i].some(c => String(c).toUpperCase().trim() === 'SEMANA')) { hRow = i; break; }
-  }
-  if (hRow === -1) return [];
-
-  const grupoRow = hRow > 0 ? rows[hRow - 1] : [];
-  const CALS = ['12','14','16','18','20','22','24','26','28','30','32','SC'];
-
-  let iCat1 = -1, iCat2 = -1, iDesc = -1;
-  grupoRow.forEach((g, i) => {
-    const gu = String(g).toUpperCase();
-    if (gu.includes('CAT 1') && iCat1 === -1) iCat1 = i;
-    else if (gu.includes('CAT 2') && iCat2 === -1) iCat2 = i;
-    else if (gu.includes('DESCARTE') && iDesc === -1) iDesc = i;
-  });
-
-  const colsCat1 = {}, colsCat2 = {};
-  let colDesc = -1;
-  if (iCat1 !== -1) { CALS.forEach((cal, i) => { colsCat1[cal] = iCat1 + i; }); }
-  if (iCat2 !== -1) { CALS.forEach((cal, i) => { colsCat2[cal] = iCat2 + i; }); }
-  colDesc = iDesc;
-
-  const excep = [];
-  for (let r = hRow + 1; r < rows.length; r++) {
-    const row = rows[r];
-    const semana = String(row[0]||'').trim();
-    if (!semana) continue;
-    const entry = {
-      semana, temporada: String(row[1]||'').trim(),
-      codigoProd: String(row[2]||'').trim(),
-      productor: String(row[3]||'').trim().toUpperCase(),
-      observacion: String(row[4]||'').trim(),
-      fuc: String(row[5]||'').trim(),
-      cat1: {}, cat2: {}, descarte: 0,
-    };
-    CALS.forEach(cal => {
-      if (colsCat1[cal] !== undefined) entry.cat1[cal] = numeroDeCelda(row[colsCat1[cal]]);
-      if (colsCat2[cal] !== undefined) entry.cat2[cal] = numeroDeCelda(row[colsCat2[cal]]);
-    });
-    if (colDesc >= 0) entry.descarte = numeroDeCelda(row[colDesc]);
-    excep.push(entry);
-  }
-  return excep;
+  const cols = columnasDePrecios(rows);
+  return cols ? rows.slice(cols.fila + 1).map(r => Object.assign(preciosDeFila(r, cols), {
+    codigoProd: String(r[2] || '').trim(),
+    productor: String(r[3] || '').trim(),
+    observacion: String(r[4] || '').trim(),
+    fuc: String(r[5] || '').trim()
+  })).filter(p => p.semana) : [];
 }
 
 // ═══ LECTURA DEL REPORTE DE PLANTA ═══
@@ -3154,51 +3091,36 @@ function seleccionarFUC(fucCodigo) {
 
 // ─── OBTENER PRECIO ───
 // La semana 1 de 2026 y la 1 de 2027 pueden estar las dos en la plantilla: vale la de la temporada
-// del lote. «2026», «2026-2027» y «26-27» se entienden igual; sin temporada, sirve para cualquiera.
+// del lote. «2026», «2026-2027», «2026-27» y «26-27» se entienden igual; sin temporada, sirve para cualquiera.
+// Si solo está la de una campaña pasada, el precio base se usa avisando y la excepción no se aplica.
 function aniosDeTemporada(t) {
-  const s = String(t || ''), a = s.match(/20\d\d/g);
-  return (a || (s.match(/\b\d\d\b/g) || []).map(x => '20' + x)).map(Number);
+  return (String(t || '').match(/\d+/g) || []).map(x => Number(x.length === 2 ? '20' + x : x)).filter(x => x > 1999 && x < 2100);
 }
-function filaDeSemana(filas, sem, anio) {
-  const f = filas.filter(p => String(p.semana) === sem);
-  if (f.length < 2 || !anio) return f[0];
-  return f.find(p => aniosDeTemporada(p.temporada).indexOf(anio) >= 0)
-      || f.find(p => !aniosDeTemporada(p.temporada).length) || f[0];
+function filasDeSemana(filas, sem, anio, soloSuTemporada) {
+  const f = filas.filter(p => p.semana === String(sem)), temporada = p => aniosDeTemporada(p.temporada);
+  const suyas = f.filter(p => !anio || temporada(p).indexOf(anio) >= 0), sin = f.filter(p => !temporada(p).length);
+  return suyas.length ? suyas : sin.length || soloSuTemporada ? sin : f;
 }
+// La excepción de un lote vale para ese lote: «25» no es «5325» ni «PZJ-000025». «26TT-6836» sí es «6836»,
+// y una celda puede llevar varios («5756, 5757»)
+const codigoLote = c => String(c).toUpperCase().replace(/^\d*TT-/, '').replace(/(^|\D)0+(?=\d)/g, '$1');
+const esDelLote = (celda, fuc) => String(celda || '').replace(/(\d{3,})-(?=\d{3,}\b)/g, '$1 ').split(/[\s,;\/]+/)
+  .some(c => c && codigoLote(c) === codigoLote(fuc));
+// Primero la excepción del lote y después la de su productor, que vale para todos sus lotes de la semana
+const excepcionesDe = (productor, fucCodigo) => [
+  state.operaciones.preciosExcep.filter(p => esDelLote(p.fuc, fucCodigo)),
+  state.operaciones.preciosExcep.filter(p => p.productor && cabNorm(p.productor) === cabNorm(productor))
+];
 // categoria: 'CAT1' | 'CAT2' | 'DESCARTE'
 function obtenerPrecio(productor, semana, categoria, calibre, fucCodigo, anio) {
   if (!state.operaciones) return 0;
-  const { preciosExcep, preciosBase } = state.operaciones;
-  const cal = String(calibre);
-  const sem = String(semana);
-  const catKey = categoria === 'DESCARTE' ? 'descarte' : categoria.toLowerCase().replace(' ',''); // cat1 | cat2
-
-  // 1. Excepcion por FUC especifico
-  if (fucCodigo && preciosExcep.length) {
-    const exc = filaDeSemana(preciosExcep.filter(p => String(p.fuc||'').includes(fucCodigo)), sem, anio);
-    if (exc) {
-      const v = catKey === 'descarte' ? exc.descarte : (exc[catKey]||{})[cal];
-      if (v) return Number(v);
-    }
-  }
-
-  // 2. Excepcion por productor
-  if (preciosExcep.length) {
-    const exc = filaDeSemana(preciosExcep.filter(p => p.productor === productor.toUpperCase()), sem, anio);
-    if (exc) {
-      const v = catKey === 'descarte' ? exc.descarte : (exc[catKey]||{})[cal];
-      if (v) return Number(v);
-    }
-  }
-
-  // 3. Precio base
-  const base = filaDeSemana(preciosBase, sem, anio);
-  if (base) {
-    const v = catKey === 'descarte' ? base.descarte : (base[catKey]||{})[cal];
-    if (v) return Number(v);
-  }
-
-  return 0;
+  const cat = categoria.toLowerCase().replace(' ','');   // cat1 | cat2 | descarte
+  const precio = p => Number(cat === 'descarte' ? p.descarte : (p[cat] || {})[String(calibre)]) || 0;
+  // Si la semana está repetida, vale la primera fila que traiga ese precio
+  const conPrecio = excepcionesDe(productor, fucCodigo).map(e => filasDeSemana(e, semana, anio, true))
+    .concat([filasDeSemana(state.operaciones.preciosBase, semana, anio)])
+    .map(filas => filas.find(precio)).find(Boolean);
+  return conPrecio ? precio(conPrecio) : 0;
 }
 
 // ─── CÁLCULO ───
@@ -3388,11 +3310,17 @@ function renderLiquidacion() {
 
   const sinPrecio = calibresSinPrecio(state.liqActual);
   // Precios de esa misma semana, pero de una campaña pasada
-  const anio = anioDeSemana(fuc), base = state.operaciones && !state._editingHistorialId ? filaDeSemana(state.operaciones.preciosBase, String(fuc.semana), anio) : null;
-  const temporadas = base ? aniosDeTemporada(base.temporada) : [];
-  const avisoTemporada = anio && temporadas.length && temporadas.every(t => t < anio)
+  const avisos = [];
+  if (state.operaciones && !state._editingHistorialId) {
+    const anio = anioDeSemana(fuc), base = filasDeSemana(state.operaciones.preciosBase, fuc.semana, anio)[0];
+    const pasada = p => p && anio && aniosDeTemporada(p.temporada).length && aniosDeTemporada(p.temporada).every(t => t < anio);
+    if (pasada(base)) avisos.push('La semana ' + fuc.semana + ' de la plantilla es de la temporada ' + base.temporada + ' y este lote es de ' + anio + diasDeSemana(fuc) + '.');
+    const exc = [].concat(...excepcionesDe(fuc.productor, fuc.fuc)).filter(p => p.semana === String(fuc.semana));
+    if (exc.length && exc.every(pasada)) avisos.push('Este productor tiene una excepción en la semana ' + fuc.semana + ', pero es de la temporada ' + exc[0].temporada + ': no se ha aplicado.');
+  }
+  const avisoTemporada = avisos.length
     ? '<div style="background:#FFF3E0;border:1px solid #FFCC80;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:12.5px;color:#E65100">'
-      + '<strong>Comprueba los precios.</strong> La semana ' + fuc.semana + ' de la plantilla es de la temporada ' + base.temporada + ' y este lote es de ' + anio + diasDeSemana(fuc) + '.</div>'
+      + '<strong>Comprueba los precios.</strong> ' + avisos.join(' ') + '</div>'
     : '';
   const avisoPrecio = sinPrecio
     ? '<div style="background:#FFEBEE;border:1px solid #FFCDD2;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:12.5px;color:#C62828">'
