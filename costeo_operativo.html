@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-30.2">
+<meta name="version" content="2026-12-30.3">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -208,7 +208,7 @@ nav.tabs .stab{flex:none;margin:0;padding:12px 14px 11px !important;font-size:13
 
 /* ── Tarjetas e indicadores ── */
 .app .card{border-radius:14px !important;border-color:var(--line) !important;padding:16px !important}
-.card .hd h2,.app .dbt{font-family:'DM Sans',system-ui,sans-serif !important;font-size:15px !important;font-weight:600 !important;color:var(--ink) !important}
+.card .hd h2,.card .tzh h2,.app .dbt{font-family:'DM Sans',system-ui,sans-serif !important;font-size:15px !important;font-weight:600 !important;color:var(--ink) !important}
 .card .hd>div:first-child:not(:only-child){flex:1 1 170px;min-width:0}   /* los botones, a la derecha del título; la explicación se parte si no cabe */
 .card .empty h2,.empty.card h2{font-size:16px;color:var(--texto)}
 .app .vc,#emptyBox{margin-bottom:14px}
@@ -285,6 +285,47 @@ table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
 @media(max-width:1180px){.crg{grid-template-columns:minmax(0,1fr)}.crr .crv{min-height:250px}}
 @media(max-width:620px){.crt{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.crt>.card:first-child{grid-column:1/-1}#crCaja .hd{flex-wrap:wrap}}
 
+/* ── Producción › Trazabilidad (bloque «trazabilidad») ── */
+.app:not([data-v=trazabilidad]) .vt,.app[data-v=trazabilidad] .vc,.app[data-v=trazabilidad] .vr,.app[data-v=trazabilidad] #body,.app[data-v=trazabilidad] #emptyBox{display:none}
+#tzCaja .card{padding:12px 14px !important}
+#tzFiltros .tzb{flex:1 1 260px}#tzFiltros .tzb input{width:100%}#tz_f_op,#tz_f_cont{min-width:138px}
+.tzq{display:flex;flex-wrap:wrap;align-items:center;margin:-4px 0 6px;font-size:12.5px;color:var(--ink2)}.tzq[hidden]{display:none}.tzq>*{margin:0 8px 6px 0}
+.tzq .tzp{border:1px solid #B9D3BC !important;background:var(--accent-soft);color:var(--ink);border-radius:999px !important;padding:4px 12px !important;cursor:pointer}.tzp i{font-style:normal;font-weight:400;color:var(--ink2);margin-right:6px}.tzp b{font-weight:600}.tzq .tzp:hover{border-color:#1B5E20 !important}
+/* la cadena: cada eslabón apunta al siguiente */
+.tzc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0 0 14px;padding:0;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tzc li{position:relative;min-width:0;padding:10px 8px 11px 25px;background:var(--surface);overflow-wrap:break-word;word-break:break-word}.tzc li:first-child{padding-left:16px}
+.tzc li::after{content:"";position:absolute;z-index:1;top:50%;right:-10px;width:20px;height:20px;margin-top:-10px;background:inherit;border-top:1px solid var(--line);border-right:1px solid var(--line);-webkit-transform:rotate(45deg);transform:rotate(45deg)}.tzc li:last-child::after{display:none}
+.tzc span{display:block;font-size:12px;color:var(--ink2)}.tzc b{display:block;font-size:21px;line-height:1.3;font-weight:600;font-variant-numeric:tabular-nums}.tzc b.codigo{font-size:17px;line-height:27px}.tzc b.nombre{font-size:15px;line-height:1.25;padding:4px 0}.tzc small{display:block;font-size:11.5px;line-height:1.35;color:var(--ink2)}
+.tzc .uno{background:#1B5E20;color:#fff}.tzc .uno span,.tzc .uno small{color:#D5E6D7}
+#tzCaja .tzv{display:flex;flex-wrap:wrap;margin-bottom:14px;padding:9px 14px 4px !important;font-size:12.5px;color:var(--ink2)}#tzCaja .tzv[hidden]{display:none}.tzv span{margin:0 20px 5px 0}.tzv b{color:var(--ink);font-weight:600;overflow-wrap:break-word;word-break:break-word}
+/* los cuadros: cada uno mide lo que tiene, hasta un tope; de ahí en adelante se desliza por dentro */
+.tzg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr) minmax(0,1.04fr);grid-gap:14px;margin-bottom:14px}
+.tzk{display:flex;flex-direction:column;min-width:0}.tzk>.card{display:flex;flex-direction:column;flex:none;margin:0 0 14px}.tzk>.card:last-child{flex:1 0 auto;margin-bottom:0}
+#tz_prov .tzr{max-height:266px}#tz_dias .tzr{max-height:126px}#tz_cal .tzr{max-height:142px}#tz_fuc .tzr{max-height:266px}#tz_pal .tzr{max-height:374px}#tz_sem .tzr{max-height:158px}#tz_cli .tzr{max-height:206px}
+.tzh{display:flex;flex:none;align-items:center;margin-bottom:8px;min-height:22px}.tzh h2{flex:none}.tzh span{margin-left:8px;color:var(--ink2);font-size:12.5px;font-variant-numeric:tabular-nums}.tzh button{margin:-3px -6px -3px auto;padding:3px 6px !important;border:0;background:none;color:#1B5E20;font-weight:600 !important;text-decoration:underline;cursor:pointer}
+.tzr{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.tzm{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));grid-gap:6px;padding:1px}.tzm.pal{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.tzm.pal button,.tzm.fuc button,.tzc b.codigo,#tzOtros td i{white-space:nowrap}#tzOtros td i{font-style:normal}.tzm.sem{grid-template-columns:repeat(auto-fill,minmax(35px,1fr))}.tzm.cal{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}.tzm.cli{grid-template-columns:repeat(auto-fill,minmax(142px,1fr))}
+.tzm button,.tzf,.tzh button,.tzq .tzp,#tzCaja .tzl{font-family:inherit}
+.tzm button{min-width:0;min-height:30px;padding:3px 4px !important;border:1px solid var(--line);border-radius:7px !important;background:var(--surface);color:var(--ink);line-height:1.25;overflow:hidden;cursor:pointer;font-variant-numeric:tabular-nums}
+.tzm button span{color:var(--ink2);font-weight:400}.tzm button b{font-weight:600}.tzm button small{display:block;font-size:11px;font-weight:400;color:var(--ink2)}.tzm.cli button{padding:5px 6px !important}
+.tzm button:hover,.tzr .tzf:hover{border-color:#1B5E20}
+.tzm button[aria-pressed=true]{background:#1B5E20;border-color:#1B5E20;color:#fff}.tzm button[aria-pressed=true] span,.tzm button[aria-pressed=true] small{color:#D5E6D7}
+.tzf{display:flex;justify-content:space-between;width:100%;color:var(--ink);text-align:left;font-variant-numeric:tabular-nums}
+#tzCaja button.tzf{padding:5px 8px !important;border:0;border-radius:5px !important;margin-bottom:2px;cursor:pointer;font-weight:400 !important;background:-webkit-linear-gradient(left,#DCEEDF var(--p,0%),transparent var(--p,0%));background:linear-gradient(90deg,#DCEEDF var(--p,0%),transparent var(--p,0%))}
+.tzf span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tzf b{flex:none;margin-left:10px;font-weight:600}
+#tzCaja button.tzf:hover{box-shadow:inset 0 0 0 1px #B9D3BC !important}#tzCaja button.tzf[aria-pressed=true]{background:#1B5E20;color:#fff}
+#tz_dias .tzf span{flex:1 1 0}#tz_dias .tzf b,#tz_dias .cab span:last-child{flex:0 0 72px;text-align:right}.tzf.cab{flex:none;padding:0 8px 4px;font-size:12px;color:var(--ink2);border-bottom:1px solid var(--line);margin-bottom:3px}#tz_dias .tzf.mal:not([aria-pressed=true]) span{color:var(--warn);font-weight:600}
+.tzt{display:flex;flex:none;justify-content:space-between;padding:7px 8px 0;margin-top:3px;border-top:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums}
+#tz_curva .bar.no{opacity:.28}#tz_curva .tzr{flex:1 0 170px}#tz_curva .tzr,#tz_curva svg{overflow:visible}
+.tzmas{display:block;margin:10px auto 2px}
+#tzCaja .tzl{padding:0 !important;border:0;background:none;color:#1B5E20;font-size:inherit !important;font-weight:600 !important;text-decoration:underline;cursor:pointer}
+#tzOtrosCaja{margin-bottom:14px}#tzDet .grp div{position:-webkit-sticky;position:sticky;left:8px;display:inline-block;max-width:calc(100vw - 70px)}#tzDet td:nth-child(12){min-width:15em}#tzDet td:nth-child(13){min-width:11em}
+@media(pointer:coarse){.tzm button{min-height:36px}#tzCaja button.tzf{padding:8px !important}}
+@media(max-width:1180px){.tzg{grid-template-columns:repeat(2,minmax(0,1fr))}.tzk.c{grid-column:1/-1;order:-1;flex-direction:row}.tzk.c>.card,.tzk.c>.card:last-child{flex:6 1 0;margin:0 14px 0 0;min-width:0}.tzk.c>.card:last-child{margin-right:0}
+  .tzc{grid-template-columns:repeat(3,minmax(0,1fr))}.tzc li:nth-child(3)::after{display:none}.tzc li:nth-child(4){padding-left:16px}.tzc li:nth-child(n+4){border-top:1px solid var(--line)}}
+@media(max-width:700px){.tzg{grid-template-columns:minmax(0,1fr)}.tzk.c{flex-direction:column;order:-2}.tzk.b{order:-1}.tzk.c>.card,.tzk.c>.card:last-child{flex:none;margin:0 0 14px}.tzk.c>.card:last-child{margin-bottom:0}#tz_pal .tzr{max-height:240px}
+  .tzc{grid-template-columns:repeat(2,minmax(0,1fr))}.tzc li,.tzc li:first-child,.tzc li:nth-child(4){padding:9px 10px 9px 14px}.tzc li::after{display:none}.tzc li:nth-child(n+3){border-top:1px solid var(--line)}.tzc li:nth-child(even){border-left:1px solid var(--line)}}
+
 /* ── Botones y campos: la hoja común trata toda etiqueta como rótulo ── */
 label.btn{display:inline-flex;align-items:center;cursor:pointer;color:var(--texto) !important}
 label.btn.pri{color:#fff !important}
@@ -307,8 +348,8 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--verde)}
 .app td{padding:7px 9px !important;border-bottom:1px solid var(--line) !important}
 .app tfoot td{background:none !important;border-top:0 !important;border-bottom:0 !important}
 /* Las de Materia Prima y Producción entran enteras en su tarjeta: el bloque «extras» da la letra que cabe (--letra) */
-#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td,#tblAgObs th,#tblAgObs td,#pDet th,#pDet td,#pdTbl th,#pdTbl td,#clRepT th,#clRepT td,#fvTbl th,#fvTbl td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
-#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th,#tblAgObs th,#pDet th,#pdTbl th,#clRepT th,#fvTbl th{white-space:normal;vertical-align:bottom}
+#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td,#tblAgObs th,#tblAgObs td,#pDet th,#pDet td,#pdTbl th,#pdTbl td,#clRepT th,#clRepT td,#fvTbl th,#fvTbl td,#tzOtros th,#tzOtros td,#tzDet th,#tzDet td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
+#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th,#tblAgObs th,#pDet th,#pdTbl th,#clRepT th,#fvTbl th,#tzOtros th,#tzDet th{white-space:normal;vertical-align:bottom}
 #body .una th{white-space:nowrap}
 #fvTbl th,#fvTbl td{padding:.5em .6em !important}#fvTbl td.wrap{min-width:16.5em}#fvTbl .hint{margin:0;font-size:inherit}#fvBox td.wrap,#fvFicha td.wrap{overflow-wrap:break-word;min-width:10em}#fvBox .drop{margin-top:12px}
 #tblLots th,#tblLots td{padding:.45em .22em !important}#tblLots th:nth-child(19),#tblLots td:nth-child(19){padding-left:.6em !important}
@@ -550,6 +591,26 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
         <section class="card cs4"><div class="hd"><div><h2>Saldos - Días en Cámara</h2></div></div><div class="tw cmp" id="pSal"></div></section>
         <section class="card c12" id="pDetCard"><div class="hd"><div><h2>Detalle de Producción</h2></div></div><div class="tw" id="pDet"></div><div class="pg" id="pgPDet"></div></section>
       </main>
+    </div>
+    <!-- plataforma: el apartado «Trazabilidad»; lo llena el bloque «trazabilidad» -->
+    <div class="vt" id="tzCaja">
+      <section class="card empty" id="tzVacio" hidden>
+        <h2>Todavía no hay contenedores que rastrear</h2>
+        <p>La trazabilidad une las cajas empacadas de cada lote con el contenedor en el que salieron: hacen falta el reporte del packing y el packing list de la planta.</p>
+      </section>
+      <div id="tzTodo" hidden>
+        <div class="filters" id="tzFiltros"></div>
+        <div class="tzq" id="tzHalla" role="status" hidden></div>
+        <ol class="tzc" id="tzCadena" aria-label="La cadena, del proveedor al cliente"></ol>
+        <div class="card tzv" id="tzViaje" hidden></div>
+        <div class="tzg">
+          <div class="tzk"><section class="card" id="tz_prov"></section><section class="card" id="tz_dias"></section><section class="card" id="tz_cal"></section></div>
+          <div class="tzk b"><section class="card" id="tz_fuc"></section><section class="card" id="tz_pal"></section></div>
+          <div class="tzk c"><section class="card" id="tz_sem"></section><section class="card" id="tz_cli"></section><section class="card" id="tz_curva"></section></div>
+        </div>
+        <section class="card" id="tzOtrosCaja" hidden><div class="hd"><div><h2>La misma fruta en otros contenedores</h2><p class="hint" id="tzOtrosH"></p></div></div><div class="tw" id="tzOtros"></div></section>
+        <section class="card"><div class="hd"><div><h2>Detalle por pallet</h2><p class="hint" id="tzDetH"></p></div></div><div class="tw" id="tzDet"></div><div class="pg" id="tzPg"></div></section>
+      </div>
     </div>
   </div>
   <div class="clm" id="cliApp">
@@ -3611,7 +3672,7 @@ CosteoNube.extras = (function () {
   });
   /* Tablas sin barra horizontal: cada una toma la letra más grande con la que entra en su tarjeta, con los encabezados en una línea si se puede.
      Si ni con la mínima entra (celular), letra cómoda y se desliza. Letra mayor y mínima de cada tabla: */
-  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10], tblAgri: [13, 10], tblAgObs: [13, 10], pDet: [13, 10], pdTbl: [13, 10], clRepT: [13, 10], fvTbl: [13, 10] }, UNA_LINEA = 10.5, COMODA = 11;
+  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10], tblAgri: [13, 10], tblAgObs: [13, 10], pDet: [13, 10], pdTbl: [13, 10], clRepT: [13, 10], fvTbl: [13, 10], tzOtros: [12.5, 10], tzDet: [12, 9.5] }, UNA_LINEA = 10.5, COMODA = 11;
   function encajar(id) {
     const h = $(id); if (!h.clientWidth) return;
     const prueba = (una, min) => {   // baja desde la mayor hasta que entra
@@ -3630,7 +3691,7 @@ CosteoNube.extras = (function () {
   const alAncho = () => {
     const w = app.clientWidth, u = U(); if (!w || w === ancho || (w === previo && Date.now() - cuando < 1000)) return;   // lo último: que la barra vertical no vaya y venga
     previo = ancho; ancho = w; cuando = Date.now();
-    if (u && u.S.mode === 'ready' && app.dataset.v === 'reportes') u.pintarReporte();
+    if (u && u.S.mode === 'ready' && (app.dataset.v === 'reportes' || app.dataset.v === 'trazabilidad')) u.pintarReporte();
     encajarTodas();
   };
   const mide = () => { clearTimeout(espera); espera = setTimeout(alAncho, 100); };
@@ -4330,6 +4391,252 @@ CosteoNube.facturas = (function () {
   return { pintar: pintar, leer: leer, suma: suma };
 })();
 </script>
+<script id="trazabilidad">
+/* ══════════════════════════════════════════════════════════════
+   TRAZABILIDAD · Producción › Trazabilidad
+   Para un reclamo en destino: del contenedor, el pallet o el código de
+   la caja se llega al proveedor y a su campo, y de ahí a los demás
+   contenedores en los que salió la misma fruta. Es el tablero que GJR
+   llevaba en Power BI, con cada cosa en su sitio: al tocar un mosaico,
+   una fila o una barra se filtra todo lo demás, y al volver a tocarlo
+   se suelta. De un mismo cuadro se pueden elegir varios.
+   No guarda nada. Cada fila es una de Producción (PS.rows), ya unida a
+   su lote de ingreso y a su operación. Como en el Power BI, la fecha de
+   cosecha es la de ingreso del lote, y la semana, la del embarque (ETD).
+   No enseña precios ni costos: lo ve también quien solo tiene Producción.
+   ══════════════════════════════════════════════════════════════ */
+CosteoNube.trazabilidad = (function () {
+  'use strict';
+  const $ = id => document.getElementById(id), U = () => CosteoNube.ui, h = function () { return U().h.apply(null, arguments); }, n0 = v => U().n0(v), dia = s => s ? U().fechaDMY(s) : '—';
+  const cuantos = (n, uno, varios) => n0(n) + ' ' + (n === 1 ? uno : varios), distintos = (T, k) => { const s = new Set(); T.forEach(x => { if (x[k]) s.add(x[k]); }); return Array.from(s); }, suma = (T, k) => T.reduce((a, x) => a + x[k], 0);
+  const NAT = new Intl.Collator('es', { numeric: true }), orden = (a, b) => a === b ? 0 : NAT.compare(a, b), porCalibre = (a, b) => (isNaN(+a) - isNaN(+b)) || (+a - +b) || orden(a, b);
+
+  /* ── Las filas: lo que cada lote puso en cada pallet, con su origen y su destino. Solo se rehacen si cambia lo que hay en Producción o en los embarques ── */
+  let de = null, FILAS = [];
+  function filas() {
+    const u = U(), R = u.PS.rows; if (de && de[0] === R && de[1] === u.S.desp.lists && de[2] === u.S.cli.rows) return FILAS;
+    const ops = new Map(), antes = new Map(); u.opRows().forEach(o => o.ids.forEach(id => ops.set(id, o)));
+    (u.PS.rep.quitadas || []).forEach(x => { if (x.a) { const k = x.a + '|' + x.fuc + '|' + x.calibre; if (!(antes.get(k) || '').split(' · ').includes(x.de)) antes.set(k, (antes.get(k) ? antes.get(k) + ' · ' : '') + x.de); } });   // los pallets que se conformaron con saldos de otros
+    FILAS = R.map(r => {
+      const o = r.dl ? ops.get(r.dl) : null, l = r.lot || {}, x = { o: o || null, lote: !!r.lot, season: o ? o.anio : '', producto: r.espL, variedad: l.variedad || r.variedad || '', packing: r.pk, op: o ? o.op || '(sin operación)' : '', cont: r.contL, cli: r.cliL, sem: o && o.sem != null ? String(o.sem) : '', des: o ? o.fd : '',
+        prov: l.proveedor || '(sin proveedor)', productor: l.productor || r.productor || '', clp: l.clp || r.clp || '', guia: l.guia || r.guia || '', fuc: r.fuc, traz: r.traz || '', pal: r.pallet || '(sin pallet)', orig: r.palOrig || antes.get(r.pallet + '|' + r.fuc + '|' + r.calibre) || '',
+        cal: r.calS, cat: r.cat || '', pres: r.peso_caja ? r.peso_caja + ' kg' : '', ing: l.fecha || r.f_ing || '', emp: r.f_proc || '', cajas: r.cajas || 0, kg: r.peso_pt || 0 };
+      if (l.clp && r.clp && junto(l.clp).indexOf(junto(r.clp)) < 0) x.clp = l.clp + ' / ' + r.clp;   // el de la guía y el que escribió el packing
+      x.dias = x.ing + '|' + x.emp; return x;
+    });
+    de = [R, u.S.desp.lists, u.S.cli.rows]; return FILAS;
+  }
+
+  /* ── Filtros: F, los desplegables; M, lo elegido en los cuadros ── */
+  const F = { season: '', producto: '', packing: '', op: '', cont: '' }, M = { prov: new Set(), dias: new Set(), cal: new Set(), fuc: new Set(), pal: new Set(), sem: new Set(), cli: new Set() }, TODOS = Object.keys(F).concat(Object.keys(M));
+  const ROTULO = { season: ['Season', 'Todas'], producto: ['Producto', 'Todos'], packing: ['Packing', 'Todos'], op: ['Operación', 'Todas'], cont: ['N° Contenedor', 'Todos'] };
+  let q = '', vale = false, T = [], abierto = false, pag = 0, orDet = null, abiertos = {};
+  const libre = (k, x) => k in F ? !F[k] || x[k] === F[k] : !M[k].size || M[k].has(x[k]);
+  const elegido = () => (q && vale) || F.op || F.cont || Object.keys(M).some(k => M[k].size);
+  function cruce() {   // a cada filtro, lo que queda con todos los demás; en «todo», lo que pasa por todos
+    const C = { todo: [] }; TODOS.forEach(k => { C[k] = []; });
+    T.forEach(x => { let mal = '', n = 0; for (let i = 0; i < TODOS.length && n < 2; i++) if (!libre(TODOS[i], x)) { n++; mal = TODOS[i]; } if (!n) C.todo.push(x); else if (n === 1) C[mal].push(x); });
+    TODOS.forEach(k => { C[k] = C.todo.concat(C[k]); }); return C;
+  }
+  /* Si algo de lo elegido no existe con lo último que se tocó, se suelta: primero lo más fino (el pallet) y al final la season */
+  const SUELTA = ['pal', 'dias', 'cal', 'fuc', 'prov', 'sem', 'cli', 'cont', 'op', 'packing', 'producto', 'season'];
+  function acomodar(ultimo) {
+    for (let v = 0; v < 40; v++) {
+      const C = cruce(), k = SUELTA.find(k => {
+        if (k === ultimo || !(k in F ? F[k] : M[k].size)) return false; const hay = new Set(C[k].map(x => x[k]));
+        if (k in F) { if (hay.has(F[k])) return false; F[k] = ''; return true; }
+        const fuera = Array.from(M[k]).filter(v => !hay.has(v)); fuera.forEach(v => M[k].delete(v)); return fuera.length > 0;
+      });
+      if (!k) return C;
+    }
+    return cruce();
+  }
+  const vaciar = () => { Object.keys(F).forEach(k => { F[k] = ''; }); Object.keys(M).forEach(k => M[k].clear()); q = ''; const b = $('tz_q'); if (b) b.value = ''; };
+  function inicio() { vaciar(); const L = distintos(embarcado(), 'season').sort(), hoy = U().HOY.anio; F.season = L.indexOf(hoy) >= 0 ? hoy : L[L.length - 1] || ''; }   // abre en la season actual, con todas sus semanas: el reclamo llega cuando el contenedor ya arribó
+  const embarcado = () => filas().filter(x => x.o);
+  /* Lo que se tocó no se mueve de su sitio en la pantalla, aunque lo de arriba cambie de alto */
+  function cambia(k, f, caja) { const y = caja ? caja.getBoundingClientRect().top : 0; f(); pag = 0; pintar(k); if (caja) { const d = caja.getBoundingClientRect().top - y; if (Math.abs(d) > 1) window.scrollBy(0, d); } }
+  const alternar = (k, v, caja) => cambia(k, () => { if (!M[k].delete(v)) M[k].add(v); }, $('tz_' + (caja || k)));
+
+  /* ── Buscar: cualquier dato que traiga el reclamo. Primero, el código tal cual; si es un número suelto, el del pallet, el lote, la guía o
+     la operación («643» → P-GJR-000643); y si no, lo que lo contenga, que con pocas cifras no dice nada ── */
+  const CAMPOS = [['pal', 'Pallet'], ['orig', 'Pallet de origen'], ['cont', 'Contenedor'], ['op', 'Operación'], ['fuc', 'FUC'], ['traz', 'Código de trazabilidad'], ['guia', 'Guía'], ['clp', 'CLP'], ['prov', 'Proveedor'], ['productor', 'Productor'], ['cli', 'Cliente']], CON_NUMERO = { pal: 1, orig: 1, op: 1, fuc: 1, guia: 1 };
+  const DEL_EMBARQUE = [['booking', 'Booking'], ['nave', 'Nave'], ['precL', 'Precinto de línea'], ['precA', 'Precinto de aduana'], ['termo', 'Termógrafo'], ['gr', 'Guía de exportación'], ['dam', 'DAM'], ['pod', 'Destino'], ['pais', 'País']];
+  const junto = s => Core.nm(s).replace(/ /g, ''), final = v => { const m = /(\d+)\D*$/.exec(v); return m ? +m[1] : null; };
+  function buscar(L) {
+    const partes = Core.nm(q).split(' ').filter(Boolean), todo = partes.join(''), nro = /^\d{1,8}$/.test(todo) ? +todo : null, r = { filas: [], donde: [] }; if (!todo) return r;
+    const prueba = va => {
+      const visto = new Map(), dio = (k, l, v) => { const c = k + '|' + v; let si = visto.get(c); if (si === undefined) { si = va(k, String(v)); visto.set(c, si); if (si) r.donde.push([k, l, String(v)]); } return si; };
+      r.filas = L.filter(x => { let si = false; CAMPOS.forEach(c => { if (x[c[0]] && dio(c[0], c[1], x[c[0]])) si = true; }); if (x.o) DEL_EMBARQUE.forEach(c => { if (x.o[c[0]] && dio(c[0], c[1], x.o[c[0]])) si = true; }); return si; });
+    };
+    if (todo.length > 1) prueba((k, v) => junto(v) === todo);
+    if (!r.filas.length && nro != null) prueba((k, v) => CON_NUMERO[k] && final(v) === nro);
+    if (!r.filas.length && todo.length > (nro == null ? 1 : 3)) prueba((k, v) => { const s = junto(v); return partes.every(p => s.indexOf(p) >= 0); });
+    const n = k => CAMPOS.concat(DEL_EMBARQUE).findIndex(c => c[0] === k); r.donde.sort((a, b) => n(a[0]) - n(b[0]) || orden(a[2], b[2])); return r;
+  }
+  function verHallado(r, R) {   // qué es lo que se buscó: cada coincidencia se puede elegir · R: lo encontrado que además pasa por los filtros
+    const caja = $('tzHalla'); caja.textContent = ''; caja.hidden = !q || (q.length < 2 && !r.filas.length); if (caja.hidden) return;
+    if (!r.filas.length) {
+      const K = buscar(filas().filter(x => !x.o)), P = distintos(K.filas, 'pal');
+      caja.append(h('span', { text: K.filas.length ? '«' + q + '» todavía no ha salido: sigue en cámara en ' + (P.length > 4 ? cuantos(P.length, 'pallet', 'pallets') : P.join(', ')) + ' (' + n0(suma(K.filas, 'cajas')) + ' cajas).' : 'No encuentro «' + q + '» en los contenedores despachados.' })); return;
+    }
+    const enTodo = t => h('button', { class: 'btn', type: 'button', text: t, onclick: () => { const t = q; vaciar(); q = t; $('tz_q').value = t; pag = 0; pintar('q'); } });
+    if (!R.length) { caja.append(h('span', { text: '«' + q + '» no está en lo que elegiste, pero sí en ' + cuantos(distintos(r.filas, 'op').length, 'operación', 'operaciones') + '.' }), enTodo('Verlo')); return; }
+    const hay = {}, L = r.donde.filter(d => (hay[d[0]] || (hay[d[0]] = new Set(R.map(x => String(d[0] in x ? x[d[0]] : x.o[d[0]]))))).has(d[2])), MAX = 8;
+    caja.append(h('span', { text: 'Coincide con' }));
+    L.slice(0, MAX).forEach(d => caja.append(h('button', { type: 'button', class: 'tzp', title: 'Ver solo esto', onclick: () => {
+      const k = d[0], v = d[2], filtro = k in M || k in F; q = filtro ? '' : v; $('tz_q').value = q;
+      cambia(filtro ? k : 'q', () => { if (k in F) F[k] = v; else if (k in M) { M[k].clear(); M[k].add(v); } });
+    } }, h('i', { text: d[1] }), ' ', h('b', { text: d[2] }))));
+    if (L.length > MAX) caja.append(h('span', { text: 'y ' + n0(L.length - MAX) + ' más' })); if (L.length < r.donde.length) caja.append(enTodo('Buscar en todo'));
+  }
+
+  /* ── Desplegables: cada uno ofrece lo que existe con lo demás. Operación y contenedor, aparte, también el resto: al pasar de un contenedor a otro se suelta lo que era del anterior ── */
+  let espera;
+  function filtros(C) {
+    const host = $('tzFiltros');
+    if (!host.firstChild) {
+      Object.keys(F).forEach(k => host.append(h('label', { class: 'fl' }, h('span', { text: ROTULO[k][0] }), h('select', { id: 'tz_f_' + k, onchange: e => cambia(k, () => { F[k] = e.target.value; }) }))));
+      host.append(h('label', { class: 'fl tzb' }, h('span', { text: 'Buscar' }), h('input', { type: 'search', id: 'tz_q', autocomplete: 'off', placeholder: 'Pallet, FUC, guía, CLP o código de la caja', oninput: e => { q = e.target.value.trim(); clearTimeout(espera); espera = setTimeout(() => { pag = 0; pintar('q'); }, 180); } })),
+        h('button', { class: 'btn', id: 'tzLimpiar', type: 'button', text: 'Limpiar filtros', onclick: () => { inicio(); pag = 0; pintar(); } }));
+    }
+    Object.keys(F).forEach(k => {
+      const el = $('tz_f_' + k), va = (a, b) => k === 'season' || k === 'op' ? orden(b, a) : orden(a, b), L = distintos(C[k], k).sort(va), X = k === 'op' || k === 'cont' ? distintos(T.filter(x => libre('season', x) && libre('producto', x) && libre('packing', x)), k).filter(v => L.indexOf(v) < 0).sort(va) : [], firma = L.join('|') + '#' + X.join('|');
+      const da = L => L.map(v => h('option', { value: v, text: v }));
+      if (el.dataset.f !== firma) { el.textContent = ''; el.append(h('option', { value: '', text: ROTULO[k][1] }), ...(X.length ? [h('optgroup', { label: 'Con lo elegido' }, ...da(L)), h('optgroup', { label: 'Los demás' }, ...da(X))] : da(L))); el.dataset.f = firma; }
+      el.value = F[k];
+    });
+    $('tzLimpiar').hidden = !(q || elegido() || F.producto || F.packing);
+  }
+
+  /* ── La cadena, del campo al cliente. En verde, el eslabón que ya quedó en uno solo ── */
+  function cadena(R) {
+    const D = {}; ['prov', 'productor', 'fuc', 'guia', 'clp', 'packing', 'pal', 'cont', 'op', 'cli', 'emp', 'des'].forEach(k => { D[k] = distintos(R, k); });
+    const lapso = L => { const s = L.slice().sort(); return !s.length ? '' : s.length === 1 ? dia(s[0]) : 'del ' + dia(s[0]) + ' al ' + dia(s[s.length - 1]); }, o = R.length ? R[0].o : null, P = R.length ? distintos(R.map(x => ({ p: x.o.pais })), 'p') : [];
+    const E = [
+      ['Proveedor', D.prov, D.productor.length === 1 && D.prov.length === 1 ? (Core.nm(D.productor[0]) === Core.nm(D.prov[0]) ? '' : 'Productor: ' + D.productor[0]) : cuantos(D.productor.length, 'productor', 'productores')],
+      ['Lote (FUC)', D.fuc, D.fuc.length === 1 ? [D.guia[0] ? 'Guía ' + D.guia[0] : '', D.clp[0] ? 'CLP ' + D.clp[0] : ''].filter(Boolean).join(' · ') : cuantos(D.guia.length, 'guía', 'guías') + ' · ' + n0(D.clp.length) + ' CLP'],
+      ['Packing', D.packing, D.emp.length ? 'Empaque ' + lapso(D.emp) : ''],
+      ['Pallet', D.pal, cuantos(suma(R, 'cajas'), 'caja', 'cajas') + ' · ' + n0(suma(R, 'kg')) + ' kg'],
+      ['Contenedor', D.cont, [D.op.length === 1 ? D.op[0] : '', D.des.length ? 'despacho ' + lapso(D.des) : ''].filter(Boolean).join(' · ')],
+      ['Cliente', D.cli, D.cli.length === 1 && D.op.length === 1 ? [o.pod, o.pais].filter(Boolean).join(', ') : P.length === 1 ? P[0] : cuantos(P.length, 'país', 'países')]];
+    const host = $('tzCadena'); host.textContent = '';
+    E.forEach(e => { const uno = e[1].length === 1; host.append(h('li', { class: uno ? 'uno' : null }, h('span', { text: e[0] }), h('b', { class: !uno ? null : /\s/.test(e[1][0]) ? 'nombre' : 'codigo', text: uno ? e[1][0] : n0(e[1].length) }), h('small', { text: e[2].charAt(0).toUpperCase() + e[2].slice(1) }))); });
+    /* Con un solo contenedor, los datos de su viaje: los que pide la naviera o el seguro */
+    const v = $('tzViaje'), x = new Set(R.map(x => x.o.id)).size === 1 ? o : null; v.textContent = ''; v.hidden = !x; if (!x) return;
+    [['Booking', x.booking], ['Nave', [x.nave, x.viaje].filter(Boolean).join(' · ')], ['Naviera', x.naviera], [x.pol && x.pod ? 'Ruta' : x.pol ? 'Origen' : 'Destino', [x.pol, x.pod].filter(Boolean).join(' → ')], ['Despacho', x.fd && dia(x.fd)], ['ETD', x.etd && dia(x.etd)], ['ETA', x.eta && dia(x.eta)], ['Precinto de línea', x.precL], ['Precinto de aduana', x.precA], ['Termógrafo', x.termo], ['Guía de exportación', x.gr], ['DAM', x.dam]]
+      .forEach(d => { if (d[1]) v.append(h('span', {}, d[0] + ' ', h('b', { text: d[1] }))); });
+  }
+
+  /* ── Los cuadros ── */
+  const kgPor = (R, k) => { const m = new Map(); R.forEach(x => { m.set(x[k], (m.get(x[k]) || 0) + x.kg); }); return m; };
+  function cuadro(k, titulo, n) {   // el encabezado de un cuadro, con «Quitar» si hay algo elegido en él; devuelve la caja que se rellena
+    const s = $('tz_' + k), m = M[k === 'curva' ? 'cal' : k]; let c = s.querySelector('.tzr'); const y = c ? c.scrollTop : 0; s.textContent = '';
+    s.append(h('div', { class: 'tzh' }, h('h2', { text: titulo }), n == null ? null : h('span', { text: typeof n === 'string' ? n : n0(n) }), m.size && k !== 'curva' ? h('button', { type: 'button', text: 'Quitar', 'aria-label': 'Quitar lo elegido en ' + titulo, onclick: () => cambia(k, () => m.clear(), s) }) : null));
+    c = h('div', { class: 'tzr' }); s.append(c); return { caja: c, listo: () => { c.scrollTop = y; } };
+  }
+  const NUMERO = { pal: /^(.*\D0*)([1-9]\d*)$/, fuc: /^(.*\D)(\d+)$/ };   // en pallets y lotes, el número va resaltado: «P-GJR-000» 643
+  const boton = (k, v, clase, ...dentro) => h('button', { type: 'button', class: clase, 'data-v': v, 'aria-pressed': String(M[k].has(v)), onclick: () => alternar(k, v) }, ...dentro);
+  function mosaicos(k, titulo, R, o) {
+    const kg = kgPor(R, k), L = Array.from(kg.keys()).filter(v => v !== '').sort(o.orden || orden), c = cuadro(k, titulo, o.cuenta === false ? null : L.length), max = abiertos[k] ? 1e9 : 200, g = h('div', { class: 'tzm ' + k });
+    const dicho = new Map(); if (o.dice) R.forEach(x => { const s = o.dice(x), y = dicho.get(x[k]); if (!y) dicho.set(x[k], [s]); else if (y.indexOf(s) < 0) y.push(s); });   // de quién es, al pasar el cursor
+    L.filter((v, i) => i < max || M[k].has(v)).forEach(v => { const m = NUMERO[k] && NUMERO[k].exec(v), b = boton(k, v, null, m ? [h('span', { text: m[1] }), h('b', { text: m[2] })] : v, o.kg ? h('small', { text: n0(kg.get(v)) + ' kg' }) : null); if (o.dice) b.title = dicho.get(v).join(' / ') + ' · ' + n0(kg.get(v)) + ' kg'; g.append(b); });
+    c.caja.append(L.length ? g : h('p', { class: 'hint', text: 'No hay datos.' })); if (L.length > max) c.caja.append(h('button', { type: 'button', class: 'btn tzmas', text: 'Ver los ' + n0(L.length - max) + ' restantes', onclick: () => { abiertos[k] = true; pintar(); } })); c.listo();
+  }
+  function proveedores(R, todo) {
+    const kg = kgPor(R, 'prov'), L = Array.from(kg).sort((a, b) => b[1] - a[1] || orden(a[0], b[0])), c = cuadro('prov', 'Kg exportable por proveedor', L.length), max = L.length ? L[0][1] : 0;
+    L.forEach(d => { const b = boton('prov', d[0], 'tzf', h('span', { text: d[0] }), h('b', { text: n0(d[1]) })); b.style.setProperty('--p', (max ? d[1] / max * 100 : 0).toFixed(1) + '%'); c.caja.append(b); });
+    $('tz_prov').append(h('div', { class: 'tzt' }, h('span', { text: 'Total' }), h('b', { text: n0(suma(todo, 'kg')) }))); c.listo();
+  }
+  function fechas(R) {
+    const kg = kgPor(R, 'dias'), L = Array.from(kg.keys()).sort(), c = cuadro('dias', 'Cosecha y empaque', null);
+    $('tz_dias').insertBefore(h('div', { class: 'tzf cab' }, h('span', { text: 'Cosecha / ingreso' }), h('span', { text: 'Empaque' }), h('span', { text: 'Kg' })), c.caja);
+    L.forEach(v => { const p = v.split('|'), d = p[0] && p[1] ? Math.round((Date.parse(p[1]) - Date.parse(p[0])) / 864e5) : 0, mal = d < 0 || d > 15, b = boton('dias', v, 'tzf' + (mal ? ' mal' : ''), h('span', { text: dia(p[0]) }), h('span', { text: dia(p[1]) + (mal ? ' ⚠' : '') }), h('b', { text: n0(kg.get(v)) })); if (mal) b.title = d < 0 ? 'El empaque figura ' + cuantos(-d, 'día', 'días') + ' antes del ingreso: revisa la fecha del lote' : 'Entre el ingreso y el empaque hay ' + n0(d) + ' días: revisa la fecha del lote'; c.caja.append(b); }); c.listo();
+  }
+  function curva(R) {   // no se filtra por el calibre elegido: lo resalta entre los demás
+    const c = cuadro('curva', 'Curva de calibres', '% de los kg').caja, kg = kgPor(R, 'cal'), t = suma(R, 'kg'), caj = new Map(); R.forEach(x => caj.set(x.cal, (caj.get(x.cal) || 0) + x.cajas)); if (!t) { c.append(h('p', { class: 'hint', text: 'No hay datos.' })); return; }
+    const L = Array.from(kg.keys()).sort(porCalibre), corto = (c.clientWidth - 20) / L.length < 27;
+    U().drawCols(c, L.map(v => ({ label: v, v: kg.get(v) / t * 100, rows: [{ l: '% de los kg', v: U().pc(kg.get(v) / t) }, { l: 'Kg', v: n0(kg.get(v)) }, { l: 'Cajas', v: n0(caj.get(v)) }] })), { aria: 'Curva de calibres: % de los kg por calibre', fmt: v => Math.round(v) + ' %', cap: v => Math.round(v) + (corto ? '' : ' %'), all: true, noAxis: true, alto: Math.max(170, c.clientHeight - 2), sep: 14 });
+    const B = c.querySelectorAll('.bar'), H = c.querySelectorAll('.hit');
+    if (corto) Array.from(c.querySelectorAll('.tk')).forEach(e => { if (e.textContent.length < 3) return; const x = +H[L.indexOf(e.textContent)].getAttribute('x') + +H[0].getAttribute('width') / 2 + 3, y = +e.getAttribute('y') - 9; e.setAttribute('x', x + 1); e.setAttribute('y', y); e.setAttribute('text-anchor', 'end'); e.setAttribute('transform', 'rotate(-65 ' + x + ' ' + y + ')'); });   // «CAT-II», «J-24»… inclinados, para que se lean todos
+    L.forEach((v, i) => { if (M.cal.size && !M.cal.has(v)) B[i].classList.add('no'); H[i].setAttribute('role', 'button'); H[i].setAttribute('data-v', v); H[i].setAttribute('aria-pressed', String(M.cal.has(v))); H[i].addEventListener('click', () => { U().hideTip(); alternar('cal', v, 'curva'); }); H[i].addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar('cal', v, 'curva'); } }); });
+  }
+
+  /* ── La misma fruta en otros contenedores: los lotes de lo elegido que salieron en otras operaciones, o que siguen en cámara ── */
+  const enLista = (L, max) => L.length > max ? L.slice(0, max).join(', ') + ' y ' + n0(L.length - max) + ' más' : L.join(', ');
+  const codigos = (L, max) => h('span', {}, ...L.slice(0, max).map((v, i) => [i ? ', ' : '', h('i', { text: v })]), L.length > max ? ' y ' + n0(L.length - max) + ' más' : '');   // un código no se parte en dos renglones
+  function otros(R) {
+    const lotes = new Set(R.map(x => x.fuc)), mias = new Set(R.map(x => x.o.id)), G = new Map();
+    filas().forEach(x => { if (!lotes.has(x.fuc) || (x.o && mias.has(x.o.id))) return; const k = x.o ? x.o.id : ''; if (!G.has(k)) G.set(k, []); G.get(k).push(x); });
+    return Array.from(G).map(g => { const L = g[1], x = L[0]; return { op: x.op, season: x.season, cont: distintos(L, 'cont').join(' · '), cli: x.cli, sem: x.sem ? +x.sem : null, des: x.des, lotes: distintos(L, 'fuc').sort(orden), pal: distintos(L, 'pal').sort(orden), cajas: suma(L, 'cajas'), kg: suma(L, 'kg') }; }).sort((a, b) => !a.op - !b.op || b.kg - a.kg);
+  }
+  const O_COLS = () => [{ k: 'op', l: 'Operación', get: x => x.op, cls: 'tl', el: x => x.op ? h('button', { type: 'button', class: 'tzl', title: 'Ver esa operación con estos mismos lotes', text: x.op, onclick: () => { vaciar(); F.season = x.season; F.op = x.op; x.lotes.forEach(f => M.fuc.add(f)); pag = 0; pintar('op'); window.scrollTo(0, 0); } }) : h('b', { text: 'En cámara' }) },
+    { k: 'cont', l: 'Contenedor', get: x => x.op ? x.cont : 'Sin despachar', cls: 'tl' }, { k: 'cli', l: 'Cliente', get: x => x.cli || '—', cls: 'tl wrap' }, { k: 'sem', l: 'Semana', get: x => x.sem, f: v => v == null ? '—' : String(v) }, { k: 'des', l: 'Despacho', get: x => x.des, f: v => v ? dia(v) : '—', cls: 'tl' },
+    { k: 'lotes', l: 'Lotes en común', get: x => x.lotes.length, cls: 'tl wrap', el: x => codigos(x.lotes, 4) }, { k: 'pal', l: 'Pallets', get: x => x.pal.length, cls: 'tl wrap', el: x => x.pal.length <= 3 || !x.op ? codigos(x.pal, 8) : n0(x.pal.length) + ' pallets' }, { k: 'cajas', l: 'Cajas', get: x => x.cajas, f: n0 }, { k: 'kg', l: 'Kg', get: x => x.kg, f: n0 }];
+  function verOtros(R) {
+    const s = $('tzOtrosCaja'), host = $('tzOtros'); host.textContent = ''; $('tzOtrosH').textContent = '';
+    const L = elegido() && R.length ? otros(R) : [], destino = (q && vale) || F.op || F.cont || M.cli.size || M.sem.size || M.pal.size || M.cal.size; s.hidden = !elegido() || !R.length || (!L.length && !destino); if (s.hidden) return;   // si solo se eligió el origen, sus contenedores ya están todos a la vista
+    const ya = L.filter(x => x.op), cam = L.filter(x => !x.op), nl = distintos(R, 'fuc').length, MAX = abiertos.otros || ya.length <= 12 ? 1e9 : 10;
+    $('tzOtrosH').textContent = (nl === 1 ? 'El lote elegido' : 'Los ' + n0(nl) + ' lotes elegidos') + (L.length ? ' también ' + [ya.length ? (nl === 1 ? 'salió' : 'salieron') + ' en ' + cuantos(ya.length, 'contenedor', 'contenedores') + ' de ' + cuantos(new Set(ya.map(x => x.cli)).size, 'cliente', 'clientes') : '', cam.length ? (nl === 1 ? 'tiene ' : 'tienen ') + n0(cam[0].cajas) + ' cajas en cámara' : ''].filter(Boolean).join(' y ') + '.' : (nl === 1 ? ' no salió' : ' no salieron') + ' en ningún otro contenedor ni ' + (nl === 1 ? 'tiene' : 'tienen') + ' cajas en cámara.');
+    if (L.length) host.append(U().mkTable(O_COLS(), cam.concat(ya.slice(0, MAX))));
+    if (ya.length > MAX) host.append(h('button', { type: 'button', class: 'btn tzmas', text: 'Ver los ' + n0(ya.length - MAX) + ' restantes', onclick: () => { abiertos.otros = true; pintar(); } }));
+  }
+
+  /* ── Detalle: por pallet, de la caja hacia atrás hasta el campo ── */
+  const D_COLS = [{ k: 'cal', l: 'Calibre', get: x => isNaN(+x.cal) ? x.cal : +x.cal, f: (v, x) => x.cal, cls: 'tl' }, { k: 'cajas', l: 'Cajas', get: x => x.cajas, f: n0 }, { k: 'kg', l: 'Kg', get: x => x.kg, f: n0 }, { k: 'variedad', l: 'Variedad', get: x => x.variedad, cls: 'tl' }, { k: 'traz', l: 'Cód. trazabilidad', get: x => x.traz || '—', cls: 'tl' }, { k: 'fuc', l: 'FUC', get: x => x.fuc, cls: 'tl' }, { k: 'packing', l: 'Packing', get: x => x.packing, cls: 'tl' },
+    { k: 'emp', l: 'Empaque', get: x => x.emp, f: dia, cls: 'tl' }, { k: 'ing', l: 'Cosecha / ingreso', get: x => x.ing, f: dia, cls: 'tl' }, { k: 'guia', l: 'Guía de remisión', get: x => x.guia || '—', cls: 'tl' }, { k: 'clp', l: 'CLP', get: x => x.clp || '—', cls: 'tl' }, { k: 'productor', l: 'Productor', get: x => x.productor || '—', cls: 'tl wrap' }, { k: 'prov', l: 'Proveedor', get: x => x.prov, cls: 'tl wrap' }];
+  function enOrden(R) {   // los pallets enteros van juntos; el orden elegido manda entre pallets y dentro de cada uno
+    const L = orDet ? U().sortRows(R, D_COLS, orDet) : R.slice().sort((a, b) => b.des.localeCompare(a.des) || orden(b.op, a.op) || orden(a.pal, b.pal) || porCalibre(a.cal, b.cal) || orden(a.fuc, b.fuc)), G = new Map();
+    L.forEach(x => { const k = x.op + '|' + x.pal; if (!G.has(k)) G.set(k, []); G.get(k).push(x); }); return G;
+  }
+  function detalle(R) {
+    const host = $('tzDet'), G = enOrden(R), L = [].concat.apply([], Array.from(G.values())), POR = new Set(R.map(x => x.o.id)).size > 1 ? 50 : 1e4, hojas = Math.max(1, Math.ceil(L.length / POR)); pag = Math.min(pag, hojas - 1); host.textContent = '';
+    const sin = R.filter(x => !x.lote), pie = $('tzPg'); pie.textContent = '';
+    $('tzDetH').textContent = cuantos(distintos(R, 'pal').length, 'pallet', 'pallets') + ' · ' + n0(suma(R, 'cajas')) + ' cajas · ' + n0(suma(R, 'kg')) + ' kg' + (sin.length ? '. ' + n0(suma(sin, 'cajas')) + ' cajas sin enlazar: su lote (' + enLista(distintos(sin, 'fuc'), 4) + ') no está en Análisis de Materia Prima y no se sabe su proveedor' : '');
+    if (!L.length) { host.append(h('p', { class: 'hint', text: 'No hay cajas que coincidan.' })); return; }
+    const hoja = L.slice(pag * POR, pag * POR + POR), t = U().mkTable(D_COLS, hoja, { sort: orDet, onSort: k => { orDet = { k: k, d: orDet && orDet.k === k ? -orDet.d : (k === 'cajas' || k === 'kg' ? -1 : 1) }; pag = 0; detalle(R); } });
+    let previo = null; Array.from(t.querySelectorAll('tbody tr')).forEach((tr, i) => {
+      const x = hoja[i], k = x.op + '|' + x.pal; if (k === previo) return; previo = k; const g = G.get(k), org = distintos(g, 'orig');
+      tr.before(h('tr', { class: 'grp' }, h('td', { class: 'tl', colspan: D_COLS.length }, h('div', {}, h('b', { text: x.pal }), ' · ' + [x.op, x.cont, x.cli, x.des ? 'despacho ' + dia(x.des) : '', cuantos(suma(g, 'cajas'), 'caja', 'cajas'), org.length ? 'con cajas de ' + org.join(', ') : ''].filter(Boolean).join(' · ')))));
+    });
+    host.append(t); if (hojas < 2) return;
+    const ir = (t, d, no) => h('button', { class: 'btn', type: 'button', text: t, disabled: no, onclick: () => { pag += d; detalle(R); } });
+    pie.append(h('span', { text: 'Mostrando ' + n0(pag * POR + 1) + '–' + n0(Math.min(L.length, pag * POR + POR)) + ' de ' + n0(L.length) }), h('div', { class: 'acts' }, ir('‹ Anterior', -1, pag === 0), ir('Siguiente ›', 1, pag >= hojas - 1)));
+  }
+
+  /* ── Todo junto ── */
+  let teclado = false; document.addEventListener('keydown', () => { teclado = true; }, true); document.addEventListener('mousedown', () => { teclado = false; }, true);
+  function pintar(ultimo) {
+    const E = embarcado(); $('tzVacio').hidden = !!E.length; $('tzTodo').hidden = !E.length; if (!E.length) return;
+    if (!abierto) { abierto = true; inicio(); }
+    const a = document.activeElement, caja = teclado && a && a.closest && a.closest('#tzTodo section'), foco = caja && a.getAttribute('data-v') != null ? [caja.id, a.getAttribute('data-v')] : null;
+    U().hideTip(); const r = buscar(E); T = r.filas; let C = null, hay = false; if (T.length) { C = ultimo === 'q' ? cruce() : acomodar(ultimo); hay = C.todo.length > 0; } vale = hay; if (!hay) { T = E; C = acomodar(ultimo); }
+    filtros(C); verHallado(r, hay ? C.todo : []); cadena(C.todo);
+    proveedores(C.prov, C.todo); fechas(C.dias); mosaicos('cal', 'Calibre', C.cal, { orden: porCalibre, cuenta: false });
+    mosaicos('fuc', 'FUC', C.fuc, { dice: x => x.prov }); mosaicos('pal', 'Pallet', C.pal, { dice: x => x.op + ' · ' + x.cli }); mosaicos('sem', 'Semana de embarque', C.sem, { cuenta: false }); mosaicos('cli', 'Cliente', C.cli, { kg: true }); curva(C.cal);
+    const p = $('tz_pal').querySelector('.tzr'), sitio = $('tz_pal').getBoundingClientRect().bottom - 13 - p.getBoundingClientRect().bottom; if (sitio > 24 && p.scrollHeight > p.clientHeight) p.style.maxHeight = p.clientHeight + sitio + 'px';   // los pallets llenan el alto que les deja la fila
+    verOtros(C.todo); detalle(C.todo);
+    if (foco) { const b = Array.from(document.querySelectorAll('#' + foco[0] + ' [data-v]')).find(x => x.getAttribute('data-v') === foco[1]); if (b) b.focus({ preventScroll: true }); }   // con el teclado se sigue desde donde se estaba
+  }
+
+  /* ── Excel: lo que se ve, con todas sus columnas ── */
+  async function excel() {
+    const u = U(); if (typeof XLSX === 'undefined') { u.toast('No se pudo cargar el generador de Excel en esta vista.'); return; }
+    const R = cruce().todo, wb = XLSX.utils.book_new(), hoja = (n, A, W) => { const s = XLSX.utils.aoa_to_sheet(A); s['!cols'] = W.map(w => ({ wch: w })); if (n !== 'Resumen') s['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: A.length - 1, c: A[0].length - 1 } }) }; XLSX.utils.book_append_sheet(wb, s, n); };
+    const puesto = Object.keys(F).filter(k => F[k]).map(k => ROTULO[k][0] + ': ' + F[k]).concat([['prov', 'Proveedor'], ['dias', 'Cosecha y empaque'], ['cal', 'Calibre'], ['fuc', 'FUC'], ['pal', 'Pallet'], ['sem', 'Semana'], ['cli', 'Cliente']].filter(x => M[x[0]].size).map(x => x[1] + ': ' + Array.from(M[x[0]]).map(v => x[0] === 'dias' ? v.split('|').map(dia).join(' a ') : v).join(', ')), q && vale ? 'Buscar: ' + q : []);
+    const cuenta = [['Proveedores', 'prov'], ['Productores', 'productor'], ['Lotes (FUC)', 'fuc'], ['Guías de remisión', 'guia'], ['CLP', 'clp'], ['Packing', 'packing'], ['Pallets', 'pal'], ['Contenedores', 'cont'], ['Clientes', 'cli']].map(x => { const L = distintos(R, x[1]).sort(orden); return [x[0], L.length, L.length <= 40 ? L.join(', ') : '']; });
+    hoja('Resumen', [['Grupo Juan Ruiz - Trazabilidad'], ['Filtros: ' + (puesto.join(' · ') || 'sin filtros')], [], ['', 'Cantidad', 'Cuáles']].concat(cuenta, [['Cajas', suma(R, 'cajas')], ['Kg', Math.round(suma(R, 'kg') * 100) / 100]]), [22, 12, 100]);
+    const X = [['Cliente', x => x.cli], ['País', x => x.o.pais], ['Destino', x => x.o.pod], ['Operación', x => x.op], ['Contenedor', x => x.cont], ['Semana', x => x.sem ? +x.sem : ''], ['Despacho', x => x.des ? dia(x.des) : ''], ['ETD', x => x.o.etd ? dia(x.o.etd) : ''], ['Pallet', x => x.pal], ['Pallet de origen', x => x.orig], ['Producto', x => x.producto], ['Variedad', x => x.variedad], ['Calibre', x => isNaN(+x.cal) ? x.cal : +x.cal], ['Categoría', x => x.cat], ['Presentación', x => x.pres], ['Cajas', x => x.cajas], ['Kg', x => x.kg],
+      ['Cód. trazabilidad', x => x.traz], ['FUC', x => x.fuc], ['Packing', x => x.packing], ['Empaque', x => x.emp ? dia(x.emp) : ''], ['Cosecha / ingreso', x => x.ing ? dia(x.ing) : ''], ['Guía de remisión', x => x.guia], ['CLP', x => x.clp], ['Productor', x => x.productor], ['Proveedor', x => x.prov]];
+    hoja('Detalle', [X.map(c => c[0])].concat([].concat.apply([], Array.from(enOrden(R).values())).map(x => X.map(c => { const v = c[1](x); return v == null ? '' : v; }))), [26, 14, 14, 13, 14, 8, 11, 10, 14, 14, 10, 10, 8, 9, 11, 8, 10, 17, 12, 20, 11, 18, 16, 15, 34, 30]);
+    const O = elegido() ? otros(R) : []; if (O.length) hoja('Misma fruta', [['Operación', 'Contenedor', 'Cliente', 'Semana', 'Despacho', 'Lotes en común', 'Pallets', 'Cajas', 'Kg']].concat(O.map(x => [x.op || 'En cámara', x.op ? x.cont : 'Sin despachar', x.cli, x.sem == null ? '' : x.sem, x.des ? dia(x.des) : '', x.lotes.join(', '), x.pal.join(', '), x.cajas, x.kg])), [14, 15, 30, 8, 11, 50, 50, 9, 11]);
+    const D = distintos(R, 'op'), hoy = new Date();
+    try { await u.S.dl.save({ filename: 'Trazabilidad_GJR_' + (D.length === 1 && /^[\w-]+$/.test(D[0]) ? D[0] + '_' : '') + hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0') + '.xlsx', data: new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }) }); }
+    catch (e) { if (!e || e.code !== 'declined') u.toast('No se pudo descargar el archivo.'); }
+  }
+  return { pintar: () => pintar(), excel: excel };
+})();
+</script>
 <script id="mosaicos">
 /* ══════════════════════════════════════════════════════════════
    INICIO CON MOSAICOS · y qué submódulos ve cada usuario
@@ -4652,7 +4959,8 @@ function renderStatus0() {
     const lp = h('span', {text: S.prod.rows.length ? 'Cajas empacadas actualizadas al ' + fechaDMY(pd) : 'Aún no hay cajas empacadas cargadas'});
     const ap = h('div', {class: 'acts vr'});
     if (S.dl && S.prod.rows.length) ap.append(h('button', {class: 'btn', id: 'btnPXls', type: 'button', text: 'Exportar a Excel', onclick: exportProd}));
-    el.append(lp, ap); return;
+    const at = h('div', {class: 'acts vt'}); if (S.dl && S.prod.rows.length) at.append(h('button', {class: 'btn', id: 'btnTzXls', type: 'button', text: 'Exportar a Excel', onclick: () => CosteoNube.trazabilidad.excel()}));   // plataforma
+    el.append(lp, ap, at); return;
   }
   const d = updatedDate();
   const left = h('span', {text: VIEW === 'agricultores' ? CosteoNube.agricultores.resumen() : S.raw.length ? 'Actualizado al ' + fechaDMY(d) : 'Aún no hay lotes cargados'});
@@ -6000,26 +6308,27 @@ function drawDM() {
 }
 
 // ---- Apartados del módulo: «Cargar información» y «Reportes» (el mismo esquema irá en cada módulo) ----
-const VIEWS = {carga: 'Cargar información', reportes: 'Reportes', agricultores: 'BD - Agricultores'};   // plataforma: la base de agricultores, solo en Materia Prima
+const VIEWS = {carga: 'Cargar información', reportes: 'Reportes', agricultores: 'BD - Agricultores', trazabilidad: 'Trazabilidad'};
+const SOLO = {agricultores: 'mp', trazabilidad: 'prod'}, LEE = {reportes: 1, trazabilidad: 1};   // plataforma: SOLO, los apartados de un único submódulo; LEE, los que ve también quien no carga
 const ACC = CosteoNube.accesos;   // plataforma: qué submódulos ve cada usuario y en cuáles carga (bloque «mosaicos»)
-// plataforma: cada submódulo y cada apartado tienen su dirección: #inicio (los mosaicos, también sin nada), #reportes, #carga y #agricultores (Materia Prima), #produccion, #produccion/carga…
+// plataforma: cada submódulo y cada apartado tienen su dirección: #inicio (los mosaicos, también sin nada), #reportes, #carga y #agricultores (Materia Prima), #produccion, #produccion/carga, #produccion/trazabilidad…
 const RUTAS = {inicio: 'inicio', mp: '', prod: 'produccion', cli: 'clientes', ops: 'operaciones', pv: 'precios', tar: 'tarifas', mte: 'materiales', dash: 'dashboard'};
-const rutaDe = (m, v) => m === 'mp' ? v : RUTAS[m] + (v === 'carga' ? '/carga' : '');
-function leerRuta() { const p = (location.hash || '').replace('#', '').split('/'), m = Object.keys(RUTAS).find(k => RUTAS[k] && RUTAS[k] === p[0]) || (VIEWS[p[0]] ? 'mp' : 'inicio'); return {m, v: (m === 'mp' ? p[0] : p[1]) === 'carga' ? 'carga' : m === 'mp' && p[0] === 'agricultores' ? p[0] : 'reportes'}; }
+const rutaDe = (m, v) => { if (SOLO[v] && SOLO[v] !== m) v = 'reportes'; return m === 'mp' ? v : RUTAS[m] + (v === 'reportes' ? '' : '/' + v); };
+function leerRuta() { const p = (location.hash || '').replace('#', '').split('/'), m = Object.keys(RUTAS).find(k => RUTAS[k] && RUTAS[k] === p[0]) || SOLO[p[0]] || (VIEWS[p[0]] ? 'mp' : 'inicio'), a = m === 'mp' || SOLO[p[0]] ? p[0] : p[1]; return {m, v: a === 'carga' || (SOLO[a] && SOLO[a] === m) ? a : 'reportes'}; }
 let VIEW = leerRuta().v;
 function ir(m, v) {
-  if (m !== 'inicio') { if (!ACC.ve(m)) { toast('No tienes acceso a ' + CosteoNube.mosaicos.nombre(m) + '.'); return; } if (!ACC.carga(m)) v = 'reportes'; }
+  if (m !== 'inicio') { if (!ACC.ve(m)) { toast('No tienes acceso a ' + CosteoNube.mosaicos.nombre(m) + '.'); return; } if (!ACC.carga(m) && !LEE[v]) v = 'reportes'; }
   const r = '#' + rutaDe(m, v); if (location.hash !== r) location.hash = r; else mostrarRuta(); window.scrollTo(0, 0);
 }
 function desvio(r) {   // plataforma: a dónde va quien no tiene esa dirección, o null si es suya
   const mios = ACC.mios(); if (r.m === 'inicio') return mios.length === 1 ? rutaDe(mios[0], 'reportes') : null;   // con un solo submódulo entra directo
   if (!ACC.ve(r.m)) { toast('No tienes acceso a ' + CosteoNube.mosaicos.nombre(r.m) + '.'); return 'inicio'; }
-  return r.v !== 'reportes' && !ACC.carga(r.m) ? rutaDe(r.m, 'reportes') : null;
+  return !LEE[r.v] && !ACC.carga(r.m) ? rutaDe(r.m, 'reportes') : null;
 }
 function mostrarRuta() {
   const r = leerRuta(), v = r.v !== VIEW, d = desvio(r); if (d) { location.replace('#' + d); return; } hideTip(); VIEW = r.v;
   if (r.m !== PS.mod) { applyView(); setMod(r.m); return; }
-  if (v) { applyView(); renderStatus(); if (VIEW === 'reportes') pintarReporte(); else if (VIEW === 'agricultores') CosteoNube.agricultores.abrir(true); }   // los gráficos se miden al verse
+  if (v) { applyView(); renderStatus(); if (LEE[VIEW]) pintarReporte(); else if (VIEW === 'agricultores') CosteoNube.agricultores.abrir(true); }   // los gráficos se miden al verse
 }
 const REPORTE = {mp: () => S.D.length && render(), prod: () => renderProd(), cli: () => { renderClRep(); CosteoNube.clientes.pintar(); }, ops: () => OS.rows.length && renderOpsRep(), pv: () => S.pv.rows.length && renderPVRep(), tar: () => S.tar.rows.length && renderTarRep(), mte: () => S.mte.rows.length && renderMteRep(), dash: () => S.desp.lists.some(l => l.op) && renderDashRep()};
 function pintarReporte() { if (S.mode === 'ready' && REPORTE[PS.mod]) REPORTE[PS.mod](); }
@@ -6029,7 +6338,7 @@ function renderView() {
   $('subNombre').textContent = CosteoNube.mosaicos.nombre(PS.mod);   // plataforma: arriba, el nombre del submódulo y sus apartados
   const np = S.raw.filter(pendMan).length;
   Object.keys(VIEWS).forEach(k => {
-    if ((k === 'agricultores' && PS.mod !== 'mp') || (k !== 'reportes' && !ACC.carga(PS.mod))) return;
+    if ((SOLO[k] && SOLO[k] !== PS.mod) || (!LEE[k] && !ACC.carga(PS.mod))) return;
     const b = h('button', {type: 'button', class: 'stab' + (k === VIEW ? ' on' : ''), role: 'tab', 'aria-selected': String(k === VIEW), onclick: () => ir(PS.mod, k)}, VIEWS[k]);
     if (k === 'carga' && np && PS.mod === 'mp') b.append(h('span', {class: 'bdg', title: n0(np) + (np === 1 ? ' lote' : ' lotes') + ' por completar a mano (Paso 4)', text: n0(np)}));
     nav.append(b); if (k === VIEW && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = b.offsetLeft - nav.offsetLeft - 12;   // en el celular no caben los tres: se deslizan
@@ -6787,6 +7096,7 @@ function renderProd(keepFocus) {
   $('pBody').hidden = !has; $('pEmpty').hidden = has;
   if (!$('pf_anio')) buildPFilters();
   syncPFilters(); renderPCarga(); renderPDesp();
+  if (VIEW === 'trazabilidad') { CosteoNube.trazabilidad.pintar(); return; }   // plataforma: los reportes, ocultos, se dibujan al volver a ellos
   if (!has) return;
   renderPTiles(); renderPCal(); renderPSal(); renderPChart(); renderPDet();   // plataforma: la curva, después de las tablas: toma su alto
 }
