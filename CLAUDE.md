@@ -85,7 +85,7 @@ La base aplica los permisos de quien ha entrado: quien no tiene un módulo recib
 
 Si tu sesión no tiene el conector de Supabase, trabaja con lo descrito arriba; no pidas claves. Para datos nuevos hay dos caminos.
 
-- **Sin cambiar la base:** una clave nueva en `gjr_kv` (`{id, datos: {value, by, at}}`), con el mismo bloque «GJR CLOUD SYNC» que usa `descarte.html` y `sync.js` después. La leen todos los usuarios de la plataforma y se guarda entera cada vez: sirve para listas pequeñas y nada confidencial. En Costeo, `db.doc('config/<nombre>')` guarda en `gjr_costeo_config`, solo para sus usuarios.
+- **Sin cambiar la base:** una clave nueva en `gjr_kv` (`{id, datos: {value, by, at}}`), con el mismo bloque «GJR CLOUD SYNC» que usa `descarte.html` y `sync.js` después. La leen todos los usuarios de la plataforma y se guarda entera cada vez: sirve para listas pequeñas y nada confidencial. Safari (iPhone, iPad y Mac) no deja sustituir `localStorage.setItem`, y ese bloque no se entera de lo que se guarda: llama después a `gjrKvPush(clave)`. Está pendiente en CRM, Divisas, Descarte y Defectos. En Costeo, `db.doc('config/<nombre>')` guarda en `gjr_costeo_config`, solo para sus usuarios.
 - **Con tabla propia** (listas grandes, varias personas a la vez o acceso restringido): deja el SQL en `sql/AAAA-MM-DD_nombre.sql` y pide a Gerencia que lo aplique **antes** de publicar la página que lo usa. Siempre con RLS activado, permisos solo para `authenticated`, política por función (`gjr_costeo_puede()` es el modelo) y autor y fecha en cada fila. No borres ni renombres columnas en uso.
 
 ## Pantalla nueva
@@ -111,7 +111,11 @@ Costeo operativo lleva además, a petición de GJR, el diseño de su hoja «Prod
 | Safresco, antes | BD Reporte, con las cajas por calibre en columnas fijas | FUC | la que trae escrita |
 
 - La semana es la del calendario, de lunes a domingo, y es la misma para las dos plantas y para la Plantilla de Operaciones. La que Safresco escribe a mano en Balance no se usa: la del 28/12/26 vino como «1» y es la 53.
-- Los kilos del lote y los de sus calibres salen de hojas distintas: si no coinciden, el lote sale con «REVISAR» y la liquidación lo explica (`revisarLote`).
+- Los kilos del lote y los de sus calibres salen de hojas distintas: si no coinciden, o si los ingresados no son la suma de exportable, sobrepeso, descarte, contramuestra y deshidratado, el lote sale con «REVISAR» y la liquidación lo explica (`revisarLote`).
+- **Precio** (`obtenerPrecio`): la excepción del lote, la de su productor (vale para todos sus lotes de esa semana) y, si no hay, el base. Las columnas se buscan por su título («Cal 35 S/»). El descarte se paga al de la columna DESCARTE y, si está vacía, sale a cero sin avisar, a petición de GJR; un calibre sin precio sí avisa.
+- **Cálculo** (`repartirPesos` y `recalcularTotales`, para todo lo que cambie kilos o precios): al céntimo en cada línea, para que dé lo mismo hecha a mano. `totalKgPagar` es siempre ingreso − descarte, también cuando el descarte se paga.
+- **Una liquidación no se borra: se anula.** Cada equipo sube solo las que ha guardado o cambiado y las suma a las de la nube (bloque «Liquidaciones» de «GJR CLOUD SYNC»). No escribas `jr_liq_v5` entero desde otro sitio: usa `guardarHistorial`.
+- La semana se repite cada campaña: para filtrar o comparar, con su año (`semanaDe`), y para saber si es el mismo lote, `mismoLote`.
 - `evaluacion_productores.html` tiene su propia copia de los lectores de TyT y del BD Reporte. Todavía no lee Balance + Producción CJ.
 
 ## Costeo operativo
