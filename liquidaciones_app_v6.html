@@ -1000,7 +1000,6 @@
 
     <div class="btn-row">
       <button class="btn btn-primary" onclick="exportarHistorialExcel()">⬇ Exportar Excel</button>
-      <button class="btn btn-outline btn-sm" onclick="confirmarLimpiarHistorial()" style="color:#C62828; border-color:#FFCDD2;">🗑 Limpiar historial</button>
     </div>
 
   </div>
@@ -3683,7 +3682,10 @@ function cargarHistorial() {
   try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch(e) { return []; }
 }
 
-function guardarHistorial(h) { localStorage.setItem(HIST_KEY, JSON.stringify(h)); }
+function guardarHistorial(h) {
+  var texto = JSON.stringify(h);
+  if (window.gjrGuardarLiq) window.gjrGuardarLiq(texto); else localStorage.setItem(HIST_KEY, texto);
+}
 
 // «N°T001-00000123» y «T001-123» son la misma guía
 function soloGuia(g) { return String(g).toUpperCase().replace(/^N[°ºO.]*\s*(?=[A-Z])/, '').replace(/[^A-Z0-9]+0*/g, '-'); }
@@ -4323,13 +4325,6 @@ function exportarEstadisticasExcel(semana) {
 
   XLSX.writeFile(wb, `Estadisticas_Sem${semana.split('-')[1]}_${semana.split('-')[0]}_JuanRuiz.xlsx`);
   showStatus(`✓ Excel de la ${semanaTexto(semana).toLowerCase()} exportado`);
-}
-
-function confirmarLimpiarHistorial() {
-  if (!confirm('¿Seguro que deseas limpiar todo el historial? Esta acción no se puede deshacer.')) return;
-  localStorage.removeItem(HIST_KEY);
-  renderHistorial();
-  showStatus('Historial limpiado');
 }
 
 function reimprimirLiquidacion(id) {
@@ -9703,7 +9698,7 @@ function gjrRestoreData(data) {
   var restored = 0;
   KEYS.forEach(function(k) {
     if (data[k] !== undefined) {
-      localStorage.setItem(k, JSON.stringify(data[k]));
+      if (k === HIST_KEY) guardarHistorial(data[k]); else localStorage.setItem(k, JSON.stringify(data[k]));
       restored++;
     }
   });
@@ -11008,7 +11003,7 @@ function gjrAutoCloudSave() {
   var EXCLUDE=["gjr_github_token", "iosHintShown", "jr_last_sync"];
   var REFRESH=function(changed, meta){ 
     if(typeof actualizarFiltrosHistorial==='function'){ try{ actualizarFiltrosHistorial(); }catch(e){} }
-    if(typeof renderHistorial==='function'){ try{ renderHistorial(); }catch(e){} }
+    if(typeof renderHistorial==='function'){ try{ renderHistorial(); renderEstadisticas(); }catch(e){} }
     if(typeof analyticsRender==='function'){ try{ analyticsRender(); }catch(e){} }
     if(typeof dashRender==='function'){ try{ dashRender(); }catch(e){} }
     if(typeof gjrRefreshAllSelects==='function'){ try{ gjrRefreshAllSelects(); }catch(e){} }
@@ -11044,9 +11039,63 @@ function gjrAutoCloudSave() {
       badge.innerHTML='<span style="width:7px;height:7px;border-radius:50%;background:'+dot+';display:inline-block"></span>'+txt;
     }catch(e){}
   }
+  /* ── Liquidaciones ──
+     El historial es de todos: cada equipo sube solo las que ha guardado o cambiado, y se suman a lo que haya
+     en la nube. Subiendo la lista entera, quien tuviera una copia atrasada borraba las de los demás.
+     Lo que no se ha podido subir queda apuntado en el navegador (PEND) y se reintenta.
+     No depende de sustituir localStorage.setItem: Safari (iPhone, iPad y Mac) no lo permite. */
+  var LIQ='jr_liq_v5', PEND='__liq_pendientes', subidas=0;
+  function leer(v,si){ if(typeof v!=='string') return v||si; try{ return JSON.parse(v)||si; }catch(e){ return si; } }
+  function pendientes(){ return leer(origGet(PEND),{}); }
+  function apuntar(antes,ahora){   // las nuevas o distintas de la lista anterior
+    var p=pendientes(), m={};
+    leer(antes,[]).forEach(function(o){ m[o.id]=JSON.stringify(o); });
+    leer(ahora,[]).forEach(function(o){ if(m[o.id]!==JSON.stringify(o)) p[o.id]=o; });
+    origSet(PEND,JSON.stringify(p));
+  }
+  function conPendientes(lista){
+    var p=pendientes(), v=leer(lista,[]).map(function(o){ var x=p[o.id]; delete p[o.id]; return x||o; });
+    return JSON.stringify(v.concat(Object.keys(p).map(function(id){ return p[id]; })));
+  }
+  function ponerLiq(lista){ var v=conPendientes(lista); if(v===origGet(LIQ)) return false; origSet(LIQ,v); return true; }
+  window.gjrGuardarLiq=function(v){ apuntar(origGet(LIQ),v); origSet(LIQ,v); queuePush(LIQ); };
+  function subirLiq(intento){
+    if(!Object.keys(pendientes()).length){ setBadge('ok','Nube \u2713'); return; }
+    setBadge('sync','Guardando\u2026');
+    var url=SB_URL+'/rest/v1/gjr_kv', envio, valor, at;
+    fetch(url+'?select=datos,updated_at&id=eq.'+LIQ,{headers:HDRS,cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(filas){
+        var hay=filas[0] ? leer((filas[0].datos||{}).value,null) : [];
+        if(!Array.isArray(hay)) throw 0;   // si no se entiende lo que hay en la nube, no se toca
+        envio=pendientes(); valor=conPendientes(hay); at=new Date().toISOString();
+        // Se escribe solo si nadie ha guardado desde que se leyó; si no, se vuelve a leer y a sumar
+        return fetch(filas[0] ? url+'?select=id&id=eq.'+LIQ+'&updated_at=eq.'+encodeURIComponent(filas[0].updated_at) : url+'?select=id',{
+          method:filas[0]?'PATCH':'POST',
+          headers:Object.assign({},HDRS,{'Prefer':'return=representation'}),
+          body:JSON.stringify({id:LIQ, datos:{value:valor, by:who(), at:at}, updated_at:at})
+        });
+      })
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(escritas){
+        if(!escritas.length){ if(intento>5) throw 0; return subirLiq(intento+1); }
+        subidas++;
+        var p=pendientes();
+        Object.keys(envio).forEach(function(id){ if(JSON.stringify(p[id])===JSON.stringify(envio[id])) delete p[id]; });
+        origSet(PEND,JSON.stringify(p)); origSet('__kvat_'+LIQ,at);
+        setBadge('ok','Nube \u2713');
+        if(ponerLiq(valor)) REFRESH([LIQ],{});
+      })
+      .catch(function(){
+        setBadge('err','Sin conexi\u00f3n \u00b7 '+Object.keys(pendientes()).length+' por subir');
+        clearTimeout(timers[LIQ]); timers[LIQ]=setTimeout(function(){ subirLiq(0); },20000);
+      });
+  }
+
   var timers={};
-  function queuePush(k){ if(timers[k]) clearTimeout(timers[k]); timers[k]=setTimeout(function(){ push(k); }, 1500); }
+  function queuePush(k){ if(timers[k]) clearTimeout(timers[k]); timers[k]=setTimeout(function(){ push(k); }, k===LIQ?50:1500); }
   function push(k){
+    if(k===LIQ) return subirLiq(0);
     var v=origGet(k); if(v===null) return;
     setBadge('sync','Guardando\u2026');
     var at=new Date().toISOString();
@@ -11060,7 +11109,15 @@ function gjrAutoCloudSave() {
     }).catch(function(){ setBadge('err','Sin conexi\u00f3n'); });
   }
   try{
-    localStorage.setItem=function(k,v){ origSet(k,v); try{ if(syncable(k)) queuePush(k); }catch(e){} };
+    localStorage.setItem=function(k,v){ if(k===LIQ) return window.gjrGuardarLiq(v); origSet(k,v); try{ if(syncable(k)) queuePush(k); }catch(e){} };
+  }catch(e){}
+  try{
+    if(origGet(PEND)===null){   // primera vez: las guardadas con la versión anterior que no llegaron a subir
+      var ultima=Date.parse(origGet('__kvat_'+LIQ)||''), sinSubir={};
+      leer(origGet(LIQ),[]).forEach(function(o){ if(o.id>ultima) sinSubir[o.id]=o; });
+      origSet(PEND,JSON.stringify(sinSubir));
+    }
+    if(Object.keys(pendientes()).length) ponerLiq(origGet(LIQ));   // otro módulo pudo refrescar la lista sin ellas
   }catch(e){}
   function mergeVals(localStr, cloudStr){
     try{
@@ -11080,6 +11137,7 @@ function gjrAutoCloudSave() {
     return cloudStr;
   }
   function pull(){
+    var subidasAntes=subidas;
     setBadge('sync','Sincronizando\u2026');
     fetch(SB_URL+'/rest/v1/gjr_kv?select=id,datos,updated_at',{headers:HDRS})
       .then(function(r){ if(!r.ok) throw 0; return r.json(); })
@@ -11093,6 +11151,15 @@ function gjrAutoCloudSave() {
           if(row.datos){ meta[k]={by:row.datos.by||'Equipo GJR', at:row.datos.at||row.updated_at}; }
           var localAt=origGet('__kvat_'+k);
           var localVal=origGet(k);
+          if(k===LIQ){
+            // se ha subido algo mientras llegaba esta copia (ya no es la última), o lo que llega no se entiende
+            if(subidas!==subidasAntes || !Array.isArray(leer(cloudVal,null))) return;
+            if(!localAt && localVal!==null) apuntar(cloudVal, mergeVals(localVal,cloudVal));
+            if(ponerLiq(cloudVal)) changed.push(k);
+            origSet('__kvat_'+k, row.updated_at||new Date().toISOString());
+            if(Object.keys(pendientes()).length) queuePush(k);
+            return;
+          }
           if(!localAt){
             var merged=(localVal!==null)? mergeVals(localVal, cloudVal) : cloudVal;
             if(merged!==localVal){ origSet(k,merged); changed.push(k); }
@@ -11115,6 +11182,7 @@ function gjrAutoCloudSave() {
       .catch(function(){ setBadge('err','Sin conexi\u00f3n'); });
   }
   window.addEventListener('load', function(){ setTimeout(pull, 600); });
+  window.addEventListener('online', pull);
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') pull(); });
   window.gjrKvPush=push; window.gjrKvPull=pull; window.gjrKvQueue=queuePush;
 })();
