@@ -3928,18 +3928,23 @@ function restaurarPreciosOriginales() {
   showStatus('✓ Precios restaurados a los originales');
 }
 
+// La semana 15 de 2026 y la de 2027 no son la misma: en los filtros va con su año, «2026-15»
+const diaEmision = h => String(h.fechaEmision || '').split(/[, ]/)[0];
+const semanaDe = h => (anioDeSemana(h) || parseFechaES(diaEmision(h)).getUTCFullYear()) + '-' + h.semana;
+const semanaTexto = clave => 'Semana ' + clave.split('-')[1] + ' · ' + clave.split('-')[0];
+
 function actualizarFiltrosHistorial() {
   const hist = cargarHistorial();
 
-  const semanas = [...new Set(hist.map(h => h.semana))].sort((a,b)=>Number(a)-Number(b));
+  const semanas = [...new Set(hist.map(semanaDe))].sort((a, b) => a.split('-')[0] - b.split('-')[0] || a.split('-')[1] - b.split('-')[1]);
   const selSem = document.getElementById('histSemana');
   if (!selSem) return;
   const valSem = selSem.value;
   selSem.innerHTML = '<option value="">Todas</option>';
-  semanas.forEach(s => selSem.innerHTML += `<option value="${s}" ${s===valSem?'selected':''}>Semana ${s}</option>`);
+  semanas.forEach(s => selSem.innerHTML += `<option value="${s}" ${s===valSem?'selected':''}>${semanaTexto(s)}</option>`);
 
   // Fechas de emisión únicas (solo fecha sin hora)
-  const fechas = [...new Set(hist.map(h => h.fechaEmision.split(',')[0].trim()))].sort().reverse();
+  const fechas = [...new Set(hist.map(diaEmision))].sort((a, b) => parseFechaES(b) - parseFechaES(a));
   const selF = document.getElementById('histFecha');
   if (selF) {
     const valF = selF.value;
@@ -3952,7 +3957,7 @@ function actualizarFiltrosHistorial() {
   if (selEst) {
     const valEst = selEst.value;
     selEst.innerHTML = '<option value="">Selecciona semana</option>';
-    semanas.forEach(s => selEst.innerHTML += `<option value="${s}" ${s===valEst?'selected':''}>Semana ${s}</option>`);
+    semanas.forEach(s => selEst.innerHTML += `<option value="${s}" ${s===valEst?'selected':''}>${semanaTexto(s)}</option>`);
   }
 }
 
@@ -3964,12 +3969,12 @@ function renderHistorial() {
   const buscar = document.getElementById('histBuscar') ? document.getElementById('histBuscar').value.toLowerCase() : '';
 
   const filtrado = hist.filter(h => {
-    if (semana && h.semana !== semana) return false;
-    if (fecha  && !h.fechaEmision.includes(fecha)) return false;
+    if (semana && semanaDe(h) !== semana) return false;
+    if (fecha  && diaEmision(h) !== fecha) return false;
     if (estado && h.estado !== estado) return false;
     if (buscar && !h.fuc.toLowerCase().includes(buscar) && !h.productor.toLowerCase().includes(buscar)) return false;
     return true;
-  }).reverse();
+  }).sort((a, b) => parseFechaES(diaEmision(b)) - parseFechaES(diaEmision(a)) || b.id - a.id);   // las últimas, primero
 
   const list = document.getElementById('historialList');
   if (!list) return;
@@ -3986,7 +3991,7 @@ function renderHistorial() {
   // Agrupar por fecha de emisión
   const porFecha = {};
   filtrado.forEach(h => {
-    const fecha = h.fechaEmision.split(',')[0].trim();
+    const fecha = diaEmision(h);
     if (!porFecha[fecha]) porFecha[fecha] = [];
     porFecha[fecha].push(h);
   });
@@ -4006,7 +4011,7 @@ function renderHistorial() {
               <div class="hist-prod">${h.productor}</div>
             </div>
             <div class="hist-fecha">
-              ${h.fechaEmision.split(',')[1]?.trim() || ''}
+              ${(h.fechaEmision.split(',')[1] || '').trim()}
               <br>
               <span style="background:${h.estado==='EMITIDA'?'#E8F5E9':'#FFEBEE'};
                            color:${h.estado==='EMITIDA'?'#1B5E20':'#C62828'};
@@ -4097,7 +4102,7 @@ function anularLiquidacion(id) {
 function exportarTodasPDF() {
   var semana = (document.getElementById('histSemana')||{}).value || '';
   var hist = cargarHistorial().filter(function(h){ return h.estado==='EMITIDA'; });
-  if (semana) hist = hist.filter(function(h){ return h.semana===semana; });
+  if (semana) hist = hist.filter(function(h){ return semanaDe(h)===semana; });
   if (!hist.length) { showStatus('No hay liquidaciones', true); return; }
   if (!confirm('Descargar ' + hist.length + ' PDF(s)?')) return;
   hist.forEach(function(h, i) {
@@ -4139,9 +4144,9 @@ function renderEstadisticas() {
     return;
   }
 
-  const hist = cargarHistorial().filter(h => h.semana === semana && h.estado === 'EMITIDA');
+  const hist = cargarHistorial().filter(h => semanaDe(h) === semana && h.estado === 'EMITIDA');
   if (!hist.length) {
-    div.innerHTML = `<div class="empty"><div class="empty-icon">📊</div><h3>Sin liquidaciones emitidas para semana ${semana}</h3></div>`;
+    div.innerHTML = `<div class="empty"><div class="empty-icon">📊</div><h3>Sin liquidaciones emitidas en la ${semanaTexto(semana).toLowerCase()}</h3></div>`;
     return;
   }
 
@@ -4223,7 +4228,7 @@ function renderEstadisticas() {
         </tbody>
         <tfoot>
           <tr>
-            <td colspan="2">TOTAL SEMANA ${semana}</td>
+            <td colspan="2">TOTAL ${semanaTexto(semana).toUpperCase()}</td>
             <td>${fmtKg(totalKg)}</td>
             <td>S/ ${fmtNum(totalLiq)}</td>
             <td style="color:var(--verde)">S/ ${totalKg > 0 ? fmtNum(totalLiq/totalKg) : '—'}</td>
@@ -4269,14 +4274,14 @@ function renderEstadisticas() {
     </div>
 
     <div class="btn-row" style="margin-top:12px;">
-      <button class="btn btn-primary" onclick="exportarEstadisticasExcel('${semana}')">⬇ Exportar semana ${semana} Excel</button>
+      <button class="btn btn-primary" onclick="exportarEstadisticasExcel('${semana}')">⬇ Exportar ${semanaTexto(semana).toLowerCase()} Excel</button>
     </div>`;
 }
 
 function exportarEstXLS() {
   var semana = (document.getElementById('estSemana')||{}).value || '';
   if (!semana) return;
-  var hist = cargarHistorial().filter(function(h){ return h.semana===semana && h.estado==='EMITIDA'; });
+  var hist = cargarHistorial().filter(function(h){ return semanaDe(h)===semana && h.estado==='EMITIDA'; });
   if (!hist.length) return;
   var wb = XLSX.utils.book_new();
   var r1 = hist.map(function(h){return {FUC:h.fuc,Productor:h.productor,'KG':h.totalKgPagar,'Liq S/':h.totalLiq,'Por Pagar S/':h.porPagar};});
@@ -4357,7 +4362,7 @@ function abrirEditorPrecios() {
 }
 
 function exportarEstadisticasExcel(semana) {
-  const hist = cargarHistorial().filter(h => h.semana === semana && h.estado === 'EMITIDA');
+  const hist = cargarHistorial().filter(h => semanaDe(h) === semana && h.estado === 'EMITIDA');
   if (!hist.length) return;
 
   const wb = XLSX.utils.book_new();
@@ -4388,8 +4393,8 @@ function exportarEstadisticasExcel(semana) {
   }));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pmpRows), 'PMP_CALIBRES');
 
-  XLSX.writeFile(wb, `Estadisticas_Sem${semana}_JuanRuiz.xlsx`);
-  showStatus(`✓ Excel semana ${semana} exportado`);
+  XLSX.writeFile(wb, `Estadisticas_Sem${semana.split('-')[1]}_${semana.split('-')[0]}_JuanRuiz.xlsx`);
+  showStatus(`✓ Excel de la ${semanaTexto(semana).toLowerCase()} exportado`);
 }
 
 function confirmarLimpiarHistorial() {
@@ -10179,7 +10184,7 @@ function dashRender() {
   var totalPVT  = sims.reduce(function(s,r){ return s+(r.pvt||0); }, 0);
   var totalUN   = sims.reduce(function(s,r){ return s+(r.un||0); }, 0);
   var avgMargen = sims.length ? sims.reduce(function(s,r){ return s+(r.mrg||0); }, 0)/sims.length : 0;
-  var totalLiqs = liqs.length;
+  var totalLiqs = liqs.filter(function(h){ return h.estado === 'EMITIDA'; }).length;
   var totalCots = cots.length;
   var simAltoRiesgo = sims.filter(function(r){ return (r.score||0)>=50; }).length;
 
