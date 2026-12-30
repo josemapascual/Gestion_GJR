@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-30.4">
+<meta name="version" content="2026-12-30.5">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -171,16 +171,26 @@ input.dmy{text-align:center;font-variant-numeric:tabular-nums}input.dmy.bad{bord
 <style id="estilosPlataforma">
 /* ══════════════════════════════════════════════════════════════
    Ajuste a la plataforma. Va después de estilo-gjr.css y carga.css.
-   Los estilos de arriba son los del programa, sin tocar. La cabecera, los
-   menús, el fondo, la letra y el verde son los de la plataforma; los
-   reportes conservan el diseño del programa: rótulos en minúscula,
-   títulos oscuros, tarjetas redondeadas y tablas compactas. Las hojas
-   comunes tratan distinto toda tabla y etiqueta: por eso «!important».
+   Los estilos de arriba son los del programa, sin tocar. La cabecera, las
+   pestañas, los menús y la letra son los de la plataforma; los reportes
+   y «Cargar información» llevan el diseño de «Producción Diaria», a
+   petición de GJR: el verde del logotipo sobre crema, tarjetas con borde
+   de color y tablas de línea fina. Las hojas comunes tratan distinto
+   toda tabla y etiqueta: por eso «!important».
    ══════════════════════════════════════════════════════════════ */
-:root{
-  --accent:#1B5E20;--accent-ink:#fff;--accent-soft:#E8F5E9;
-  --warn:#8A6200;--warn-soft:#FFF6DF;--bad:#B3261E;--bad-soft:#FCEBEA;--ok:#1B5E20;
+/* La paleta del módulo: la del logotipo sobre crema. Vale para el contenido y sus ventanas; la cabecera, las pestañas, los menús y
+   los mosaicos del inicio siguen con la de la plataforma. «raya», la línea de las tablas y los gráficos; «vigila» y «pierde», ámbar y rojo */
+:root{--accent-ink:#fff}
+.app,#modal,.ov,.tip,.toast,.pcl{
+  --verde:#007852;--verde-medio:#00633F;--verde-claro:#5FA98D;--verde-pale:#E6F1EC;--verde-border:#CFE3DA;
+  --texto:#272822;--texto-suave:#62625C;--tenue:#6B6B66;--linea:#E6E1D3;--error:#A8432D;
+  --bg:#FFFCF5;--surface:#fff;--ink:#272822;--ink2:#62625C;--ink3:#73736C;--line:#E6E1D3;--raya:#EDEADF;--axis:#CFC9B8;
+  --accent:#007852;--accent-soft:#E6F1EC;--titulo:#00633F;--bar:#007852;--ingreso:#8CC5AE;--vigila:#E1972C;--pierde:#B5533C;
+  --s-palta:#007852;--s-mango:#E1972C;--s-3:#2F5FA8;--s-4:#D46A9A;
+  --warn:#8A5A00;--warn-soft:#FBF0DC;--bad:#A8432D;--bad-soft:#F8E9E4;--ok:#00633F;
+  --cr-pv:#007852;--cr-cu:#C97B14;--cr-ct:#C97B14;--cr-fcl:#D9EBE4;--cr-p4:#007852;--cr-p10:#8CC5AE;
 }
+.app,.dlg{color:var(--ink)}
 body{margin:0}
 body::before{content:none !important}
 img{max-width:100%}
@@ -208,15 +218,14 @@ nav.tabs .stab{flex:none;margin:0;padding:12px 14px 11px !important;font-size:13
 
 /* ── Tarjetas e indicadores ── */
 .app .card{border-radius:14px !important;border-color:var(--line) !important;padding:16px !important}
-.card .hd h2,.card .tzh h2,.app .dbt{font-family:'DM Sans',system-ui,sans-serif !important;font-size:15px !important;font-weight:600 !important;color:var(--ink) !important}
+.card .hd h2,.card .tzh h2,.app .dbt{font-family:'DM Sans',system-ui,sans-serif !important;font-size:15px !important;font-weight:700 !important;color:var(--titulo) !important}
 .card .hd>div:first-child:not(:only-child){flex:1 1 170px;min-width:0}   /* los botones, a la derecha del título; la explicación se parte si no cabe */
 .card .empty h2,.empty.card h2{font-size:16px;color:var(--texto)}
 .app .vc,#emptyBox{margin-bottom:14px}
 .hint{font-size:12px;line-height:1.5}
 .tile .v{font-variant-numeric:tabular-nums}
-@media(min-width:1180px){.tiles{grid-template-columns:repeat(7,minmax(0,1fr))}}
-.sum span{border-radius:3px;font-size:12px}
-.note{border-radius:4px}
+.sum span{border-radius:7px;font-size:12px}
+.note{border-left:4px solid var(--vigila);border-radius:9px}
 .ad .tx small{font-size:11.5px}
 .trk,.fil{border-radius:2px}
 .rb .val{font-size:12.5px !important;font-weight:500 !important}
@@ -242,10 +251,9 @@ nav.tabs .stab{flex:none;margin:0;padding:12px 14px 11px !important;font-size:13
 .avisoCarga{margin:0 0 12px}
 .filters{margin-bottom:12px}
 @media(min-width:1100px){#filters{gap:10px}#filters select{max-width:140px}#filters #f_proveedor{max-width:190px}}   /* los filtros de Materia Prima, en una fila */
-.pvm .tiles,.trm .tiles,.mtm .tiles,.opm .tiles,.prm .tiles{margin-bottom:14px}
 table.pyg td:first-child{white-space:normal}
 table.pyg td{padding:4px 10px !important}
-table.pyg tr.par td,table.pyg tr.tot td{font-weight:600;background:#F6F8F5}
+table.pyg tr.par td,table.pyg tr.tot td{font-weight:600;background:var(--accent-soft)}
 table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
 .dlg .cab{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
 .dlg .ttl{margin:12px 0 6px}.dlg .c6>.ttl:first-child,.dlg .c12>.ttl:first-child{margin-top:0}
@@ -263,12 +271,11 @@ table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
 .tk.mal{color:var(--bad);font-weight:600}
 
 /* ── Paso 3 · el reparto de un recibo entre sus guías ── */
-#dmRead td:nth-child(2){min-width:9.5em}#dmRep tr.doc td{font-weight:600;background:#F6F8F5;white-space:normal}#dmRep tr.tot td{font-weight:600}
+#dmRead td:nth-child(2){min-width:9.5em}#dmRep tr.doc td{font-weight:600;background:var(--accent-soft);white-space:normal}#dmRep tr.tot td{font-weight:600}
 @media(max-width:560px){#dmRep th,#dmRep td{padding:7px 4px !important;font-size:12px !important}#dmRep th{white-space:normal;vertical-align:bottom}}
 #agFicha .row{margin-top:16px}
 
 /* ── Clientes: el reporte por cliente (bloque «clientes») ── */
-:root{--cr-pv:#2C44B0;--cr-cu:#2F8FE8;--cr-ct:#D4571A;--cr-fcl:#CDEBD2;--cr-p4:#8FD19B}
 #crCaja .card{padding:14px !important}#crCaja .hd{margin-bottom:8px;flex-wrap:nowrap}#crCaja .lg{margin-top:2px;justify-content:flex-end;flex:none}
 #crFiltros{align-items:flex-end}#cr_cliente{min-width:210px}
 .crg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;margin-bottom:14px}.crg[hidden]{display:none}
@@ -290,35 +297,35 @@ table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
 #tzCaja .card{padding:12px 14px !important}
 #tzFiltros .tzb{flex:1 1 260px}#tzFiltros .tzb input{width:100%}#tz_f_op,#tz_f_cont{min-width:138px}
 .tzq{display:flex;flex-wrap:wrap;align-items:center;margin:-4px 0 6px;font-size:12.5px;color:var(--ink2)}.tzq[hidden]{display:none}.tzq>*{margin:0 8px 6px 0}
-.tzq .tzp{border:1px solid #B9D3BC !important;background:var(--accent-soft);color:var(--ink);border-radius:999px !important;padding:4px 12px !important;cursor:pointer}.tzp i{font-style:normal;font-weight:400;color:var(--ink2);margin-right:6px}.tzp b{font-weight:600}.tzq .tzp:hover{border-color:#1B5E20 !important}
+.tzq .tzp{border:1px solid #A9CFC0 !important;background:var(--accent-soft);color:var(--ink);border-radius:999px !important;padding:4px 12px !important;cursor:pointer}.tzp i{font-style:normal;font-weight:400;color:var(--ink2);margin-right:6px}.tzp b{font-weight:600}.tzq .tzp:hover{border-color:var(--accent) !important}
 /* la cadena: cada eslabón apunta al siguiente */
 .tzc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0 0 14px;padding:0;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .tzc li{position:relative;min-width:0;padding:10px 8px 11px 25px;background:var(--surface);overflow-wrap:break-word;word-break:break-word}.tzc li:first-child{padding-left:16px}
 .tzc li::after{content:"";position:absolute;z-index:1;top:50%;right:-10px;width:20px;height:20px;margin-top:-10px;background:inherit;border-top:1px solid var(--line);border-right:1px solid var(--line);-webkit-transform:rotate(45deg);transform:rotate(45deg)}.tzc li:last-child::after{display:none}
 .tzc span{display:block;font-size:12px;color:var(--ink2)}.tzc b{display:block;font-size:21px;line-height:1.3;font-weight:600;font-variant-numeric:tabular-nums}.tzc b.codigo{font-size:17px;line-height:27px}.tzc b.nombre{font-size:15px;line-height:1.25;padding:4px 0}.tzc small{display:block;font-size:11.5px;line-height:1.35;color:var(--ink2)}
-.tzc .uno{background:#1B5E20;color:#fff}.tzc .uno span,.tzc .uno small{color:#D5E6D7}
+.tzc .uno{background:var(--accent);color:#fff}.tzc .uno span,.tzc .uno small{color:#D9EBE4}
 #tzCaja .tzv{display:flex;flex-wrap:wrap;margin-bottom:14px;padding:9px 14px 4px !important;font-size:12.5px;color:var(--ink2)}#tzCaja .tzv[hidden]{display:none}.tzv span{margin:0 20px 5px 0}.tzv b{color:var(--ink);font-weight:600;overflow-wrap:break-word;word-break:break-word}
 /* los cuadros: cada uno mide lo que tiene, hasta un tope; de ahí en adelante se desliza por dentro */
 .tzg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr) minmax(0,1.04fr);grid-gap:14px;margin-bottom:14px}
 .tzk{display:flex;flex-direction:column;min-width:0}.tzk>.card{display:flex;flex-direction:column;flex:none;margin:0 0 14px}.tzk>.card:last-child{flex:1 0 auto;margin-bottom:0}
 #tz_prov .tzr{max-height:266px}#tz_dias .tzr{max-height:126px}#tz_cal .tzr{max-height:142px}#tz_fuc .tzr{max-height:266px}#tz_pal .tzr{max-height:374px}#tz_sem .tzr{max-height:158px}#tz_cli .tzr{max-height:206px}
-.tzh{display:flex;flex:none;align-items:center;margin-bottom:8px;min-height:22px}.tzh h2{flex:none}.tzh span{margin-left:8px;color:var(--ink2);font-size:12.5px;font-variant-numeric:tabular-nums}.tzh button{margin:-3px -6px -3px auto;padding:3px 6px !important;border:0;background:none;color:#1B5E20;font-weight:600 !important;text-decoration:underline;cursor:pointer}
+.tzh{display:flex;flex:none;align-items:center;margin-bottom:8px;min-height:22px}.tzh h2{flex:none}.tzh span{margin-left:8px;color:var(--ink2);font-size:12.5px;font-variant-numeric:tabular-nums}.tzh button{margin:-3px -6px -3px auto;padding:3px 6px !important;border:0;background:none;color:var(--accent);font-weight:600 !important;text-decoration:underline;cursor:pointer}
 .tzr{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .tzm{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));grid-gap:6px;padding:1px}.tzm.pal{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.tzm.pal button,.tzm.fuc button,.tzc b.codigo,#tzOtros td i{white-space:nowrap}#tzOtros td i{font-style:normal}.tzm.sem{grid-template-columns:repeat(auto-fill,minmax(35px,1fr))}.tzm.cal{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}.tzm.cli{grid-template-columns:repeat(auto-fill,minmax(142px,1fr))}
 .tzm button,.tzf,.tzh button,.tzq .tzp,#tzCaja .tzl{font-family:inherit}
 .tzm button{min-width:0;min-height:30px;padding:3px 4px !important;border:1px solid var(--line);border-radius:7px !important;background:var(--surface);color:var(--ink);line-height:1.25;overflow:hidden;cursor:pointer;font-variant-numeric:tabular-nums}
 .tzm button span{color:var(--ink2);font-weight:400}.tzm button b{font-weight:600}.tzm button small{display:block;font-size:11px;font-weight:400;color:var(--ink2)}.tzm.cli button{padding:5px 6px !important}
-.tzm button:hover,.tzr .tzf:hover{border-color:#1B5E20}
-.tzm button[aria-pressed=true]{background:#1B5E20;border-color:#1B5E20;color:#fff}.tzm button[aria-pressed=true] span,.tzm button[aria-pressed=true] small{color:#D5E6D7}
+.tzm button:hover,.tzr .tzf:hover{border-color:var(--accent)}
+.tzm button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}.tzm button[aria-pressed=true] span,.tzm button[aria-pressed=true] small{color:#D9EBE4}
 .tzf{display:flex;justify-content:space-between;width:100%;color:var(--ink);text-align:left;font-variant-numeric:tabular-nums}
-#tzCaja button.tzf{padding:5px 8px !important;border:0;border-radius:5px !important;margin-bottom:2px;cursor:pointer;font-weight:400 !important;background:-webkit-linear-gradient(left,#DCEEDF var(--p,0%),transparent var(--p,0%));background:linear-gradient(90deg,#DCEEDF var(--p,0%),transparent var(--p,0%))}
+#tzCaja button.tzf{padding:5px 8px !important;border:0;border-radius:5px !important;margin-bottom:2px;cursor:pointer;font-weight:400 !important;background:-webkit-linear-gradient(left,#D9EBE4 var(--p,0%),transparent var(--p,0%));background:linear-gradient(90deg,#D9EBE4 var(--p,0%),transparent var(--p,0%))}
 .tzf span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tzf b{flex:none;margin-left:10px;font-weight:600}
-#tzCaja button.tzf:hover{box-shadow:inset 0 0 0 1px #B9D3BC !important}#tzCaja button.tzf[aria-pressed=true]{background:#1B5E20;color:#fff}
+#tzCaja button.tzf:hover{box-shadow:inset 0 0 0 1px #A9CFC0 !important}#tzCaja button.tzf[aria-pressed=true]{background:var(--accent);color:#fff}
 #tz_dias .tzf span{flex:1 1 0}#tz_dias .tzf b,#tz_dias .cab span:last-child{flex:0 0 72px;text-align:right}.tzf.cab{flex:none;padding:0 8px 4px;font-size:12px;color:var(--ink2);border-bottom:1px solid var(--line);margin-bottom:3px}#tz_dias .tzf.mal:not([aria-pressed=true]) span{color:var(--warn);font-weight:600}
 .tzt{display:flex;flex:none;justify-content:space-between;padding:7px 8px 0;margin-top:3px;border-top:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums}
 #tz_curva .bar.no{opacity:.28}#tz_curva .tzr{flex:1 0 170px}#tz_curva .tzr,#tz_curva svg{overflow:visible}
 .tzmas{display:block;margin:10px auto 2px}
-#tzCaja .tzl{padding:0 !important;border:0;background:none;color:#1B5E20;font-size:inherit !important;font-weight:600 !important;text-decoration:underline;cursor:pointer}
+#tzCaja .tzl{padding:0 !important;border:0;background:none;color:var(--accent);font-size:inherit !important;font-weight:600 !important;text-decoration:underline;cursor:pointer}
 #tzOtrosCaja{margin-bottom:14px}#tzDet .grp div{position:-webkit-sticky;position:sticky;left:8px;display:inline-block;max-width:calc(100vw - 70px)}#tzDet td:nth-child(12){min-width:15em}#tzDet td:nth-child(13){min-width:11em}
 @media(pointer:coarse){.tzm button{min-height:36px}#tzCaja button.tzf{padding:8px !important}}
 @media(max-width:1180px){.tzg{grid-template-columns:repeat(2,minmax(0,1fr))}.tzk.c{grid-column:1/-1;order:-1;flex-direction:row}.tzk.c>.card,.tzk.c>.card:last-child{flex:6 1 0;margin:0 14px 0 0;min-width:0}.tzk.c>.card:last-child{margin-right:0}
@@ -326,9 +333,9 @@ table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
 @media(max-width:700px){.tzg{grid-template-columns:minmax(0,1fr)}.tzk.c{flex-direction:column;order:-2}.tzk.b{order:-1}.tzk.c>.card,.tzk.c>.card:last-child{flex:none;margin:0 0 14px}.tzk.c>.card:last-child{margin-bottom:0}#tz_pal .tzr{max-height:240px}
   .tzc{grid-template-columns:repeat(2,minmax(0,1fr))}.tzc li,.tzc li:first-child,.tzc li:nth-child(4){padding:9px 10px 9px 14px}.tzc li::after{display:none}.tzc li:nth-child(n+3){border-top:1px solid var(--line)}.tzc li:nth-child(even){border-left:1px solid var(--line)}}
 
-/* ── Producción › Producción Diaria (bloque «diaria»): la hoja lleva los colores del logotipo, a petición de GJR ── */
+/* ── Producción › Producción Diaria (bloque «diaria»): el modelo de las demás hojas ── */
 .app:not([data-v=diaria]) .vd,.app[data-v=diaria] .vc,.app[data-v=diaria] .vr,.app[data-v=diaria] #body,.app[data-v=diaria] #emptyBox{display:none}
-.did{display:flex}.did .btn{flex:none;min-width:30px;padding:0 8px !important;font-size:19px !important;line-height:1;color:#1B5E20}.did .btn:first-child{margin-right:4px}.did .btn:last-child{margin-left:4px}
+.did{display:flex}.did .btn{flex:none;min-width:30px;padding:0 8px !important;font-size:19px !important;line-height:1;color:var(--accent)}.did .btn:first-child{margin-right:4px}.did .btn:last-child{margin-left:4px}
 .dih{position:relative;overflow:hidden;background:#FFFCF5;border:1px solid #E6E1D3;border-radius:14px;color:#272822}
 .dih header{display:flex;align-items:center;padding:13px 26px;background:#007852;color:#fff}.dih header img{flex:none;height:40px;-webkit-filter:brightness(0) invert(1);filter:brightness(0) invert(1)}.dih header>div{flex:1 1 auto;min-width:0;margin:0 18px 0 26px}
 .dih header small{display:block;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#D9EBE4}.dih header h2{margin:1px 0 3px;font-size:27px;line-height:1.15;color:#fff}.dih header p{margin:0;font-size:13.5px;line-height:1.35;white-space:pre-wrap}
@@ -342,7 +349,7 @@ table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
 .di2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:14px}.dip{display:flex;flex-direction:column;min-width:0;padding:14px 16px;background:#fff;border:1px solid #E6E1D3;border-radius:14px}.dip h3{margin:0 0 8px;font-family:'DM Sans',system-ui,sans-serif !important;font-size:15px;font-weight:700 !important;color:#00633F}.dig{flex:1 0 240px;min-height:240px}.dig svg{font-variant-numeric:tabular-nums}
 .app .dip td,.app .dip th{padding:4px 10px !important;font-size:13.5px !important;line-height:1.4;text-align:right;white-space:nowrap;border-bottom:1px solid #EDEADF !important;color:#272822}.app .dip th{font-weight:500 !important;color:#6B6B66 !important;border-bottom:1px solid #CFC9B8 !important}.app .dip tr>:first-child{text-align:left}.app .dip tfoot td{font-weight:700;border-bottom:0 !important}
 .din{margin-top:12px;font-size:12.5px;line-height:1.45;color:#6B6B66}.din p{margin:0 0 3px}.dix{margin:0;padding:44px 12px;text-align:center;color:#6B6B66;font-size:14.5px}.dix .btn{margin:6px}
-#calen .d button:disabled{color:#C3CAC4;cursor:default;background:none}#calen .d .hay{background:#E8F5E9;color:#1B5E20;font-weight:600}#calen .d .hay.on{background:#1B5E20;color:#fff}
+#calen .d button:disabled{color:#C3CAC4;cursor:default;background:none}#calen .d .hay{background:#E6F1EC;color:#00633F;font-weight:600}#calen .d .hay.on{background:#007852;color:#fff}
 @media(max-width:1180px){.di1{grid-template-columns:repeat(4,minmax(0,1fr))}.dit{grid-row:auto;grid-column:1/-1;padding:16px 20px}.dit b{font-size:42px}.dim{top:250px}}
 @media(max-width:760px){.di1{grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:10px}.di2{grid-template-columns:minmax(0,1fr)}.dih header{flex-wrap:wrap;padding:14px 16px}.dih header img{height:32px}.dih header>div{order:3;flex:1 1 100%;margin:12px 0 0}.dih header .btn{margin-left:auto}.dih header h2{font-size:24px}.dic{padding:14px 12px 16px}.dip{padding:12px}.app .dip td,.app .dip th{padding:6px 6px !important;font-size:13px !important}.dim{left:6%;width:88%;top:420px}#diFiltros .did .dmy{flex:1 1 auto}}
 
@@ -363,14 +370,15 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--verde)}
 #manCtl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0}
 
 /* ── Tablas ── */
-.app th,.dlg th{background:none !important;color:var(--ink2) !important;font-size:12px !important;letter-spacing:0 !important;text-transform:none !important;border-bottom:1px solid var(--line) !important}
+.app th,.dlg th{background:none !important;color:var(--ink2) !important;font-size:12px !important;font-weight:500 !important;letter-spacing:0 !important;text-transform:none !important;border-bottom:1px solid var(--axis) !important}
 .app th{padding:7px 9px !important}
-.app td{padding:7px 9px !important;border-bottom:1px solid var(--line) !important}
-.app tfoot td{background:none !important;border-top:0 !important;border-bottom:0 !important}
+.app td{padding:7px 9px !important}.app td,.dlg td{border-bottom:1px solid var(--raya) !important}
+.app tfoot td,.dlg tfoot td{background:none !important;font-weight:700 !important;border-top:0 !important;border-bottom:0 !important}
+.app tbody tr:hover,.dlg tbody tr:hover{background:#F3F8F5 !important}
 /* Las de Materia Prima y Producción entran enteras en su tarjeta: el bloque «extras» da la letra que cabe (--letra) */
-#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td,#tblAgObs th,#tblAgObs td,#pDet th,#pDet td,#pdTbl th,#pdTbl td,#clRepT th,#clRepT td,#fvTbl th,#fvTbl td,#tzOtros th,#tzOtros td,#tzDet th,#tzDet td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
-#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th,#tblAgObs th,#pDet th,#pdTbl th,#clRepT th,#fvTbl th,#tzOtros th,#tzDet th{white-space:normal;vertical-align:bottom}
-#body .una th{white-space:nowrap}
+#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td,#tblAgObs th,#tblAgObs td,#pDet th,#pDet td,#pdTbl th,#pdTbl td,#clRepT th,#clRepT td,#fvTbl th,#fvTbl td,#tzOtros th,#tzOtros td,#tzDet th,#tzDet td,#trRepT th,#trRepT td,#trRepH th,#trRepH td,#trList th,#trList td,#clList th,#clList td,#opTbl th,#opTbl td,#mtList th,#mtList td,#mtRepT th,#mtRepT td,#mtRepH th,#mtRepH td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
+#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th,#tblAgObs th,#pDet th,#pdTbl th,#clRepT th,#fvTbl th,#tzOtros th,#tzDet th,#trRepT th,#trRepH th,#trList th,#clList th,#opTbl th,#mtList th,#mtRepT th,#mtRepH th{white-space:normal;vertical-align:bottom}
+#body .una th,.trm .una th,.clm .una th,.opm .una th,.mtm .una th{white-space:nowrap}
 #fvTbl th,#fvTbl td{padding:.5em .6em !important}#fvTbl td.wrap{min-width:16.5em}#fvTbl .hint{margin:0;font-size:inherit}#fvBox td.wrap,#fvFicha td.wrap{overflow-wrap:break-word;min-width:10em}#fvBox .drop{margin-top:12px}
 #tblLots th,#tblLots td{padding:.45em .22em !important}#tblLots th:nth-child(19),#tblLots td:nth-child(19){padding-left:.6em !important}
 #tblLots td:nth-child(5),#tblLots td:nth-child(7),#tblLots td:nth-child(8),#tblLots td:nth-child(21),#tblLots td:nth-child(22){white-space:normal;max-width:none}
@@ -385,14 +393,14 @@ table.man input,table.man select{padding:4px 6px !important;font-size:12px !impo
 .zsel{padding:3px 6px !important;font-size:12px !important}
 
 /* ── Calendario de los campos de fecha (bloque «calendario») ── */
-input.dmy{text-align:left !important;padding-right:30px !important;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231B5E20' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M2 3.5h12v10.5H2zM2 6.8h12M5 1.8v3M11 1.8v3'/%3E%3C/svg%3E") !important;background-repeat:no-repeat !important;background-position:right 9px center !important;background-size:15px 15px !important}
-#calen{position:fixed;z-index:100001;width:284px;padding:10px;background:#fff;border:1px solid #D9E1D6;border-radius:12px;box-shadow:0 8px 28px rgba(18,46,22,.2);font:400 13px/1.2 'DM Sans',system-ui,sans-serif;color:#16211A;-webkit-user-select:none;user-select:none}
+input.dmy{text-align:left !important;padding-right:30px !important;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23007852' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M2 3.5h12v10.5H2zM2 6.8h12M5 1.8v3M11 1.8v3'/%3E%3C/svg%3E") !important;background-repeat:no-repeat !important;background-position:right 9px center !important;background-size:15px 15px !important}
+#calen{position:fixed;z-index:100001;width:284px;padding:10px;background:#fff;border:1px solid #E6E1D3;border-radius:12px;box-shadow:0 8px 28px rgba(18,46,22,.2);font:400 13px/1.2 'DM Sans',system-ui,sans-serif;color:#272822;-webkit-user-select:none;user-select:none}
 #calen button{min-width:0;margin:0;padding:0;border:0;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer;height:36px}
-#calen button:hover{background:#E8F5E9}
-#calen .m{display:flex;align-items:center;margin-bottom:4px}#calen .m b{flex:1;text-align:center;font-size:14px;font-weight:600}#calen .m button{width:36px;font-size:21px !important;color:#1B5E20}
-#calen .d{display:grid;grid-template-columns:repeat(7,1fr)}#calen .d span{height:26px;line-height:26px;text-align:center;font-size:11.5px;color:#566057}
-#calen .d .otro{color:#7f897f}#calen .d .hoy{box-shadow:inset 0 0 0 1.5px #F9A825 !important}#calen .d .on{background:#1B5E20;color:#fff;font-weight:600}
-#calen .p{display:flex;justify-content:space-between;margin-top:6px;border-top:1px solid #E3E8E2;padding-top:6px}#calen .p button{padding:0 12px;color:#1B5E20;font-weight:600}
+#calen button:hover{background:#E6F1EC}
+#calen .m{display:flex;align-items:center;margin-bottom:4px}#calen .m b{flex:1;text-align:center;font-size:14px;font-weight:600}#calen .m button{width:36px;font-size:21px !important;color:#007852}
+#calen .d{display:grid;grid-template-columns:repeat(7,1fr)}#calen .d span{height:26px;line-height:26px;text-align:center;font-size:11.5px;color:#62625C}
+#calen .d .otro{color:#8A8A83}#calen .d .hoy{box-shadow:inset 0 0 0 1.5px #F9A825 !important}#calen .d .on{background:#007852;color:#fff;font-weight:600}
+#calen .p{display:flex;justify-content:space-between;margin-top:6px;border-top:1px solid #EDEADF;padding-top:6px}#calen .p button{padding:0 12px;color:#007852;font-weight:600}
 
 /* ── Ventanas y avisos: por encima de la barra de módulos ── */
 .ov{z-index:100000}.tip{z-index:100001;border-radius:5px}.toast{z-index:100002;border-radius:5px}
@@ -414,7 +422,6 @@ input.dmy{text-align:left !important;padding-right:30px !important;cursor:pointe
   .gjr-header #btnCopia em{display:none}
   #copiaRes th,#copiaRes td{padding-left:4px !important;padding-right:4px !important;white-space:normal !important;letter-spacing:0 !important}
   .gjr-header #hayNuevos:not([hidden])~#btnCopia{display:none !important}   /* no caben los dos: primero se actualiza la página */
-  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .seg{max-width:100%;overflow-x:auto}.seg button{flex:none}   /* si no caben todos los botones, se deslizan */
   .filters .fl{flex:1 1 calc(50% - 10px);min-width:0}
   .filters select{width:100%}
@@ -422,17 +429,12 @@ input.dmy{text-align:left !important;padding-right:30px !important;cursor:pointe
   .dlg{padding:14px}
 }
 /* ── Tablero del Dashboard, con la letra y los colores del sistema ── */
-.dstrip .tile .l{font-size:12px}
-.dstrip .tile .v{font-size:clamp(16px,1.6vw,21px)}
-.dstrip .tile{padding-left:8px;padding-right:8px}
-.dstrip .tile .v.sm{font-size:13.5px;white-space:normal;overflow-wrap:anywhere;padding-top:4px}
 .dboard{max-width:none;margin:0}
 .dbc{overflow:auto}
 .dboard table th,.dboard table td{padding:6px 7px !important;font-size:13px}
 .dfalta{max-width:86vw}
 .dchip{font-family:inherit}
 #copiaCopia{margin:14px 0 0 !important}#copiaCopia .btn{margin-left:6px}
-.tiles:not(#tiles){grid-template-columns:repeat(auto-fit,minmax(132px,1fr)) !important}
 .cmp th,.cmp td{padding:6px 5px !important;font-size:12px !important}.cmp th{white-space:normal !important;letter-spacing:0 !important}
 /* Producción: la curva y las dos tablas de cámara, en una fila. En una tableta, con el menú lateral, no caben: la curva va encima */
 @media(min-width:900px) and (max-width:1269px){.prm main.grid>.cs4{grid-column:span 6}.prm main.grid>.cs4:first-child{grid-column:span 12}}
@@ -441,7 +443,7 @@ input.dmy{text-align:left !important;padding-right:30px !important;cursor:pointe
 .ov{top:0;right:0;bottom:0;left:0}   /* un iPad antiguo no entiende «inset» */
 .app[data-guardando] button,.app[data-guardando] .btn{pointer-events:none;opacity:.6}   /* un guardado a la vez */
 .app td.wrap{overflow-wrap:break-word;min-width:112px}
-#clList td.wrap{min-width:250px}
+#clList td.wrap{min-width:15em}#trRepH td.wrap{min-width:7em}#trRepT th:nth-child(13),#trRepT th:nth-child(14),#trRepH th:nth-child(15),#trRepH th:nth-child(16),#trList th:nth-child(13),#trList th:nth-child(14){min-width:6em}#trRepT th:nth-child(8),#trRepH th:nth-child(10),#trList th:nth-child(8){min-width:5.6em}
 td .acts{flex-wrap:nowrap !important}
 td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
 .app label.chip{border:1px solid var(--line) !important;border-radius:999px !important;padding:3px 11px !important;background:#fff !important}
@@ -450,9 +452,40 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
 @media(max-width:560px){
   .filters input[type="search"],.filters input.dmy{width:100% !important;min-width:0 !important}
   .row .fl select,.row .fl input:not([type="checkbox"]){min-width:0 !important}
-  .dgrid,.dstrip{gap:10px}
-  #cdActs{margin-bottom:12px}
+  .dgrid{gap:10px}
 }
+
+/* ── El diseño de la hoja (bloque «hoja»): el de «Producción Diaria» en todos los reportes ── */
+.hoja .dic{padding:16px 12px}
+.him{position:absolute;z-index:1;right:0;left:0;pointer-events:none;background-repeat:repeat-y;background-position:50% 0;background-size:62% auto}   /* el logotipo de fondo, sobre los cuadros; su alto lo pone el bloque, para que no salga cortado */
+.hoja header .acts{flex:none;flex-wrap:nowrap;gap:0;margin:0}.hoja header .btn{white-space:nowrap}.hoja header .btn+.btn{margin-left:8px}
+.hoja .grid{grid-gap:14px}.hoja .note{margin:0 0 12px}
+/* Indicadores: la tarjeta verde, con la cifra principal, y las blancas, con su borde de color */
+.hoja .tiles,.hoja .dstrip{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));grid-gap:12px;margin-bottom:14px}#opTiles{grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr)) !important}.hoja .dstrip{margin-bottom:0}
+.hoja .tile{padding:11px 12px 11px 14px;text-align:left;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:11px}
+.hoja .tile.rojo{border-left-color:var(--pierde)}.hoja .tile.ambar{border-left-color:var(--vigila)}
+.hoja .tile .l{font-size:11.5px;line-height:1.4;letter-spacing:.04em;text-transform:uppercase}
+.hoja .tile .v,.hoja .tile .v.sm{margin:2px 0;padding:0;font-size:20px;line-height:25px;font-weight:700;letter-spacing:0}.hoja .tile .v.wrap{font-size:17px;line-height:1.3}.hoja .tile .v.largo{font-size:14px;line-height:1.4;font-weight:600}.hoja .dstrip .v.sm{font-size:17px}
+.hoja .tile .s{margin:0;font-size:12.5px;line-height:1.35;color:var(--ink2)}.tile .nada{display:none}
+.hoja .tile.pri{order:-1;display:grid;grid-template-columns:minmax(0,max-content) minmax(112px,1fr);grid-column-gap:16px;align-content:center;align-items:end;padding:11px 20px;border:0;border-radius:16px;background:var(--accent);color:#fff}
+.hoja .tile.pri .v{grid-column:1;grid-row:1/3;align-self:center;margin:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:46px;line-height:1.05}
+.hoja .tile.pri .l{grid-column:2;grid-row:1;font-size:16px;line-height:1.25;font-weight:700;letter-spacing:0;text-transform:none;color:#fff}.hoja .tile.pri .s{grid-column:2;grid-row:2;align-self:start;color:#E3F0EB}.hoja .tile.pri .nada+*,.hoja .tile.pri .l:only-child{align-self:center}
+#tiles .pri,#pTiles .pri,.hoja .dstrip .pri{grid-row:span 2;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:18px 22px}
+#tiles .pri .v,#pTiles .pri .v,.hoja .dstrip .pri .v{order:-1;align-self:flex-start;max-width:100%;font-size:50px}#tiles .pri .l,#pTiles .pri .l,.hoja .dstrip .pri .l{margin-top:4px}
+#pTiles .tile:last-child{grid-column:span 3}
+#crCaja .crt .crn{display:flex;flex-direction:column;justify-content:center;background:var(--accent) !important;border-color:var(--accent) !important}.crn b{font-family:'DM Serif Display',Georgia,serif;font-size:34px;line-height:1.05;font-weight:400;color:#fff}.crn span{font-size:13px;font-weight:700;color:#fff}
+.tzc span{font-size:11.5px;letter-spacing:.04em;text-transform:uppercase}.tzc b{font-size:20px;font-weight:700}.tzc small{font-size:12px}
+/* Gráficos, tablas y ventanas */
+.dlg .ttl,.app .ttl{color:var(--titulo)}svg .gr{stroke:var(--raya)}svg.cv .tk,svg.cv .vl{font-size:12px}svg.cv .vl{font-weight:500}
+#lotsCard{padding-left:8px !important;padding-right:8px !important}#lotsCard>.hd,#lotsCard>.pg{margin-left:8px;margin-right:8px}   /* la tabla más ancha del módulo: el aire, para su letra */
+.hoja .dstat{padding:0}.hoja .dchip{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:8px 12px !important;border-radius:11px !important;font-size:14px !important;font-weight:700 !important;white-space:normal}
+@media(max-width:1180px){.hoja .tiles,#opTiles{grid-template-columns:repeat(3,minmax(0,1fr)) !important}#opTiles{grid-template-columns:repeat(4,minmax(0,1fr)) !important}.hoja .dstrip{grid-template-columns:repeat(3,minmax(0,1fr))}.hoja .tile.pri{grid-row:auto !important;grid-column:1/-1}.hoja .dstat{grid-column:auto}.hoja .tile.pri .v,#tiles .pri .v,#pTiles .pri .v,.hoja .dstrip .pri .v{font-size:42px}}
+@media(max-width:760px){.hoja .tiles,#opTiles,.hoja .dstrip{grid-template-columns:repeat(2,minmax(0,1fr)) !important;grid-gap:10px}#pTiles .tile:last-child,#pTiles .tile:nth-child(4),#pvTiles .tile:last-child,#trTiles .tile:last-child,#mtTiles .tile:last-child{grid-column:1/-1}.hoja .dic{padding:12px 8px}.him{background-size:88% auto}.hoja header .acts{order:2;flex:none;margin:0 0 0 auto}.hoja.mp header .acts{order:4;flex:1 1 100%;flex-wrap:wrap;margin:10px 0 -6px}.hoja.mp header .btn{margin:0 6px 6px 0;padding:6px 7px !important;font-size:11.5px !important}}
+/* «Cargar información» y «BD - Agricultores»: el mismo papel crema, las mismas tarjetas y tablas */
+.app.lista[data-v=carga]>.mpm,.app[data-v=carga]>.prm,.app[data-v=carga]>.clm,.app[data-v=carga]>.opm,.app[data-v=carga]>.pvm,.app[data-v=carga]>.trm,.app[data-v=carga]>.mtm,.app[data-v=carga]>.cdm,.app.lista[data-v=agricultores]>.mpm{padding:14px 12px 1px;background:#FFFCF5;border:1px solid var(--line);border-radius:14px}
+.app.lista[data-v=agricultores]>.mpm{padding-bottom:14px}.avisoCarga{margin:0 4px 12px}
+@media(max-width:900px){.app.app{padding-left:10px;padding-right:10px}}
+@media(max-width:560px){#cr_cliente{min-width:0}.app.app:not([data-m=inicio]){padding-left:8px;padding-right:8px}.app[data-v=carga]>div:not(.status),.app[data-v=agricultores]>.mpm{padding-left:8px;padding-right:8px}.app:not([data-m=inicio])>.status,.app .filters{margin-left:2px;margin-right:2px}}
 </style>
 </head>
 <body>
@@ -3706,7 +3739,7 @@ CosteoNube.extras = (function () {
   });
   /* Tablas sin barra horizontal: cada una toma la letra más grande con la que entra en su tarjeta, con los encabezados en una línea si se puede.
      Si ni con la mínima entra (celular), letra cómoda y se desliza. Letra mayor y mínima de cada tabla: */
-  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10], tblAgri: [13, 10], tblAgObs: [13, 10], pDet: [13, 10], pdTbl: [13, 10], clRepT: [13, 10], fvTbl: [13, 10], tzOtros: [12.5, 10], tzDet: [12, 9.5] }, UNA_LINEA = 10.5, COMODA = 11;
+  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10], tblAgri: [13, 10], tblAgObs: [13, 10], pDet: [13, 10], pdTbl: [13, 10], clRepT: [13, 10], fvTbl: [13, 10], tzOtros: [12.5, 10], tzDet: [12, 9.5], trRepT: [13, 9.5], trRepH: [13, 9.5], trList: [13, 9.5], clList: [13, 10], opTbl: [13, 10], mtList: [13, 10], mtRepT: [13, 10], mtRepH: [13, 10] }, UNA_LINEA = 10.5, COMODA = 11;
   function encajar(id) {
     const h = $(id); if (!h.clientWidth) return;
     const prueba = (una, min) => {   // baja desde la mayor hasta que entra
@@ -4031,7 +4064,7 @@ CosteoNube.clientes = (function () {
   'use strict';
   const $ = id => document.getElementById(id), U = () => CosteoNube.ui, h = function () { return U().h.apply(null, arguments); }, sv = function () { return U().sv.apply(null, arguments); };
   const F = { cliente: '', producto: '', season: '', mes: '' }, ROTULO = { cliente: 'Cliente', producto: 'Producto', season: 'Season', mes: 'Mes' };
-  const PV = 'var(--cr-pv)', CU = 'var(--cr-cu)', CT = 'var(--cr-ct)', FCL = 'var(--cr-fcl)', PRES = { 4: 'var(--cr-p4)', 10: 'var(--bar)' };
+  const PV = 'var(--cr-pv)', CU = 'var(--cr-cu)', CT = 'var(--cr-ct)', FCL = 'var(--cr-fcl)', PRES = { 4: 'var(--cr-p4)', 10: 'var(--cr-p10)' };
   const junta = L => [].concat.apply([], L), usd = v => (v < 0 ? '-$' : '$') + U().n2(Math.abs(v));
   let abierto = false;
 
@@ -4135,16 +4168,16 @@ CosteoNube.clientes = (function () {
 
   /* ── La pantalla ── */
   function armar() {
-    const caja = h('div', { class: 'vr', id: 'crCaja' }, h('div', { class: 'filters', id: 'crFiltros' }), h('p', { class: 'hint', id: 'crNada', text: 'No hay operaciones con este filtro.' }), h('div', { class: 'note', id: 'crAviso', hidden: true }), h('div', { class: 'crg', id: 'crTablero' },
+    const caja = h('div', { id: 'crCaja' }, h('p', { class: 'hint', id: 'crNada', text: 'No hay operaciones con este filtro.' }), h('div', { class: 'note', id: 'crAviso', hidden: true }), h('div', { class: 'crg', id: 'crTablero' },
       h('div', { class: 'crl' },
         h('div', { class: 'crt' }, tarjeta('Rentabilidad', 'crPyg'), h('div', { class: 'crs' }, h('section', { class: 'card crn' }, h('b', { id: 'crFcl' }), h('span', { text: '# FCL' })), h('section', { class: 'card crw' }, h('div', { class: 'tw', id: 'crSem' }))), tarjeta('Kg % | Presentación', 'crPres')),
         tarjeta('Curva de Calibres', 'crCal'), tarjeta('Precios | Calibres', 'crPre', { nota: 'USD por kg' })),
       h('div', { class: 'crr' }, tarjeta('Precio vs Costo | Unit Calibre', 'crUnit', { nota: 'Venta y costo de la fruta entre los kg', ley: [['$ C.U.', CU], ['$ P.V.', PV]] }), tarjeta('FCL vs Precio vs Costo | Semana', 'crFclSem', { nota: 'Venta y costo total entre los kg', ley: [['# FCL', FCL, 1], ['$ P.V.', PV], ['$ C.U.', CT]] }))));
-    $('clEmpty').before(caja); return caja;
+    $('clEmpty').before(h('div', { class: 'filters vr', id: 'crFiltros' })); $('clRep').before(caja); return caja;
   }
   function pintar() {
     const caja = $('crCaja') || armar(), n0 = U().n0, n2 = U().n2, R = U().cstAll().map(x => { const c = U().cliFind(x.o.cliente); return { o: x.o, c: x.c, cliente: c ? c.cliente : x.o.cliente, producto: x.o.producto, season: String(x.o.anio || ''), mes: x.o.mesK }; });
-    caja.hidden = !R.length; if (!R.length) return;
+    caja.hidden = $('crFiltros').hidden = !R.length; if (!R.length) return;
     filtros(R); const S = R.filter(x => pasa(x)); $('crNada').hidden = !!S.length; $('crTablero').hidden = $('crAviso').hidden = !S.length; if (!S.length || !caja.clientWidth) return;
     const t = Cst.sum(S.map(x => x.c)), W = semanas(S), C = calibres(t), varias = U().uniq(W.map(s => s.season)).length > 1, v = x => x == null ? '—' : usd(x);
     const xs = W.map(s => ({ l: s.sem, grupo: varias ? s.season : '', cab: 'Semana ' + s.sem + (varias ? ' de ' + s.season : '') })), pie = s => [{ l: 'Kg.Neto', v: n0(s.kg) }, { l: '# FCL', v: n0(s.fcl) }];
@@ -4161,9 +4194,8 @@ CosteoNube.clientes = (function () {
       const host = $('crSem'); $('crFcl').textContent = n0(S.length); host.textContent = '';
       host.append(h('table', {}, h('thead', {}, h('tr', {}, h('th', { scope: 'col', class: 'tl', text: 'Sem' }), h('th', { scope: 'col', text: 'Kg.Neto' }))), h('tbody', {}, ...W.map(s => h('tr', {}, h('td', { class: 'tl', text: s.sem + (varias ? ' · ' + s.season.slice(2) : '') }), h('td', { text: n0(s.kg) })))), h('tfoot', {}, h('tr', {}, h('td', { class: 'tl', text: 'Total' }), h('td', { text: n0(t.kg) })))));
     }, () => dona($('crPres'), t.pres), () => {
-      const host = $('crCal'), corto = (host.clientWidth - 20) / C.length < 27; host.textContent = '';
-      U().drawCols(host, C.map(c => ({ v: c.pct * 100, label: c.cal, rows: [{ l: '% de los kg', v: U().pc(c.pct) }, { l: 'Kg', v: n0(c.kg) }, { l: 'Cajas', v: n0(c.cajas) }] })), { aria: 'Curva de calibres: % de los kg por calibre, ' + C.length + ' calibres', fmt: x => Math.round(x) + ' %', cap: x => Math.round(x) + (corto ? '' : ' %'), all: true, noAxis: true, alto: corto ? 150 : 168, sep: 14, ancho: 42 });
-      if (corto) host.append(h('p', { class: 'hint', text: '% de los kg por calibre' }));
+      const host = $('crCal'); host.textContent = '';
+      U().drawCurva(host, C.map(c => ({ v: c.pct * 100, label: c.cal, rows: [{ l: '% de los kg', v: U().pc(c.pct) }, { l: 'Kg', v: n0(c.kg) }, { l: 'Cajas', v: n0(c.cajas) }] })), 176);
     }, () => lineas($('crPre'), { aria: 'Precio de venta por calibre, en USD por kg', alto: 146, xs: C.map(c => ({ l: c.cal, cab: 'Calibre ' + c.cal, grupo: '' })), series: [{ color: PV, v: C.map(c => c.pv) }], tip: i => [{ color: PV, l: '$ P.V.', v: v(C[i].pv) }, { l: 'Kg', v: n0(C[i].kg) }, { l: 'Venta USD', v: n2(C[i].venta) }] }),
     () => dosLineas('crUnit', { aria: 'Precio de venta y costo de la fruta por semana, en USD por kg' }, 'pv', 'fruta', CU, '$ C.U. de la fruta'),
     () => dosLineas('crFclSem', { aria: 'Contenedores, precio de venta y costo total por semana, en USD por kg', barras: { v: W.map(s => s.fcl) } }, 'pv', 'cu', CT, '$ C.U.')
@@ -4589,10 +4621,9 @@ CosteoNube.trazabilidad = (function () {
   }
   function curva(R) {   // no se filtra por el calibre elegido: lo resalta entre los demás
     const c = cuadro('curva', 'Curva de calibres', '% de los kg').caja, kg = kgPor(R, 'cal'), t = suma(R, 'kg'), caj = new Map(); R.forEach(x => caj.set(x.cal, (caj.get(x.cal) || 0) + x.cajas)); if (!t) { c.append(h('p', { class: 'hint', text: 'No hay datos.' })); return; }
-    const L = Array.from(kg.keys()).sort(porCalibre), corto = (c.clientWidth - 20) / L.length < 27;
-    U().drawCols(c, L.map(v => ({ label: v, v: kg.get(v) / t * 100, rows: [{ l: '% de los kg', v: U().pc(kg.get(v) / t) }, { l: 'Kg', v: n0(kg.get(v)) }, { l: 'Cajas', v: n0(caj.get(v)) }] })), { aria: 'Curva de calibres: % de los kg por calibre', fmt: v => Math.round(v) + ' %', cap: v => Math.round(v) + (corto ? '' : ' %'), all: true, noAxis: true, alto: Math.max(170, c.clientHeight - 2), sep: 14 });
+    const L = Array.from(kg.keys()).sort(porCalibre);
+    U().drawCurva(c, L.map(v => ({ label: v, v: kg.get(v) / t * 100, rows: [{ l: '% de los kg', v: U().pc(kg.get(v) / t) }, { l: 'Kg', v: n0(kg.get(v)) }, { l: 'Cajas', v: n0(caj.get(v)) }] })), Math.max(170, c.clientHeight - 2), true);
     const B = c.querySelectorAll('.bar'), H = c.querySelectorAll('.hit');
-    if (corto) Array.from(c.querySelectorAll('.tk')).forEach(e => { if (e.textContent.length < 3) return; const x = +H[L.indexOf(e.textContent)].getAttribute('x') + +H[0].getAttribute('width') / 2 + 3, y = +e.getAttribute('y') - 9; e.setAttribute('x', x + 1); e.setAttribute('y', y); e.setAttribute('text-anchor', 'end'); e.setAttribute('transform', 'rotate(-65 ' + x + ' ' + y + ')'); });   // «CAT-II», «J-24»… inclinados, para que se lean todos
     L.forEach((v, i) => { if (M.cal.size && !M.cal.has(v)) B[i].classList.add('no'); H[i].setAttribute('role', 'button'); H[i].setAttribute('data-v', v); H[i].setAttribute('aria-pressed', String(M.cal.has(v))); H[i].addEventListener('click', () => { U().hideTip(); alternar('cal', v, 'curva'); }); H[i].addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar('cal', v, 'curva'); } }); });
   }
 
@@ -4764,7 +4795,7 @@ CosteoNube.diaria = (function () {
     return N;
   }
 
-  /* ── La curva: las mismas piezas para la pantalla y para el PDF ── */
+  /* ── La curva: las mismas piezas para la pantalla y para los PDF ── */
   function curva(L, W, H, fs) {
     const max = Math.max.apply(null, L.map(c => c.pct * 100).concat(0.1)) * 1.08, paso = [1, 2, 5, 10, 20, 25].find(p => max / p <= 6) || 25, tope = Math.min(100, Math.ceil(max / paso) * paso), m = { t: fs * 1.7, r: 2, l: fs * 3.1 }, band = (W - m.l - m.r) / L.length, corto = band < fs * 2.2, gira = c => corto && String(c.cal).length > 3;
     m.b = fs * (L.some(gira) ? 3.4 : 2.1); const ih = H - m.t - m.b, Y = v => m.t + ih - v / tope * ih, P = [], bw = Math.min(band * 0.76, fs * 9);
@@ -4801,44 +4832,21 @@ CosteoNube.diaria = (function () {
     pintarCurva(c, t.cal);
   }
 
-  /* ── PDF: una hoja A4 apaisada, siempre una. Lleva la letra de la plataforma (DM Sans y DM Serif Display, licencia SIL OFL 1.1), solo con los signos que usa ── */
-  const LETRAS = { DMSans: ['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'], DMSerif: ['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'] };
-  const tinta = (src, color) => new Promise((si, no) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = i.naturalWidth; c.height = i.naturalHeight; x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); si({ d: c.toDataURL('image/png'), r: c.width / c.height }); }; i.onerror = no; i.src = src; });   // el logotipo, de otro color
+  /* ── PDF: una hoja A4 apaisada, siempre una, con las piezas del bloque «papel» ── */
   async function pdf() {
-    const u = U(), J = window.jspdf && window.jspdf.jsPDF; if (!J) { u.toast('No se pudo cargar el generador de PDF en esta vista.'); return; }
-    const R = filas().filter(r => pasa(r)); if (!R.length) return; const t = resumen(R), doc = new J({ orientation: 'landscape', unit: 'pt', format: 'a4', compress: true }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), X = 28, rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-    Object.keys(LETRAS).forEach(n => LETRAS[n].forEach((b, i) => { doc.addFileToVFS(n + i + '.ttf', b); doc.addFont(n + i + '.ttf', n, i ? 'bold' : 'normal'); }));
-    const simple = s => String(s).replace(/[^ -~áéíóúüñÁÉÍÓÚÜÑ·°º–—…]/g, c => c.normalize('NFD').replace(/[^ -~]/g, '') || '-').replace(/[<>[\]\\^`{|}~@$]/g, '-');   // lo que esa letra no trae
-    const letra = (fs, color, gorda, tipo) => { doc.setFont(tipo || 'DMSans', gorda ? 'bold' : 'normal'); doc.setFontSize(fs); doc.setTextColor.apply(doc, rgb(color)); }, pon = (s, x, y, a, o) => doc.text(simple(s), x, y, Object.assign({ align: a || 'left' }, o));
-    const cabe = (s, w, fs, min, color, gorda, tipo) => { s = simple(s); letra(fs, color, gorda, tipo); while (fs > min && doc.getTextWidth(s) > w) { fs -= 0.25; doc.setFontSize(fs); } while (s.length > 4 && doc.getTextWidth(s) > w) s = s.slice(0, -2).replace(/[ ·,]+$/, '') + '…'; return s; };   // baja la letra hasta que entra; si no, se corta
-    const caja = (x, y, w, al, r, fondo, borde) => { doc.setFillColor.apply(doc, rgb(fondo)); if (borde) { doc.setDrawColor.apply(doc, rgb(borde)); doc.setLineWidth(0.7); } doc.roundedRect(x, y, w, al, r, r, borde ? 'FD' : 'F'); };
-    const [blanco, marca] = await Promise.all([tinta(u.LOGO, '#FFFFFF'), tinta(u.LOGO, VERDE)]);
-    doc.setFillColor(255, 252, 245); doc.rect(0, 0, W, H, 'F'); doc.setFillColor.apply(doc, rgb(VERDE)); doc.rect(0, 0, W, 82, 'F'); doc.addImage(blanco.d, 'PNG', X, 22, 38 * blanco.r, 38, 'blanco', 'FAST');
-    const xt = X + 38 * blanco.r + 26; letra(8.5, '#D9EBE4'); pon('RESUMEN', xt, 24, 'left', { charSpace: 1 }); letra(26, '#FFFFFF', false, 'DMSerif'); pon('Producción Diaria', xt, 50); pon(cabe(queEs(t), W - X - xt, 10.5, 7.5, '#FFFFFF'), xt, 68);
-
-    const y1 = 98, ah = 62, g = 10, wh = 236, xk = X + wh + 14, wk = (W - X - xk - 3 * g) / 4, N = notas(t); caja(X, y1, wh, 2 * ah + g, 12, VERDE);
-    pon(cabe(n0(t.cajas) + ' cjs', wh - 32, 40, 20, '#FFFFFF', false, 'DMSerif'), X + 18, y1 + 62); letra(12.5, '#FFFFFF', true); pon('cajas empacadas', X + 18, y1 + 84); letra(10.5, '#E3F0EB'); pon(n0(t.kg) + ' kg neto · ' + cuantos(t.pallets, 'pallet', 'pallets'), X + 18, y1 + 102);
-    tarjetas(t).forEach((k, i) => {
-      const x = xk + (i % 4) * (wk + g), y = y1 + Math.floor(i / 4) * (ah + g), w = k.ancha ? wk * 2 + g : wk; caja(x, y, w, ah, 7, k.c || VERDE); caja(x + 3, y, w - 3, ah, 6, '#FFFFFF', '#E6E1D3');
-      pon(cabe(k.l.toUpperCase(), w - 22, 7.6, 6, '#6B6B66'), x + 13, y + 16); pon(cabe(k.v, w - 22, 16, 9, '#272822', true), x + 13, y + 35); pon(cabe(k.s, w - 22, 8.8, 7, '#6B6B66'), x + 13, y + 50);
-    });
-
-    const y2 = y1 + 2 * ah + g + 14, pie = 22 + N.length * 10, al = H - pie - y2, wp = (W - 2 * X - 14) / 2, x2 = X + wp + 14; caja(X, y2, wp, al, 9, '#FFFFFF', '#E6E1D3'); caja(x2, y2, wp, al, 9, '#FFFFFF', '#E6E1D3'); letra(11.5, '#00633F', true); pon('Curva de calibres', X + 14, y2 + 20); pon('Cajas por calibre', x2 + 14, y2 + 20);
-    doc.saveGraphicsState(); doc.setGState(new doc.GState({ opacity: 0.055 })); const wm = W * 0.62; doc.addImage(marca.d, 'PNG', (W - wm) / 2, y2 - 26, wm, wm / marca.r, 'marca', 'FAST'); doc.restoreGraphicsState();
-    const fc = t.cal.length > 18 ? 7.4 : 8.6, xc = X + 12, yc = y2 + 28;
-    curva(t.cal, wp - 26, al - 38, fc).forEach(p => {
-      if (p.q === 'raya') { doc.setDrawColor.apply(doc, rgb(p.eje ? '#CFC9B8' : '#EDEADF')); doc.setLineWidth(p.eje ? 1 : 0.6); doc.line(xc + p.x, yc + p.y, xc + p.x2, yc + p.y); }
-      else if (p.q === 'barra') { const r = Math.min(2, p.h / 2); doc.setFillColor.apply(doc, rgb(VERDE)); doc.roundedRect(xc + p.x, yc + p.y, p.w, p.h, r, r, 'F'); doc.rect(xc + p.x, yc + p.y + p.h - r, p.w, r, 'F'); }
-      else { letra(fc, p.q === 'cifra' ? '#272822' : '#6B6B66'); if (!p.gira) pon(p.s, xc + p.x, yc + p.y, p.a === 'end' ? 'right' : 'center'); else { const w = doc.getTextWidth(simple(p.s)), a = Math.PI / 3; pon(p.s, xc + p.x - w * Math.cos(a), yc + p.y + w * Math.sin(a), 'left', { angle: 60 }); } }
-    });
-    const cols = columnas(t), nf = t.cal.length + 2, rh = Math.min(28, (al - 38) / nf), ft = Math.min(11, rh * 0.62), xa = x2 + 14, wa = wp - 28, der = i => i === 0 ? xa + 6 : xa + wa * (0.3 + 0.7 * i / (cols.length - 1)) - 6, fila = (V, i, gorda, color) => { const y = y2 + 30 + rh * i; letra(ft, color, gorda); V.forEach((v, j) => pon(v, der(j), y + rh * 0.5 + ft * 0.35, j ? 'right' : 'left')); if (i < nf - 1) { doc.setDrawColor.apply(doc, rgb(i ? '#EDEADF' : '#CFC9B8')); doc.setLineWidth(i ? 0.6 : 0.9); doc.line(xa, y + rh, xa + wa, y + rh); } };
-    fila(cols, 0, false, '#6B6B66'); t.cal.forEach((c, i) => fila(renglon(t, c), i + 1, false, '#272822')); fila(totales(t), nf - 1, true, '#272822');
-    N.forEach((x, i) => { pon(cabe(x, W - 2 * X, 7.6, 6, '#6B6B66'), X, H - 22 - (N.length - 1 - i) * 10); }); const d = new Date(), dos = n => String(n).padStart(2, '0'); letra(7.4, '#8A8A84'); pon('Grupo Juan Ruiz · Costeo operativo', X, H - 10); pon('Generado el ' + dos(d.getDate()) + '/' + dos(d.getMonth() + 1) + '/' + dos(d.getFullYear() % 100) + ' ' + dos(d.getHours()) + ':' + dos(d.getMinutes()), W - X, H - 10, 'right');
-    const nom = [F.fecha ? dia(F.fecha).replace(/\//g, '-') : [F.anio, F.mes, F.wk ? 'sem-' + +F.wk : ''].filter(Boolean).join('-'), F.packing, F.producto, F.lote].filter(Boolean).map(s => simple(s).normalize('NFD').replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '')).join('_');
-    try { await u.S.dl.save({ filename: 'Produccion_Diaria_GJR' + (nom ? '_' + nom : '') + '.pdf', data: doc.output('blob') }); } catch (e) { if (!e || e.code !== 'declined') u.toast('No se pudo descargar el archivo.'); }
+    const R = filas().filter(r => pasa(r)); if (!R.length) return; const t = resumen(R), P = await CosteoNube.papel.nuevo(); if (!P) return;
+    const W = P.W, H = P.H, X = P.X, y1 = 98, ah = 62, g = 10, wh = 236, xk = X + wh + 14, wk = (W - X - xk - 3 * g) / 4, N = notas(t), y2 = y1 + 2 * ah + g + 14, pie = 22 + N.length * 10, al = H - pie - y2, wp = (W - 2 * X - 14) / 2, x2 = X + wp + 14;
+    P.cabecera('Producción Diaria', queEs(t)); P.principal(X, y1, wh, 2 * ah + g, n0(t.cajas) + ' cjs', 'cajas empacadas', n0(t.kg) + ' kg neto · ' + cuantos(t.pallets, 'pallet', 'pallets'));
+    tarjetas(t).forEach((k, i) => P.indicador(xk + (i % 4) * (wk + g), y1 + Math.floor(i / 4) * (ah + g), k.ancha ? wk * 2 + g : wk, ah, k));
+    P.cuadro(X, y2, wp, al, 'Curva de calibres'); P.cuadro(x2, y2, wp, al, 'Cajas por calibre'); P.marca(y2 - 26); P.curva(t.cal, X + 12, y2 + 28, wp - 26, al - 38, t.cal.length > 18 ? 7.4 : 8.6);
+    const cols = columnas(t), nf = t.cal.length + 2, rh = Math.min(28, (al - 38) / nf), ft = Math.min(11, rh * 0.62), xa = x2 + 14, wa = wp - 28, der = i => i === 0 ? xa + 6 : xa + wa * (0.3 + 0.7 * i / (cols.length - 1)) - 6, fila = (V, i, gorda, color) => { const y = y2 + 30 + rh * i; P.letra(ft, color, gorda); V.forEach((v, j) => P.pon(v, der(j), y + rh * 0.5 + ft * 0.35, j ? 'right' : 'left')); if (i < nf - 1) P.raya(xa, y + rh, xa + wa, i ? P.C.raya : P.C.eje, i ? 0.6 : 0.9); };
+    fila(cols, 0, false, P.C.gris); t.cal.forEach((c, i) => fila(renglon(t, c), i + 1, false, P.C.tinta)); fila(totales(t), nf - 1, true, P.C.tinta);
+    N.forEach((x, i) => P.pon(P.cabe(x, W - 2 * X, 7.6, 6, P.C.gris), X, H - 22 - (N.length - 1 - i) * 10)); P.pie('Grupo Juan Ruiz · Costeo operativo');
+    const nom = [F.fecha ? dia(F.fecha).replace(/\//g, '-') : [F.anio, F.mes, F.wk ? 'sem-' + +F.wk : ''].filter(Boolean).join('-'), F.packing, F.producto, F.lote].filter(Boolean).map(s => P.simple(s).normalize('NFD').replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '')).join('_');
+    await P.guardar('Produccion_Diaria_GJR' + (nom ? '_' + nom : '') + '.pdf');
   }
-  document.addEventListener('DOMContentLoaded', () => { $('diPdf').addEventListener('click', () => { const b = $('diPdf'); b.disabled = true; pdf().catch(() => U().toast('No se pudo generar el PDF.')).then(() => { b.disabled = false; }); }); });
-  return { pintar: pintar };
+  document.addEventListener('DOMContentLoaded', () => { $('diPdf').addEventListener('click', () => { const b = $('diPdf'); b.disabled = true; CosteoNube.papel.hacer(pdf).then(() => { b.disabled = false; }); }); });
+  return { pintar: pintar, piezas: curva };
 })();
 </script>
 <script id="mosaicos">
@@ -4924,6 +4932,163 @@ CosteoNube.mosaicos = (function () {
   window.addEventListener('resize', medir); window.addEventListener('load', medir); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', medir);   // la letra de los nombres llega después
   document.addEventListener('DOMContentLoaded', () => { if (window.GJRAcceso && GJRAcceso.comprobado) GJRAcceso.comprobado.then(aplicar, () => {}); });
   return { pintar: pintar, nombre: m => M[m].n, nombres: Object.keys(M).map(m => M[m].n) };
+})();
+</script>
+<script id="hoja">
+/* ══════════════════════════════════════════════════════════════
+   HOJA · El diseño de los reportes, con «Producción Diaria» de modelo
+   Pone cada reporte en una hoja: la cabecera verde con el logotipo, lo
+   que se está viendo (sale de los filtros) y los botones de exportar; y
+   debajo, sobre crema y con el logotipo de fondo, los cuadros de siempre.
+   No calcula ni cambia ninguna cifra: mueve las piezas que ya hay, con
+   sus mismos «id», y dice qué indicador va en la tarjeta verde y cuáles
+   llevan otro color. Lo demás son estilos (ver «El diseño de la hoja»).
+   ══════════════════════════════════════════════════════════════ */
+CosteoNube.hoja = (function () {
+  'use strict';
+  const $ = id => document.getElementById(id), nuevo = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto) e.textContent = texto; return e; };
+  /* desde: lo primero que entra en la hoja, hasta el final de su caja (los filtros quedan encima) · mayor: el indicador de la tarjeta verde */
+  const HOJAS = [
+    { m: 'mp', filtros: 'filters', desde: 'tiles', mayor: 'Kg ingreso' }, { m: 'prod', filtros: 'pFilters', desde: 'pTiles', mayor: 'Total de Cajas' }, { m: 'prod', v: 'trazabilidad', t: 'Trazabilidad', filtros: 'tzFiltros', desde: 'tzCadena' },
+    { m: 'cli', filtros: 'crFiltros', desde: 'clRep', clase: 'vr' }, { m: 'ops', filtros: 'opFilters', desde: 'opTiles', mayor: 'Operaciones' }, { m: 'pv', filtros: 'pvFilters', desde: 'pvTiles', mayor: 'Precio promedio (USD x kg)' },
+    { m: 'tar', filtros: 'trFilters', desde: 'trTiles', mayor: 'Combinaciones' }, { m: 'mte', filtros: 'mtFilters', desde: 'mtTiles', mayor: 'Combinaciones' }, { m: 'dash', filtros: 'cdFilters', desde: 'cdBoard', mayor: 'Total Kg.Neto Exportado', botones: 'cdActs' }];
+  const TONO = { '% descarte': 'rojo', '% sobre peso': 'ambar', '$ C.U. Prom': 'ambar' };   // los mismos sentidos que en «Producción Diaria»: rojo, lo que se pierde; ámbar, lo que hay que vigilar
+
+  /* ── Lo que se está viendo, con las palabras de los filtros ── */
+  const CON = { 'Semana': 'Semana ', 'Season': 'Season ', 'Campaña': 'Campaña ', 'Etapa': 'Etapa ', 'Calibre': 'Calibre ', 'Fuc/Lote': 'Lote ', 'Tarifa vigente al': 'Vigente al ', 'Precio vigente al': 'Vigente al ' };
+  function queSeVe(x) {
+    const V = {}, L = [];
+    Array.from($(x.filtros) ? $(x.filtros).querySelectorAll('.fl') : []).forEach(f => { const c = f.querySelector('select,input'), v = !c ? '' : c.tagName !== 'SELECT' ? c.value.trim() : c.value ? c.options[c.selectedIndex].text : ''; if (v) V[f.firstElementChild.textContent] = v; });
+    Object.keys(V).forEach(k => { if (k === 'Año') L.push(V.Mes ? V.Mes + ' ' + V[k] : 'Año ' + V[k]); else if (k !== 'Mes' || !V['Año']) L.push(k === 'Buscar' ? '«' + V[k] + '»' : (CON[k] || '') + V[k]); });
+    return L.join('  ·  ') || 'Todo lo registrado';
+  }
+
+  /* ── Los indicadores: el principal, los colores y una letra con la que entren ── */
+  const entra = (v, min) => { let f = v.clientWidth ? parseFloat(getComputedStyle(v).fontSize) : 0; while (f > min && v.scrollWidth > v.clientWidth + 1) v.style.fontSize = (--f) + 'px'; };
+  function repasar(x) {
+    x.dice.textContent = queSeVe(x); x.hoja.hidden = !Array.from(x.cuerpo.children).some(e => e !== x.fondo && !e.hidden);   // en Clientes puede no haber nada que enseñar
+    Array.from(x.cuerpo.querySelectorAll('.tile')).forEach(t => {
+      const l = t.querySelector('.l').textContent, v = t.querySelector('.v'), s = t.querySelector('.s'), c = t.classList;
+      if (l === x.mayor) c.add('pri'); if (TONO[l]) c.add(TONO[l]); if (s && !s.textContent.trim()) s.classList.add('nada'); if (!v.classList.contains('wrap')) entra(v, 13); else v.classList.toggle('largo', v.textContent.length > 70);
+    });
+    fondo(x);
+  }
+
+  HOJAS.forEach(x => {
+    const de = $(x.desde), cab = nuevo('header'), que = nuevo('div'); x.hoja = nuevo('article', 'dih hoja ' + x.m + (x.clase ? ' ' + x.clase : '')); x.logo = nuevo('img'); x.logo.alt = 'Grupo Juan Ruiz'; x.dice = nuevo('p'); x.acts = nuevo('div', 'acts'); x.cuerpo = nuevo('div', 'dic'); x.fondo = nuevo('div', 'him');
+    que.append(nuevo('small', '', 'Resumen'), nuevo('h2', '', x.t || CosteoNube.mosaicos.nombre(x.m)), x.dice); cab.append(x.logo, que, x.acts); if (x.botones) x.acts.append($(x.botones));
+    de.before(x.hoja); while (x.hoja.nextSibling) x.cuerpo.append(x.hoja.nextSibling); x.cuerpo.append(x.fondo); x.hoja.append(cab, x.cuerpo);
+    new MutationObserver(() => repasar(x)).observe(x.cuerpo, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });   // el programa rehace los reportes con cada filtro
+  });
+
+  /* ── El logotipo: el de la cabecera y el del fondo, que se repite hacia abajo mientras quepa entero ── */
+  const ALTO = 1300; let puesto = false, razon = 0.28;   // cada cuánto se repite, con el logotipo a 900 de ancho
+  function fondo(x) {
+    const W = x.cuerpo.clientWidth, H = x.cuerpo.clientHeight, movil = W < 740, an = W * (movil ? 0.88 : 0.62), al = an * razon, cada = an * ALTO / 900, y = Math.max(0, Math.min(H - al - 10, Math.max(118, Math.min(movil ? 420 : 230, (H - al) / 2)))); if (!W) return;
+    x.fondo.style.top = Math.round(y) + 'px'; x.fondo.style.height = Math.max(0, Math.round(Math.min(H, al + 2 + cada * Math.max(0, Math.floor((H - y - al - 16) / cada))))) + 'px';
+  }
+  function logotipo() {
+    if (puesto) return; puesto = true; const src = CosteoNube.ui.LOGO, i = new Image(); HOJAS.forEach(x => { x.logo.src = src; });
+    i.onload = () => { const c = document.createElement('canvas'), p = c.getContext('2d'); razon = i.naturalHeight / i.naturalWidth; c.width = 900; c.height = ALTO; p.globalAlpha = 0.055; p.drawImage(i, 0, 0, 900, 900 * razon); const f = 'url(' + c.toDataURL('image/png') + ')'; HOJAS.forEach(x => { x.fondo.style.backgroundImage = f; fondo(x); }); };
+    i.src = src;
+  }
+  /* Los botones de exportar, que el programa pone junto al estado, van en la cabecera de su hoja */
+  function botones(estado) {
+    const u = CosteoNube.ui, app = document.querySelector('.app'), m = app.dataset.m; if (!u) return; logotipo(); app.classList.toggle('lista', u.S.mode !== 'loading' && u.S.mode !== 'error');
+    HOJAS.forEach(x => { if (x.m !== m || x.botones) return; const a = estado.querySelector(x.v ? '.acts.vt' : '.acts.vr'); x.acts.textContent = ''; if (!a) return; while (a.firstChild) x.acts.append(a.firstChild); a.remove(); });
+  }
+  return { botones: botones };
+})();
+</script>
+<script id="papel">
+/* ══════════════════════════════════════════════════════════════
+   PAPEL · Los PDF, con el diseño de la hoja
+   Las piezas con las que se arman, iguales a las de la pantalla: la
+   cabecera verde con el logotipo, la tarjeta principal, los indicadores
+   con su borde de color, los cuadros, las tablas de línea fina, la curva
+   de calibres, el logotipo de fondo y el pie. Las usan Materia Prima, el
+   Dashboard y «Producción Diaria»; el contenido y el sitio de cada cosa
+   los pone cada uno.
+   Llevan la letra de la plataforma (DM Sans y DM Serif Display, licencia
+   SIL OFL 1.1), solo con los signos que hacen falta.
+   ══════════════════════════════════════════════════════════════ */
+CosteoNube.papel = (function () {
+  'use strict';
+  const COLOR = { verde: '#007852', titulo: '#00633F', suave: '#E6F1EC', rojo: '#B5533C', ambar: '#E1972C', avisa: '#8A5A00', avisaSuave: '#FBF0DC', tinta: '#272822', gris: '#6B6B66', crema: '#FFFCF5', borde: '#E6E1D3', raya: '#EDEADF', eje: '#CFC9B8', blanco: '#FFFFFF' };
+  const LETRAS = { DMSans: ['AAEAAAAKAIAAAwAgT1MvMmB69HcAAAEoAAAAYGNtYXAzOjU9AAADSAAAAZhnbHlmUp/bbAAABcgAAB0maGVhZDKCSEwAAACsAAAANmhoZWEHdwHSAAAA5AAAACRobXR44sUVbAAAAYgAAAG+bG9jYZ7Fl6IAAATgAAAA5m1heHAAfgCGAAABCAAAACBuYW1lCkIaNQAAIvAAAACicG9zdP+fADIAACOUAAAAIAABAAAABAEGTSgB/18PPPUIAwPoAAAAAOB5IHAAAAAA51rjOP/l/xgDrwOjAAAABgACAAAAAAAAAAEAAAPg/soAAAPI/+X+0gOvAAEAAAAAAAAAAAAAAAAAAABtAAEAAAByAE4ABQA2AAMAAQAAAAAAAAAAAAAAAAADAAEABAIpAZAABQAAAooCWAAAAEsCigJYAAABXgAyAS8AAAAAAAAAAAAAAACAAAADAAAAAAAAAAAAAAAAR09PRwDAACAgJgPg/soAAAP0ATYAAAABAAAAAAH4ArwAAAAgABgCJwBLApgAHgKYAB4CWwBLAs0AMAKwAEsCNQBLAjUASwIXAEsC9gAwAqkASwDqAEsA6gAKAfUAHAJIAEsCDwBLA0oASwKzAEsCswBLAwcAMAMHADACRABLAwcAMAJSAEsCRAAtAjEAHgKQAEQCkABEApAARAKdABYDyAAbAlsAJgJEABQCHQAtAiAAMwIgADMCcwBGAjwAMQJzADECOAAxAjgAMQFUABUCLgAmAj8ARgDwAD4A3wBGAN8ABQDz/+UB+ABGAN8ARgN7AEYCPgBGAj4ARgJRADECUQAxAnMARgJzADEBcgBGAfYAKwGIACICPQA9Aj0APQI9AD0CDwAYAvsAGAHwABQCLAAVAcoAJAHLADECrAAwATgAIAJAAEACTwAzAl8AJQJjAEECdQA3AhYAGwJhAEACdQA/AQoAAADGACoAtgAEAMoAKgDjABkCNgAqAPoARAIMACMAxgAqAeAAPgMlAC4BiAAcAh0ASQKdAEkDaQBJApQASQF1ADABdQAmASMAJgCfACYC3gAqAVcAJwDqAEsCRAAtAiYALgImAE0CJgBMAiYASwMSACkAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAMAAAAUAAMAAQAAABQABAGEAAAAQABAAAUAAAAvADkAOwA9AD8AVQBaAF8AdQB6AHwAsAC3ALoAwQDJAM0A0QDTANoA3ADhAOkA7QDxAPMA9wD6APwgFCAm//8AAAAgADAAOgA9AD8AQQBWAF8AYQB2AHwAsAC3ALoAwQDJAM0A0QDTANoA3ADhAOkA7QDxAPMA9wD6APwgEyAm//8AAAAVABgALQAXAAD/x///AAD/yf/p/7T/oP+K/0H/Pv8//0H/Qf9B/0D/Qv8//0H/Q/9D/3L/Q/9C4EngLgABAEAAAAAAAAAAAABWAAAAAAB6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABPAFUAYQBZAGYAawBjAGIAXwBgAFgAZwBRAFsAUABaAAEAAwAEAAUABgAIAAkACgALAA0ADgAPABAAEQATABUAFgAXABgAGQAaACIAJAAlACYAJwApACoAKwAsAC8AMAAxADIAMwA1ADcAOAA5ADoAOwA8AAAAFAAvADsAcgCgAMMA2QDlAPkBLwFJAVUBYAF/AZoBqQHFAdwB6AIaAiYCSQKDAq4C9wMIAywDOANEA1gDdgOSA6gDvgQDBA8ERwR4BLAE6AT0BREFgQWlBcEFzQXYBf8GGQYlBl8GgwaPBsEGzQcFBz4HWQeeB74H4gfuB/oIDQgtCEUIXAhyCKQI1gjmCRQJWgl2Ca8J+goMCloKpgqmCrwKyQrVCuEK8QsOC0oLYAuCC6QLsgu6C8cL1AvgDAEMIQw0DEEMmAzEDNENIA0zDUANbA1/DeUOCg4YDjwOYQ5vDpMAAAACAEsAAAHcArwAAwAHAAAzESERJSERIUsBkf61AQX++wK8/UQ5AkoAAgAeAAACegK8AAcACwAAMwEzASMDMQM3NyEXHgECWQEBWdXWHhgBPRgCvP1EAlP9rbRERAD//wAeAAACegOjAiYAAQAAAAcAcADjAAAAAwBLAAACLAK8ABMAHAAlAAAzETMyFhYVFAYGBzceAhUUBgYjJzMyNjU0JiMjNTMyNjU0JiMjS/ZKYTAvSyoOLUwtNGVKqqFHT1FHn5xER0dHmQK8L1EyNkgmBAoBLk4wNVczRkM8O0dDQDc1QAABADD/9AKeAsgAHQAABSImJjU0NjYzMhYXIyYmIyIGBhUUFhYzMjY3MwYGAXtmlVBQlWZ4lhVdEGJUSm88PG9KVGIQXRWWDFujbGyjW3JoQU9FgVpagUVNQGVyAAIASwAAAoECvAAKABUAADMRMzIWFhUUBgYjJzMyNjY1NCYmIyNLznugTU2ge3p4Znk0NHlmeAK8VZ1ubJxURkN9Vlh+RAABAEsAAAH8ArwACwAAMxEhFSEVIRUhFSEVSwGx/qMBP/7BAV0CvEX0RPpF//8ASwAAAfwDowImAAYAAAAHAHAAuQAAAAEASwAAAfUCvAAJAAAzESEVIRUhFSERSwGq/qoBI/7dArxF9kT+wwABADD/9AK7AsgAJAAABSImJjU0NjYzMhYXIyYmIyIGBhUUFhYzMjY3IzUhESMnMQ4CAXhilFJTmWh2nhZhDmhTTXM+Pm9IcHIIygEgTQcZQVgMW6Jsa6RccWU/SkWAWVmBRIRxQv6Kcyk5HQADAEsAAAJeArwAAwAHAAsAACERMxEhETMRAzUhFQIKVP3tVBABkAK8/UQCvP1EAUJFRQAAAQBLAAAAnwK8AAMAADMRMxFLVAK8/UT//wAKAAAA3wOjAiYACwAAAAYAcAoAAAEAHP/0AaoCvAASAAAXIiYmNTMUFhYzMjY2NREzERQG5z9bMVUXMysqMRVUZwwwWj4jOSEgNyMCA/39XmcAAQBLAAACMQK8AAsAADMRMxEBMwEBIwMHEUtUASRq/vwBCGbeTgK8/sMBPf7p/lsBZFP+7wAAAQBLAAAB5QK8AAUAADMRMxEhFUtUAUYCvP2HQwAAAQBLAAAC/wK8AA8AADMRMxMxEzMRIxExAyMDMRFLYvj3Y1TnP+YCvP4XAen9RAIm/jwBwv3cAAABAEsAAAJoArwACwAAMxEzATERMxEjATERS1QBdVRU/osCvP3PAjH9RAIx/c///wBLAAACaANbAiYAEQAAAAcAcQDNAAAAAgAw//QC1wLIAA8AHwAABSImJjU0NjYzMhYWFRQGBicyNjY1NCYmIyIGBhUUFhYBg2WZVVWZZWeZVFSZZ0xzPz9zTEtzPz9zDFujbGujXFyja2yjW0pFgVpagUREgVpagUUA//8AMP/0AtcDowImABMAAAAHAHABGQAAAAIASwAAAiACvAAMABUAADMRMzIWFhUUBgYjIxERMzI2NTQmIyNL5VJrMzNqU5GPVEhIVI8CvDdcOzldN/7fAWhJPUFHAAADADD/oQLXAsgAAwATACMAAAUDMxMlIiYmNTQ2NjMyFhYVFAYGJzI2NjU0JiYjIgYGFRQWFgI962Hr/uVlmVVVmWVnmVRUmWdMcz8/c0xLcz8/c18BcP6QU1ujbGujXFyja2yjW0pFgVpagUREgVpagUUAAAMASwAAAiACvAAMABAAGQAAMxEzMhYWFRQGBiMjESEDMxMBMzI2NTQmIyNL4lJoMjNqU4oBHppen/5/iFBLSVOHArw3XDo4Xjj+3wE5/scBY049PkkAAQAt//QCFgLIADIAAAUiJiY1MxQWFjMyNjY1NC4CJyYmNTQ2NjMyFhYVIzQmJiMmBgYVFB4CFx4CFRQGBgEqTXI+WCZJNi9DIyM8TytTTjVjRENjOFgePS4mOyEdN0otM08tNWgMOGRCKUUpHzYiKTMgGQ8cU0M5VjEyVzkdOCUBGzIkIiodGA8RMUw7Mlk4AAABAB4AAAIUArwABwAAMxEjNSEVIxHv0QH20QJ3RUX9iQAAAQBE//QCTAK8ABUAAAUiJiY1ETMRFBYWMzI2NjURMxEUBgYBR0h1RlQtUDQ1TixURnYMOnddAbr+RURWKChWRAG7/kZddzr//wBE//QCTAOjAiYAGgAAAAcAcADcAAD//wBE//QCTANrAiYAGgAAAAcAbwDGAAAAAQAWAAAChgK8AAcAACEBMxMxEzMBAR3++Vvd31n++QK8/Z0CY/1EAAEAGwAAA68CvAAPAAAzAzMTMRMzEzETMwMjAzED28Bal6tep5laxGCnqwK8/agCWP2mAlr9RAJD/b0AAAEAJgAAAjQCvAANAAAzEwMzEzETMwMTIwMxAybW1l+spF7W11+towFhAVv+6QEX/qL+ogEa/uYAAQAUAAACLwK8AAkAADMRAzMTIxMzAxH45F+8Gbte4wEKAbL+hQF7/k7+9gABAC0AAAHwArwACQAAMzUBITUhFQEhFS0BXf6oAbr+ogFiQgIxSUL9z0kAAAIAM//0AeQCBAAhADAAABciJiY1NDY2MzM0JiYjIgYHIz4CMzIWFhURIycxDgMnMj4CNTUjIgYGFRQWFuo9Uig1YUKFHTcpMEYIVgY9XjNGXS5LBQofKTYVIzkoFX4xPBoZMQwrRyozRyUvPyAwLzZJJzNbPv7IWRUlGxBHHTM+IgMXKRobKBYA//8AM//0AeQC3wImACIAAAAHAG0AogAAAAIARv/0AkIC0AAUACQAAAUiJiYnMQcjETMRNjYzMhYWFRQGBicyNjY1NCYmIyIGBhUUFhYBTitFNBEHTFQYWkJKbT09blMyTCsrTDIyTCoqTAwZKhxTAtD+1Sc4RXdMTHhESTBVOjlWMDBWOTpVMAABADH/9AILAgQAHwAABSImJjU0NjYzMhYXIyYmIyIGBhUUHgIzMjY2NzMGBgEpR3FAQHFHWngQVgpONStJLRosOyAkOigHVhB5DEJ3TlB2Q11OLzQrVj8vSTAZFy4fTF8AAAIAMf/0Ai4C0AAUACQAAAUiJiY1NDY2MzIWFxEzESMnMQ4CJzI2NjU0JiYjIgYGFRQWFgElSW88PG9KPV0aVEwIEDJFJTJMKytMMjBNKipNDEV4TEx3RDItASv9MFMZKxtJMFU6OVYwMFY5OlUwAAABADH/9AIOAgQAJQAABSImJjU0NjYzMhYWFRQUByE1ISYmIyIGBhUVFBYWMzI2NzMOAgEjRm4+PW9ISmg3Af5jAUsDVUAqSiwtSSo1RRBTDTxZDEJ3T1B2QkJrQAoWDkFFTidLOBw+VCovKS5HKgD//wAx//QCDgLfAiYAJwAAAAcAbQC2AAAAAgAVAAABNQLQAAwAEAAAMxE0NjYzMxUjIgYVEQM1IRViID8uOSwlIaEBIAJGMD0dSB4m/bwBsUdHAAQAJv8YAhMCBAAtAD0ASQBNAAAFIiYmNTQ2NjcXBgYVFBYWMzI2NjU0JicuAyc1NxcHNx4DFx4CFRQGBgMiJiY1NDY2MzIWFhUUBgYnMjY1NCYjIgYVFBY3JzMVAQ1EaToTLys6NSAmRCsrPiI0STtQNCMOYUlkDQsUIj0yRVMlL2JOP1kuL1g/P1guLlg/Nj4+NjVBQIgZzugjSDUXNDIUIhY5GCEsFhkrHiMvBAQOExgNF2AaWiMIDgoIBAUmQCwrTTIBhjBRMjJQMTFQMjJRMEU4NjU4ODU2OM5HPwAAAQBGAAACAgLQABYAADMRMxExNjYzMhYWFREjETQmIyIGBhURRlQZWzY6Vi5TQD0rRSgC0P7TLTQvYEn+1AEjTE0qTjn+9QAAAgA+AAAAsgLVAAMADwAAMxEzEQMiJjU0NjMyFhUUBk5UKhkhIRkYIiIB+P4IAmMhGRkfHxkZIQABAEYAAACaAfgAAwAAMxEzEUZUAfj+CP//AAUAAADaAt8CJgAtAAAABgBtBQAAAv/l/yQAtgLVAAwAGAAABzUzMjY1ETMRFAYGIxMiJjU0NjMyFhUUBhsnJiBUID8uZBkhIRkYISHcSB8lAkj9tjA9HQM/IRkZHx8ZGSEAAgBGAAAB5wLQAAYACgAAIQM3MwM3ASERMxEBfPDbZ/sBARP+X1QBFOT+/jz+zgLQ/TAAAAEARgAAAJoC0AADAAAzETMRRlQC0P0wAAEARgAAAz8CBAAoAAAzETMXMTY2MzIWFhcxNjYzMhYWFREjETQmIyIGBhURIxE0JiMiBgYVEUZMBRhRMCc/MQ4aXDM7VjBTPjknPiRUPjgmPiQB+EgnLRUrIS4zL19J/tMBJExMKU45/vQBJExMKU45/vQAAQBGAAACAQIEABYAADMRMxcxNjYzMhYWFREjETQmIyIGBhURRkwEGFk5O1YwVEM9KkInAfhYLzUvX0n+0wEkTEwpTTn+8wD//wBGAAACAQKhAiYAMwAAAAcAbgCYAAAAAgAx//QCIQIEAA8AHwAABSImJjU0NjYzMhYWFRQGBicyNjY1NCYmIyIGBhUUFhYBJ0ZwQEFxRkhvQUJwRytKLi1JLCpLLS1JDEF3T1F3QUF3UFB3QUgrVj9AVSsrVUA/VisA//8AMf/0AiEC3wImADUAAAAHAG0AvwAAAAIARv8kAkICBAAUACQAABcRMxcxPgIzMhYWFRQGBiMiJicREzI2NjU0JiYjIgYGFRQWFkZMBxAyRi5JbT09bkk9XhmqMU0rK00xMkwqKkzcAtRSGCsbRndMTHdEMi3+0QEZMFU6OVYwMFY5OlUwAAACADH/JAIuAgQAFAAkAAAFEQYGIyImJjU0NjYzMhYWFzE3MxEBMjY2NTQmJiMiBgYVFBYWAdoZW0FJbzw8b0krRTQRCEz/ADJMKytMMjBNKipN3AEuJzdFd0xMd0UYKxxT/SwBGTBVOjlWMDBWOTpVMAABAEYAAAFZAgQAEAAAMxEzFzE+AjMVIyIOAhURRkwGETVLMB8gOi0ZAfhgIjAaWBEmQTD+/AABACv/9AHDAgQALwAABSImJiczHgIzMjY2NTQmJicuAzU0NjYzMhYXIyYmIyIGFRQWFhceAhUUBgYBBD5eNwZWBSA3KCMuFx04KCFAMh0tUjdRZAlTBTcwLzEbNiYyUjMvVgwqSzMaLBsVJBUfIBMHBhQhMCMrQyZOSiYrJh8UHxYHCR47Ni9GJwABACIAAAFgAnIAFAAAISImJjURIzUzNzMVMxUjERQWMzMVAQwtQiNYWAtJkpImMDYcQzkBGUd6ekf+5y8hSAAAAQA9//QB+AH4ABYAABciJiY1ETMRFBYzMjY2NREzESMnMQYG/TpXL1RCPCpEJ1RMBRdaDC5gSAEu/ttLTClNOQEN/ghYLzX//wA9//QB+ALfAiYAPAAAAAcAbQCtAAD//wA9//QB+AKeAiYAPAAAAAcAbACXAAAAAQAYAAAB9wH4AAcAADMDMxMxEzMD179YmJlWvwH4/lkBp/4IAAABABgAAALiAfgADwAAMwMzEyMTMxMHEzMDIwMzA6yUVHMPfV9/EHJVk1aEEYQB+P5XAan+WAEBqf4IAbz+RAAAAQAUAAAB3AH4AA0AADM3JzMXMTczBxcjJzEHFKurXIiKWqurWoqI/PzOzvz8z88AAQAV/yQCGAH4AAkAABcTIwMzEzETMwF9ex3GW6StV/693AEUAcD+fwGB/SwAAAEAJAAAAaAB+AAJAAAzNQEhNSEVASEVJAEX/u4Bcv7oAR1FAW1GRf6TRgAAAgAxAVwBmgLIAA8AHwAAEyImJjU0NjYzMhYWFRQGBicyNjY1NCYmIyIGBhUUFhbkNVEtLlI0NlEuL1E2IDIfHzIgHjMdHTIBXC5SNjdSLS1SNzZSLjcdOSkrOR0dOSspOR0AAAIAMP/0AnwCyAAPAB8AAAUiJiY1NDY2MzIWFhUUBgYnMjY2NTQmJiMiBgYVFBYWAVdchEdHhFxcg0ZGg1w7XjY2Xjs9XzU1Xwxbo2xso1tbo2xso1tKRYFaWoFERIFaWoFFAAABACAAAADtArwABgAAMxEHNTczEZh4lDkCXh48QP1EAAEAQAAAAhECyAAfAAAzNT4DNTQmJiMiBgYVIz4CMzIWFhUUDgMHIRVAR4FkORo5MC8+H1EBOWRAP2A3KURTVyYBVTs4cnFsMiU/KClDKEVjNC9cRjFiXVZMH0YAAQAz//QCDwLIADEAAAUiJiYnMx4CMzI2NjU0JiYjIzUzMjY1NCYjIgYHIz4CMzIWFhUUBgYHHgIVFAYGASVDbUACVQElRjExQiIvTy80NEVOPT47RgVVAzhgQURcLxo0KClBJjVoDDFiSShDKCY/JzE9Hkc/OC4+RDU5WDEwUDAjQDAJCS5KMjlhOwACACUAAAJDArwACgAOAAAhNSE1ATMRMxUjFSUhETEBiP6dAVRiaGj+pwEKlkEB5f4kSpbgAX8AAAEAQf/0AikCvAAlAAAFIiYmJzMWFjMyNjY1NCYmIyIGByMTIRUhBzY2MzIeAhUUDgIBN0dqPQhSDFZDMkcnJ0cuOlAUUTsBcf7QKBlUNzNUPCEgP1kMNFo4OEYvTzE0TSwyKAF+SdYcJiVCWDQyWkUnAAIAN//0AjYCyAAjADMAAAUiLgI1NDY2MzIWFhcjJiYjIgYGBxQUFT4CMzIWFhUUBgYnMjY2NTQmJiMiBgYVFBYWAUZMaD4dQHlVQl84Bk4KTTs0VDEEEDlQMTxoQTpsUC5JKipJLi5KKytKDDlgdz50r2MzVjU4PUGEZwIEAiA1IDhlRDtsREopRy0vRicqRywtRikAAAEAGwAAAfECvAAGAAAzASE1IRUBigER/oAB1v7yAnRIP/2DAAMAQP/0AiECyAAdACkANQAABSImJjU0NjY3JiY1NDY2MzIWFhUUBgceAhUUBgYnMjY1NCYjIgYVFBYTMjY1NCYjIgYVFBYBMERsQCI9KDg9NmNFRmM2PjgqPCJAbEVPTlZHR1VOTj9LSkA/SUkMM1s8K0o3CxRUMTRUMjJUNDFUFAs3Sis8WzNKSTxERkZEPEkBVUI0Ozw8OzRCAAIAP//0Aj4CyAAjADMAAAUiJiYnMxYWMzI2Njc2NDUOAiMiJiY1NDY2MzIeAhUUBgYDMjY2NTQmJiMiBgYVFBYWAS9BXzcGTgpMOjVTMgMBEDlPMjtpQTpsSkxnPx1AeVAuSiwsSi4uSSoqSQw0VzM4PUCDZQMGAx82IDhlRDtsRDlfeD5zsGMBUStHKy5GKClGLi9GJwAAAQAq//sAnQBtAAsAABciJjU0NjMyFhUUBmQZISEZGSAgBSEYGCEhGBghAAABAAT/hQCVAGIAAwAAFzczBwQ6V1d73d0A//8AKv/7AJ0CBAAmAFAAAAAHAFAAAAGX//8AGf+FALYCBAAnAFAAGQGXAAYAURUA//8AKv/7Ag0AbQAnAFAAuAAAACcAUAFwAAAABgBQAAAAAgBE//sAtgK8AAMADwAANwMzAwciJjU0NjMyFhUUBloKWwokGCEhGBofH8cB9f4LzCEYGCEhGBghAAIAI//7Ad8CyAAdACkAADcnMzI+AjU0JiYjIgYGFSM0NjYzMhYWFRQGBiMHByImNTQ2MzIWFRQGngQfKk07IyRAKipAI1A4ZEFBZTk/bkgDJRkhIRkZICDJnAsgOzAqPCAgOSg8WjIyXD9KXCpiziEYGCEhGBghAAEAKgEdAJ0BjwALAAATIiY1NDYzMhYVFAZkGSEhGRkgIAEdIRgZICAZGCEAAQA+AWgBowLdABEAABM3Byc3JzcXJzMHNxcHFwcnF9EMfCOLiiF+DkQPfSCKiyF9DgFomVc9PTw7V5mZVzo+PTtWmQAEAC4AAAL2AsIAAwAHAAsADwAAIRMzAyETMwMnNSEVJTUhFQGylU+U/o6UUJSyAp39jAKfAsL9PgLC/T7FS0vuSkoAAAEAHP+hAWoC/AADAAAXEzMDHPtT+18DW/ylAP//AEkBBAHVAUsABgBo/AAAAQBJAQQCVQFLAAMAABM1IRVJAgwBBEdHAAABAEkBBAMhAUsAAwAAEzUhFUkC2AEER0cAAAEASf+NAkz/3AADAAAXNSEVSQIDc09PAAEAMP9vAU8DKwATAAAXLgI1NDY2NzMVDgIVFBYWFxX5Nlw3N1w2Vj1bMzNcPJE0j7JpabKQMwg8lKldXamUPAgAAAEAJv9vAUUDKwATAAAXIzU+AjU0JiYnNTMeAhUUBgZ8Vj1bMzNbPVY3Wzc3W5EIPJSpXV2plDwIM5CyaWmyjwACACYCJwD9AvMAAwAHAAATJzMHIyczB7kMUArCC1ALAifMzMzMAAEAJgInAHkC8wADAAATJzMHMw1TDAInzMwAAgAq//QCxQLIABcAOAAAIQEmJjU0NjYzMhYWByM0JiMiBhUUFhcBBSImJjU0NjY3NxcHBgYVFBYWMzI2NzY2NzczBwYGBwYGAlv+hC4pLFE5N1EsAVM5Jy41JCMBo/5SR2s7KVI7ICwmRUMnRi86Wy8VLBkfWSwcNRs5ewGEL0suLUcoKUcwLi4xJiA9Jv5WDDVgQTJVQRQLNw0ZUDcpQiYzOhpGKzZQMlIgRT0AAgAnAbwBLwLIAA8AGwAAEyImJjU0NjYzMhYWFRQGBicyNjU0JiMiBhUUFqskPCQlPCQkOyQkPCQYKyoYGSopAbwhPCgqPCEhPCooPCE+JCQkJCQkJCQAAAEAS/+cAJ8C0AADAAAXETMRS1RkAzT8zAAAAgAt/6kCFgMXAAMANgAAFxEzESciJiY1MxQWFjMyNjY1NC4CJyYmNTQ2NjMyFhYVIzQmJiMmBgYVFB4CFx4CFRQGBv9FGk1yPlgmSTYvQyMjPE8rU041Y0RDYzhYHj0uJjshHTdKLTNPLTVoVwNu/JJLOGRCKUUpHzYiKTMgGQ8cU0M5VjEyVzkdOCUBGzIkIiodGA8RMUw7Mlk4AAACAC4ASAH3AfwAAwAHAAA3ETMRJTUhFe1L/vYByUgBtP5Mt0dHAAEATQEEAdkBSwADAAATNSEVTQGMAQRHRwAAAwBMAFkB2gHtAAMADwAbAAA3NSEVByImNTQ2MzIWFRQGAyImNTQ2MzIWFRQGTAGOxhkhIRkZICAZGSEhGRkgIP9HR6YhGBghIRgYIQEiIRgYISEYGCEAAAIASwCXAdoBrwADAAcAABM1IRUFNSEVSwGP/nEBjwFnSEjQSEgABQAp//QC6QLHAAMAEwAjADMAQwAAMwEzAQUiJiY1NDY2MzIWFhUUBgYnMjY2NTQmJiMiBgYVFBYWASImJjU0NjYzMhYWFRQGBicyNjY1NCYmIyIGBhUUFhaRAZdU/mkBZS1IKytILS5HKipILhgoGRgoGBcpGRko/pctSCsrSS0tSCoqSS0YKBgYKBcXKhkZKQK8/UQMKUwzNEspKUs0M0wpQRcuIiMuFxcuIyIuFwFCKUwzNEspKUs0M0wpQRcuIiMvFxcvIyIuFwAAAgAAAjoBAwKeAAsAFwAAEyImNTQ2MzIWFRQGMyImNTQ2MzIWFRQGMhUdHRUUHh6MFR0dFRQdHQI6HRUUHh4UFR0dFRQeHhQVHQABAAACIwDVAt8ABAAAEyc3MRcJCckMAiM8gEgAAQAAAjoBLgKhABUAABMiJiYjIgYHIzY2MzIWFjMyNjczBgbOGyQfFRAXAzEHMyUbIyAVERcDMQY0AjoYFxYXMjMXGBcWMTQAAgAAAwcBAwNrAAsAFwAAEyImNTQ2MzIWFRQGMyImNTQ2MzIWFRQGMhUdHRUUHh6MFR0dFRQdHQMHHRUUHh4UFR0dFRQeHhQVHQABAAAC5wDVA6MABAAAEyc3MRcJCckMAuc9f0gAAQAAAvQBLgNbABUAABMiJiYjIgYHIzY2MzIWFjMyNjczBgbOGyQfFRAXAzEHMyUbIyAVERcDMQY0AvQYFxYXMjMXGBcWMTQAAAAAAAQANgADAAEECQABABYAAAADAAEECQACAA4AFgADAAEECQAEACYAJAADAAEECQAGACIASgBEAE0AIABTAGEAbgBzACAAOQBwAHQAUgBlAGcAdQBsAGEAcgBEAE0AIABTAGEAbgBzACAAOQBwAHQAIABSAGUAZwB1AGwAYQByAEQATQBTAGEAbgBzADkAcAB0AC0AUgBlAGcAdQBsAGEAcgAAAAMAAAAAAAD/nAAyAAAAAAAAAAAAAAAAAAAAAAAAAAA=', 'AAEAAAAKAIAAAwAgT1MvMmGm9FcAAAEoAAAAYGNtYXAzOjU9AAADSAAAAZhnbHlmMlAWYQAABcgAAB0WaGVhZDKxSGcAAACsAAAANmhoZWEHpwHLAAAA5AAAACRobXR48gMUoAAAAYgAAAG+bG9jYZ3QlrIAAATgAAAA5m1heHAAfgCGAAABCAAAACBuYW1lB/gYaAAAIuAAAACQcG9zdP+fADIAACNwAAAAIAABAAAABAEGcrOTlV8PPPUIAQPoAAAAAOB5IHAAAAAA51rjOP/j/xgD4QO+AAEABgACAAAAAAAAAAEAAAPg/soAAAP6/+P+mQPhAAEAAAAAAAAAAAAAAAAAAABtAAEAAAByAE4ABQA2AAMAAQAAAAAAAAAAAAAAAAADAAEABAIpArwABQAAAooCWAAAAEsCigJYAAABXgAyAS8AAAAAAAAAAAAAAACAAAADAAAAAAAAAAAAAAAAR09PRwCgACAgJgPg/soAAAP0ATYAAAABAAAAAAH4ArwAAAAgABgCGgBFAsUAFgLFABYCfgBFAuIALgLDAEUCRwBFAkcARQIsAEUDCgAuAsoARQEQAEUBEAATAh0AHQKNAEUCLgBFA3YARQLZAEUC2QBFAxAALgMQAC4CZgBFAxAALgJ3AEUCXAAtAlUAGwKtAD8CrQA/Aq0APwLCAA8D+gAaAp4AHgJ7AA4CQQAxAkoANAJKADQCjwBCAl8AMgKPADICWgAyAloAMgFzABQCVAAsAmoAQgESADYBCwBCAQsAEAES/+MCQgBCAQsAQgOtAEICaQBCAmkAQgJiADICYgAyAo8AQgKPADIBmQBCAhQAJwGxAB8CaAA8AmgAPAJoADwCNQAQAzQAEQI7ABMCXAAUAeoAIQHmADICwAAuAWwAHwJBADICWwAwAooALQJuAEECegAyAhkAHQJ5ADwCewA6AOsAAAD8ACsA9gAWAP4AKwEWAB8CrwArATUARwIaACAA/AArAgEARgNZACABqwAXAkAATQK4AE0DlgBNAtUATQGVAC4BlQAfAW8AKADFACgDDQAoAWsAJQEQAEUCXAAtAkMALQJDAE8CQwBIAkMASwOGACoAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAMAAAAUAAMAAQAAABQABAGEAAAAQABAAAUAAAAvADkAOwA9AD8AVQBaAF8AdQB6AHwAsAC3ALoAwQDJAM0A0QDTANoA3ADhAOkA7QDxAPMA9wD6APwgFCAm//8AAAAgADAAOgA9AD8AQQBWAF8AYQB2AHwAsAC3ALoAwQDJAM0A0QDTANoA3ADhAOkA7QDxAPMA9wD6APwgEyAm//8AAAAVABgALQAXAAD/x///AAD/yf/p/7T/oP+K/0H/Pv8//0H/Qf9B/0D/Qv8//0H/Q/9D/3L/Q/9C4EngLgABAEAAAAAAAAAAAABWAAAAAAB6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABPAFUAYQBZAGYAawBjAGIAXwBgAFgAZwBRAFsAUABaAAEAAwAEAAUABgAIAAkACgALAA0ADgAPABAAEQATABUAFgAXABgAGQAaACIAJAAlACYAJwApACoAKwAsAC8AMAAxADIAMwA1ADcAOAA5ADoAOwA8AAAAFAAuADoAcgCgAMMA2QDlAPkBLwFJAVUBYAGAAZoBqQHFAdwB6AIaAiYCSQKDAq4C+AMJAy0DOQNFA1gDdgOQA6UDuwQABAwERAR1BK0E5QTxBQ4FfgWiBb4FygXVBfwGFQYhBlsGfwaLBr0GyQcBBzoHVQeaB7kH3QfpB/UICAgoCEAIVwhsCJ4I0AjgCQ4JVAlvCagJ8woFClMKngqeCrQKwQrNCtkK6QsGC0MLWQt7C50LqwuzC78LywvXC/gMGAwsDDkMkAy8DMkNGQ0sDTgNZA13Dd0OAg4QDjQOWQ5nDosAAAACAEUAAAHWArwAAwAHAAAzESERJSERIUUBkf61AQX++wK8/UQ5AkoAAgAWAAACrgK8AAcACwAAMwEzEyMDMQMnNyEXFgEAmf+Pvb4dJAFkIwK8/UQCIv3en2lp//8AFgAAAq4DvgImAAEAAAAHAHAA7QAAAAMARQAAAlQCvAATABwAJQAAMxEhMhYWFRQGBgc3HgIVFAYGIyczMjY1NCYjIzUzMjY1NCYjI0UBH0lkMy5LLRAwSys2ZkqijDc8PjeKgjU3NzaBArwuUTU1SCcDCwIvTi44VjFuMi8vNWUwLCsxAAABAC7/9AK0AsgAHQAABSImJjU0NjYzMhYXIyYmIyIGBhUUFhYzMjY3MwYGAX9pl1FRl2l/ohSTDVNDPlkwMFk+Q1INlBSiDFuja2ukXH5zOD87a0tKbDo7NW18AAIARQAAApUCvAAKABUAADMRMzIWFhUUBgYjJzMyNjY1NCYmIyNF6nqfTU2ee2NcVmMqKmNWXAK8V51qap1XdDhpSUppOAABAEUAAAIRArwACwAAMxEhFSEVIRUhFSEVRQHM/rsBJ/7ZAUUCvG23acJt//8ARQAAAhEDvgImAAYAAAAHAHAAtgAAAAEARQAAAg0CvAAJAAAzESEVIRUhFSERRQHI/r8BAf7/Arxtu2r+1gABAC7/9ALRAsgAJAAABSImJjU0NjYzMhYXIyYmIyIGBhUUFhYzMjY3IzUhESMnMQ4CAXhklFJUnm57oxiXD1FARGAyMl0/XF8JrAE0fQoWO04MWaFrbKVedmkuNTxsS0xqN2NPZf59WSEtFwADAEUAAAKFArwAAwAHAAsAACERMxEhETMRAzUhFQH+h/3AhxMBXAK8/UQCvP1EAS9tbQAAAQBFAAAAzAK8AAMAADMRMxFFhwK8/UT//wATAAAA/gO+AiYACwAAAAYAcBMAAAEAHf/0AdgCvAASAAAFIiYmNTMUFhYzMjY2NREzERQGAQBEZziHEycfHiURh3UMNGVIIC8ZFyseAe/+EWlwAAABAEUAAAJ3ArwACwAAMxEzERMzAQEjAwcVRYf9pv7/AQmlxUECvP7rARX+6/5ZAT5G+AAAAQBFAAAB/wK8AAUAADMRMxEhFUWHATMCvP2taQAAAQBFAAADMQK8AA8AADMRMxMxEzMRIxExAyMDMRFFodbUoYe5a7oCvP5LAbX9RAHW/owBdP4qAAABAEUAAAKVArwACwAAMxEzATERMxEjATERRYcBQoeH/r4CvP4dAeP9RAHi/h7//wBFAAAClQNwAiYAEQAAAAcAcQC9AAAAAgAu//QC4gLIAA8AHwAABSImJjU0NjYzMhYWFRQGBicyNjY1NCYmIyIGBhUUFhYBiGacWFicZmecV1ecZ0BdNDRdQD9eNDReDFyja2ujXFyja2ujXHk7bEpLazo6a0tKbDsA//8ALv/0AuIDvgImABMAAAAHAHABEwAAAAIARQAAAkYCvAAMABUAADMRITIWFhUUBgYjIxERMzI2NTQmIyNFAQZVcDY0cFd/d0E5OUF3Arw6Yj86Yj3++AF1OzE0OQADAC7/kgLiAsgAAwATACMAAAUDMwElIiYmNTQ2NjMyFhYVFAYGJzI2NjU0JiYjIgYGFRQWFgIt/5sBBf66ZpxYWJxmZ5xXV5xnQF00NF1AP140NF5uAZH+b2Jco2tro1xco2tro1x5O2xKS2s6OmtLSmw7AAMARQAAAkoCvAAMABAAGQAAMxEhMhYWFRQGBiMjETMDMxMBMzI2NTQmIyNFAQVVbjY0b1d95JCSmP6Cdj06OT52Arw6YTs4YTv+7gE0/swBdDwxMTkAAQAt//QCLgLIADIAAAUiJiYnMx4CMzI2NjU0LgInJiY1NDY2MzIWFhcjLgIjJgYGFRQeAhceAhUUBgYBNkx3RQGPAR41JSAvGh0zQyVTVz1sRUdrPwGQARksHhorGRksPCM0WDQ6bQw0ZEcfMh0VJhoeKBwXDRtaSj9aMDFcPhcpGQESIxoZIhkVCxIxTkA3XjoAAAEAGwAAAjoCvAAHAAAzESM1IRUjEejNAh/MAk9tbf2xAAABAD//9AJuArwAFQAABSImJjURMxEUFhYzMjY2NREzERQGBgFUTX5KhyJBLS5BIodMgQw+fGABrv5RNEciIkc0Aa/+UmB8Pv//AD//9AJuA74CJgAaAAAABwBwAOEAAP//AD//9AJuA38CJgAaAAAABwBvALsAAAABAA8AAAKzArwABwAAIQMzEzETMwMBDv+QwsOP/wK8/c4CMv1EAAEAGgAAA+ECvAAPAAAzAzMTMRMzEzETMwMjAzED0riQepCVjHuRvaGGiwK8/d0CI/3dAiP9RAH+/gIAAAEAHgAAAn8CvAANAAAzEwMzFzE3MwMTIycxByHd4JyajZjb4ZybjgFjAVnv7/6h/qPz8wABAA4AAAJtArwACQAAMzUDMxMjEzMDFfrsmaUbpJjs9gHG/qYBWv469gABADEAAAIRArwACQAAMzUBITUhFQEhFTEBQ/6/Adz+vAFGaAHkcGj+HHAAAAIANP/0Ag4CBAAhADAAABciJiY1NDY2MzM0JiYjIgYHIz4CMzIWFhURIycxDgM3Mj4CNzUjIgYGFRQWFuw/UicvX0h9FCojJjUGgwU9ZT5HaDhyDwseKDICGikeEQNnHycSEiIMKUUqLkYoJTEYISI2TywwWkL+yE0UIBgNaBMhKxkBDxwSFBoO//8ANP/0Ag4C+QImACIAAAAHAG0ArAAAAAIAQv/0Al0C0AAUACQAAAUiJiYnMQcjETMRNjYzMhYWFRQGBicyNjY1NCYmIyIGBhUUFhYBbCc9LxAPeIcYTztGbT8/bGYoPSIiPSgnPSMjPQwUIxZBAtD+4iMvRXdNS3hEdiVBKytDJSVCKytDJAABADL/9AItAgQAHwAABSImJjU0NjYzMhYXIyYmIyIGBhUUHgIzMjY2NzMGBgE2THZCQnZMYYQSjwk5JyM3HxIgLRoaKx4GjxKFDER2TE53RWZZIygjQy4jNycUEiEYV2cAAAIAMv/0Ak0C0AAUACQAAAUiJiY1NDY2MzIWFxEzESMnMQ4CJzI2NjU0JiYjIgYGFRQWFgEiRW0+P29FNlIZh3gPDy0+Cig9IiI9KCY+IyM9DER4S013RSglARn9MEUVJhZ2JUIrK0IlJUIqLEIlAAABADL/9AItAgQAJQAABSImJjU0NjYzMhYWFRQUByE1ISYmIyIGBhUVFBYWMzI2NzMOAgE0THVBQHVNS3A+Av5nARMDPy8iOiEfOCUlMQyKDkJgDEF1TU95RUJwRwoZDVIxOB9AMR0pPSEgGS9MLAD//wAy//QCLQL5AiYAJwAAAAcAbQC8AAAAAgAUAAABTQLQAAwAEAAAMxE0NjYzMxUjIgYVEQM1IRVZKk81PiogG8wBOQIlP0oicxkf/dsBh3FxAAQALP8YAigCBAAtAD0ASQBNAAAFIiYmNTQ2NjcXBgYVFBYWMzI2NjU0JicuAyc1NxcHNx4DFx4CFRQGBgMiJiY1NDY2MzIWFhUUBgYnMjY1NCYjIgYVFBY3JzMVARtIbDskRTQzLikfNSEgLxsmOTNPPCkNa2F+JgsVIDQoQlUoMWZOP1sxMVs/QFswMFtAJzAwJyYxMXoWz+gjRzQjPjMSQg8tGhcgDxAfFRsiBAQPFRoNF3MffEIGCwkIAwYmPy4tTzEBfTFTMzNTMjJTMzNTMWcoJycpKScnKJxgUAAAAQBCAAACLQLQABYAADMRMxExNjYzMhYWFREjETQmIyIGBhURQocZUzc/ViyGMjYhNh8C0P7dJzA1ZEr+3wEVPEEgPSr+9QAAAgA2AAAA3QLVAAMADwAAMxEzEQMiJjU0NjMyFhUUBkWHQyQvLyQlLy8B+P4IAj0rISErKyEhKwABAEIAAADJAfgAAwAAMxEzEUKHAfj+CP//ABAAAAD7AvkCJgAtAAAABgBtEAAAAv/j/yQA3gLVAAwAGAAABzUzMjY1ETMRFAYGIxMiJjU0NjMyFhUUBh0pIBuHK041ayUuLiUlLi7ccxodAir91z5LIgMZKyEhKyshISsAAgBCAAACNALQAAYACgAAIQM3MwM1ASERMxEBjNfBn/kBGP4OhwEU5P7ja/66AtD9MAABAEIAAADJAtAAAwAAMxEzEUKHAtD9MAABAEIAAANwAgQAKAAAMxEzFzE2NjMyFhYXMTY2MzIWFhURIxE0JiMiBgYVESMRNCYjIgYGFRFCdwsYTzMmPC8PHFo1Qlgthi8xIDIbhzAyHzEbAfhDJCsUJh0pLjVkSf7eARY8QCA8Kv70ARY8QCA8Kv70AAEAQgAAAiwCBAAWAAAzETMXMTY2MzIWFhURIxE0JiMiBgYVEUJ3ChdVOz9WLYYzNSI1HgH4Uio0NGRJ/t0BFjxAIDsq/vMA//8AQgAAAiwCuwImADMAAAAHAG4AmAAAAAIAMv/0AjACBAAPAB8AAAUiJiY1NDY2MzIWFhUUBgYnMjY2NTQmJiMiBgYVFBYWATBIc0NDdEhJc0NDdEkiNR8fNSEgNh8fNQxDd01Pd0NDd05Od0N1IEIxMUEhIUExMUIgAP//ADL/9AIwAvkCJgA1AAAABwBtALwAAAACAEL/JAJdAgQAFAAkAAAXETMXMT4CMzIWFhUUBgYjIiYnERMyNjY1NCYmIyIGBhUUFhZCeA8QLD0pR2w/QGxFOFEagyg9IiI9KCc9IyM93ALURhYlF0Z3TEx3RCkk/uMBRiRCKytDJSVCKytDJAAAAgAy/yQCTQIEABQAJAAABREGBiMiJiY1NDY2MzIWFhcxNzMRATI2NjU0JiYjIgYGFRQWFgHGGE86Rm4/P29FJjwvEA94/vUoPSIiPSgmPiMjPdwBIiQuRXhLTHdFEyMYQv0sAUYlQisrQiUlQiosQiUAAQBCAAABggIEABAAADMRMxcxPgIzFSMiDgIVFUJ4DRI3RysuHjMmFAH4XSEuGo8OHzYp6QAAAQAn//QB5AIEAC8AAAUiJiYnMx4CMzI2NjU0JiYnLgM1NDY2MzIWFyMmJiMiBhUUFhYXHgIVFAYGARBFZjoEhgUYKBwbIhEYLiEkRTYgMFxBW2oKfwYpIiQmGS4hOlgyNF8MLE4xEx8SDxoOFRcOBwcVIDIlLUcqUkgXGxoVDhYPBwwfOTYwSyoAAQAfAAABgQKBABQAACEiJiY1NSM1MzczFTMVIxUUFjMzFQElNU8sVlYPeIWFHiRCIU1D1nGJiXHYIhpzAAABADz/9AImAfgAFgAAFyImJjURMxEUFjMyNjY1ETMRIycxBgb+PVcuhzM1IjQfhnYLFlYMM2NJASX+6T0+HzsrAQ3+CFIrM///ADz/9AImAvkCJgA8AAAABwBtALoAAP//ADz/9AImArkCJgA8AAAABwBsAJUAAAABABAAAAIlAfgABwAAMwMzEzETMwPJuY59fY24Afj+hwF5/ggAAAEAEQAAAyMB+AAPAAAzAzMTJxMzEwcTMwMjAzMDpZSFYhlwlnAaY4WUjHccdwH4/mcBAZj+aAEBmf4IAaT+XAABABMAAAIoAfgADQAAMzcnMxcxNzMHFyMnMQcTtbWSeXmRtbWReXn8/K2t/PyurgABABT/JAJIAfgACQAAFxMjAzMTMRMzAYJ6HsqTkIKP/sncARQBwP67AUX9LAAAAQAhAAABvwH4AAkAADM1EyM1IRUBIRUh/vsBlv8AAQVsARxwbf7lcAAAAgAyAV0BtALIAA8AHwAAEyImJjU0NjYzMhYWFRQGBicyNjY1NCYmIyIGBhUUFhbyOVYxMVc5OVcxMVg5GCgYGCcZGCcXFycBXS5SNjZSLS1SNjZSLlEXLSAiLRcXLSIgLRcAAAIALv/0ApICyAAPAB8AAAUiJiY1NDY2MzIWFhUUBgYnMjY2NTQmJiMiBgYVFBYWAWBfiklJiWBgiUlJiWAyTCsrTDIyTCsrTAxco2tro1xco2tro1x5O2xKS2s6OmtLSmw7AAABAB8AAAEnArwABgAAMxEHNTczEZt8tlICISFsUP1EAAEAMgAAAhsCyAAfAAAzNT4DNTQmJiMiBgYVIz4CMzIWFhUUDgMHIRUyQHlgOBQrIyMwGIMDQGxDSmY1ITtKUCYBLWMzZmVgLRwvHSA1IU1oMzdePS5YU0xFHm4AAQAw//QCHgLIADEAAAUiJiYnMx4CMzI2NjU0JiYjIzUzMjY1NCYjIgYHIz4CMzIWFhUUBgYHHgIVFAYGASxEckQChAEcNiUjMhojPSc0NDFDMSwwNgOEAz1oRUllNB80Hyc7ITdtDDJmTiE1HxwuHiMvGG8uLiYuOClCXzIzVjIpQCoJCC1GLjlhOgACAC0AAAJnArwACgAOAAAhNSE1ATMRMxUjFSUzETEBhf6oAUaZW1v+sdF/awHS/jh1f/QBMwABAEH/9AI6ArwAJQAABSImJiczFhYzMjY2NTQmJiMiBgcjEyEVIQc2NjMyHgIVFA4CAT9Mbz4FhAdCMiQ2Hh81Iis9DYM6AYn+2x0WSi45VDgcJUNbDDZePCc2JD0nKDogKR0BkXacFx4oQ1UvN1xEJQACADL/9AJAAsgAIwAzAAAFIi4CNTQ2NjMyFhYXIyYmIyIGBgcUFBU+AjMyFhYVFAYGJzI2NjU0JiYjIgYGFRQWFgFMT21BHUJ8WEpmOAV+CDouK0AjAxA0RCY6ZD49blEkNyAgOCQjOCEhOQw6Ynk+dqxfOVw1LC80aE8BBAEbKhg4ZkY/bUF0HjUiJDQeHjUiIzUeAAABAB0AAAH6ArwABgAAMwEhNSEVA28BAf6tAd3/AklzX/2jAAADADz/9AI9AsgAHQApADUAAAUiJiY1NDY2NyYmNTQ2NjMyFhYVFAYHHgIVFAYGJzI2NTQmIyIGFRQWEzI2NTQmIyIGFRQWATxIdEQdNCQtNzZqT09qNjctJDUdRXRIPj5BOzpDQD0zNzczMjg4DDRePitGNg4VTjExVjQ0VjEwTxUPNUYrPl40cTwuMzs7My48ATs0KSwxMS0oNAACADr/9AJIAsgAIwAzAAAFIiYmJzMWFjMyNjY3NDQ1DgIjIiYmNTQ2NjMyHgIVFAYGAzI2NjU0JiYjIgYGFRQWFgEySWY3Bn4JOS4rPyQCDjZDJjlmPj5uSFBsQR1BfFQkNyEhOCQjOB8fOAw5XDUsLzNnTAMGAhorGDhmRkBsQTpieT51rV8BdR41IiM2HR40IyM1HgABACv/+wDRAJcACwAAFyImNTQ2MzIWFRQGfyYuLiYkLi4FLSEhLS0hIS0AAAEAFv+FANEAgwADAAAXNzMHFjmCY3v+/gD//wAr//sA0QIFACYAUAAAAAcAUAAAAW7//wAe/4UA6QIFACcAUAAYAW4ABgBRCAD//wAr//sChACXACcAUADZAAAAJwBQAbMAAAAGAFAAAAACAEf/+wDuArwAAwAPAAA3AzMDByImNTQ2MzIWFRQGYQ+RDzklLy8lJS4u5AHY/ijpLSEhLS0hIS0AAgAg//sB8gLIAB0AKQAANyczMj4CNTQmJiMiBgYVIyY2NjMyFhYVFAYGDwIiJjU0NjMyFhUUBo8FMCZCMRwZLh8hLhp/AThpSURpOztpRQM7JS8vJSUuLuKhChgtJB8sGBkrHjxeNzFeQ0VaLAFI5y0hIS0tISEtAAABACsA+ADRAZQACwAANyImNTQ2MzIWFRQGfyYuLiYkLi74LSEhLS0hIS0AAAEARgFoAb4C4QARAAATNwcnNyc3FyczBzcXBxcHJxfTE20zgYAvcRViFnEugYIxbxUBaIxZWTIxVFeNjVdTMzJXWIwABAAgAAADMQLWAAMABwALAA8AACETMwMhEzMDJzUhFQE1IRUBv5h+l/5Ml3+X6QLb/VoC3ALW/SoC1v0qq3p6AQp5eQABABf/jgGUAwsAAwAAFxMzAxf6g/pyA338gwD//wBNAO4B8wFfAAYAaP4AAAEATQDuAmsBXwADAAA3NSEVTQIe7nFxAAEATQDuA0kBXwADAAA3NSEVTQL87nFxAAEATf9YAoj/2QADAAAXNSEVTQI7qIGBAAEALv9vAXUDKwATAAAXLgI1NDY2NzMVDgIVFBYWFxXvOFgxMVg4hjxXMDBYO5E5k7BiY6+UOA0/lqVXV6WVQA0AAAEAH/9vAWcDKwATAAAXIzU+AjU0JiYnNTMeAhUUBgamhzxYLy9YPIc4VzIyV5ENQJWlV1ellj8NOJSvY2KwkwACACgCGQFHAvMAAwAHAAATJzMHISczB98MdAz++g10DAIZ2tra2gAAAQAoAhkAnQLzAAMAABMnMwc1DXUNAhna2gACACj/9QL1AsgAFwA4AAAhASYmNTQ2NjMyFhYHIzQmIyIGFRQWFwEFIiYmNTQ2Njc3FwcGBhUUFhYzMjY3NjY3NzMHBgYHBgYCVP6ELiYwXUFBWS8BgSofIikeHwGz/i9NcT4qVD4zOy49Ox46JzZWKBIkEhWJIhk0HDmHAXouSyowTi0wTjEkJCUeGDQg/k4LNWBBMldDFBBUDxRELR8zHjA1GDwlK0U0ViFHQAACACUBpwFFAsgADwAbAAATIiYmNTQ2NjMyFhYVFAYGJzI2NTQmIyIGFRQWtSZCKClCJidBJyhBJxQkIxQUJCMBpyNBKy1CIyNCLStBI1UeHh4dHh0eHgAAAQBF/5wAzALQAAMAABcRMxFFh2QDNPzMAAACAC3/qQIuAxgAAwA2AAAFETMRJyImJiczHgIzMjY2NTQuAicmJjU0NjYzMhYWFyMuAiMmBgYVFB4CFx4CFRQGBgEMQhhMd0UBjwEeNSUgLxodM0MlU1c9bEVHaz8BkAEZLB4aKxkZLDwjNFg0Om1XA2/8kUs0ZEcfMh0VJhoeKBwXDRtaSj9aMDFcPhcpGQESIxoZIhkVCxIxTkA3XjoAAgAtAD0CFQIFAAMABwAANxEzESU1IRXoc/7SAeg9Acj+OKxxcQABAE8A7gH1AV8AAwAANzUhFU8Bpu5xcQADAEgAHwH7AigAAwAPABsAADc1IRUHIiY1NDYzMhYVFAYDIiY1NDYzMhYVFAZIAbPYJi4uJiQuLiQmLi4mJC4u6XFxyi0gIi0tIiAtAW0tISEtLSEhLQAAAgBLAHcB+AHNAAMABwAAEzUhFQU1IRVLAa3+UwGtAVd2duB2dgAFACr/9ANcAsgAAwATACMAMwBDAAAzATMBBSImJjU0NjYzMhYWFRQGBicyNjY1NCYmIyIGBhUUFhYBIiYmNTQ2NjMyFhYVFAYGJzI2NjU0JiYjIgYGFRQWFrsBiYP+dwFxMU8uLk8xMU4uLk4yFB4SER8UEx8SEh/+PTBQLi9PMTFNLy9OMRMfEhIfExMfEhIfArz9RAwrUTc4UCsrUDg3UStdFCYcHScUFCcdHCYUARAsUDc5TywsTzk3UCxdFCYcHiYUFCcdHCYUAAACAAACOgE3ArkACwAXAAATIiY1NDYzMhYVFAYzIiY1NDYzMhYVFAY/GiUlGhwlJZwbJSUbGyUlAjokGxslJRsbJCQbGyUlGxskAAEAAAIjAOsC+QAEAAATJzcxFwwM2xACI1l9ZwABAAACOgFnArsAFQAAEyImJiMiBgcjNjYzMhYWMzI2NzMGBu8dKSIVEBcERws/Lh0oIxURFwNHCj8COhYXFhdDPhcXFhdDPQACAAAC/wE3A38ACwAXAAATIiY1NDYzMhYVFAYzIiY1NDYzMhYVFAY/GiUlGhwlJZwbJSUbGyUlAv8lGxslJRsbJSUbGyUlGxslAAEAAALnAOsDvgAEAAATJzcxFwwM2xAC51l+ZwABAAAC7wFnA3AAFQAAEyImJiMiBgcjNjYzMhYWMzI2NzMGBu8dKSIVEBcERws/Lh0oIxURFwNHCj8C7xcXFhdDPRcXFxZCPgAAAAAABAA2AAMAAQQJAAEAFgAAAAMAAQQJAAIACAAWAAMAAQQJAAQAIAAeAAMAAQQJAAYAHAA+AEQATQAgAFMAYQBuAHMAIAA5AHAAdABCAG8AbABkAEQATQAgAFMAYQBuAHMAIAA5AHAAdAAgAEIAbwBsAGQARABNAFMAYQBuAHMAOQBwAHQALQBCAG8AbABkAAMAAAAAAAD/nAAyAAAAAAAAAAAAAAAAAAAAAAAAAAA='], DMSerif: ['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'] };
+  const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), dos = n => String(n).padStart(2, '0');
+  const simple = s => String(s).replace(/[^ -~áéíóúüñÁÉÍÓÚÜÑ·°º–—…÷]/g, c => c.normalize('NFD').replace(/[^ -~]/g, '') || '-').replace(/[<>[\]\\^`{}~@]/g, '-');   // lo que esa letra no trae
+  const tinta = (src, color) => new Promise((si, no) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = i.naturalWidth; c.height = i.naturalHeight; x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); si({ d: c.toDataURL('image/png'), r: c.width / c.height }); }; i.onerror = no; i.src = src; });   // el logotipo, de otro color
+
+  /* Una hoja A4 apaisada, en crema. Las siguientes, si las hay, llevan una cabecera corta con el mismo título */
+  async function nuevo() {
+    const J = window.jspdf && window.jspdf.jsPDF, u = CosteoNube.ui; if (!J) { u.toast('No se pudo cargar el generador de PDF en esta vista.'); return null; }
+    const doc = new J({ orientation: 'landscape', unit: 'pt', format: 'a4', compress: true }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), X = 28; let nombre = '', dice = '';
+    Object.keys(LETRAS).forEach(n => LETRAS[n].forEach((b, i) => { doc.addFileToVFS(n + i + '.ttf', b); doc.addFont(n + i + '.ttf', n, i ? 'bold' : 'normal'); }));
+    const [claro, verde] = await Promise.all([tinta(u.LOGO, COLOR.blanco), tinta(u.LOGO, COLOR.verde)]);
+    const letra = (fs, color, gorda, tipo) => { doc.setFont(tipo || 'DMSans', gorda ? 'bold' : 'normal'); doc.setFontSize(fs); doc.setTextColor.apply(doc, rgb(color)); }, pon = (s, x, y, a, o) => doc.text(simple(s), x, y, Object.assign({ align: a || 'left' }, o));
+    const cabe = (s, w, fs, min, color, gorda, tipo) => { s = simple(s); letra(fs, color, gorda, tipo); while (fs > min && doc.getTextWidth(s) > w) { fs -= 0.25; doc.setFontSize(fs); } while (s.length > 4 && doc.getTextWidth(s) > w) s = s.slice(0, -2).replace(/[ ·,]+$/, '') + '…'; return s; };   // baja la letra hasta que entra; si no, se corta
+    const relleno = c => doc.setFillColor.apply(doc, rgb(c)), trazo = (c, g) => { doc.setDrawColor.apply(doc, rgb(c)); doc.setLineWidth(g); };
+    const caja = (x, y, w, al, r, fondo, borde) => { relleno(fondo); if (borde) trazo(borde, 0.7); doc.roundedRect(x, y, w, al, r, r, borde ? 'FD' : 'F'); }, raya = (x, y, x2, c, g) => { trazo(c, g); doc.line(x, y, x2, y); };
+    const fondo = () => { relleno(COLOR.crema); doc.rect(0, 0, W, H, 'F'); }, banda = al => { relleno(COLOR.verde); doc.rect(0, 0, W, al, 'F'); };
+    fondo();
+    doc.internal.events.subscribe('addPage', () => { fondo(); banda(34); doc.addImage(claro.d, 'PNG', X, 8, 18 * claro.r, 18, 'blanco', 'FAST'); const x = X + 18 * claro.r + 16; letra(14, COLOR.blanco, false, 'DMSerif'); pon(nombre, x, 22); const xd = x + doc.getTextWidth(simple(nombre)) + 16; pon(cabe(dice, W - X - xd, 8.5, 6.5, COLOR.blanco), xd, 21.5); });
+
+    /* Cabecera: la alta, de 82 puntos, o la baja, de 58, para cuando todo tiene que entrar en una sola página */
+    function cabecera(titulo, texto, baja) {
+      nombre = titulo; dice = texto; const al = baja ? 58 : 82, lo = baja ? 30 : 38, xt = X + lo * claro.r + (baja ? 20 : 26); banda(al); doc.addImage(claro.d, 'PNG', X, (al - lo) / 2, lo * claro.r, lo, 'blanco', 'FAST');
+      if (!baja) { letra(8.5, '#D9EBE4'); pon('RESUMEN', xt, 24, 'left', { charSpace: 1 }); } letra(baja ? 21 : 26, COLOR.blanco, false, 'DMSerif'); pon(titulo, xt, baja ? 29 : 50); pon(cabe(texto, W - X - xt, baja ? 9.5 : 10.5, 7, COLOR.blanco), xt, baja ? 44 : 68);
+    }
+    /* La tarjeta verde. Si es baja, la cifra va a la izquierda del rótulo */
+    function principal(x, y, w, al, cifra, rotulo, linea) {
+      caja(x, y, w, al, al > 70 ? 12 : 9, COLOR.verde);
+      if (al > 70) { const b = linea ? 0 : 9; pon(cabe(cifra, w - 32, 40, 20, COLOR.blanco, false, 'DMSerif'), x + 18, y + 62 + b); letra(12.5, COLOR.blanco, true); pon(rotulo, x + 18, y + 84 + b); if (linea) { letra(10.5, '#E3F0EB'); pon(linea, x + 18, y + 102); } return; }
+      const s = cabe(cifra, w * 0.5, 25, 14, COLOR.blanco, false, 'DMSerif'), an = doc.getTextWidth(s); pon(s, x + 12, y + al / 2 + 8.5); letra(8.6, COLOR.blanco, true); const L = doc.splitTextToSize(simple(rotulo), w - an - 30).slice(0, 3); L.forEach((q, i) => pon(q, x + an + 21, y + al / 2 + 3 + (i - (L.length - 1) / 2) * 10));
+    }
+    function indicador(x, y, w, al, k) {   // k: { l: rótulo, v: cifra, s: lo que la explica, c: color del borde, dos: puede ir en dos líneas }
+      const f = al / 62; caja(x, y, w, al, 7, k.c || COLOR.verde); caja(x + 3, y, w - 3, al, 6, COLOR.blanco, COLOR.borde);
+      pon(cabe(k.l.toUpperCase(), w - 22, 7.6 * Math.max(f, 0.85), f < 1 ? 5.4 : 6, COLOR.gris), x + 13, y + 16 * f); const v = simple(k.v); letra(9, COLOR.tinta, true); if (k.dos && doc.getTextWidth(v) > w - 20) { let q = 9, L = doc.splitTextToSize(v, w - 18); while (L.length > 2 && q > 6) { doc.setFontSize(q -= 0.25); L = doc.splitTextToSize(v, w - 18); } L.slice(0, 2).forEach((s, i) => pon(s, x + 13, y + 24 * f + 5 + i * (q + 1.6))); }   // un nombre largo, en dos líneas
+      else pon(cabe(v, w - 22, 16 * Math.max(f, 0.8), f < 1 ? 7 : 9, COLOR.tinta, true), x + 13, y + 35 * f);
+      if (k.s && k.s.trim()) pon(cabe(k.s, w - 22, 8.8 * Math.max(f, 0.85), f < 1 ? 6 : 7, COLOR.gris), x + 13, y + 50 * f);
+    }
+    const cuadro = (x, y, w, al, titulo, fs) => { caja(x, y, w, al, 9, COLOR.blanco, COLOR.borde); letra(fs || 11.5, COLOR.titulo, true); pon(titulo, x + 14, y + (fs || 11.5) + 8.5); };
+    function marca(y) { doc.saveGraphicsState(); doc.setGState(new doc.GState({ opacity: 0.055 })); const wm = W * 0.62; doc.addImage(verde.d, 'PNG', (W - wm) / 2, y, wm, wm / verde.r, 'marca', 'FAST'); doc.restoreGraphicsState(); }   // el logotipo de fondo
+
+    /* La curva de calibres, con las mismas piezas que en pantalla */
+    function curva(L, x, y, w, al, fs) {
+      CosteoNube.diaria.piezas(L, w, al, fs).forEach(p => {
+        if (p.q === 'raya') { trazo(p.eje ? COLOR.eje : COLOR.raya, p.eje ? 1 : 0.6); doc.line(x + p.x, y + p.y, x + p.x2, y + p.y); }
+        else if (p.q === 'barra') { const r = Math.min(2, p.h / 2); relleno(COLOR.verde); doc.roundedRect(x + p.x, y + p.y, p.w, p.h, r, r, 'F'); doc.rect(x + p.x, y + p.y + p.h - r, p.w, r, 'F'); }
+        else { letra(fs, p.q === 'cifra' ? COLOR.tinta : COLOR.gris); if (!p.gira) pon(p.s, x + p.x, y + p.y, p.a === 'end' ? 'right' : 'center'); else { const an = doc.getTextWidth(simple(p.s)), a = Math.PI / 3; pon(p.s, x + p.x - an * Math.cos(a), y + p.y + an * Math.sin(a), 'left', { angle: 60 }); } }
+      });
+    }
+    /* Una tabla corta, renglón a renglón. cols: dónde termina cada columna, de 0 a 1; de cada fila, { gorda, suave, color } si se resalta */
+    function renglones(x, y, w, al, fs, cols, cab, filas) {
+      const T = (cab ? [{ v: cab, cab: 1 }] : []).concat(filas); T.forEach((f, i) => {
+        const y0 = y + al * i, yb = y0 + al * 0.5 + fs * 0.35; if (f.suave) { relleno(COLOR.suave); doc.rect(x, y0, w, al, 'F'); }
+        f.v.forEach((v, j) => { const an = (j ? cols[j] - cols[j - 1] : cols[0]) * w - 8; pon(cabe(v, Math.max(16, an), fs, fs * 0.72, f.cab ? COLOR.gris : f.color && j ? f.color : COLOR.tinta, !!f.gorda), j ? x + cols[j] * w - 4 : x + 4, yb, j ? 'right' : 'left'); });
+        if (i < T.length - 1) raya(x, y0 + al, x + w, f.cab ? COLOR.eje : COLOR.raya, f.cab ? 0.9 : 0.6);
+      });
+      return y + al * T.length;
+    }
+    /* Una tabla larga, que sigue en las páginas que haga falta. Devuelve dónde acaba */
+    function tabla(titulo, y, cab, filas, o) {
+      if (typeof doc.autoTable !== 'function') throw new Error('falta el generador de tablas');
+      if (y > H - 96) { doc.addPage(); y = 58; } letra(11.5, COLOR.titulo, true); pon(titulo, X, y); const de = y + 8; let primera = null; const ajusta = d => { if (d.section === 'head' && (o.columnStyles[d.column.index] || {}).halign) d.cell.styles.halign = o.columnStyles[d.column.index].halign; d.cell.text = d.cell.text.map(simple); };
+      doc.autoTable(Object.assign({ theme: 'plain', startY: de, head: [cab], body: filas, margin: { left: X, right: X, top: 48, bottom: 34 }, styles: { font: 'DMSans', fontStyle: 'normal', fontSize: o.fs || 8.4, cellPadding: o.aire || { top: 3.6, bottom: 3.6, left: 5, right: 5 }, textColor: rgb(COLOR.tinta), fillColor: rgb(COLOR.blanco), valign: 'middle' }, headStyles: { font: 'DMSans', fontStyle: 'normal', textColor: rgb(COLOR.gris), fillColor: rgb(COLOR.blanco), valign: 'bottom' }, columnStyles: o.columnStyles, didParseCell: ajusta,
+        didDrawCell: d => { if (d.section === 'head') { primera = null; return; } if (primera === null) primera = d.row.index; const f = primera === d.row.index; raya(d.cell.x, d.cell.y, d.cell.x + d.cell.width, f ? COLOR.eje : COLOR.raya, f ? 0.9 : 0.6); },   // la línea, arriba de cada renglón: abajo la taparía el siguiente
+        didDrawPage: d => { const y0 = d.pageNumber > 1 ? 48 : de; trazo(COLOR.borde, 0.8); doc.roundedRect(X, y0, W - 2 * X, d.cursor.y - y0, 3, 3, 'S'); } }));
+      return doc.lastAutoTable.finalY;
+    }
+    function pie(izquierda) {   // en todas las páginas
+      const n = doc.internal.getNumberOfPages(), d = new Date(), cuando = 'Generado el ' + dos(d.getDate()) + '/' + dos(d.getMonth() + 1) + '/' + dos(d.getFullYear() % 100) + ' ' + dos(d.getHours()) + ':' + dos(d.getMinutes());
+      for (let i = 1; i <= n; i++) { doc.setPage(i); letra(7.4, '#8A8A84'); pon(izquierda, X, H - 10); pon(cuando + (n > 1 ? '  ·  Página ' + i + ' de ' + n : ''), W - X, H - 10, 'right'); }
+    }
+    const guardar = nombre => u.S.dl.save({ filename: nombre, data: doc.output('blob') }).catch(e => { if (!e || e.code !== 'declined') u.toast('No se pudo descargar el archivo.'); });
+    return { doc: doc, W: W, H: H, X: X, C: COLOR, letra: letra, pon: pon, cabe: cabe, caja: caja, raya: raya, relleno: relleno, cabecera: cabecera, principal: principal, indicador: indicador, cuadro: cuadro, marca: marca, curva: curva, renglones: renglones, tabla: tabla, pie: pie, guardar: guardar, simple: simple };
+  }
+  const hacer = f => f().catch(e => { try { console.error('PDF:', e); } catch (x) { /* nada */ } CosteoNube.ui.toast('No se pudo generar el PDF.'); });   // si algo falla, se dice
+  return { nuevo: nuevo, hacer: hacer };
 })();
 </script>
 <script id="calendario">
@@ -5131,7 +5296,7 @@ function renderStatus() {   // plataforma: lo del XML completo llega aparte y se
     if (S.resto === 'error') el.append(h('span', {text: 'No se pudieron leer los datos: ' + S.rerr + '.'}), h('button', {class: 'btn', type: 'button', text: 'Reintentar', onclick: cargarResto})); else el.append('Cargando datos…');
     return;
   }
-  renderStatus0(); if (otra && S.mode === 'ready') CosteoNube.extras.estado(PS.mod, el);
+  renderStatus0(); if (otra && S.mode === 'ready') CosteoNube.extras.estado(PS.mod, el); CosteoNube.hoja.botones(el);
 }
 function renderStatus0() {
   const el = $('status'); el.textContent = '';
@@ -5171,7 +5336,7 @@ function renderStatus0() {
   const d = updatedDate();
   const left = h('span', {text: VIEW === 'agricultores' ? CosteoNube.agricultores.resumen() : S.raw.length ? 'Actualizado al ' + fechaDMY(d) : 'Aún no hay lotes cargados'});
   const acts = h('div', {class: 'acts vr'});
-  if (S.dl && S.raw.length) acts.append(h('button', {class: 'btn', id: 'btnPdf', type: 'button', text: 'Exportar a PDF', onclick: exportPdf}), h('button', {class: 'btn', id: 'btnXls', type: 'button', text: 'Exportar a Excel', onclick: exportExcel}), h('button', {class: 'btn', id: 'btnXml', type: 'button', text: 'Exportar a XML', title: 'Todos los lotes y guías, sin filtros, más el esquema XSD (en un .zip)', onclick: () => exportXml(false)}));
+  if (S.dl && S.raw.length) acts.append(h('button', {class: 'btn', id: 'btnPdf', type: 'button', text: 'Exportar a PDF', onclick: () => CosteoNube.papel.hacer(exportPdf)}), h('button', {class: 'btn', id: 'btnXls', type: 'button', text: 'Exportar a Excel', onclick: exportExcel}), h('button', {class: 'btn', id: 'btnXml', type: 'button', text: 'Exportar a XML', title: 'Todos los lotes y guías, sin filtros, más el esquema XSD (en un .zip)', onclick: () => exportXml(false)}));
   el.append(left, acts);
   if (S.mode === 'nodb') el.append(h('div', {class: 'note', style: 'flex-basis:100%'}, 'Sin base de datos en esta vista: lo que cargues se ve aquí pero no queda guardado.'));
 }
@@ -5252,14 +5417,14 @@ function sortRows(rows, cols, s) {
   });
 }
 
-// ---- Columnas por mes ----   (plataforma: o.ancho, lo que puede medir cada columna)
+// ---- Columnas por mes ----   (plataforma: o.ancho y o.lleno, lo que puede medir cada columna; o.izq y o.pie, el sitio del eje y el de los rótulos)
 function drawCols(host, data, o) {
-  const W = Math.max(260, host.clientWidth || 520), H = o.alto || 250, m = {t: 20, r: 10, b: 30, l: o.noAxis ? 10 : 50};
+  const W = Math.max(260, host.clientWidth || 520), H = o.alto || 250, m = {t: 20, r: 10, b: o.pie || 30, l: o.noAxis ? 10 : o.izq || 50};
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
-  const top = Math.max(...data.map(d => d.v), 0) || 1, ticks = niceTicks(0, top, 4), ymax = o.noAxis ? top : ticks[ticks.length - 1] || 1;   // plataforma: sin eje, la barra mayor llega arriba
+  const top = Math.max(...data.map(d => d.v), 0) || 1, ticks = niceTicks(0, top, o.marcas || 4), ymax = o.noAxis ? top : ticks[ticks.length - 1] || 1;   // plataforma: sin eje, la barra mayor llega arriba
   const svg = sv('svg', {width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.aria});
   ticks.forEach(t => { if (o.noAxis && t !== 0) return; const y = m.t + ih - t / ymax * ih; svg.append(sv('line', {class: t === 0 ? 'ax' : 'gr', x1: m.l, x2: W - m.r, y1: y, y2: y}), ...(o.noAxis ? [] : [sv('text', {class: 'tk', x: m.l - 8, y: y + 4, 'text-anchor': 'end'}, o.tk ? o.tk(t) : cmp(t))])); });
-  const band = iw / data.length, bw = Math.min(o.ancho || 24, band * 0.62), every = o.all ? Math.max(1, Math.ceil((o.sep || 34) / band)) : Math.ceil(data.length / Math.max(1, Math.floor(iw / 48)));
+  const band = iw / data.length, bw = Math.min(o.ancho || 24, band * (o.lleno || 0.62)), every = o.all ? Math.max(1, Math.ceil((o.sep || 34) / band)) : Math.ceil(data.length / Math.max(1, Math.floor(iw / 48)));
   const imax = data.reduce((b, d, i) => d.v > data[b].v ? i : b, 0);
   data.forEach((d, i) => {
     const cx = m.l + band * (i + 0.5), x = cx - bw / 2, bh = d.v > 0 ? Math.max(2, d.v / ymax * ih) : 0, y = m.t + ih - bh, r = Math.min(4, bh / 2, bw / 2);
@@ -5271,14 +5436,27 @@ function drawCols(host, data, o) {
     hit.addEventListener('blur', hideTip);
     svg.append(hit, sv('path', {class: 'bar', 'pointer-events': 'none', d: 'M' + x + ',' + (y + bh) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + bw - r) + 'Q' + (x + bw) + ',' + y + ' ' + (x + bw) + ',' + (y + r) + 'V' + (y + bh) + 'Z'}));
     const largo = String(d.label).length * 6.3 + 3 > band, fin = largo && i === data.length - 1;   // plataforma: un rótulo más ancho que su columna («CAT-II») va más pequeño y, si es el último, pegado al borde
-    if (i % every === 0) svg.append(sv('text', {class: 'tk', x: fin ? W - 1 : cx, y: H - 10, 'text-anchor': fin ? 'end' : 'middle', style: largo ? 'font-size:9px' : ''}, d.label));
+    if (i % every === 0) svg.append(sv('text', {class: 'tk', x: fin ? W - 1 : cx, y: m.t + ih + 20, 'text-anchor': fin ? 'end' : 'middle', style: largo ? 'font-size:9px' : ''}, d.label));
     if (o.all) { if (i % every === 0) svg.append(sv('text', {class: 'vl', x: cx, y: y - 6, 'text-anchor': 'middle'}, o.cap(d.v, band))); }
     else if ((i === imax || i === data.length - 1) && d.v > 0) svg.append(sv('text', {class: 'vl', x: Math.min(cx, W - 28), y: y - 6, 'text-anchor': cx > W - 28 ? 'end' : 'middle'}, o.cap(d.v)));
   });
   host.append(svg);
 }
+// plataforma: la «Curva de calibres» se dibuja igual en todos los reportes, como en «Producción Diaria»: eje en %, columnas anchas y su cifra encima.
+// Si no caben, sin eje; y con muchos calibres, la cifra sin el signo (lo dice una nota) y los rótulos largos («CAT-II», «J-24»…), inclinados. data: {label, v (en %), rows}
+function drawCurva(host, data, alto, sinNota) {
+  const n = data.length, W = Math.max(260, host.clientWidth || 520), band = (W - 20) / n, eje = (W - 48) / n >= 27, corto = band < 27, gira = corto && data.some(d => String(d.label).length * 5 + 2 > band), nota = corto && !sinNota;
+  drawCols(host, data, {aria: 'Curva de calibres: % de los kg por calibre, ' + n + ' calibres', fmt: v => Math.round(v) + '%', cap: v => Math.round(v) + (corto ? '' : '%'), tk: t => t + '%', all: true, noAxis: !eje, izq: 38, ancho: 90, lleno: 0.76, marcas: Math.max(4, Math.min(6, Math.round(alto / 40))), alto: nota ? alto - 26 : alto, pie: gira ? 38 : 30, sep: 14});
+  const svg = host.lastChild, H = svg.querySelectorAll('.hit'); if (!corto) svg.setAttribute('class', 'cv');
+  if (gira) Array.from(svg.querySelectorAll('.tk')).forEach(e => {
+    if (e.textContent.length < 3) return; const h0 = H[data.findIndex(d => String(d.label) === e.textContent)], x = +h0.getAttribute('x') + h0.getAttribute('width') / 2 + 3, y = +e.getAttribute('y') - 9;
+    e.setAttribute('x', x + 1); e.setAttribute('y', y); e.setAttribute('text-anchor', 'end'); e.setAttribute('transform', 'rotate(-65 ' + x + ' ' + y + ')');
+  });
+  if (nota) host.append(h('p', {class: 'hint', text: '% de los kg por calibre'}));
+}
+const altoLibre = host => { const caja = host.closest('.card'); return Math.floor(caja.getBoundingClientRect().bottom - host.getBoundingClientRect().top - (parseFloat(getComputedStyle(caja).paddingBottom) || 0)); };   // el que le deja su tarjeta
 // Ingreso de materia prima por semana (agrupadas por mes): barras de Kg ingreso y Kg exportable
-const C_ING = 'var(--s-3)', C_EXP = 'var(--bar)';
+const C_ING = 'var(--ingreso)', C_EXP = 'var(--bar)';   // plataforma: el mismo verde, claro para todo lo que entró y pleno para lo exportable
 const wkMes = k => { const j4 = new Date(Date.UTC(+k.slice(0, 4), 0, 4)), mon = j4.getTime() + (-((j4.getUTCDay() || 7) - 1) + (+k.slice(6) - 1) * 7) * 864e5; return new Date(mon + 3 * 864e5).toISOString().slice(0, 7); };   // mes del jueves de la semana ISO
 function drawMP(host, data, o) {
   const W = Math.max(300, host.clientWidth || 640), H = 340, m = {t: 34, r: 14, b: 58, l: 50}, N = data.length;
@@ -5292,7 +5470,7 @@ function drawMP(host, data, o) {
   lt.forEach(t => { const y = Yk(t); svg.append(sv('line', {class: t === 0 ? 'ax' : 'gr', x1: m.l, x2: W - m.r, y1: y, y2: y}), sv('text', {class: 'tk', x: m.l - 8, y: y + 4, 'text-anchor': 'end'}, cmp(t))); });
   // eje X: semana arriba, mes debajo (con una separación entre meses)
   const grp = []; data.forEach((d, i) => { const g = grp[grp.length - 1]; if (g && g.mes === d.mes) g.n++; else grp.push({mes: d.mes, i, n: 1}); });
-  const multiY = grp[0].mes.slice(0, 4) !== grp[grp.length - 1].mes.slice(0, 4), every = Math.ceil(26 / Math.max(1, band));
+  const multiY = grp[0].mes.slice(0, 4) !== grp[grp.length - 1].mes.slice(0, 4), every = Math.ceil(24 / Math.max(1, band));
   data.forEach((d, i) => { if (i % every === 0) svg.append(sv('text', {class: 'tk', x: X(i), y: base + 16, 'text-anchor': 'middle'}, String(d.w))); });
   grp.forEach((g, gi) => {
     if (gi) svg.append(sv('line', {class: 'gr', x1: m.l + band * g.i, x2: m.l + band * g.i, y1: base, y2: base + 46}));
@@ -6580,7 +6758,6 @@ const AGG_HEAD = ['Lotes', 'Kg ingreso', 'Kg exportable', 'Kg descarte', '% desc
 const LOT_HEAD_X = ['Kg sobrepeso', '% sobrepeso', 'Zonal'];
 const LOT_HEAD = ['Lote - FUC', 'Fecha', 'Packing', 'Producto', 'Variedad', 'Proveedor', 'Guía', 'Kg ingreso', 'Kg exportable', 'Kg descarte', '% descarte', 'MP (S/)', 'MO (S/)', 'Flete (S/)', 'Inversión (S/)', 'Costo Unit Exportable (S/)'];
 const fileStamp = () => 'Analisis_Materia_Prima_GJR_' + todayStr();
-const horaLima = () => { const d = new Date(); return fechaDMY(todayStr()) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 
 async function exportExcel() {
   if (typeof XLSX === 'undefined') { toast('No se pudo cargar el generador de Excel en esta vista.'); return; }
@@ -6611,55 +6788,22 @@ async function exportExcel() {
   } catch (e) { if (!e || e.code !== 'declined') toast('No se pudo descargar el archivo.'); }
 }
 
-async function exportPdf() {
-  const J = window.jspdf && window.jspdf.jsPDF;
-  if (!J) { toast('No se pudo cargar el generador de PDF en esta vista.'); return; }
-  const d = exportData(), tl = tilesData();
-  const doc = new J({orientation: 'landscape', unit: 'pt', format: 'a4'});
-  if (typeof doc.autoTable !== 'function') { toast('No se pudo cargar el generador de tablas del PDF.'); return; }
-  const W = doc.internal.pageSize.getWidth(), M = 36, GREEN = [0, 119, 78], INK = [23, 27, 23], GRAY = [86, 96, 87];
-  try { doc.addImage(LOGO_PDF, 'PNG', M, 26, 128, 35.3); } catch (e) { /* sin logo */ }
-  doc.setTextColor(...INK); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text('Análisis de Materia Prima', M + 148, 40);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...GRAY);
-  doc.text('Actualizado al ' + fechaDMY(updatedDate()) + '   ·   Generado el ' + horaLima(), M + 148, 56);
-  doc.text('Filtros: ' + filtrosTxt(), M, 84, {maxWidth: W - 2 * M});
-  const bw = (W - 2 * M - (tl.length - 1) * 8) / tl.length, by = 96;
-  tl.forEach((t, i) => {
-    const x = M + i * (bw + 8);
-    doc.setDrawColor(227, 232, 226); doc.setFillColor(250, 251, 249); doc.roundedRect(x, by, bw, 56, 6, 6, 'FD');
-    doc.setTextColor(...GRAY); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.text(t.l, x + 8, by + 14, {maxWidth: bw - 14});
-    doc.setTextColor(...INK); doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5); doc.text(t.v, x + 8, by + 33);
-    doc.setTextColor(...GRAY); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.text(t.s.replace(/ /g, ''), x + 8, by + 47, {maxWidth: bw - 14});
-  });
-  const st = {styles: {font: 'helvetica', fontSize: 8, cellPadding: 3, textColor: INK, lineColor: [227, 232, 226], lineWidth: .4}, headStyles: {fillColor: GREEN, textColor: 255, fontStyle: 'bold', halign: 'center'}, alternateRowStyles: {fillColor: [246, 249, 245]}, margin: {left: M, right: M, bottom: 34}, theme: 'grid'};
-  const f2 = v => n2(v), P = v => pc(v);
-  const aggRows = rows => rows.map(r => [r[0], n0(r[1]), f2(r[2]), f2(r[3]), f2(r[4]), P(r[5]), f2(r[6]), f2(r[7])]);
-  const aggStyles = {0: {halign: 'left'}, 1: {halign: 'right'}, 2: {halign: 'right'}, 3: {halign: 'right'}, 4: {halign: 'right'}, 5: {halign: 'right'}, 6: {halign: 'right'}, 7: {halign: 'right'}};
-  let y = by + 56 + 18;
-  const section = (title, head, body, colStyles, opts) => {
-    if (!body.length) return;
-    if (y > doc.internal.pageSize.getHeight() - 110) { doc.addPage(); y = 40; }
-    doc.setTextColor(...INK); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(title, M, y);
-    doc.autoTable(Object.assign({}, st, {startY: y + 6, head: [head], body, columnStyles: colStyles}, opts || {}));
-    y = doc.lastAutoTable.finalY + 20;
-  };
-  section('Inversión y costo por mes', ['Mes'].concat(AGG_HEAD), aggRows(d.meses), aggStyles);
-  section('Por semana de ingreso', ['Semana'].concat(AGG_HEAD), aggRows(d.semanas), aggStyles);
-  section('Ingreso por zonal', ['Zonal'].concat(AGG_HEAD), aggRows(d.zonales), aggStyles);
-  section('Top 10 proveedores por inversión', ['Proveedor'].concat(AGG_HEAD), aggRows(d.provs.slice(0, 10)), aggStyles);
-  doc.addPage(); y = 40;
-  section('Detalle de lotes (' + n0(d.lotes.length) + ')', LOT_HEAD, d.lotes.map(r => [r[0], r[1], r[2], r[3], r[4], r[5], r[6], f2(r[7]), f2(r[8]), f2(r[9]), P(r[10]), f2(r[11]), f2(r[12]), f2(r[13]), f2(r[14]), f2(r[15])]),
-    {5: {cellWidth: 92}, 7: {halign: 'right'}, 8: {halign: 'right'}, 9: {halign: 'right'}, 10: {halign: 'right'}, 11: {halign: 'right'}, 12: {halign: 'right'}, 13: {halign: 'right'}, 14: {halign: 'right'}, 15: {halign: 'right'}},
-    {styles: Object.assign({}, st.styles, {fontSize: 6.8, cellPadding: 2}), headStyles: Object.assign({}, st.headStyles, {fontSize: 6.8})});
-  const pages = doc.internal.getNumberOfPages();
-  for (let i = 1; i <= pages; i++) {
-    doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...GRAY);
-    const H = doc.internal.pageSize.getHeight();
-    doc.text('Grupo Juan Ruiz · Análisis de Materia Prima · Actualizado al ' + fechaDMY(updatedDate()), M, H - 18);
-    doc.text('Página ' + i + ' de ' + pages, W - M, H - 18, {align: 'right'});
-  }
-  try { await S.dl.save({filename: fileStamp() + '.pdf', data: doc.output('blob')}); }
-  catch (e) { if (!e || e.code !== 'declined') toast('No se pudo descargar el archivo.'); }
+async function exportPdf() {   // plataforma: con el diseño de la hoja (bloque «papel»)
+  const P = await CosteoNube.papel.nuevo(); if (!P) return;
+  const d = exportData(), tl = tilesData(), W = P.W, X = P.X, y1 = 98, ah = 62, g = 10, wh = 236, xk = X + wh + 14, wk = (W - X - xk - 2 * g) / 3, num = {halign: 'right'}, borde = {'% descarte': P.C.rojo, '% sobre peso': P.C.ambar};
+  P.cabecera('Análisis de Materia Prima', filtrosTxt() + ' · Actualizado al ' + fechaDMY(updatedDate()));
+  P.principal(X, y1, wh, 2 * ah + g, tl[0].v, tl[0].l, '');
+  tl.slice(1).forEach((k, i) => P.indicador(xk + (i % 3) * (wk + g), y1 + Math.floor(i / 3) * (ah + g), wk, ah, {l: k.l, v: k.v, s: k.s, c: borde[k.l]}));
+  let y = y1 + 2 * ah + g + 26;
+  const parte = (titulo, cab, filas, o) => { if (filas.length) y = P.tabla(titulo, y, cab, filas, o) + 24; };
+  const cols = {0: {cellWidth: 190}, 7: {halign: 'right', cellWidth: 122}}; for (let i = 1; i < 7; i++) cols[i] = {halign: 'right', cellWidth: (W - 2 * X - 312) / 6};   // las cuatro tablas, con sus columnas a la par
+  const grupos = (titulo, cab, filas) => parte(titulo, [cab].concat(AGG_HEAD), filas.map(r => [r[0], n0(r[1]), n2(r[2]), n2(r[3]), n2(r[4]), pc(r[5]), n2(r[6]), n2(r[7])]), {columnStyles: cols});
+  grupos('Inversión y costo por mes', 'Mes', d.meses); grupos('Por semana de ingreso', 'Semana', d.semanas); grupos('Ingreso por zonal', 'Zonal', d.zonales); grupos('Top 10 proveedores por inversión', 'Proveedor', d.provs.slice(0, 10));
+  if (P.doc.internal.getNumberOfPages() === 1 || y > 330) { P.doc.addPage(); y = 58; } const cl = {5: {cellWidth: 104}}; for (let i = 7; i < 16; i++) cl[i] = num; cl[15] = {halign: 'right', cellWidth: 58};
+  parte('Detalle de lotes (' + n0(d.lotes.length) + ')', LOT_HEAD, d.lotes.map(r => r.slice(0, 7).concat([n2(r[7]), n2(r[8]), n2(r[9]), pc(r[10]), n2(r[11]), n2(r[12]), n2(r[13]), n2(r[14]), n2(r[15])])), {fs: 6.8, aire: {top: 2.4, bottom: 2.4, left: 2.6, right: 2.6}, columnStyles: cl});
+  for (let i = P.doc.internal.getNumberOfPages(); i > 0; i--) { P.doc.setPage(i); P.marca(i > 1 ? 210 : 270); }
+  P.pie('Grupo Juan Ruiz · Análisis de Materia Prima · Actualizado al ' + fechaDMY(updatedDate()));
+  await P.guardar(fileStamp() + '.pdf');
 }
 
 // ---- Exportar a XML (todos los datos, para integrar con otro sistema) ----
@@ -7056,9 +7200,7 @@ function renderPChart() {
   const data = [...m.values()].sort((a, b) => (+a.k - +b.k) || String(a.k).localeCompare(String(b.k))).map(a => ({v: tk ? a.kg / tk * 100 : 0, label: a.k,
     rows: [{l: '% de los kg', v: pc(tk ? a.kg / tk : null)}, {l: 'Kg PT', v: n0(a.kg)}, {l: 'Cajas', v: n0(a.cajas)}, {l: '% de las cajas', v: pc(tc ? a.cajas / tc : null)}]}));
   // plataforma: comparte fila con las tablas de cámara. Toma el alto que ellas le dan y, si hay muchos calibres, las cifras van sin el signo para que se lean todas
-  const caja = host.parentNode, alto = caja.getBoundingClientRect().bottom - host.getBoundingClientRect().top - (parseFloat(getComputedStyle(caja).paddingBottom) || 0), corto = (host.clientWidth - 20) / data.length < 27;
-  drawCols(host, data, {aria: 'Curva de calibres: % de los kg por calibre, ' + data.length + ' calibres', fmt: v => Math.round(v) + ' %', cap: v => Math.round(v) + (corto ? '' : ' %'), tk: t => t + ' %', all: true, noAxis: true, alto: Math.min(400, Math.max(250, Math.floor(alto) - (corto ? 26 : 0))), sep: 14});
-  if (corto) host.append(h('p', {class: 'hint', text: '% de los kg por calibre'}));
+  drawCurva(host, data, Math.min(400, Math.max(250, altoLibre(host))));
 }
 const presOf = r => r.peso_caja ? r.peso_caja + ' kg' : '—', calPres = (a, b) => (+a.cal - +b.cal) || String(a.cal).localeCompare(String(b.cal)) || String(a.pr).localeCompare(String(b.pr), 'es', {numeric: true});
 // Calibres: lo que queda sin despachar, en pallets completos e incompletos (con sus cajas)
@@ -8549,8 +8691,8 @@ function renderMte() {
 // ---- Módulo Dashboard: ficha de costeo y rentabilidad por operación (contenedor) ----
 S.cst = {params: {}, ops: {}, updated: '', err: ''};
 const DBF = {anio: '', mes: '', camp: '', producto: '', packing: '', cliente: '', op: ''}, DBL = {anio: 'Año', mes: 'Mes', camp: 'Season', producto: 'Producto', packing: 'Packing', cliente: 'Cliente', op: 'Op'};
-const usd = v => v == null || !isFinite(v) ? '—' : (v < 0 ? '-$' : '$') + F2.format(Math.abs(v));
-const DB_GREENS = ['#1d7a34', '#6cc27a', '#a8d8b0', '#2e9a3e', '#d4ecd8'];
+const usd = v => v == null || !isFinite(v) ? '—' : (v < 0 ? '-$' : '$') + F2.format(Math.abs(v)), junta = L => [].concat.apply([], L);
+const DB_GREENS = ['#007852', '#8CC5AE', '#C9E0D6', '#4E9E80', '#E3F0EB'], dbTono = (k, i) => DB_GREENS[{4: 0, 10: 1}[k] == null ? 2 + i % 3 : {4: 0, 10: 1}[k]];   // plataforma: los de la hoja; cada presentación, siempre con el suyo
 
 async function loadCst() {
   S.cst = {params: {}, ops: {}, updated: '', err: ''};
@@ -8697,22 +8839,22 @@ function dbDonut(pres) {
   let a0 = -Math.PI / 2;
   ks.forEach((k, i) => {
     const fr = pres[k].cajas / tot, a1 = a0 + fr * 2 * Math.PI, big = fr > 0.5 ? 1 : 0, pt = (a, rr) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)].map(x => x.toFixed(2)).join(' ');
-    if (fr >= 0.9999) { svg.append(sv('circle', {cx, cy, r: (R + r) / 2, fill: 'none', stroke: DB_GREENS[i % 5], 'stroke-width': R - r})); }
-    else svg.append(sv('path', {d: 'M' + pt(a0, R) + ' A' + R + ' ' + R + ' 0 ' + big + ' 1 ' + pt(a1, R) + ' L' + pt(a1, r) + ' A' + r + ' ' + r + ' 0 ' + big + ' 0 ' + pt(a0, r) + ' Z', fill: DB_GREENS[i % 5], stroke: 'var(--surface)', 'stroke-width': 2}));
+    if (fr >= 0.9999) { svg.append(sv('circle', {cx, cy, r: (R + r) / 2, fill: 'none', stroke: dbTono(k, i), 'stroke-width': R - r})); }
+    else svg.append(sv('path', {d: 'M' + pt(a0, R) + ' A' + R + ' ' + R + ' 0 ' + big + ' 1 ' + pt(a1, R) + ' L' + pt(a1, r) + ' A' + r + ' ' + r + ' 0 ' + big + ' 0 ' + pt(a0, r) + ' Z', fill: dbTono(k, i), stroke: 'var(--surface)', 'stroke-width': 2}));
     a0 = a1;
   });
-  const leg = h('div', {class: 'dbleg'}, ...ks.map((k, i) => h('div', {}, h('i', {style: 'background:' + DB_GREENS[i % 5]}), (k ? k + ' kg' : 'Otra') + ' · ' + n0(pres[k].cajas) + ' cajas (' + Math.round(pres[k].cajas / tot * 100) + '%)')));
+  const leg = h('div', {class: 'dbleg'}, ...ks.map((k, i) => h('div', {}, h('i', {style: 'background:' + dbTono(k, i)}), (k ? k + ' kg' : 'Otra') + ' · ' + n0(pres[k].cajas) + ' cajas (' + Math.round(pres[k].cajas / tot * 100) + '%)')));
   return h('div', {class: 'dbdn'}, svg, leg);
 }
-function dbBars(cal) {
-  const tot = cal.reduce((a, c) => a + c.kg, 0), mx = Math.max(...cal.map(c => c.kg), 1);
-  return h('div', {class: 'dbbars'}, ...cal.map(c => h('div', {class: 'dbb'}, h('span', {class: 'p', text: tot ? Math.round(c.kg / tot * 100) + ' %' : ''}), h('div', {class: 'bar', style: 'height:' + Math.max(3, c.kg / mx * 130) + 'px', title: c.cal + ': ' + n0(c.kg) + ' kg'}), h('span', {class: 'x', text: c.cal}))));
+function dbCurva(host, cal) {   // plataforma: la misma curva que en los demás reportes; llena el alto que deja su fila
+  const tot = cal.reduce((a, c) => a + c.kg, 0); if (!tot) { host.append(h('p', {class: 'hint', text: 'Sin kg.'})); return; }
+  drawCurva(host, cal.map(c => ({label: String(c.cal), v: c.kg / tot * 100, rows: [{l: '% de los kg', v: pc(c.kg / tot)}, {l: 'Kg', v: n0(c.kg)}, {l: 'Cajas', v: n0(c.cajas)}]})), Math.min(330, Math.max(210, altoLibre(host))));
 }
 const calSort = (a, b) => { const x = +a.cal, y = +b.cal; return isFinite(x) && isFinite(y) ? x - y : isFinite(x) ? -1 : isFinite(y) ? 1 : String(a.cal).localeCompare(String(b.cal)); };
 function renderDashRep() {
   const host = $('cdBoard'); if (!host) return; host.textContent = '';
   const all = cstAll(); buildDashFilters(all);
-  { const ac = $('cdActs'); if (ac) { ac.textContent = ''; if (S.dl) ac.append(h('button', {class: 'btn', id: 'cdPdf', type: 'button', text: 'Exportar a PDF', onclick: exportDashPdf})); } }
+  { const ac = $('cdActs'); if (ac) { ac.textContent = ''; if (S.dl) ac.append(h('button', {class: 'btn', id: 'cdPdf', type: 'button', text: 'Exportar a PDF', onclick: () => CosteoNube.papel.hacer(exportDashPdf)})); } }
   const sel = dbRowsFor(all, ''), single = sel.length === 1;
   if (!sel.length) { host.append(h('p', {class: 'hint', text: all.length ? 'Ninguna operación con esos filtros.' : 'Aún no hay operaciones con producción asignada.'})); return; }
   const t = single ? sel[0].c : Cst.sum(sel.map(x => x.c)), cal = t.cal.slice().sort(calSort), P = cstP();
@@ -8725,7 +8867,7 @@ function renderDashRep() {
   const g = h('div', {class: 'dgrid'}); board.append(g);
   const pc = [{k: 'prov', l: 'Proveedor', get: r => r.prov, cls: 'tl'}, {k: 'kg', l: 'Kg neto', get: r => r.kg, f: n0}, {k: 'cu', l: 'S/ C.U.', get: r => r.cu, f: n2}];
   // 1ª fila: lo que más se mira, la rentabilidad y el detalle del costo
-  const row = (l, v, o) => h('tr', {class: o && o.b ? 'dbrb' : ''}, h('td', {class: 'tl', text: l}), h('td', {class: 'num', text: usd(v)}));
+  const row = (l, v, o) => h('tr', {class: o && o.b ? 'dbrb' : ''}, h('td', {class: 'tl', text: l}), h('td', {class: 'num' + (o && o.b && v < 0 ? ' neg' : ''), text: usd(v)}));   // plataforma: la pérdida, en rojo, como en Clientes
   const rtb = h('table', {class: 'dbr'}, h('tbody', {}, row('Venta total', t.venta, {b: 1}), row('(+/-) NC / ND', t.ncnd), row('(-) Costo total' + (t.completo ? '' : ' (parcial)'), -t.costo), row('(-) Costo operaciones', -t.cop), row('Resultado de explotación', t.res, {b: 1}), row('(+) Drawback ' + pctTxt(P.dwb) + '%', t.dwb), row('(+) Rebate', t.rebate), row('Utilidad antes de IR', t.antes, {b: 1}), row('(-) Renta (' + pctTxt(P.renta) + '%)', -t.renta), row('U. neta', t.neta, {b: 1})));
   g.append(h('div', {class: 'd6'}, dbCard('Rentabilidad ' + (single ? t.op : ''), rtb)));
   const L = [['mp', 'Materia prima (S/ ÷ TC)'], ['mq', 'Maquila'], ['emb', 'Embalaje (cajas)'], ['comp', 'Complementarios (F/T + B.E.)'], ['qi', 'Q.I. (inspección)'], ['opl', 'OPL'], ['otros', 'Otros'], ['ca', 'Costos adicionales (C.A)'], ['seguro', 'Seguro'], ['total', 'Costo total' + (t.completo ? '' : ' (parcial)')]], CT = Object.assign({}, t.costos, {total: t.costo});
@@ -8734,7 +8876,7 @@ function renderDashRep() {
   // 2ª fila: origen y mezcla del producto
   g.append(h('div', {class: 'd5'}, dbCard('Volumen por proveedor | Costo prom. unit', mkTable(pc, t.prov.slice().sort((a, b) => b.kg - a.kg), {foot: {prov: 'Total', kg: t.kg, cu: t.kg ? t.mpS / t.kg : null}}))));
   g.append(h('div', {class: 'd3'}, dbCard('Cajas | Presentación', dbDonut(t.pres))));
-  g.append(h('div', {class: 'd4'}, dbCard('Curva de calibres', dbBars(cal))));
+  const cv = h('div'); g.append(h('div', {class: 'd4'}, dbCard('Curva de calibres', cv)));
   // 3ª fila: por calibre
   const dc = [{k: 'cal', l: 'Calibre', get: r => r.cal, cls: 'tl'}, {k: 'kg', l: 'Kg neto', get: r => r.kg, f: n0}, {k: 'pv', l: 'P.V. unit', get: r => r.pv, f: v => v == null ? '—' : usd(v)}, {k: 'vt', l: 'V.T. fac.', get: r => r.vt, f: usd}];
   const calV = t.ajV ? cal.concat([{cal: 'Ajuste manual de venta' + (single && t.ajVNota ? ' (' + t.ajVNota + ')' : ''), kg: null, pv: null, vt: t.ajV, byPres: {}, cajas: null}]) : cal;
@@ -8743,110 +8885,52 @@ function renderDashRep() {
   fm.forEach(p => { mc.push({k: 'c' + p, l: (p || 'Otra') + ' · Cajas', get: r => (r.byPres[p] || {}).cajas || 0, f: n0}, {k: 'k' + p, l: (p || 'Otra') + ' · Kg', get: r => (r.byPres[p] || {}).kg || 0, f: n0}); });
   mc.push({k: 'ct', l: 'Total cajas', get: r => r.cajas, f: n0}, {k: 'kt', l: 'Total kg', get: r => r.kg, f: n0});
   g.append(h('div', {class: 'd6'}, dbCard('Distribución cajas | kg', mkTable(mc, cal, {foot: {cal: 'Total', cajas: t.cajas, kg: t.kg, byPres: t.pres}}))));
+  dbCurva(cv, cal);
 }
 // ---- Exportar el dashboard a PDF (una sola hoja, con el mismo orden y los mismos objetos que la pantalla) ----
+// plataforma: con el diseño de la hoja (bloque «papel»). Los renglones se achican lo justo para que entre; si hay más proveedores de los que caben, los últimos van sumados en uno
 async function exportDashPdf() {
-  const J = window.jspdf && window.jspdf.jsPDF;
-  if (!J) { toast('No se pudo cargar el generador de PDF en esta vista.'); return; }
-  const all = cstAll(), sel = dbRowsFor(all, ''); if (!sel.length) { toast('No hay operaciones para exportar con esos filtros.'); return; }
-  if (typeof new J().autoTable !== 'function') { toast('No se pudo cargar el generador de tablas del PDF.'); return; }
-  const single = sel.length === 1, t = single ? sel[0].c : Cst.sum(sel.map(x => x.c)), cal = t.cal.slice().sort(calSort), P = cstP();
-  const clis = uniq(sel.map(x => x.o.cliente || '(sin cliente)')), cliTxt = clis.length > 1 ? n0(clis.length) + ' clientes' : clis[0];
-  const fil = Object.keys(DBF).filter(k => DBF[k]).map(k => DBL[k] + ': ' + dbTxt(k, DBF[k])).join('  ·  ') || 'sin filtros (todas las operaciones)';
-  const rgb = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
-  const GREEN = [29, 122, 52], BAR = [46, 154, 62], INK = [23, 27, 23], GRAY = [86, 96, 87], LINE = [227, 232, 226], SOFT = [230, 242, 232], OK = [13, 107, 34], WARN = [138, 90, 0], WARNSOFT = [255, 243, 214];
-  const L = [['mp', 'Materia prima (S/ ÷ TC)'], ['mq', 'Maquila'], ['emb', 'Embalaje (cajas)'], ['comp', 'Complementarios (F/T + B.E.)'], ['qi', 'Q.I. (inspección)'], ['opl', 'OPL'], ['otros', 'Otros'], ['ca', 'Costos adicionales (C.A)'], ['seguro', 'Seguro'], ['total', 'Costo total' + (t.completo ? '' : ' (parcial)')]], CT = Object.assign({}, t.costos, {total: t.costo});
-  const R = [['Venta total', t.venta, 1], ['(+/-) NC / ND', t.ncnd], ['(-) Costo total' + (t.completo ? '' : ' (parcial)'), -t.costo], ['(-) Costo operaciones', -t.cop], ['Resultado de explotación', t.res, 1], ['(+) Drawback ' + pctTxt(P.dwb) + '%', t.dwb], ['(+) Rebate', t.rebate], ['Utilidad antes de IR', t.antes, 1], ['(-) Renta (' + pctTxt(P.renta) + '%)', -t.renta], ['U. neta', t.neta, 1]];
-  const ks = Object.keys(t.pres).filter(k => t.pres[k].cajas > 0), tcj = ks.reduce((a, k) => a + t.pres[k].cajas, 0), fm = ks.slice().sort();
-  const provs = t.prov.slice().sort((a, b) => b.kg - a.kg);
-  // se arma con un tamaño de letra y, si no entra en una hoja, se vuelve a armar más chico
-  const build = fs => {
-    const doc = new J({orientation: 'landscape', unit: 'pt', format: 'a4'});
-    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 24, G = 10, CW = W - 2 * M, PAD = 8, pad = fs * .3;
-    const d6 = (CW - G) / 2, d5 = (CW - 2 * G) * 5 / 12, d3 = (CW - 2 * G) * 3 / 12, d4 = (CW - 2 * G) * 4 / 12;
-    const txt = (s, x, y, o) => doc.text(String(s), x, y, o);
-    try { doc.addImage(LOGO_PDF, 'PNG', M, M - 2, 92, 25.4); } catch (e) { /* sin logo */ }
-    doc.setTextColor(...INK); doc.setFont('helvetica', 'bold'); doc.setFontSize(14); txt('Costeo y rentabilidad' + (single ? ' · ' + t.op : ''), M + 108, M + 17);
-
-    // tarjetas de indicadores + estado del costeo (mismo orden que la pantalla)
-    let y = M + 36;
-    const tl = [['Cliente', cliTxt, ''], ['Sem ETD', single && t.sem != null ? String(t.sem) : '—', single ? '' : 'varias'], ['$ P.V. Prom', usd(t.pvProm), ''], ['Total Kg.Neto Exportado', n0(t.kg), ''], ['$ C.U. Prom', usd(t.cuProm), t.completo ? '' : 'parcial'], ['N° Contenedor', single ? (t.cont || '(en blanco)') : n0(sel.length) + ' operaciones', '']];
-    const chipW = 96, bw = (CW - chipW - 6 * G) / 6, bh = 40;
-    tl.forEach((x, i) => {
-      const bx = M + i * (bw + G), long = x[1].length > 17;
-      doc.setDrawColor(...LINE); doc.setLineWidth(.6); doc.roundedRect(bx, y, bw, bh, 6, 6, 'S');
-      doc.setTextColor(...GRAY); doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8); txt(x[0], bx + bw / 2, y + 11, {align: 'center', maxWidth: bw - 8});
-      doc.setTextColor(...INK); doc.setFont('helvetica', 'bold');
-      let vfs = long ? 8.5 : 12, ls; doc.setFontSize(vfs); ls = doc.splitTextToSize(x[1], bw - 12);
-      while ((ls.length > 2 || (ls.length === 1 && doc.getTextWidth(ls[0]) > bw - 12)) && vfs > 5) { vfs -= .5; doc.setFontSize(vfs); ls = doc.splitTextToSize(x[1], bw - 12); }
-      const lh = vfs * 1.15, y0v = ls.length > 1 ? y + 22 : y + 28; ls.forEach((s, k) => txt(s, bx + bw / 2, y0v + k * lh, {align: 'center'}));
-      if (x[2]) { doc.setTextColor(...GRAY); doc.setFont('helvetica', 'normal'); doc.setFontSize(6.5); txt(x[2], bx + bw / 2, y + bh - 4, {align: 'center'}); }
-    });
-    const cx0 = M + CW - chipW, chipTxt = t.completo ? 'Costeo completo' : 'Costeo incompleto · ' + t.falta.length + (t.falta.length === 1 ? ' dato' : ' datos');
-    doc.setFillColor(...(t.completo ? SOFT : WARNSOFT)); doc.roundedRect(cx0, y + bh / 2 - 11, chipW, 22, 11, 11, 'F');
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(t.completo ? 8 : 6.8); doc.setTextColor(...(t.completo ? OK : WARN)); txt(chipTxt, cx0 + chipW / 2, y + bh / 2 + 2.6, {align: 'center', maxWidth: chipW - 8});
-    y += bh + 8;
-    if (!t.completo) { doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8); doc.setTextColor(...WARN); const fl = doc.splitTextToSize('Falta para completar el costeo: ' + t.falta.slice(0, 8).join('; ') + (t.falta.length > 8 ? '; … y ' + (t.falta.length - 8) + ' más' : ''), CW); txt(fl.slice(0, 2), M, y + 5); y += 4 + fl.slice(0, 2).length * 8; }
-    y += 2;
-    // utilidades
-    const TIT = fs + 3, top = (y0) => y0 + PAD + TIT + 4;
-    const tbl = (x, w, y0, head, body, o) => { o = o || {}; const dp = o.didParseCell; doc.autoTable(Object.assign({
-      theme: 'plain', startY: y0, head: head ? [head] : undefined, body, margin: {left: x + PAD, right: W - x - w + PAD}, tableWidth: w - 2 * PAD,
-      styles: {font: 'helvetica', fontSize: fs, cellPadding: {top: pad, bottom: pad, left: 4, right: 4}, textColor: INK, lineColor: LINE, lineWidth: 0},
-      headStyles: {textColor: GRAY, fontStyle: 'bold', fillColor: false}}, o, {didParseCell: d => { const cs = (o.columnStyles || {})[d.column.index]; if (d.section === 'head' && cs && cs.halign) d.cell.styles.halign = cs.halign; if (dp) dp(d); }, didDrawCell: d => { doc.setDrawColor(...LINE); doc.setLineWidth(.5); doc.line(d.cell.x, d.cell.y + d.cell.height, d.cell.x + d.cell.width, d.cell.y + d.cell.height); }})); return doc.lastAutoTable.finalY; };
-    const card = (x, w, y0, y1, title) => { doc.setDrawColor(...LINE); doc.setLineWidth(.7); doc.roundedRect(x, y0, w, y1 - y0, 8, 8, 'S'); doc.setTextColor(...INK); doc.setFont('helvetica', 'bold'); doc.setFontSize(TIT); txt(title, x + PAD + 2, y0 + PAD + TIT - 1); };
-    const num = {halign: 'right'}, bold = d => { d.cell.styles.fontStyle = 'bold'; }, soft = d => { d.cell.styles.fontStyle = 'bold'; d.cell.styles.fillColor = SOFT; };
-    const x2 = M + d6 + G;
-    // fila 1: Rentabilidad | Detalle del costo
-    let a0 = y, ya = tbl(M, d6, top(a0), null, R.map(r => [r[0], usd(r[1])]), {columnStyles: {1: num}, didParseCell: d => { if (d.section === 'body' && R[d.row.index][2]) soft(d); }});
-    let yb = tbl(x2, d6, top(a0), ['Detalle del costo', 'USD', 'USD x kg'], L.map(r => [r[1], CT[r[0]] == null ? 'Falta' : usd(CT[r[0]]), CT[r[0]] == null || !t.kg ? '—' : F2.format(CT[r[0]] / t.kg)]),
-      {columnStyles: {1: num, 2: num}, didParseCell: d => { if (d.section === 'body' && L[d.row.index][0] === 'total') bold(d); if (d.section === 'body' && d.column.index === 1 && d.cell.raw === 'Falta') { d.cell.styles.textColor = WARN; d.cell.styles.fontStyle = 'bold'; } }});
-    const tcFs = Math.max(6, fs - 2.5), tcL = (doc.setFontSize(tcFs), doc.splitTextToSize(tcNota(sel), d6 - 2 * PAD - 4)), tcH = tcL.length * tcFs * 1.2 + 4;
-    let e = Math.max(ya, yb + tcH) + PAD; card(M, d6, a0, e, 'Rentabilidad' + (single ? ' ' + t.op : '')); card(x2, d6, a0, e, 'Detalle del costo');
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(tcFs); doc.setTextColor(...GRAY); txt(tcL, x2 + PAD + 2, e - PAD - tcH + tcFs + 2);
-    y = e + G;
-    // fila 2: Volumen por proveedor | Cajas · Presentación (anillo) | Curva de calibres
-    a0 = y; const x3 = M + d5 + G, x4 = x3 + d3 + G;
-    ya = tbl(M, d5, top(a0), ['Proveedor', 'Kg neto', 'S/ C.U.'], provs.map(r => [r.prov, n0(r.kg), n2(r.cu)]).concat([['Total', n0(t.kg), t.kg ? n2(t.mpS / t.kg) : '—']]), {columnStyles: {1: num, 2: num}, didParseCell: d => { if (d.section === 'body' && d.row.index === provs.length) bold(d); }});
-    const body2 = top(a0);
-    // anillo con su leyenda
-    const Ro = Math.min(36, d3 / 2 - 14), ri = Ro * .62, dcx = x3 + d3 / 2, dcy = body2 + 6 + Ro;
-    if (tcj) {
-      let ang = -Math.PI / 2; const pt = (an, r) => [dcx + r * Math.cos(an), dcy + r * Math.sin(an)];
-      ks.forEach((k, i) => { const fr = t.pres[k].cajas / tcj, an1 = ang + fr * 2 * Math.PI; doc.setFillColor(...rgb(DB_GREENS[i % 5]));
-        if (fr >= .9999) doc.circle(dcx, dcy, Ro, 'F');
-        else { const pts = [[dcx, dcy]]; const n = Math.max(4, Math.ceil(fr * 60)); for (let j = 0; j <= n; j++) pts.push(pt(ang + (an1 - ang) * j / n, Ro)); doc.lines(pts.slice(1).map((p, j) => [p[0] - pts[j][0], p[1] - pts[j][1]]), pts[0][0], pts[0][1], [1, 1], 'F', true); }
-        ang = an1; });
-      doc.setFillColor(255, 255, 255); doc.circle(dcx, dcy, ri, 'F');
-    }
-    let ly = dcy + Ro + 10; doc.setFont('helvetica', 'normal'); doc.setFontSize(fs);
-    ks.forEach((k, i) => { doc.setFillColor(...rgb(DB_GREENS[i % 5])); doc.roundedRect(x3 + PAD, ly - fs * .75, fs * .85, fs * .85, 1.5, 1.5, 'F'); doc.setTextColor(...GRAY); txt((k ? k + ' kg' : 'Otra') + ' · ' + n0(t.pres[k].cajas) + ' cajas (' + Math.round(t.pres[k].cajas / tcj * 100) + '%)', x3 + PAD + fs * 1.3, ly, {maxWidth: d3 - 2 * PAD - fs * 1.3}); ly += fs * 1.5; });
-    yb = ly - fs;
-    // barras: % de los kg por calibre
-    const ch = 62, base = body2 + 8 + 10 + ch, totK = cal.reduce((a, c) => a + c.kg, 0), mx = Math.max(...cal.map(c => c.kg), 1), n = Math.max(cal.length, 1), slot = (d4 - 2 * PAD) / n, bwid = slot * .78;
-    cal.forEach((c, i) => { const bh2 = Math.max(2, c.kg / mx * ch), bx = x4 + PAD + i * slot + (slot - bwid) / 2;
-      doc.setFillColor(...BAR); doc.roundedRect(bx, base - bh2, bwid, bh2, 1.5, 1.5, 'F'); doc.rect(bx, base - Math.min(bh2, 3), bwid, Math.min(bh2, 3), 'F');
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(fs); doc.setTextColor(...GRAY); txt(totK ? Math.round(c.kg / totK * 100) + ' %' : '', bx + bwid / 2, base - bh2 - 2.5, {align: 'center'});
-      doc.setTextColor(...INK); txt(String(c.cal), bx + bwid / 2, base + fs + 2, {align: 'center'}); });
-    const yc = base + fs + 6;
-    e = Math.max(ya, yb, yc) + PAD; card(M, d5, a0, e, 'Volumen por proveedor | Costo prom. unit'); card(x3, d3, a0, e, 'Cajas | Presentación'); card(x4, d4, a0, e, 'Curva de calibres');
-    y = e + G;
-    // fila 3: Detalle precios | Facturación  y  Distribución cajas | kg
-    a0 = y;
-    ya = tbl(M, d6, top(a0), ['Calibre', 'Kg neto', 'P.V. unit', 'V.T. fac.'], cal.map(r => [r.cal, n0(r.kg), r.pv == null ? '—' : usd(r.pv), usd(r.vt)]).concat(t.ajV ? [['Ajuste manual de venta' + (single && t.ajVNota ? ' (' + t.ajVNota + ')' : ''), '—', '—', usd(t.ajV)]] : [], [['Total', n0(t.kg), usd(t.pvProm), usd(t.venta)]]), {columnStyles: {1: num, 2: num, 3: num}, didParseCell: d => { if (d.section === 'body' && d.row.index === cal.length + (t.ajV ? 1 : 0)) bold(d); }});
-    const hd = ['Calibre'], cs = {}; fm.forEach(p => { hd.push((p || 'Otra') + ' · Cajas', (p || 'Otra') + ' · Kg'); }); hd.push('Total cajas', 'Total kg'); for (let i = 1; i < hd.length; i++) cs[i] = num;
-    const body = cal.map(r => { const row = [r.cal]; fm.forEach(p => { row.push(n0((r.byPres[p] || {}).cajas || 0), n0((r.byPres[p] || {}).kg || 0)); }); row.push(n0(r.cajas), n0(r.kg)); return row; });
-    const tot = ['Total']; fm.forEach(p => { tot.push(n0(t.pres[p].cajas), n0(t.pres[p].kg)); }); tot.push(n0(t.cajas), n0(t.kg)); body.push(tot);
-    yb = tbl(x2, d6, top(a0), hd, body, {columnStyles: cs, didParseCell: d => { if (d.section === 'body' && d.row.index === cal.length) bold(d); }});
-    e = Math.max(ya, yb) + PAD; card(M, d6, a0, e, 'Detalle precios | Facturación'); card(x2, d6, a0, e, 'Distribución cajas | kg');
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(6.5); doc.setTextColor(...GRAY); txt('Grupo Juan Ruiz · Costeo Operativo', M, H - 10); txt('Generado el ' + horaLima(), W - M, H - 10, {align: 'right'});
-    return {doc, fits: doc.internal.getNumberOfPages() === 1 && e <= H - 16};
-  };
-  let out = null;
-  for (let fs = 8.5; fs >= 4.5; fs -= .5) { out = build(fs); if (out.fits) break; }
-  try { const fn = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\\/:*?"<>|]+/g, '').trim().replace(/\s+/g, '_'), td = todayStr();
-    await S.dl.save({filename: ['Costeo_Dashboard_GJR', fn(clis.length > 1 ? 'Varios_clientes' : clis[0]), fn(single ? t.op : 'Varias_operaciones'), td.slice(8, 10) + '-' + td.slice(5, 7) + '-' + td.slice(2, 4)].join('_') + '.pdf', data: out.doc.output('blob')}); }
-  catch (e) { if (!e || e.code !== 'declined') toast('No se pudo descargar el archivo.'); }
+  const sel = dbRowsFor(cstAll(), ''); if (!sel.length) { toast('No hay operaciones para exportar con esos filtros.'); return; }
+  const P = await CosteoNube.papel.nuevo(); if (!P) return;
+  const single = sel.length === 1, t = single ? sel[0].c : Cst.sum(sel.map(x => x.c)), cal = t.cal.slice().sort(calSort), par = cstP(), W = P.W, H = P.H, X = P.X, K = P.C, g = 10, doc = P.doc;
+  const clis = uniq(sel.map(x => x.o.cliente || '(sin cliente)')), cliTxt = clis.length > 1 ? n0(clis.length) + ' clientes' : clis[0], parcial = t.completo ? '' : ' (parcial)';
+  P.cabecera('Costeo y rentabilidad' + (single ? ' · ' + t.op : ''), Object.keys(DBF).filter(k => DBF[k]).map(k => DBL[k] + ': ' + dbTxt(k, DBF[k])).join('  ·  ') || 'Todas las operaciones', true);
+  // los indicadores, en una fila: los mismos y en el mismo orden que en pantalla
+  let y = 68; const at = 44, wh = 156, wk = (W - 2 * X - wh - 6 * g) / 6, xk = i => X + wh + g + i * (wk + g);
+  P.principal(X, y, wh, at, n0(t.kg), 'Total Kg.Neto Exportado');
+  [{l: 'Cliente', v: cliTxt, dos: 1}, {l: 'Sem ETD', v: single && t.sem != null ? String(t.sem) : '—', s: single ? '' : 'varias'}, {l: '$ P.V. Prom', v: usd(t.pvProm)}, {l: '$ C.U. Prom', v: usd(t.cuProm), s: t.completo ? '' : 'parcial', c: K.ambar}, {l: 'N° Contenedor', v: single ? (t.cont || '(en blanco)') : n0(sel.length) + ' operaciones'}].forEach((k, i) => P.indicador(xk(i), y, wk, at, k));
+  P.caja(xk(5), y, wk, at, 7, t.completo ? K.suave : K.avisaSuave); P.letra(8.8, t.completo ? K.titulo : K.avisa, true);
+  const chip = t.completo ? ['Costeo completo'] : ['Costeo incompleto', t.falta.length + (t.falta.length === 1 ? ' dato' : ' datos')]; chip.forEach((s, i) => P.pon(s, xk(5) + wk / 2, y + at / 2 + 3 + (i - (chip.length - 1) / 2) * 11, 'center'));
+  y += at + 10;
+  if (!t.completo) { P.letra(7, K.avisa); const L = doc.splitTextToSize(P.simple('Falta para completar el costeo: ' + t.falta.slice(0, 8).join('; ') + (t.falta.length > 8 ? '; … y ' + (t.falta.length - 8) + ' más' : '')), W - 2 * X).slice(0, 2); L.forEach((s, i) => P.pon(s, X, y + 4 + i * 8.5)); y += L.length * 8.5 + 4; }
+  // lo que lleva cada cuadro
+  const L = [['mp', 'Materia prima (S/ ÷ TC)'], ['mq', 'Maquila'], ['emb', 'Embalaje (cajas)'], ['comp', 'Complementarios (F/T + B.E.)'], ['qi', 'Q.I. (inspección)'], ['opl', 'OPL'], ['otros', 'Otros'], ['ca', 'Costos adicionales (C.A)'], ['seguro', 'Seguro'], ['total', 'Costo total' + parcial]], CT = Object.assign({}, t.costos, {total: t.costo});
+  const renta = [['Venta total', t.venta, 1], ['(+/-) NC / ND', t.ncnd], ['(-) Costo total' + parcial, -t.costo], ['(-) Costo operaciones', -t.cop], ['Resultado de explotación', t.res, 1], ['(+) Drawback ' + pctTxt(par.dwb) + '%', t.dwb], ['(+) Rebate', t.rebate], ['Utilidad antes de IR', t.antes, 1], ['(-) Renta (' + pctTxt(par.renta) + '%)', -t.renta], ['U. neta', t.neta, 1]].map(r => ({v: [r[0], usd(r[1])], gorda: r[2], suave: r[2], color: r[2] && r[1] < 0 ? K.rojo : null}));
+  const costo = L.map(r => ({v: [r[1], CT[r[0]] == null ? 'Falta' : usd(CT[r[0]]), CT[r[0]] == null || !t.kg ? '—' : F2.format(CT[r[0]] / t.kg)], gorda: r[0] === 'total', color: CT[r[0]] == null ? K.avisa : null}));
+  const provs = t.prov.slice().sort((a, b) => b.kg - a.kg), tope = Math.max(7, Math.min(cal.length, 11)), resto = provs.length > tope ? provs.slice(tope - 1) : [], kr = resto.reduce((a, r) => a + r.kg, 0), visto = resto.length ? provs.slice(0, tope - 1).concat({prov: 'Los otros ' + n0(resto.length), kg: kr, cu: kr ? resto.reduce((a, r) => a + r.kg * r.cu, 0) / kr : null}) : provs;
+  const prov = visto.map(r => ({v: [r.prov, n0(r.kg), n2(r.cu)]})).concat({v: ['Total', n0(t.kg), t.kg ? n2(t.mpS / t.kg) : '—'], gorda: 1});
+  const venta = cal.map(r => ({v: [r.cal, n0(r.kg), r.pv == null ? '—' : usd(r.pv), usd(r.vt)]})).concat(t.ajV ? {v: ['Ajuste manual de venta' + (single && t.ajVNota ? ' (' + t.ajVNota + ')' : ''), '—', '—', usd(t.ajV)]} : [], {v: ['Total', n0(t.kg), usd(t.pvProm), usd(t.venta)], gorda: 1});
+  const ks = Object.keys(t.pres).filter(k => t.pres[k].cajas > 0), fm = ks.slice().sort(), tcj = ks.reduce((a, k) => a + t.pres[k].cajas, 0), de = f => junta(fm.map(k => { const x = f(k); return [n0(x.cajas || 0), n0(x.kg || 0)]; }));
+  const mezcla = cal.map(r => ({v: [r.cal].concat(de(k => r.byPres[k] || {}), n0(r.cajas), n0(r.kg))})).concat({v: ['Total'].concat(de(k => t.pres[k]), n0(t.cajas), n0(t.kg)), gorda: 1});
+  // las tres filas de cuadros: el alto del renglón es el que hace que todo entre
+  const cab = 25, aire = 7, n1 = 11, nota = 10, n2f = Math.max(prov.length + 1, 8), n3 = Math.max(venta.length, mezcla.length) + 1, rh = Math.min(16, (H - 22 - y - 2 * g - 3 * (cab + aire) - nota) / (n1 + n2f + n3)), fs = Math.min(9, rh * (rh < 9 ? 0.7 : 0.63)), ft = 10.5;
+  const w6 = (W - 2 * X - g) / 2, xb = X + w6 + g, w5 = (W - 2 * X - 2 * g) * 5 / 12, w3 = (W - 2 * X - 2 * g) * 3 / 12, w4 = (W - 2 * X - 2 * g) * 4 / 12, x3 = X + w5 + g, x4 = x3 + w3 + g, h1 = cab + n1 * rh + nota + aire, h2 = cab + n2f * rh + aire, h3 = cab + n3 * rh + aire, y2 = y + h1 + g, y3 = y2 + h2 + g;
+  P.cuadro(X, y, w6, h1, 'Rentabilidad' + (single ? ' ' + t.op : ''), ft); P.cuadro(xb, y, w6, h1, 'Detalle del costo', ft); P.cuadro(X, y2, w5, h2, 'Volumen por proveedor | Costo prom. unit', ft); P.cuadro(x3, y2, w3, h2, 'Cajas | Presentación', ft); P.cuadro(x4, y2, w4, h2, 'Curva de calibres', ft); P.cuadro(X, y3, w6, h3, 'Detalle precios | Facturación', ft); P.cuadro(xb, y3, w6, h3, 'Distribución cajas | kg', ft); P.marca(y + h1 - 40);
+  P.renglones(X + 10, y + cab + rh / 2, w6 - 20, rh, fs, [0.7, 1], null, renta);
+  P.renglones(xb + 10, y + cab, w6 - 20, rh, fs, [0.56, 0.8, 1], ['Detalle del costo', 'USD', 'USD x kg'], costo); P.pon(P.cabe(tcNota(sel), w6 - 28, 7, 5.5, K.gris), xb + 14, y + h1 - 7);
+  P.renglones(X + 10, y2 + cab, w5 - 20, rh, fs, [0.6, 0.82, 1], ['Proveedor', 'Kg neto', 'S/ C.U.'], prov);
+  if (tcj) {   // el anillo, con su leyenda
+    const R = Math.min(w3 / 2 - 16, (h2 - cab - aire - ks.length * 11 - 8) / 2), cx = x3 + w3 / 2, cy = y2 + cab + R; let a0 = -Math.PI / 2;
+    ks.forEach((k, i) => { const fr = t.pres[k].cajas / tcj, a1 = a0 + fr * 2 * Math.PI; P.relleno(dbTono(k, i)); if (fr >= 0.9999) doc.circle(cx, cy, R, 'F'); else { const n = Math.max(4, Math.ceil(fr * 60)), p = [[cx, cy]]; for (let j = 0; j <= n; j++) { const a = a0 + (a1 - a0) * j / n; p.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); } doc.lines(p.slice(1).map((q, j) => [q[0] - p[j][0], q[1] - p[j][1]]), cx, cy, [1, 1], 'F', true); } a0 = a1; });
+    P.relleno(K.blanco); doc.circle(cx, cy, R * 0.62, 'F');
+    ks.forEach((k, i) => { const s = P.cabe((k ? k + ' kg' : 'Otra') + ' · ' + n0(t.pres[k].cajas) + ' cajas (' + Math.round(t.pres[k].cajas / tcj * 100) + '%)', w3 - 34, 8, 6, K.tinta), an = doc.getTextWidth(s), yl = cy + R + 14 + i * 11; P.relleno(dbTono(k, i)); doc.roundedRect(cx - an / 2 - 6, yl - 6, 7, 7, 1.5, 1.5, 'F'); P.letra(Math.min(8, doc.getFontSize()), K.tinta); P.pon(s, cx - an / 2 + 5, yl); });
+  }
+  if (t.kg) P.curva(cal.map(c => ({cal: c.cal, pct: c.kg / t.kg})), x4 + 8, y2 + cab - 4, w4 - 18, h2 - cab - 2, Math.max(5.6, Math.min(8, w4 / Math.max(cal.length, 9) / 2.2)));
+  P.renglones(X + 10, y3 + cab, w6 - 20, rh, fs, [0.34, 0.54, 0.75, 1], ['Calibre', 'Kg neto', 'P.V. unit', 'V.T. fac.'], venta);
+  const nc = 2 * ks.length + 2, cols = [0.16]; for (let i = 1; i <= nc; i++) cols.push(0.16 + 0.84 * i / nc); P.renglones(xb + 10, y3 + cab, w6 - 20, rh, fs, cols, ['Calibre'].concat(junta(fm.map(k => [(k || 'Otra') + ' · Cajas', (k || 'Otra') + ' · Kg'])), 'Total cajas', 'Total kg'), mezcla);
+  P.pie('Grupo Juan Ruiz · Costeo operativo');
+  const fn = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\\/:*?"<>|]+/g, '').trim().replace(/\s+/g, '_'), td = todayStr();
+  await P.guardar(['Costeo_Dashboard_GJR', fn(clis.length > 1 ? 'Varios_clientes' : clis[0]), fn(single ? t.op : 'Varias_operaciones'), td.slice(8, 10) + '-' + td.slice(5, 7) + '-' + td.slice(2, 4)].join('_') + '.pdf');
 }
 function renderDash() {
   avisoCarga('dash');
@@ -9100,7 +9184,7 @@ const PONER = {   // cada documento del programa, en su sitio
   precios: o => { S.pv = {rows: o.rows.map(a => ({a: String(a[0]), s: +a[1], c: a[2], p: a[3], v: a[4] || '', k: String(a[5]), pr: +a[6]})), updated: o.updated, chunks: 1, err: ''}; },
   tarifas: o => { S.tar = {rows: o.rows, updated: o.updated, err: ''}; }, materiales: o => { S.mte = {rows: o.rows, updated: o.updated, err: ''}; }, costeo: o => { S.cst = {params: o.params, ops: o.ops, updated: o.updated, err: ''}; }
 };
-CosteoNube.ui = {S, PS, OS, PVS, DBF, PFK, LOGO: LOGO_PDF, dateField, dmyIso, drawCols, renderDashRep, pintarReporte, C, h, sv, seg, mkTable, sortRows, showTip, hideTip, toast, openModal, closeModal, n0, n2, pc, fechaDMY, mesNom, HOY, loadPdf, renderStatus, opRows, cstAll, cstMan, cstCon, cstPuesto, cliFind, ir, rutaDe, alCambiarAccesos: () => { const d = desvio(leerRuta()); if (d) location.replace('#' + d); else { applyView(); setMod(PS.mod); } }, uniq, comparar, poner: (quien, o) => () => PONER[quien](o), leerPrecios: pvfParse, exportarTodo: () => exportXml(true), xml: () => buildXml(true)};
+CosteoNube.ui = {S, PS, OS, PVS, DBF, PFK, LOGO: LOGO_PDF, dateField, dmyIso, drawCurva, renderDashRep, pintarReporte, C, h, sv, seg, mkTable, sortRows, showTip, hideTip, toast, openModal, closeModal, n0, n2, pc, fechaDMY, mesNom, HOY, loadPdf, renderStatus, opRows, cstAll, cstMan, cstCon, cstPuesto, cliFind, ir, rutaDe, alCambiarAccesos: () => { const d = desvio(leerRuta()); if (d) location.replace('#' + d); else { applyView(); setMod(PS.mod); } }, uniq, comparar, poner: (quien, o) => () => PONER[quien](o), leerPrecios: pvfParse, exportarTodo: () => exportXml(true), xml: () => buildXml(true)};
 PS.mod = leerRuta().m; document.querySelector('.app').dataset.m = PS.mod; applyView();
 boot();
 })();
