@@ -3119,11 +3119,25 @@ function renderFUCList() {
   }).join('');
 }
 
+// Los editores de precios y kilos guardan los valores del lote anterior: se cierran al cambiar de lote
+function soltarEdicion() {
+  state._kilosOrig = null;
+  document.getElementById('editPreciosPanel').style.display = 'none';
+  document.getElementById('btnEditPrecios').textContent = 'Editar precios';
+  document.getElementById('editKilosPanel').style.display = 'none';
+  document.getElementById('btnEditKilos').textContent = 'Editar kilos';
+}
+
 // ─── SELECCIONAR FUC ───
 function seleccionarFUC(fucCodigo) {
   const fuc = state.bdReporte.find(f => f.fuc === fucCodigo);
   if (!fuc) return;
   state.fucSeleccionado = fuc;
+  // Es una liquidación nueva: si había una abierta desde el historial, guardar esta no puede reemplazarla
+  state._editingHistorialId = null;
+  state._viewingFromHistorial = false;
+  soltarEdicion();
+  document.getElementById('btnConfirmar').style.background = '';
   document.getElementById('inputAdelanto').value = '';
   document.getElementById('inputDescuento').value = '';
   document.getElementById('btnConfirmar').textContent = '✓ Confirmar y guardar';
@@ -3747,6 +3761,9 @@ function cargarHistorial() {
 
 function guardarHistorial(h) { localStorage.setItem(HIST_KEY, JSON.stringify(h)); }
 
+// «N°T001-00000123» y «T001-123» son la misma guía
+function soloGuia(g) { return String(g).toUpperCase().replace(/^N[°ºO.]*\s*(?=[A-Z])/, '').replace(/[^A-Z0-9]+0*/g, '-'); }
+
 function confirmarGuardar() {
   if (!state.liqActual || !state.liqActual.fuc || !state.liqActual.fuc.fuc) {
     showStatus('Genera una liquidacion antes de guardar', true); return;
@@ -3818,7 +3835,8 @@ function confirmarGuardar() {
     // New record - check duplicate
     var existe = null;
     for (var j = 0; j < hist.length; j++) {
-      if (hist[j].fuc === liq.fuc.fuc && hist[j].semana === String(liq.fuc.semana)) {
+      var otraGuia = hist[j].guia && liq.fuc.guia && soloGuia(hist[j].guia) !== soloGuia(liq.fuc.guia);
+      if (hist[j].fuc === liq.fuc.fuc && hist[j].semana === String(liq.fuc.semana) && !otraGuia) {
         existe = hist[j]; break;
       }
     }
@@ -4043,6 +4061,7 @@ function verLiquidacion(id) {
   };
   state._viewingFromHistorial = true;
   state._editingHistorialId = h.id;
+  soltarEdicion();
   setTab('liquidaciones');
   gjrRefreshAllSelects();
   setTimeout(dashRender, 200);
