@@ -3695,6 +3695,18 @@ function guardarHistorial(h) {
 // «N°T001-00000123» y «T001-123» son la misma guía
 function soloGuia(g) { return String(g).toUpperCase().replace(/^N[°ºO.]*\s*(?=[A-Z])/, '').replace(/[^A-Z0-9]+0*/g, '-'); }
 
+// Mismo FUC, semana y guía. Con otra guía o de otro año es otro lote: la numeración vuelve a empezar cada campaña
+function mismoLote(a, b) {
+  if (a.fuc !== b.fuc || String(a.semana) !== String(b.semana)) return false;
+  var x = anioDeSemana(a), y = anioDeSemana(b);
+  return (!x || !y || x === y) && (!a.guia || !b.guia || soloGuia(a.guia) === soloGuia(b.guia));
+}
+// Las emitidas dos veces: sobra una, y mientras tanto suman doble en Estadísticas
+function repetidas(hist) {
+  var emitidas = hist.filter(function(h){ return h.estado === 'EMITIDA'; });
+  return emitidas.filter(function(h){ return emitidas.some(function(o){ return o !== h && mismoLote(h, o); }); });
+}
+
 function confirmarGuardar() {
   if (!state.liqActual || !state.liqActual.fuc || !state.liqActual.fuc.fuc) {
     showStatus('Genera una liquidacion antes de guardar', true); return;
@@ -3711,10 +3723,7 @@ function confirmarGuardar() {
     if (anterior && anterior.estado === 'ANULADA' && !confirm('Esta liquidación está anulada. ¿Volver a emitirla con estos datos?')) return;
   } else {
     // ¿Ya hay una emitida de este lote? Las anuladas se quedan en el historial como están
-    anterior = hist.filter(function(h) {
-      var otraGuia = h.guia && liq.fuc.guia && soloGuia(h.guia) !== soloGuia(liq.fuc.guia);
-      return h.estado !== 'ANULADA' && h.fuc === liq.fuc.fuc && h.semana === String(liq.fuc.semana) && !otraGuia;
-    })[0] || null;
+    anterior = hist.filter(function(h){ return h.estado !== 'ANULADA' && mismoLote(h, liq.fuc); })[0] || null;
     if (anterior && !confirm('Ya existe liquidacion para FUC ' + liq.fuc.fuc + ' semana ' + liq.fuc.semana + '. Reemplazar?')) return;
   }
 
@@ -3933,6 +3942,8 @@ function renderHistorial() {
     return;
   }
 
+  const dobles = repetidas(hist);
+
   // Agrupar por fecha de emisión
   const porFecha = {};
   filtrado.forEach(h => {
@@ -3963,6 +3974,7 @@ function renderHistorial() {
                            border-radius:10px;padding:1px 8px;font-size:10px;font-weight:600;">
                 ${h.estado}
               </span>
+              ${dobles.indexOf(h) >= 0 ? '<span style="background:#FFF3E0;color:#E65100;border-radius:10px;padding:1px 8px;font-size:10px;font-weight:600;">REPETIDA</span>' : ''}
             </div>
           </div>
           <div class="hist-montos">
@@ -4095,6 +4107,12 @@ function renderEstadisticas() {
     return;
   }
 
+  const dobles = [...new Set(repetidas(hist).map(h => h.fuc))];
+  const avisoDobles = dobles.length
+    ? '<div style="background:#FFF3E0;border:1px solid #FFCC80;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:12.5px;color:#E65100">'
+      + '<strong>Hay lotes emitidos más de una vez: ' + dobles.join(', ') + '.</strong> Suman doble en esta semana. En Historial, anula la que no valga.</div>'
+    : '';
+
   // Totales generales
   const totalKg    = hist.reduce((s,h) => s + kgPagados(h), 0);
   const totalLiq   = hist.reduce((s,h) => s + (h.totalLiq||0), 0);
@@ -4124,6 +4142,7 @@ function renderEstadisticas() {
     });
 
   div.innerHTML = `
+    ${avisoDobles}
     <!-- Resumen general -->
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;">
       <div class="resumen-box">
