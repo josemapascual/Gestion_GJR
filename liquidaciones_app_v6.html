@@ -2359,6 +2359,8 @@ function showStatus(msg, error=false) {
 // ─── FORMATO ───
 const fmtNum = n => Number(n||0).toLocaleString('es-PE', {minimumFractionDigits:2, maximumFractionDigits:2});
 const fmtKg  = n => Number(n||0).toLocaleString('es-PE', {minimumFractionDigits:2, maximumFractionDigits:2});
+const redondo = n => Math.round(Number(((n || 0) * 100).toFixed(6))) / 100;
+const suma = (filas, campo) => redondo(filas.reduce((s, f) => s + (f[campo] || 0), 0));
 
 // ─── CARGAR OPERACIONES ───
 function cargarOperaciones(event) {
@@ -3197,78 +3199,54 @@ function obtenerPrecio(productor, semana, categoria, calibre, fucCodigo, anio) {
   return 0;
 }
 
-// ─── CALCULAR SOBREPESO POR CALIBRE ───
-function calcularSobrepesoPorCalibre(calibresKg, sobrepesTotal) {
-  const total = Object.values(calibresKg).reduce((a,b)=>a+(b||0), 0);
-  if (total === 0) return {};
-  const result = {};
-  Object.keys(calibresKg).forEach(cal => {
-    result[cal] = total > 0 ? ((calibresKg[cal] / total) * sobrepesTotal) : 0;
+// ─── CÁLCULO ───
+// Reparte sobrepeso, contramuestra y deshidratado entre los calibres, en proporción a sus kilos.
+// Se redondea sobre lo que ya se lleva repartido: las filas suman exactamente el peso del lote.
+function repartirPesos(filas, pesos) {
+  const total = filas.reduce((s, f) => s + f.kgExp, 0), llevan = { sp: 0, cm: 0, dh: 0 };
+  let kg = 0;
+  filas.forEach(f => {
+    kg += f.kgExp;
+    Object.keys(llevan).forEach(k => {
+      const hasta = total > 0 ? redondo((pesos[k] || 0) * kg / total) : 0;
+      f[k] = redondo(hasta - llevan[k]);
+      llevan[k] = hasta;
+    });
+    f.totalKg = redondo(f.kgExp + f.sp + f.cm + f.dh);
   });
-  return result;
+}
+
+const importeDescarte = liq => redondo((liq.kgDescarte || 0) * (liq.precioDesc || 0));
+
+// Importe de cada línea, con los kilos y el precio que se ven en el papel, y totales
+function recalcularTotales(liq) {
+  const filas = liq.filasCat1.concat(liq.filasCat2);
+  filas.forEach(f => { f.total = redondo(redondo(f.totalKg) * f.precio); });
+  // KG a pagar = exportable + sobrepeso + contramuestra + deshidratado (sin el mercado nacional)
+  liq.totalKgPagar = suma(filas, 'totalKg');
+  liq.totalLiq = redondo(suma(filas, 'total') + importeDescarte(liq));
+  liq.porPagar = redondo(liq.totalLiq - (liq.adelanto || 0) - (liq.descuento || 0));
 }
 
 // ─── GENERAR LIQUIDACIÓN ───
 function generarLiquidacion() {
   const fuc = state.fucSeleccionado;
-  const adelanto = Number(document.getElementById('inputAdelanto').value) || 0;
-  const descuento = Number(document.getElementById('inputDescuento').value) || 0;
-
   const calibresOrden = ['10','12','14','16','18','20','22','24','26','28','30','32','35','84','SC'];
-
-  // Sobrepeso: distribuir proporcionalmente por calibre
-  // Fórmula: Sobrepeso calibre = (Kg exportable calibre / Total Kg exportable) × Sobrepeso total
-  // El total exportable viene del reporte directamente (TOTAL EXP. CAT1 + CAT2)
-  // Si no está disponible, se calcula sumando los calibres
-  const totalKgCat1 = Object.values(fuc.cat1 || {}).reduce((s,v)=>s+(v||0), 0);
-  const totalKgCat2 = Object.values(fuc.cat2 || {}).reduce((s,v)=>s+(v||0), 0);
-  // Usar el total exportable del reporte si está disponible, sino sumar calibres
-  const totalKgExp = (fuc.kgExportableCat1 + fuc.kgExportableCat2) > 0
-    ? (fuc.kgExportableCat1 + fuc.kgExportableCat2)
-    : (totalKgCat1 + totalKgCat2) || 1;
-
-  const sobrepeso     = fuc.sobrepeso || 0;
-  const contramuestra = fuc.contramuestra || 0;
-  const deshidratado  = fuc.deshidratado || 0;
-
-  // Se reparten los tres pesos entre los calibres, en proporción a los kilos
-  // exportables de cada uno. Sumados dan exactamente el peso original del lote.
-  const repartir = (calibresKg, total) => {
-    const out = {};
-    Object.keys(calibresKg || {}).forEach(cal => {
-      out[cal] = ((calibresKg[cal] || 0) / totalKgExp) * total;
-    });
-    return out;
-  };
-  const sobCat1 = repartir(fuc.cat1, sobrepeso);
-  const sobCat2 = repartir(fuc.cat2, sobrepeso);
-  const cmCat1  = repartir(fuc.cat1, contramuestra);
-  const cmCat2  = repartir(fuc.cat2, contramuestra);
-  const dhCat1  = repartir(fuc.cat1, deshidratado);
-  const dhCat2  = repartir(fuc.cat2, deshidratado);
-
-  // Calcular filas por categoría
   const anioLote = anioDeSemana(fuc);
-  const calcFilas = (calibresKg, sobPorCal, cmPorCal, dhPorCal, categoria) => {
+
+  const calcFilas = (calibresKg, categoria) => {
     return calibresOrden.concat(Object.keys(calibresKg).filter(c => calibresOrden.indexOf(c) < 0))
       .filter(cal => (calibresKg[cal] || 0) > 0)
-      .map(cal => {
-        const kgExp = calibresKg[cal] || 0;
-        const sp = sobPorCal[cal] || 0;
-        const cm = cmPorCal[cal] || 0;
-        const dh = dhPorCal[cal] || 0;
-        const totalKg = kgExp + sp + cm + dh;
-        const precio = obtenerPrecio(fuc.productor, fuc.semana, categoria, cal, fuc.fuc, anioLote);
-        const total = totalKg * precio;
-        return { cal, kgExp, sp, cm, dh, totalKg, precio, total, categoria };
-      });
+      .map(cal => ({
+        cal, kgExp: redondo(calibresKg[cal]), sp: 0, cm: 0, dh: 0, totalKg: 0,
+        precio: obtenerPrecio(fuc.productor, fuc.semana, categoria, cal, fuc.fuc, anioLote), total: 0, categoria
+      }));
   };
-
-  const filasCat1 = calcFilas(fuc.cat1 || {}, sobCat1, cmCat1, dhCat1, 'CAT1');
-  const filasCat2 = calcFilas(fuc.cat2 || {}, sobCat2, cmCat2, dhCat2, 'CAT2');
+  const filasCat1 = calcFilas(fuc.cat1 || {}, 'CAT1');
+  const filasCat2 = calcFilas(fuc.cat2 || {}, 'CAT2');
+  repartirPesos(filasCat1.concat(filasCat2), { sp: fuc.sobrepeso, cm: fuc.contramuestra, dh: fuc.deshidratado });
 
   // Descarte
-  const kgDescarte = fuc.kgMercadoNacional || 0;
   const precioDesc = state.operaciones ? (() => {
     const base = (state.operaciones.preciosBase || []).find(p =>
       String(p['SEMANA']||'') === String(fuc.semana) &&
@@ -3277,24 +3255,16 @@ function generarLiquidacion() {
     return base ? (Number(base['Precio\nS/']) || 0) : 0;
   })() : 0;
 
-  const totalLiq = [...filasCat1, ...filasCat2].reduce((s,f)=>s+f.total, 0) + kgDescarte * precioDesc;
-  const porPagar = totalLiq - adelanto - descuento;
-  // KG a pagar = exportable CAT1 + exportable CAT2 + sobrepeso distribuido (NO mercado nacional)
-  const totalKgPagar = [...filasCat1, ...filasCat2].reduce((s,f)=>s+f.totalKg, 0);
-
   state.liqActual = {
     fuc: fuc,
-    filasCat1: JSON.parse(JSON.stringify(filasCat1)),
-    filasCat2: JSON.parse(JSON.stringify(filasCat2)),
-    kgDescarte: kgDescarte,
+    filasCat1: filasCat1,
+    filasCat2: filasCat2,
+    kgDescarte: fuc.kgMercadoNacional || 0,
     precioDesc: precioDesc,
-    totalLiq: totalLiq,
-    adelanto: adelanto,
-    descuento: descuento,
-    porPagar: porPagar,
-    totalKgPagar: totalKgPagar
+    adelanto: Number(document.getElementById('inputAdelanto').value) || 0,
+    descuento: Number(document.getElementById('inputDescuento').value) || 0
   };
-
+  recalcularTotales(state.liqActual);
   renderLiquidacion();
 }
 
@@ -3390,7 +3360,7 @@ function renderLiquidacion() {
             <td>Mercado Nacional / descarte</td>
             <td>${fmtKg(kgDescarte)}</td>
             <td>S/ ${fmtNum(precioDesc)}</td>
-            <td><strong>S/ ${fmtNum(kgDescarte * precioDesc)}</strong></td>
+            <td><strong>S/ ${fmtNum(importeDescarte(state.liqActual))}</strong></td>
           </tr></tbody>
         </table>
       </div>
@@ -3534,7 +3504,7 @@ function recalcularPago() {
   const descuento = Number(document.getElementById('inputDescuento').value) || 0;
   state.liqActual.adelanto = adelanto;
   state.liqActual.descuento = descuento;
-  state.liqActual.porPagar = state.liqActual.totalLiq - adelanto - descuento;
+  state.liqActual.porPagar = redondo(state.liqActual.totalLiq - adelanto - descuento);
   renderLiquidacion();
 }
 
@@ -3596,7 +3566,7 @@ function imprimirLiquidacion() {
     descRow += '<tr style="background:#FCE4EC"><td style="text-align:left">Mercado Nacional</td><td></td><td></td><td></td><td></td>';
     descRow += '<td>' + fmtKg(liq.kgDescarte) + '</td>';
     descRow += '<td>S/ ' + fmtNum(liq.precioDesc||0) + '</td>';
-    descRow += '<td style="font-weight:700">S/ ' + fmtNum((liq.kgDescarte||0)*(liq.precioDesc||0)) + '</td></tr>';
+    descRow += '<td style="font-weight:700">S/ ' + fmtNum(importeDescarte(liq)) + '</td></tr>';
   }
 
   var responsableRow = responsable ?
@@ -3793,7 +3763,7 @@ function confirmarGuardar() {
   var descuento = parseFloat(document.getElementById('inputDescuento').value) || 0;
   var responsable = (document.getElementById('inputResponsable') || {}).value || '';
   var totalLiq  = liq.totalLiq || 0;
-  var porPagar  = totalLiq - adelanto - descuento;
+  var porPagar  = redondo(totalLiq - adelanto - descuento);
 
   var snapshot = {
     id: editingId || Date.now(),
@@ -3906,17 +3876,13 @@ function aplicarPreciosManuales() {
       const newPrecio = parseFloat(input.value);
       if (!isNaN(newPrecio) && newPrecio !== f.precio) {
         f.precio = newPrecio;
-        f.total  = f.totalKg * newPrecio;
         changed++;
       }
     }
   });
 
   if (changed > 0) {
-    // Recalcular totales
-    const totalLiq = todas.reduce((s,f)=>s+f.total,0) + (state.liqActual.kgDescarte||0) * (state.liqActual.precioDesc||0);
-    state.liqActual.totalLiq  = totalLiq;
-    state.liqActual.porPagar  = totalLiq - (state.liqActual.adelanto||0) - (state.liqActual.descuento||0);
+    recalcularTotales(state.liqActual);
     renderLiquidacion();
     toggleEditPrecios();
     showStatus(`✓ ${changed} precio(s) actualizados`);
@@ -3934,11 +3900,8 @@ function restaurarPreciosOriginales() {
   [...liq.filasCat1, ...liq.filasCat2].forEach(f => {
     delete f.precioManual;
     f.precio = obtenerPrecio(fuc.productor, fuc.semana, f.categoria, f.cal, fuc.fuc, anioDeSemana(fuc));
-    f.total = f.totalKg * f.precio;
   });
-
-  liq.totalLiq = [...liq.filasCat1, ...liq.filasCat2].reduce((s,f)=>s+f.total,0) + liq.kgDescarte * liq.precioDesc;
-  liq.porPagar = liq.totalLiq - liq.adelanto - liq.descuento;
+  recalcularTotales(liq);
 
   renderLiquidacion();
   renderPreciosEditables();
