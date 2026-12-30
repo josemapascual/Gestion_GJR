@@ -3149,8 +3149,20 @@ function seleccionarFUC(fucCodigo) {
 }
 
 // ─── OBTENER PRECIO ───
+// La semana 1 de 2026 y la 1 de 2027 pueden estar las dos en la plantilla: vale la de la temporada
+// del lote. «2026», «2026-2027» y «26-27» se entienden igual; sin temporada, sirve para cualquiera.
+function aniosDeTemporada(t) {
+  const s = String(t || ''), a = s.match(/20\d\d/g);
+  return (a || (s.match(/\b\d\d\b/g) || []).map(x => '20' + x)).map(Number);
+}
+function filaDeSemana(filas, sem, anio) {
+  const f = filas.filter(p => String(p.semana) === sem);
+  if (f.length < 2 || !anio) return f[0];
+  return f.find(p => aniosDeTemporada(p.temporada).indexOf(anio) >= 0)
+      || f.find(p => !aniosDeTemporada(p.temporada).length) || f[0];
+}
 // categoria: 'CAT1' | 'CAT2' | 'DESCARTE'
-function obtenerPrecio(productor, semana, categoria, calibre, fucCodigo) {
+function obtenerPrecio(productor, semana, categoria, calibre, fucCodigo, anio) {
   if (!state.operaciones) return 0;
   const { preciosExcep, preciosBase } = state.operaciones;
   const cal = String(calibre);
@@ -3159,9 +3171,7 @@ function obtenerPrecio(productor, semana, categoria, calibre, fucCodigo) {
 
   // 1. Excepcion por FUC especifico
   if (fucCodigo && preciosExcep.length) {
-    const exc = preciosExcep.find(p =>
-      String(p.fuc||'').includes(fucCodigo) && String(p.semana) === sem
-    );
+    const exc = filaDeSemana(preciosExcep.filter(p => String(p.fuc||'').includes(fucCodigo)), sem, anio);
     if (exc) {
       const v = catKey === 'descarte' ? exc.descarte : (exc[catKey]||{})[cal];
       if (v) return Number(v);
@@ -3170,9 +3180,7 @@ function obtenerPrecio(productor, semana, categoria, calibre, fucCodigo) {
 
   // 2. Excepcion por productor
   if (preciosExcep.length) {
-    const exc = preciosExcep.find(p =>
-      p.productor === productor.toUpperCase() && String(p.semana) === sem
-    );
+    const exc = filaDeSemana(preciosExcep.filter(p => p.productor === productor.toUpperCase()), sem, anio);
     if (exc) {
       const v = catKey === 'descarte' ? exc.descarte : (exc[catKey]||{})[cal];
       if (v) return Number(v);
@@ -3180,7 +3188,7 @@ function obtenerPrecio(productor, semana, categoria, calibre, fucCodigo) {
   }
 
   // 3. Precio base
-  const base = preciosBase.find(p => String(p.semana) === sem);
+  const base = filaDeSemana(preciosBase, sem, anio);
   if (base) {
     const v = catKey === 'descarte' ? base.descarte : (base[catKey]||{})[cal];
     if (v) return Number(v);
@@ -3240,6 +3248,7 @@ function generarLiquidacion() {
   const dhCat2  = repartir(fuc.cat2, deshidratado);
 
   // Calcular filas por categoría
+  const anioLote = anioDeSemana(fuc);
   const calcFilas = (calibresKg, sobPorCal, cmPorCal, dhPorCal, categoria) => {
     return calibresOrden.concat(Object.keys(calibresKg).filter(c => calibresOrden.indexOf(c) < 0))
       .filter(cal => (calibresKg[cal] || 0) > 0)
@@ -3249,7 +3258,7 @@ function generarLiquidacion() {
         const cm = cmPorCal[cal] || 0;
         const dh = dhPorCal[cal] || 0;
         const totalKg = kgExp + sp + cm + dh;
-        const precio = obtenerPrecio(fuc.productor, fuc.semana, categoria, cal, fuc.fuc);
+        const precio = obtenerPrecio(fuc.productor, fuc.semana, categoria, cal, fuc.fuc, anioLote);
         const total = totalKg * precio;
         return { cal, kgExp, sp, cm, dh, totalKg, precio, total, categoria };
       });
@@ -3406,6 +3415,13 @@ function renderLiquidacion() {
     : '';
 
   const sinPrecio = calibresSinPrecio(state.liqActual);
+  // Precios de esa misma semana, pero de una campaña pasada
+  const anio = anioDeSemana(fuc), base = state.operaciones && !state._viewingFromHistorial ? filaDeSemana(state.operaciones.preciosBase, String(fuc.semana), anio) : null;
+  const temporadas = base ? aniosDeTemporada(base.temporada) : [];
+  const avisoTemporada = anio && temporadas.length && temporadas.every(t => t < anio)
+    ? '<div style="background:#FFF3E0;border:1px solid #FFCC80;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:12.5px;color:#E65100">'
+      + '<strong>Comprueba los precios.</strong> La semana ' + fuc.semana + ' de la plantilla es de la temporada ' + base.temporada + ' y este lote es de ' + anio + diasDeSemana(fuc) + '.</div>'
+    : '';
   const avisoPrecio = sinPrecio
     ? '<div style="background:#FFEBEE;border:1px solid #FFCDD2;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:12.5px;color:#C62828">'
       + '<strong>Faltan precios en la semana ' + fuc.semana + diasDeSemana(fuc) + '.</strong> Se están valorando a cero: ' + sinPrecio + '. '
@@ -3415,7 +3431,7 @@ function renderLiquidacion() {
     : '';
 
   document.getElementById('liqDoc').innerHTML = `
-    ${avisoPrecio}${avisoLote}
+    ${avisoPrecio}${avisoTemporada}${avisoLote}
     <div class="liq-header">
       <div class="liq-header-left">
         <p style="font-size:10px;opacity:0.65;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Productor</p>
@@ -3917,7 +3933,7 @@ function restaurarPreciosOriginales() {
   const fuc = liq.fuc;
   [...liq.filasCat1, ...liq.filasCat2].forEach(f => {
     delete f.precioManual;
-    f.precio = obtenerPrecio(fuc.productor, fuc.semana, f.categoria, f.cal, fuc.fuc);
+    f.precio = obtenerPrecio(fuc.productor, fuc.semana, f.categoria, f.cal, fuc.fuc, anioDeSemana(fuc));
     f.total = f.totalKg * f.precio;
   });
 
