@@ -2520,14 +2520,16 @@ function semanaCalendario(d) {
 }
 const sumaKg = o => Object.keys(o || {}).reduce((s, k) => s + (o[k] || 0), 0);
 
-// Los totales del lote y sus calibres salen de hojas distintas. Si no coinciden, se pagarían
-// kilos de más o de menos sin que nadie lo note: el lote queda marcado para revisarlo.
+// Los totales del lote y sus calibres salen de hojas distintas. Si no coinciden, o si lo que entró no es la suma
+// de sus partes, se pagarían kilos de más o de menos sin que nadie lo note: el lote queda marcado para revisarlo.
 function revisarLote(l) {
   const cal = sumaKg(l.cat1) + sumaKg(l.cat2), exp = (l.kgExportableCat1 || 0) + (l.kgExportableCat2 || 0);
   l.avisos = [];
   if (Math.abs(cal - exp) > 1) l.avisos.push(cal
     ? 'Los calibres suman ' + fmtKg(cal) + ' kg y el exportable del reporte es ' + fmtKg(exp) + ' kg.'
     : 'El reporte da ' + fmtKg(exp) + ' kg exportables, pero no trae sus cajas por calibre.');
+  const reparto = ['sobrepeso', 'kgMercadoNacional', 'contramuestra', 'deshidratado', 'merma'].reduce((s, k) => s + (l[k] || 0), exp);
+  if (Math.abs(l.kgIngresados - reparto) > 1) l.avisos.push('Ingresaron ' + fmtKg(l.kgIngresados) + ' kg, y exportable, sobrepeso y descarte suman ' + fmtKg(reparto) + ' kg.');
   return l;
 }
 
@@ -2717,6 +2719,7 @@ function parsearReportePlantaNueva(wb) {
   if (iMN < 0) window.__sinColumnaDescarte = true;
   const iCM    = col(P.cab, 'Contra Muestra', 'Contramuestra');
   const iDH    = col(P.cab, 'Peso Deshidrt', 'Deshidratado', 'Deshidrt');
+  const iMer   = col(P.cab, 'Destrios Merma', 'Destrios');   // solo para comprobar que el lote cuadra
 
   const lotes = [];
   P.filas.forEach(f => {
@@ -2749,6 +2752,7 @@ function parsearReportePlantaNueva(wb) {
       kgMercadoNacional: iMN >= 0 ? (Number(f[iMN]) || 0) : 0,
       contramuestra:     iCM >= 0 ? (Number(f[iCM]) || 0) : 0,
       deshidratado:      iDH >= 0 ? (Number(f[iDH]) || 0) : 0,
+      merma:             iMer >= 0 && iMer !== iMN ? (Number(f[iMer]) || 0) : 0,
       cat1:              cat1,
       cat2:              cat2,
     });
