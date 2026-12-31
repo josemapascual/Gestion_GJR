@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-30.7">
+<meta name="version" content="2026-12-30.8">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <script src="lector_planta.js?v=1"></script>
@@ -12,7 +12,6 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <style id="estilosModulo">
 :root{
@@ -200,22 +199,25 @@ img{max-width:100%}
 /* nav.js fija .app al alto de la pantalla (es de otros módulos): aquí crece con su contenido */
 .app.app{height:auto !important;max-width:1680px;margin:0;padding:14px 18px 34px}   /* usa todo el ancho: cuanto más hay, mayor es la letra de las tablas */
 
-/* ── Cabecera y pestañas ── */
-.gjr-header .gjr-titulo{display:flex;flex-direction:column;min-width:0}
-.gjr-status{white-space:nowrap}
-.gjr-header #hayNuevos{font-family:inherit;cursor:pointer;background:var(--acento) !important;border-color:var(--acento) !important;color:#3A2A00 !important}
-.gjr-header #hayNuevos[hidden],.gjr-header #btnCopia[hidden]{display:none !important}
-.gjr-header #btnCopia{font-family:inherit;cursor:pointer;flex:none}
-.gjr-header #btnCopia em{font-style:normal;white-space:pre}
-.gjr-header #btnCopia:hover:not(:disabled){background:rgba(255,255,255,.18) !important}
-.gjr-header #btnCopia:disabled{opacity:.5;cursor:default}
+/* ── Pestañas ── */
+.gjr-header[hidden]{display:none !important}
+@media screen{html body{padding-top:34px !important}}   /* sin cabecera, la página empieza justo debajo de la barra de módulos */
 /* La tira blanca: el nombre del submódulo abierto y sus apartados. Para ir a otro se vuelve a los mosaicos, desde «Costeo operativo» en los menús */
-nav.tabs{flex-wrap:nowrap;align-items:center}
+nav.tabs{top:34px !important;flex-wrap:nowrap;align-items:center}
 nav.tabs h2{flex:none;margin:0 20px 0 2px;font-size:20px;line-height:1.2;color:var(--texto)}
 nav.tabs .subtabs{flex:1 1 auto;min-width:0;margin:0;border:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}nav.tabs .subtabs::-webkit-scrollbar{display:none}
 nav.tabs .stab{flex:none;margin:0;padding:12px 14px 11px !important;font-size:13.5px !important;font-weight:600 !important;white-space:nowrap}
+/* A su derecha, cómo va lo guardado y el aviso de que hay algo nuevo; en los mosaicos, que no llevan tira, solo el aviso, encima de ellos */
+.avisa{flex:none;display:flex;align-items:center;justify-content:flex-end;margin-left:14px}
+#hayNuevos{margin-right:10px;padding:6px 12px !important;border:1px solid var(--acento) !important;border-radius:7px !important;background:var(--acento) !important;font:600 12.5px/1.3 'DM Sans',system-ui,sans-serif !important;color:#3A2A00 !important;cursor:pointer}
+#estadoNube{font-size:12px;color:var(--texto-suave);white-space:nowrap}#estadoNube.mal{font-weight:600;color:var(--bad)}
+.ini .avisa{margin:0}.ini #hayNuevos{margin:0 0 14px}.ini #estadoNube{display:none}
+/* El menú lateral, en pantallas estrechas, se abre desde el principio de la barra de módulos */
+@media(max-width:900px){body #nvg-barra{padding-left:46px}body #mrc-menu{top:0;left:0;z-index:99999;width:42px;height:34px;padding:0;border:0;border-right:1px solid rgba(255,255,255,.16);border-radius:0;background:#0E2412;font-size:19px}}
 .stab .bdg{font-size:10.5px;border-radius:3px;padding:1px 6px}
-@media(max-width:700px),(min-width:901px) and (max-width:930px){nav.tabs{flex-wrap:wrap}nav.tabs h2{flex:1 1 100%;margin:10px 0 0}nav.tabs .subtabs{margin-left:-14px}}   /* desde 901 px, el menú lateral le quita sitio */
+@media(max-width:1180px){nav.tabs{flex-wrap:wrap}.tabs .avisa{display:contents}.tabs #estadoNube{margin-left:14px}.tabs #hayNuevos{order:3;flex:1 1 100%;margin:4px 0 8px}}   /* el aviso, en su propia fila */
+@media(max-width:760px),(min-width:901px) and (max-width:1000px){nav.tabs h2{flex:1 1 0;min-width:0;margin:10px 0 0}nav.tabs .subtabs{order:2;flex:1 1 100%;margin-left:-14px}.tabs #estadoNube{margin-top:10px}}
+@media(max-width:760px){nav.tabs{top:0 !important}}   /* al deslizar, el nombre pasa por detrás de la barra y quedan a la vista los apartados */   /* desde 901 px, el menú lateral le quita sitio */
 
 /* ── Tarjetas e indicadores ── */
 .app .card{border-radius:14px !important;border-color:var(--line) !important;padding:16px !important}
@@ -246,10 +248,9 @@ nav.tabs .stab{flex:none;margin:0;padding:12px 14px 11px !important;font-size:13
 @media(max-width:900px){.app.app[data-m=inicio]{padding:20px 24px 16px}}
 @media(max-width:599px){.app.app[data-m=inicio]{padding:14px 14px 12px}.mos{grid-gap:10px}}
 
-.app[data-espera]>div:not(.status){display:none}   /* mientras llegan los datos del XML completo */
+.app[data-espera]>div:not(.status){display:none}   /* mientras llegan los datos */
 .note ul{margin:6px 0 8px;padding-left:18px}
 .note li{margin:3px 0}
-.avisoCarga{margin:0 0 12px}
 .filters{margin-bottom:12px}
 @media(min-width:1100px){#filters{gap:10px}#filters select{max-width:140px}#filters #f_proveedor{max-width:190px}}   /* los filtros de Materia Prima, en una fila */
 table.pyg td:first-child{white-space:normal}
@@ -366,7 +367,7 @@ label.btn.pri{color:#fff !important}
   letter-spacing:0 !important;text-transform:none !important;color:var(--texto) !important}
 .fl select,.fl input{font-weight:400 !important}
 .fl small{font-size:11px;font-weight:400;letter-spacing:0;text-transform:none}
-.app input[type="file"][hidden],#modal input[type="file"][hidden],#copiaDlg input[type="file"][hidden]{display:none !important}
+.app input[type="file"][hidden],#modal input[type="file"][hidden]{display:none !important}
 input[type="checkbox"],input[type="radio"]{accent-color:var(--verde)}
 #manCtl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0}
 
@@ -407,22 +408,11 @@ input.dmy{text-align:left !important;padding-right:30px !important;cursor:pointe
 .ov{z-index:100000}.tip{z-index:100001;border-radius:5px}.toast{z-index:100002;border-radius:5px}
 .dlg{border-radius:6px}
 .dlg h2{font-size:19px}
-#copiaOv{top:0;right:0;bottom:0;left:0}
-#copiaDlg .cab .btn{flex:none}
-#copiaDlg>p{margin:12px 0 8px;font-size:13px;line-height:1.5}
-#copiaDlg>p.hint{margin:8px 0 14px;font-size:12px}
-#copiaRes{margin-top:14px}#copiaRes:empty{margin:0}
-#copiaRes .sum+.hint{margin-top:8px}
-#copiaDlg:focus{outline:none !important}
 
 @media(max-width:900px){
-  .gjr-header-sub{display:none !important}
   .app.app{padding:12px 12px 34px}
 }
 @media(max-width:560px){
-  .gjr-header #btnCopia em{display:none}
-  #copiaRes th,#copiaRes td{padding-left:4px !important;padding-right:4px !important;white-space:normal !important;letter-spacing:0 !important}
-  .gjr-header #hayNuevos:not([hidden])~#btnCopia{display:none !important}   /* no caben los dos: primero se actualiza la página */
   .seg{max-width:100%;overflow-x:auto}.seg button{flex:none}   /* si no caben todos los botones, se deslizan */
   .filters .fl{flex:1 1 calc(50% - 10px);min-width:0}
   .filters select{width:100%}
@@ -435,7 +425,6 @@ input.dmy{text-align:left !important;padding-right:30px !important;cursor:pointe
 .dboard table th,.dboard table td{padding:6px 7px !important;font-size:13px}
 .dfalta{max-width:86vw}
 .dchip{font-family:inherit}
-#copiaCopia{margin:14px 0 0 !important}#copiaCopia .btn{margin-left:6px}
 .cmp th,.cmp td{padding:6px 5px !important;font-size:12px !important}.cmp th{white-space:normal !important;letter-spacing:0 !important}
 /* Producción: la curva y las dos tablas de cámara, en una fila. En una tableta, con el menú lateral, no caben: la curva va encima */
 @media(min-width:900px) and (max-width:1269px){.prm main.grid>.cs4{grid-column:span 6}.prm main.grid>.cs4:first-child{grid-column:span 12}}
@@ -484,44 +473,23 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
 @media(max-width:760px){.hoja .tiles,#opTiles,.hoja .dstrip{grid-template-columns:repeat(2,minmax(0,1fr)) !important;grid-gap:10px}#pTiles .tile:last-child,#pTiles .tile:nth-child(4),#pvTiles .tile:last-child,#trTiles .tile:last-child,#mtTiles .tile:last-child{grid-column:1/-1}.hoja .dic{padding:12px 8px}.him{background-size:88% auto}.hoja header .acts{order:2;flex:none;margin:0 0 0 auto}.hoja.mp header .acts{order:4;flex:1 1 100%;flex-wrap:wrap;margin:10px 0 -6px}.hoja.mp header .btn{margin:0 6px 6px 0;padding:6px 7px !important;font-size:11.5px !important}}
 /* «Cargar información» y «BD - Agricultores»: el mismo papel crema, las mismas tarjetas y tablas */
 .app.lista[data-v=carga]>.mpm,.app[data-v=carga]>.prm,.app[data-v=carga]>.clm,.app[data-v=carga]>.opm,.app[data-v=carga]>.pvm,.app[data-v=carga]>.trm,.app[data-v=carga]>.mtm,.app[data-v=carga]>.cdm,.app.lista[data-v=agricultores]>.mpm{padding:14px 12px 1px;background:#FFFCF5;border:1px solid var(--line);border-radius:14px}
-.app.lista[data-v=agricultores]>.mpm{padding-bottom:14px}.avisoCarga{margin:0 4px 12px}
+.app.lista[data-v=agricultores]>.mpm{padding-bottom:14px}
 @media(max-width:900px){.app.app{padding-left:10px;padding-right:10px}}
 @media(max-width:560px){#cr_cliente{min-width:0}.app.app:not([data-m=inicio]){padding-left:8px;padding-right:8px}.app[data-v=carga]>div:not(.status),.app[data-v=agricultores]>.mpm{padding-left:8px;padding-right:8px}.app:not([data-m=inicio])>.status,.app .filters{margin-left:2px;margin-right:2px}}
 </style>
 </head>
 <body>
 
-<!-- ═══ CABECERA GJR ═══ -->
-<div class="gjr-header">
+<!-- ═══ CABECERA ═══ No se enseña: de aquí toma «marco.js» el logotipo del menú lateral y el nombre del pie -->
+<div class="gjr-header" hidden>
   <img class="gjr-logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAD4CAYAAAC0RigcAAAACXBIWXMAAAsSAAALEgHS3X78AAAgAElEQVR4nO2d23Ebx/b1B67zTjkC0vXH44ciHQHhCARFQCoCURGIjEBQBCIjMBiByAhEFF9ZZSICCxHgq6bXSCMIl77s3bdZvyqUz7ElYIDp6d5rXwer1aohdTAYDcdbvsgRXi13W/7c8+rx6ZnLgRBCCCGEkH5AQVgAg9GwFXQnTdO86vzTvI6VvsGyaZoH/G/zz2/tP1ePT9sEJSGEEEIIIaQgKAgzAsLvpPM6UhR8obSC0bxMVPGBQpEQQgghhJCyoCBMxGA0bCN9Y7zM/z6o4KvNIRLvIBIfLP4OIYQQQgghJAEUhBEZjIaTjgDMNfInzRLi8OVFgUgIIYQQQkg+UBAqghTQCV6n1X5RNxYQh7PV49OspAsnhBBCCCGkNigIhRmMhib18xwi8LCqL6fDrRGHEIjfavyChBBCCCGE5AoFoQAUgWJQHBJCCCGEEBIRCkJP0BTmHK++1APGYglheM3OpYQQQgghhOhBQegIhr8bEXhW1IWXi6k5nEIcMmpICCGEEEKIIBSEFiAaaNJBL5kSmpQbIw7ZqZQQQgghhBAZKAh3gC6hJhp4UcmMwFq4R8Twuu8/BCGEEEIIISFQEG4AQvCSaaHZY9JJLykMCSGEEEII8YOCsAOFYLFQGBJCCCGEEOIBBSGFYE1QGBJCCCGEEOJArwUhmsUYIfgug8shchhheLF6fJrxNyWEEEIIIWQ7vRWEg9Hwks1iqucewpBdSQkhhBBCCNlA7wThYDScYK4dx0f0hxsIQ84xJIQQQgghpENvBCHqBE1t2WkGl0Pis0R94ZS/PSGEEEIIIf/RC0HI9FDSYW5mSzKNlBBCCCGEkMoF4WA0PEFU8DiDyyF5cbV6fLrkPSGEEEIIIX2mWkGIqOCHDC6F5AujhYQQQgghpNdUJwgZFSQeMFpICCGEEEJ6SVWCcDAamjrBjxlcCikPEy2crB6fnnnvCCGEEEJIX6hCEGLA/IwdREkgS4ynuOYPSQghhBBC+kDxgnAwGo4hBtlBlEjBuYWEEEIIIaQX/Fbyl0SK6BeKQSLMWdM0d6hHJYQQQgghpFqKjBAiRXQKw50QLZboQjrjL0wIIYQQQmqkOEE4GA2PkCLKLqIkFu9Xj09T/tqEEEIIIaQ2ihKESOG7Y4ooScDN6vHpnD88IYQQQgipiWIE4WA0NMb45wwuhfQXM5pizGYzhBBCCCGkFopoKoPmMRSDJDXHbDZDCCGEEEJqIvsI4WA0vGbzGJIZS0QKH3hjCCGEEEJIyWQtCCkGScZQFBI1EIU2ryP88xU+62SthtqkMbcpzOafD51/PjC9mZD+go7s63tJg/2k25hv0TTNM/53u3+Y//+8eny64xIipH6yFITYxIwYfJ3B5RCyjSUG2F/zFyIhoHvyxDgZhPe9BRpxvbxWj0/PFn/Hm87ePU7U/GsJY7blGa8oInkwGl7iu8fgGftP8PdRuG/3ZjTUppE9g9HQrPPLDDqFb3KmPGONFOvow+87xkvqN77HHjKjE5SQOslOEOJguuNYCVIQbykKiSvY64zxdhFxv5tjf51qiEMIog/S7ytMVyTPpAQiorpfI3+XT6vHp4vQN1Fq2jZfPT79Um89GA2/FdIp/B4jrmbajpRQ4FAy6+A8wm+7wO+isocQQtKQlSCkGCQFQ1FIrIhsvO3CGLzXkut2MBqaeZ3vVK5WDyOSp6HicDAamojMl8jXfr96fAqOSGoJ+dXj02DDZ5U1/Pg/RNaINFhz5t6dJroEs4dcMq2UkPLJpssoxSApnM/wshOyEbPHwfB+gGhKHSU5xbp97vnaPUZ0zPwOlziLSkFKnGhEeuYK75mKn9ZI6osxQnAwGt7BAZFKDDb47C/mWiBOCSGFkoUgpBgklUBRSDaCup5nRGFyS5c77AjDUKPul5qxgjjA/XnGqCNXHlDDGBOp33umcO3TLf/+RvhzYvKyRoSeFWfgVJpmIATXaYXhdWEOFUIIyCJllN1ESWX8ycJ70pTbIOsT0sC8ok+Fpo1uwkS4Ji51UhD+f0e6vpvV45OYAwo1kHdCDouttY2VOYBFajhtgACdFVB/aRwL55saChFC8iW5IKQYJBXCkRSkNbBniMCVxhxGndcaVmpSkoIlRKF1jRRE4bWy4S4qBlsEHBhWv1dlovAWz4p299rcmzWtE00sE0LCSSoIKQZJxVAU9hgIoqlgC//rbjv8zpzCiWL0MWgNVyQKG9emUcLRtnVUxGAXzyivU0S1MlG4saNqKPiNpkJ20rzdR1B72qZ2jrGPaNyHOfYQzkMlJHOSCcLKjAVCNmHac5/wMOwXgnvbApGHfdGWI0QiNQy6UFE4UxCsS3Rp/d7xMZJA/ssxUqjRdVSkq6gNjvfOa51g7T4oCOdbpD23DpRXnfUxUYraS6fwSgnmOeZV7ttHxhCf0vsIRSEhBZBEEFIMkh7Bw7BHCO5tN65DxxUzLoyxf+SzhmHw/yN8PTtrdCEOrxUM2yUcPC41hXfCzT+cRGkIjvfOWwwp1Jzerh6fJns+UysF8/3q8WlbMx1rBMWg831R+m2cnx1CSFyidxnFYR28YZKdzNEY4r0xIGBEDDa92v+OP/upslbhOXDM9d4PJMWgMeJcBRgMP40Ojge+3SxhAEruKTf7olDmvyN9T/q3OIDQdEFSvC1jznvDvVtY/vGQBiLSzUf27rerxycjev5U6Kz6EULam5RisPnx27wN/Ox1XvYQdiAlJF+iRgixGTwX0CWrNBY4VO8kOnvhPo07tQUlNsXIDRbYVwwcXV8FvmFQRFm5Lsupjq5zTZJRsisYrLafrRE1tf4dhNNGo6WLtjjcu6DIpeSw+k3D8Hd8rtRz2yXoPgmt2eD0VaVMLmbMEJIpsSOEWkX2feUGB7FJ57qQavNsNmvzXnjPI0QQS54dlQPvOKOwTjoiLJS2Q6O3sYS/q7XOkg/kdgVGsXTWQ3G/A9kMos1Xwj/Pqe+MQsy/DBWDC9TYBgGnh3SkkBkzhGRKNEEIrxcHz4ezxAH2O9LK1FOIzGfAsPodnx17+HItTOGRJnUhNRtsKlFjo2TkGg4xUqE0pCPzh3Tu1AMizrapsbY4rzmcDR8FPltsBAZE4a3Ee3U44/NDSH5EEYR4+DleIpwrNHfwHhodAiKH5vA8UjI4a4d1FJUBj75EOuTCJRVyH0pGboMU8qKA00w6w4Hp33UhHfV97VJLiDNBIsPnXsFJfK6wl0xDay0JIbKoC0J4vdhRNAwzh+yPVEJwnY4w/EPBe1g7hx6NKUiGwKCRMiQ10hA13rNUI076mTumQVsPiIRJix4X58mFUK2++DMPm0PaAeLToIkQooiqIBT0evWVJRoYjHNs12yuCe293zCN1InXiCyRspEaPL/U2Cdh5N4Lv63kCIVoIGqS0uAn+SP9DFqtDzgWJMY8LLRKSNCfQHwvKTQFnZAq0Y4QXrNDpTdzzO3J3ouGw+JI4cComY+sJywXNI2QGoA+U4z8swHKD6QN/qgdP4k60metrfNEqsmKdrMWjb2EDWYIyQQ1QYi6QSmDqW+YltFFDXFFGukYswyJHdesJywWSeNIzemDiIFkWnfJmQDSgpAOnYpAMybR9b2v2yicgmKOJaH32Qj2EmmnLxs0EZIJKoIQKRD0/PjxPnR+UEowa0+6VXWtHDOCUx4w4qRSJ2MMG78QNHR3DoXPHOlrZ/ZLfUivkX1OA6nSgUUkB7KGXcczkJAM0IoQXnPeoBemXrB4IY00179YV2jFO9+ZVSQZkvWfMcbGPAsaXerXqwXScqUjQGwsUxfS63trBgjWjlT39SjPJcpDpGtxGSUkJAPEBaFgG/a+8baEekFbEPUYUxRawdTRQsB9kmyEEMuQmwqljpa+R0lHgCgI60K6lndXhLC4fQRopKZSEBKSmP9JfrxwG/Y+8T61GOwYumMcYsdrf2SBQ2cGL+FeTE0Gol93jBjv5BDPDTuP5s9EeC3HTME8x7O4/mzbclVSXTMhHkg/j7scfZL7fczn0tgq74Tf03QcPeL+Qkg6pCOETBV15yZlmqiphxqMhua+/Yt5kWdbDMZD/Le/B6Phg22HTBTqM1K4H6aOloFom/QI9YPdz/qGZ3Hu8ddvJAfnE9Jn4DwXq0GNvI88KKSNNhzjQkhaxAQhcsCZKurGfaoGMuZAGoyG5hD56lHHYATjV9u8fxwg3Oz3w9TR/JEU7T7CLIiOKHTpBnxVcqMrQjJE8jxM4WzVSBuljUBIQkQEIYxYdhV1Y5liAzT3ajAamnv1j4CA/+wgCu/YfXQvh0wbzRdEcCUzILRmD+4EI2LMOvsDwnBTK3nz796bP8PIICHiSDqWUnT+1YhIntIhSkg6pGoIp0wVdWaiOIx6IzBor4XbpRtR+IAo4E5MnSRSTaXrD2rig0nhZS1Flkin9CYd4YA1RgdEGElEPSmeossDTB+BwWio8dZj7XmKhJDNBEcIITKkWif3hU8xc/6b/+6T8fJ/UZqdZR0dRmRCerhtbVTTbbYypAeRU0wUjo0jjJAuqB+swYGukfIuvccSQiyRSBllOpEbi5i/GVJEjcftg+LHnNo2mQETNpnZySkbzGQJRwyUj2Sde/QaUFIcmzI9atlHNJzaPPcISUSQIGQjGS8uY6WKIh/fbNqvI3ycdT0kvj+bVOyGUcL88B3XQDJAYYh8sUP6yVakBckmQViL6NGIjtPpRkgiQiOEjA66cR9r3iCMn5CZY644HXKYZSgxKLtWDgejIeu76obphnGRNsTptKkPaUFScy24xnfTKGkhhFjgLQhRk8aH140oAhrpmw8FRDTOmTq6k0t2XcsDpvBWgWRX5wXrB6skRuOoKvYSrT4IjuUnhBAhvAQhjFRGL9y4j9FIBvfmuoSidaSOMsq8nQM+Z1VDwycSyJiQTJ3nvlUZECKSTu5lD5wGGg5dOkEJSYBvhPCCYyacUZ/T2KkZLKbWafX4NEWjHbKZC0YJCQlGcv9dxEr9L4XYXbOVkHa+9aHGlFFyQirBeQ4ho4NeLFAzp82s0MYXxtv+OYPryJE2SsiIBFEHkTTnOqqIgsA53Q7NzySjgzz/MsasYdc5rogOSo/PijVPj5kGhJBgfAbTMzroTozo4LTUjq8YWM+a1O2YKOE0VndaUjbYC97F/BKD0dCkjp24GuIevIy4sU3FQ2Omj4KffxPJuUf8Gbs0/OmUWUiyjCgIU9pjd+w0T0gdOKWMMjrojerBAA94VANwA6ERAnXRXDCsJawT8RbriHSk2AsOhJu27OLO7HnbUqkxe9X89zthMTjnc1gE1iONFLtxz2I68BRGqhBCeoZrhJDRQXfmml5zHAQ5iKnQw+9a2HirDUYJ60PDiEtZbxrrsw+QYv55MBrO1/aeI6VMA1PnPObzVwQmimycsBfbzl6cm+eKNk3sFP+jykdcEEKU8RGExA3t5gOzTER6UHG5MbQGo+FtpCH6JcJawoSYGrnBaCh9AbV59VM0mIhRM21E54RisCjMOfJ6zWHwDU4LLadBy9UeJ7BGmuVJT5rYEEKUsE4ZRVoio4PuqG3SqLvLoomMUFMJ1ubsxjoVihSBuFGK5zBF1955pbV194gMMvpSJscQX6cQiafKYtA8BymcdqmcS+wySkgluNQQMjLhjtocItQKfVC+flvmQu9DQbibQzhmSBqk1vl3lIYwTyKLwkWlzgoT6WGaKLFlafkcaNgEqTqNajwbFJmEJMBKEA5GwzE7QHqhubHlNAdLxHsOw0vc6K4Mpm2nQyNKJG7IGSfU6vHJRAzeKg2O7jJHd9GajDgTFfwjUaSHlMkSkWSb56CIfSTV59IBQ0gabCOENEL9UEkXRSv1nOYNShqD9A7u5lgpqkT2U5RnH8PTjTC8UfqI2hqtmBrmvxAVZIooscVFDDZKzpODROeCdCOpe+H3I4RYslcQohsXG334IW5UoNV6bp5ryQOOhth+6KBJg4aDx3nQugtGrK0en86VROFlJWKwjQhOFAbscz+rG+NEOPIQeRrCpwZHIZ8XQhJhEyFkzZI/GptbjqM/JI1CHgj7Ods2g43ooSAWGkR81e8lRKFk+ugSEcgaONVyslUQabRpVtLHqI6Jjr+BE8Hn/CvOuRQJdkolJBEUhLqIes9hOOYYHWKEMD6xhoCTn7lV+D1i3UvJpk0pU7uvTGqncNTTOFkeMne0pOgkyd4BP3MLIXgU2FVXQ/ikOBOko5IUhIQkYqcgHIyGEx4I/ijUCuQYHWQReBqYNpoGjU64sTz7ks6WVIbbjWn2YqK1iHp+EnxvU5d9pyAKpSJouZ7Fue3/SzgNrrA+7gOi4ws4HkyDpt8REQzeA5BtIN3wKUUdoeSzsmDtLiHp2DeYnlGITMg4OigNG6bYYVINj3iARscYg5+FP5T7rD0/rffV49OFsOOyFYW9HzeB/gE25NYI7HybaEPH9GaHE+Zb+32UUsS7mGs8E37P88h2guSAfY6dIiQhWwUhBIj0ZkX8meQYHWxgOAgKE9bG2XPBSGFcjEgYjIa3wo22jGf/vKKavNhcCov0Y0RApZxTd1KGM4RqrOhsqmHnQeyK4HV+uxxSE68VbKxJrDPBwWFgC/c/QhKyK2WUXuu8yNnwl4zq1VAYHws+o2mYKnwqa7X9mSmk35kIvJSBKhnFj+kws93XWfflAcTpQvhtDxExj4Hkub+obJYpIcVBQVgAqAvIae7gOpIiTjIFpXYOOZMwPkqG3GknnY04gNROjXSzMyHjWtLQjfm8234W09b90ehuG8u5JLlf5TZKi5DesVEQIl2UswfzIffogYjzwKTNSbxPz+BvloaSDbka0Uo3uw5tMoPIh1QEM6bTwOqzWMfsD9LEpaPbrxXSOTchFTRYsn6QkPRsixAyOiiAYPQm9/thIlUSKa30ErrDZzUBMOSko4RnjBL6oRS1bVC3LSE2pdIqT2OMxoCgsGnU08cZhNJonHuqZylsG6lGTtO+N3AiJAcoCHUJPrgdDuZQ5oF//zLEKwlByREn7jBtNB0aET06RfzRihK+FhDqknV2Mc5n27XN+sFAVo9PUyXnkmaUUGrvWyjVZBNCHNkmCOmllkHCUNe+FyZd48/V49MJhj37pq8YT/rMx3sNQUND2B86cBKAqJT0oPpToWh7H9HsUhj63pIpcTFSi20/g41AZNB45jWfB6k1eMnoICF58IsgRBF9luMNCkTCQ6cd/Zm03b1g4B4FRAvbGV7W14w/e8c1FwQFYTouFGqALhn1dQe1bNICvcVE4r2dVri20CyMFtUGRC7ZGhJD2sn331HDuSR+NqDWX+K8vueoHULyYVOEkNFBOSSMOk3DcL4+0wreOrMGbjzfsxWFez2e+DMUg+Ecx6grIr8CQ186YnMg0cykp2imn10E3hPJa1NZH0gztBW+WuK7r5wrOJdE1wneSyKbZ8kmWoTkBQWhLhIjFDQF4cZUDSMKV49PZrN+7/m+xqD9OBgNnwej4bTrzTaRD+NhHIyGJir5kWJQDEYJEwHvvq8DZRutY4Wi0AHF5jIN9qoQUSc5L/FQWvxirc0c9mRGBwWBM1Z6Hz8QrvOUqvW/YHdaQvLiJ0EI72DO8+6KQyC1R1Mw7UxpRbF7SF2hOTjeNU3zZTAarsyraZqvTdN85joTh46chMCBIpUS2JKzKMy57kezHtm7EywMfkkRZ65FJAKE97hz2JeXTPeTBw4NX0fsNkwGSfC9wrr/IHA9N1w7hOTHeoSQRqU8OUduDvfVGOCAGisYu0QWPrvp0XhOWlEYY66YLUvlhhVBwNjUHIcQIsKmwmmBZ6axS4jjETVhz45OOjFhy3rZn4EjVjrj4CxEFOIeSUSE7+E8I4RkBgWhPt6CMNJMsr2bM5rOjFkzkjWHmYmG3tGpv9UQhQ8ZdR91nRsmafDbrnHNKKF3uiZ+N+lrO0QWxssasTk3kLpv/uwzMjZcMlGWwpFOUUFYwyxPiCYNUeiccSDY+G3O0gZC8mWwWq2+XxzqupjKJ8+fbSdPF3CwfYlwfb/bGnimJhBpoCQ/3jIVJz0e6XcuLCAoZjbPLJwEE7wkappvV49P1kYdok+fBT63xYiRI8vvrr1XeT9vxjAXuh+7WCDy1+WVwLp8jyiWCBClkjNob2qJQiGqdyb8tkvU8O1du3BCXQqJwTFHTBCSL98FIYyYf3mvVPi0enxy9u5HvCd/rXcb3QWMvCkbwmSH1zoj8iiLwpZ7fMYzXq860ZYxommShrbJEDh3cB4dYU6d9D5hJUoj3QMvUaj422gzx8xaESA4PipcczXOMSVR2MBhMINz6fv5D0f0GNlDEvvHPcZbUQwSkjFdQWgO2L95s1Sw9mqvg0Ys2jgfnpwfmCWixhoJR9GYi42TsyGCGLtBlGPnnhpJeN36dE0scA8159iJVHdIhejxOjWJQu3fSotqorWE1E63hpCGpB4HAbnz0nOJNuF8wCMFNmSIPZGH6d6ZAWPobaTnWANz3W8cxeCJR5MSV85sOrBCvIyVf//XTdP8g46f57a1vJ3a7BLWxhIpf1JicBpB4HyGkCoeCNs/FUeqSLOEIKcYJKQQuoKQDWV08W0k4Fx76MjS9zMwr/BEofideFJDQ4XagDF3otz5UoNPyGyw7i7YiQzGiHod23Q+jCi8ziByHmw7ZxYiClsxKHIWIU00Vh36532dtEsBv/8JnsucuUckmfXshBQEI4TxOPT0VmoP/70Mze0PHGJPZOFznCEmsrJ6fDKG/5sCvPzGwfOHiQp67A3nkVMgT22cIJ2Mhhii/AADvK2IfG2uLCTFIIhd5yw6wD8lcMJeIFqY23ppo4JikWRCSDxeBCG8uqwF02fqMb/KutmLBzdS3eIEhtgTGSgIM8ZE21aPT0dII81JGC4ReTBC8DzAoEux/qyi4jCmx3Beae9TTiNgOteWU3rxJ0R6pLNUJBsd5fh56ph7gvXyVwbC0KzXK2QTMCpISKG0EUIakXFw8hw3P7zHGnV6c2lPLYfYZwFnERaAMZwgDN8knu95C6/+K0QEQz37KSIDTp8J59URjFgtUe71O8Cg1r62fYREiElEzJnbEYaxSzcWcGAYIRicaUQISctLl9HBaGjq2z7wXkTDaS5hyllePiAKeo1mCyQyq8enAX/zsujMCxwrPzdtq3njvLmT3gMizk5tCe58iXq/9reXmg3oNMpnG6h/a1+aWTxz7Nkz7XS/BLNsnWZnlgzO3klnPUuvmXb/uFaIHBNCEtIKwlpao5eC83gA4UHGXoPyXeEQ+2T8wRqOsunMAjtBxMinY6dJJfuGplFm/3iI4cWHuI0VqRb/TjCqQ7JmnjWePwjX7prwPQ/mWBd37dqIHd2J2fxKQpiXCn7nk85cUtd95B7R7taBxHOFkEppBaGk2CB2uM71kppZFXU2E4fYJ0EkOkHywlKoqIgRki84G/bWpnNPII3lPsK1Qkj/aAXhNxrsSXASZwKpo04iVAoYLF9jf26PuTI1HX3/EQghhBBCyH7apjIUg2mY2s6ran40HHjreaW3KcRg86MxDmcVEkIIIYQQkhm/cZB1UowQv0PNjRUQhW8cW5PPMR8sJVxn8eBvTQghhBBCrPiNP1NyjCicucwnNLPMUANgM3/ICMdJypbQaFpU3SwoQgghhBBCSmfQ/L//M2mEH3knk2OieGNX4WbRtCVKR9F1EHk+QmSSDYsiw9EThBBCCCHEhv/ZdCcj31lsGTh8IlCHeYz00YlLl0CTQjoYDWcYMn++Fol7G2m8xBifz7mDhBBCCCGEFISJEHJW3HaWGMI62zerqdPKuR0I6zM3rMFnjn2FHAYZn2M+l3qnSc4azBbOIiSEEEIIIXsxgpAzCH9liYjXzLf2Do1izjdE7aw/P+a8QB9QG3iW8zX2GM4iJIQQQgghe2FTmV/5ZGrfjBgLacRiojMmQrd6fDrCqAibBjAtJv30M6JvWYJroxgkhBBCCCGkYCgIf8bU3F1Id+SEuDRppH+heYwt7waj4YPLWIoYoJEN00TzhrXBhBBCCCFkL78xXfSFJbpxqqZomhS+1ePTCSKGtnMETS2iEYVJhsqvg0H62UYuyXdO+FMQQgghhJB9MEL4HxcxRzNAeJqo363lXzEppB8Ho+EdBFkS0DjnTqCjKiGEEEIIISQD/seb0FylaN6CtNQJuoJeW4osE839OhgNTZ3jZcxh80JisB3bsa3ZyQk6tKYWnCat92FtxMhYaLwIIYQQQggh2WC6jK56fDvmSOFMCmoErx3Td03K6TTGaIkmrKPobWdsh9UYBERBLxI0rblFtHjrdeLa2u6xOYvDq1hrgxBCCCGElEvfBWFwa36IuSNEj0wU7VsbXXKdAzcYDY0B/8HxEhYQk1OtiKHHdS071+Q9Cw+/7TTSwPub1ePTuctfQHOdi4CZk5pQEBJCCCGEkL30WRDeo/OnM0ifbKNEu8TAAtGxa9saxcFoOMbfcY0+iYiwDddjvuNnh79ygyibmDh1TKv1YYHxICHXN/WYN6mJs8AlhBBCCCH9o8+C8K1P7WCAOLlH3d/eiCQE5yygA+w9rtF7sH7zIz3Stm7QiN9zrWHoiBbOlKJxXmthHc8IrxbeDg9CCCGEENIf+iwIf3cVSwF1dF3uIZz2RvGEBMY9hNSDrViDIL3Ay0YMikcFd1yX+ED81ePTQOq9IKJnGUQLKQgJIYQkAdlOOfMtZnf52oA9FtqDo5p70CkfK4mHrt3eV0HolCLY6bApFZ1aQkDtjUoFpJBu4x7dM1tB2orEtgbStdNn9Fo1IWHeIi6cFNaLDxSEBYHD5KTzeoXDJac05L3djZFiPo3UcEm0sdZgNDTX/U7ivYDpVjyWcpRhFu1HifeyaaAVi8FoOBOuE59jXUTpHo6sob8F3zLr+u+OEBhjjzrCfpVjLb0rbSf0thfEA4xm8efEjBGLOAfcfK+JhLsTnyoAACAASURBVPjCWXUnfDZtXPMIitgGJkKxtss712d+i8sEDRAl+f69+yoInYxlYQHS5RbRwp0GAzbg60jNVVwQSbX0QXAzVRFOGYhCCsKMwfqYwKgaZyb8dnG7enyabPvvg9HwOfZ3kYrwD0ZDjbMwuHFZy2A0/CZsGBkj8STm+KJ1kFHxVentRQX5NhQM++Xq8emV7FWGAdHb7lU1CD9XljjPZ6GlOM0PR/+XyN9h595ti0dfCRs2rnmFPW8f1s8exOBDRaPIfu/rYHprbw88FFrq3wi8h33D5s3mgwf5vdJ1+JBMDIIJDvxQTmGci4IDYyx0jT4wFSZDzGGKiMi/OFTPChKDhtd79quSvktpSBseh4jm1ooRLnca+7syWRiY5jk3znAY5X8jet5HMdjgnrzGnv2v2cMhjEpC6jnQeJ62rfnYz4LL511WNpf6pK+C0Mq7Aw+AdpOQQxxaezeX1eOTObz/hGc3JanFYCu4pDbkYK/ZJjqicKnx/ntI5vUnv2LS/RA9+5xhpN+VXZHn1HtTCBrXLvkcajiXJikFE1LYNJ1mxxFEr3Q6YSon4gsmeoWo51c4rGoyeqV4EYdmT/cUhilStaU+cyb0Pl1ut/z72LaT1edhzyw5TfQXTCZLXwWhbSFsrDz+A2wuNqLwAde/7QHS5lNqMdiC3+JK4K2mEP/iQBSqCE6SP4gIPqP2q5bo2S4BEXtvuBF8L2nhcCvcMEHjPDrIYH86Vzb8zlB/qcVU+PqT1A8iIniHVMZYtW2lcwjb7cGliQ5qEj9F/O5LqXWFa5fMVlugTnATsc8T28+rrRzn5RztqyDcCwRCbA+ArShMlUJqZttpHqw+SBzGB4jShnbM2ghqiGJu/iQxxoMI4+pzn9Io0RhAUqTtYr7DkHAGGRhSe+qNYAbDC6vHJ+OZ/0tBPCXd0ztOTs3I2EfF/f0Bojr0viyRfaMRgdkJSmO+Ugh6YyLRX/A7WgFbKoZdsEAtrVhUEnvlXwJZFbeoY952bZcRI+ZzB9Gsspck5OV791UQ2mx6qbymn20PrsgppKLGlxSIwEl49o3R/rWtDUDazFgwcniZKHWURAbP73NfjavV49N5BEPnVqNhSGdP9TVCWqN+b7MwH+BckhZPx1piyRYYhNo112r1hLgvRwGZO3MYxlEjInBcPWQ0P7d0PsCGsFpnEIVvFb9zu67Eewp09iKfNd/uk5Nd+ySCHycRnIwm2OHSYKumCOFVK8j7PIfwz10PiWJnURucukFpzefrkLwb3S7w/f+N/LHt+I5rh/mOGt25tpF16/JaUbjHc6yzdq/atta67d9PlMWo1doSHpPQRb2DrmeX4CVEqnpDJ4XunDcQ8kmJ0LkvxtpxtR2idENdB2voTvC3XnRGNTT457bv1N4D1zFXodfXRqK0R/o43VMl2yCa3ebRade5+7Jmt3/X7qsC3U8XHjWdGme6ObOO2jViBGHMWSg5sdOoUZiN5IRPK3WlGWDRjJwQEt+ve4wP2fuAR2zL/yZF6lGfETzUb1C4f+d7mEPQXCjNcLJ2Nmi05N+TYiQGxMk/Du8XtdmW8J73k2GQEqTdaUasPmmXPjjs80l+d0ExeI+6q7uQZxJ756XS2bjEDL6fBEhn9M+5kg3s6tiX3iuj7UeOe6W380npPHF6/jzOhQYCcIrnxNmWVgwm/LRG+lxDuG9BFte2HzdWOu3m3HYBm1lF5jBHyoRJz5ni/8cIr4vM+vLk1GZ8CIhlMLLLaERw70M27CUaJP2OdMOgWVdItblM2OW2RbpRy3WsYer4HNtUpUWCZluSZ1QOzWVatH/Hd5irp4ltdsZ1AjHYzjUOEYPmufjDRFvNug99JvHsaNWR/iIGmx975DUixm8V9snXLjWF0t07Y+5HuP+29y7EVpM+T6Yez59Len2bGmtE5zQgsKKR7fXLmdVnQXi4R6hcJzSkvGsCseDGQjnX722iTBB97ayiD/Ban2Ju0QcUW3/DTCOtWpXUAv7A0pCpee5XL4GBFXKY38JLealQE/eQsvZXIUodO+pta+imaCMv7WjLokY8kuDXPIsah/WQwpF5HTBPcIF0P6uMGBc6Hbkl7a6FTWpix5kubfN9cFhnkjbMveB72WJ7doWsG2k7z+c8sb2fc5zrQcIcTgWNyPkvQbHfej7Aeqvq7hS5b9sglhBdb+EpG7Qvk64XOBYiaAHB83Ue2DHvBg0WtrJWkL7P23iA/O+viB6KjnlwzUdX4nhfl1gcejFGhqQwUPtKyIZ9ta+wPhQcSGxo5IftvhL1HMX+KZ3mlry5TAftzoIHEIWaTWZsiB0dnASkGbcdIdXOWthdkk4f63Ow40yX3ivpBBZCwQnhs2/bOOJE6oI7pR/S3G96jn/reWrZ6a4oIRbLEYTVFV7v0ZDmFbxkv6RLIN1rAmHourkspTYQCDqfaON8X463Z9OFFmPI/OOYTlEKNrnx6lGOWGl1fQeG+TvPn+FtxMY/VTj+MnH8bCL2OarVACaXTtIxfs8YQ+tzw/f73mg7rjokO7tg80nvyacRUpRJPPY5zZaCTaIulRoubdzn+y4Im31eQkTbpkjnunTJA0a6lOtGIL3pum6uC0sPyDQg7aTlAwa6SnlpU6RJrGPjtWezl3rwNR5uItec0UFQF1qCcKIVNcuUM5vZvzWA7+mTyRB75FRSpw8c6dK2RHYju4g7cADvE2giYjDQ2byLm20apu8pow02SDUvPTzatvV8VwoecJfDfWkjSJFWJNX+14jK54xSldTB76uZEpWDMK4eGM4+z8EigYFAQVgJAYa9DTk1l4mF9ezfwvHdc1RmamaORpRQtEyGJGHfPvFesCO/RvbCctfarqGpzP3ayydF8p2yl9AmInQvnT6GdFiXKN6F5WKWNhgOMDQ49FAu6VDPNfWN2OP7HIg3jyG9Qjui1cdohvUw8RKBGPHJ6NkaTagZOOa9m/ttgWmj5bPLxtzbd8MW2O4aY9Smu8qJfsu4JmMT5gH9hNq839HEZbz2OkJjl79Q72fbwGOq6CXcZ/wtpTeLTmtpWz45pLBpHBASojDGcNt92B4imhEbis04+DyzKcYTkEpQaiazTk7NZWJxWHkqv29H2hrr/G2RjtBQEJbPNlteOq1aKzq4831/6/zBnLlHq2Mj9i5sZnQZoYt6P/MQ/g5xuMtYl4pS+aBRrH3tkFZ07zKoF7WRGimP7T1wTq3IyLubUlSTuPjsFew4R0KIFb3rRV3dGqeVNjprPAXhvOfNyaQdq9qOHKLPbINeEuko2oJsxdD+HJu42HeNrSDM1TidQwiOQyKZncYwRxgTsU0YtoJE2pOzy3AUrxscjIYXDuHmuafnSnoAfsuB8mwYTRaZGPyMEMbBp46L94aEEEuo9VEQNmh0VmMkx6d+rdeZDEiVFQ2W9DDyXhVwkJx0pg68FRaDr2INod9EKwhz9AIZoSQ+8wY/SntDN2EEyd/CnsJtXt25Qt2g+W4fLf/40rdgHH9nrDRTb+88vw2kLti2asgTCTYQUcb3YO9jPQ6RAXtirLT4g75039zAdYUNQHwyaLhXyf8GbCxTOEYUdqYOXAvbfBexhtBvIkdBuERUULPz5ze8/187PEDtSATf3PsXBqPhttTNHOoGz0MMVPyOE9R1SuN6/3cZ6ItO4yGN9Oh27kwWByhnEEbBx8Bi91cSQmyB1ldBeFBhkxnnFLTC+ktoIX2mM0JINhJ7CP0m/od/Z/7whwxuU1TD2vxI8ARuG7Bu/t2XwWh4j86A1hskbu50R1v6cwXD3WU24BVqAYMx9YdGPOPzpTzYhyYK47AWTmBw3+H17PL7doT/K7zXEV778v5vbHKzt1yvBhQdFYPI5LgjSM0a31tTTcoG9z12DdJLq/yeOpjaofV9FcXBwLYad6Ji37BXlbSeuK+SWEjaz12sRWYrCHOIbCSJshhDCmJgl3g7hTBcoL5ttk0cQghOEOHaFvr9JCXGOp977jAT7VY6AmtC5xCFd4KL+sR2bZo605APWrufP90bGGMna+keL981wBDXSh1hdLBCsEdtyzYwHZKnmlkVJDk2h/oS+5KkcLzIeAzFDc5arTRaM7T+rpKuwAvF2ZU/ASF4vWUdfhyMhr5O1BRQEBJ18MxIzfbu4jQ25kUQQhQtE7ftD0pfDAEb0/lgNGz23BSzob7D3MIGTVW6G8Yriwjd3KWjpw0QLLbNTOZaXk9z//ZEXF3JIt8e61J6bQYJ2B2w7iMCyC6I8lmoZ96VwXGAFHcTzWFEozI6TsZ9zPCSFITnGQvCZ/wuXxQ/wzhbHiqo/X2OIQjRkOd6jy1pbKwT4+QqQBTyPCUx0HA67RxCv4nuYPqUCz84YmY2l8FoaPL+V2uvB9vieBhTNw4fe4zDt33tE0GadYM2Yt67iYwtnWYzLr/jNqrcjAOGBNvAAywe0oOLf8FE/hzS+c963AikZmyjYFOco5J10lk3l0Fmx7YGcRLUUk+ofi4gi+Fvy7V6zBE8hHx/bjTKAXYOod9EVxCmKiBehLRZNRu1SeuAl3DTqAWz8Xw2f8ZyU79QGqfQZFA3OInh6USzmXPMfgyhVnGj1tacjQCi4vpbO9WNwhB/5/gZTButD5sI3byzt0t7m7N2MiBVWqPbdcthBSMYnM9Sl4Z6yFJydeqfFdDNlV1BiTZJhtBvIocIoXcuOTahZ0t1fWpjwHUiXNLdKFPXDb6PLRbM7Memad54/pa3FTcz0ErB0nJkkM24Ps8HtgaQYxp4l8MKW+b3FqwDG4ffdMv/luC0gDV1rhyxf1340Hq12b6OWUrr5D7zUXrdsyaRfCflEPpNpI4Q3vuKpE6tmssmdGyzqeOHlNyoUtcN3kCcRQf3d+xxWFcZ6cAGoFXLwehgRDzT8/ZGWwINrIZe7aqwbSbz/RyFI03aOZRrHeELCmf2Jj6EjqFKBX4f1zIO29/TJUtpnZpGe9jAkg7yQuoh9Jv4LgixYcSOMHhdNH7ImafBZHWwIZomMV9vqZRyY2swzlM3mkAq04nD+rqqeIC3ptDlYRMfV0fLhUXq+rVijSkpBKwTmwyQTWNHpB2A2dem4sx4q/wxs4Ij8K5nz+k+AeyYpVQiouOhWNJBOiQdQr+J39b+XUyDchnQzjnEYDpw8PJdCqSOXkiLGzSasPn+S8Vulk6grvDEwkt5U2v7fESnNTu98bCJDNaqS/T7YJuxjnro6y210C7QMVAHtgf7pvXUq+YyLbApJBqabePAM/0yOYgcuzq5r7c5sLAePgd+r9zLQiQFIWcEkxdyGEK/iXVBGNOg9E0VvRAwmKxEEryuIZ7WG+kZRmjrbNNoop3rmFXOOqKVb7cYKze1ts1Hiq9m2tWipwOkc8B1zZ6hydVLShaE4DmEXKi3fc4h9dXg2kzmO1gD0sKllL1ZszFcg9KTUpvMuDqwjAPz2exPbWTU7Fumo7uAGGxydmLi+0o6cGuYZ0lkSD6EfhNFCUI8oBLRI5e89amnp3UuLQA6A19t2BuZhCFqUtgu8RJNj9gGRHIbLVzAc/a2YjEYWhNmA6ODiYBHzrWjrmly9bcZkdM0zb8wriSMD7ZyrwBksdish133W9oALaG5zPe5wgqN4boUOeKlU2vp8tscYH/6B/vV3wJO+aaAxnGSNanLUiPLRJZchtBv4idBqFSMvg0fA1bKqLYWPp6eVq15f7Z1k1f7IpOItJr7/RFzzszrq8N4jiDMWjMCcPX4ZIZpj6UjqZkRUnRvCwVhQtC0STNVzYZ55c9Rn7ARGzvLLuCokO68mXVzmRYYRtqCbRrLiSoJfpvU93FZwFqSvL4pMzcIyGII/SbWI4RNJMNy6fpwKA5vtMFVEKasG7zdV4OHdJePW8Sl+Y0fSjzocgS/dYyie3ofE4MIdypRqNW8ikTGoZmMjWHRu+YyLegCLNEYbhsHu2rscgaOhG2lGzG4iBQd9IpoC9f7e82EI/WR0xD6TaQShD5iKVmjEcfRGCnrBuf7DmxLgWI2wrsSU2JyIqIYZN1YJuypkdWirRdmM5k6CGkms460o6iI5jItGPek2czjuNTaMNgpPiOhQnkbMZPBeS4r1vcHwWu45PlMQDZD6DfxiyD0nK2lCh7oVNHBFptNc5GwbnBvmqqjQHmpG8hlGK/5HYx3pQRvLGozZxHbcTM6mBEdQytG+r35jBOKwaqwOUPubTzC+DO3wj9OaY5C15o5V16jBKM4OiOhNCOpLeYevEmQ1m5tLOM+SjTLablPNQM6Y3rZ/C63IfSb2BQhbCJECV2NF+kDyCcd0mYRTxQ8QbZ1k+e7jEKknPoIFDOMd5ZKiKHZjflN/2ma5otpwDEYDZ9xTRe5DQrG9TwIFd3bQkGYGeZZxJiVt0oe+CVqhU/YXbYekA1ik6rmYlT3srlMS6Sh9R9LHlqPSOpfitFUk0p/5JhtJcVr9EY437Ru4Wg2tkTbU0GKRYR1Vxx9PK8Uh9CL9g3435Z/P4ts0O5D+qHyaUyzTxC9V6gbvLSMjH7atdHCM2GTcrqN10ghncR8mLF5b0rdOMTrNf5cg4PsAc6Mh9ibDh54X9EdwoLRoXzBZn2NZ/BCwEO4gIHPJgV1EtxMZh1zNgxGw6Vwl+OLUhrMNGiwMxgN3wsb/Ou8DK0v9blEE6IxhK3EwPm2s+ZlBiLgtLWlYC9os1QKEJAy0RpCL7oHb4sQantxrCN0MLTFw6wu3jyLa7iVTgvA9dnksc/h3dv2PidC+cXHCZrNuEQlTyF6/0Z77ChRRKSyThFBji0GG0YHy8AY8IgY/oERFbcOaWxzpHS9QVde1qRUCBxgNo5YH4+wdJSwxJELU4X02S4HNXR7NsIQtdC/I8PhxiHLYYE//xYRwfMeRoQWrOkmLbkOod/ExgihMTYGo+FtJlFCLQEycdi8d0UoF9KHIxaQraG/9bMV5t8dYDRFlKJws6EORsMbT6G1KYo4byOIRsD5PkwQxa0XVXucxD44ZqAgYBxNWycNntF2j2sdF9/atHrpDZ9kjWQzmU1/JyRLZJ2X5jIFjjk5xxmgtW+bofXTXU7aUoDT6bp7xnScq0edDp7tHvVAR9VLppJvZJCp/3WiNYRe3Cm3LWW0UU4bdRF5WrUK59i4dz6EFrm/GmkBLvMGd3mhLpUOPtNsZhxjkLz5jMFo+CCU6nPc/T0gEhfYiB9giDcdg/ykE6VsD8DUzY26MF20cLB3tAZVreJvoZQuUxs2+6lVM5l1zN8ZjIZz4fNgUppDCs7uVhRqGGmGdzizqoMOqq0skRrrnY2FZ1T/StOSVcNKbZSH0Is7ELaljDYQJVo378ChSYmWIDxAzv++65juMGZS1g0udnmKEcWS9AivcxZxiL35nm+U1uNhJ920HdD/EQ1sukP7zzITgw3TRUkhiB1cJTUzccGhmUxI+r90t8PXJd6PSIPZ2VmyP9yg03NO9zzFc2nzmX1zYGsNoVfZv7YKQniuNQ3OHDpyHaNZyi/Xgs5TdzvUfcq6wcZitk2MzekUv596XSGa5qSYmZQzNDpI34ht6NieU6GRE5sDfhHYpVHDyVvkrFqkut4ofoRW9JHkwRJ13X8I10lKjSpKkZHBLJAOykPoVVKzd0UImx4Iwgai8AuakNzh9YwI0babuUxcN7jYVbuhuBA3sVVUS9OZmRRjvlvuzDlugJDycZizG+RtVnLyFikIG5Qj8CwhHpgeCq9MnajCGVxkDaZDplifbBYNh/3OzMBQdtUQtu2qteo/JpZe0TuHqFkIhw7fM+W8wcZinkloOHmBz5i133NP2/wDiOr32mkTuJ4TxyH7NcLoYAF0GhCdILp1suU5X3bqWB/aVyWi/znDdOucsN2vnwUcb9Lr6RDjiEpNX5/gWWNEj9gyNTWiSvX7d1J7Jfo8xKr5tM0S64UgVBxCr9phfKcgBNdKguzQcsHmtoCupB8yMxrBoYHPcpeXF56akGZAc7RM/mnRdeap7RJiZjjvSYHNZkqE9YOZAhF4DmPT1sl00DEEvj+/cMiZe31dcAOhPhgBId/Rdr/8HPAZmpyXuh+hkccEGUGkTq7gQD2CPRtqqGt2W5fcK2Om19t+VvU1hJ2Z1NKIDqHfxL6U0Ua5i9jegxAe8lzqxkyHt33ROSdgPLqImtkeD0HIEP/FJjHYBWLvfsd7mGYzDxGbzfzVw7rCG7b3zo9O3fFXNCmSyKw4xHt9RVr7ZYxnSxjJtRq7htDK8+0byYUnufToVJHNZVrg4L3K42qIMIt2biscamPBNOHPeH4lkQw2xJwZbZu50Afn4IXSnq4+ymavIMRBpzXM9czyIMmh1fEyUGz9gmPdYMs+gR6yCdiGo8/3NCeINsQeQ3SPIAyv8DL/+/fV49OgaZo/lYcRp4Dpohlh9jAIwV11xxIcIlvjGd2IS0HSKxxbeGiL72Jr8NYo+nvA0bvL0UnK5CcBAvtG0rAWFYWwt6UaP8Xs02H1WbWPyYKeKWII/SZsIoSNsgFqY9jkYABr1Q26RBGWFovCV4QtbcPR2LT2CdlDNJuJYihAGF7iddfeK7MBrR6fJhWJwjlnD+YD0r3/iVwjZ7yPHxAxjOkF9qXUNKjGcj/1EhIOzWRKoAZhO2EX6/qBDSXZYVY6UiiVfn0cI3KPM8jGju2Dw+WylCH0m7AShHiAtDbKvVFCGMApF9PbxHWDLZp1Gq7fz0Y8HmCzzCGaUUvNHaODGWCi+4PRcJa4hvUQqaRZG+PCXu9oghAZHDaHu6+jsKQo7z4OUYtXLHAiFv0diDXSz56kKJS0NWOcDbafkUOmnxoQxsUMod+EbYSwUT68bMSFev7sFj5JF3J61A22aEaGnN7bUSCbaMZ14tqnVOtHkp3jRkgcsI7vAps3SaJRyyKN1N4VM6JmG311/m5YQ7WJj+KjhHA+v83gUogiMLCl51BOhTI2JOeFXmjaXXhv2+e+9kZ4Gs56tSH0m7AWhDBEpYfatpzuM2iwUccu/DbKXPRmeNYNtmgKQm2xdoYU0ujNB9AZVaMFcGwoBhPTEYO5rafPmaePinmHI35PW8Hmsy9PKhx1UHRzmZYIQ+tJHkgHOQ5g4wTZUsLzQg+UBYXtuLRlzaUuJQ6hR++DS7xeHAcuEcJGOV1tapE6ehlxo75RGp8w9e0+aBmV833oYhhZ0ZrNtMDRUMO8wiXTRbNg5ikGl9i73qLpkXm9F06Fz9kDK5kuFCuyZtuUwWfPrSFjYRO1NMm54ND6ulGKEh4I7XWSZ/0HjXRu2Fa2WTK1O7M1vp/aEHrcu3/QpO4DMhZnNnMIu0wVW6qa95xhNuEuRXwB8aLpodeYLxNLnNyhTb0rTiItwAumOcPnJ+C1yXV2lytqniJix2A0nHp6AU1Do/MN9+8OjrAx9tbQPS3bIeHGmTUYDZdCZ8e5dv0dnFY292PhWt/h8N5X0mOONlyL2CBsoH5vYmCeVZzXdxxaXzWXCjaZaeYyDckuM9G0wWh4L/hsmpKdc6mzAc+Gi21VrTMbv4XEiKl1VIbQ4/zZdO9OnSKEuDjNG3u87/0xT+ZEKVJoFPlfSmLwJPC3s2rqgwfeJ7X3wDFyFxrl+wwDWwVEm2vJWWd0MDEQbT6OFpNpsLNDMSL/Y6FOuDnXpUk9j4e4H5rYGnM+0QDb947hVZf+jOKby7Qgxa2WiCfZgFKU0PBOYI+SzCIwTo2/jc0VktKKZmpTRzF4H6spSmxKG0LfKXnZiGvKaIMvr1VL2KDr6N4fAumc7wU/95MRORqzPjp1gyGeRhdPge9CchF5EgaZ2TSDc+7XEfq9c4LRwfT4PFPWaedwdEmMR8m5hkvSQaMWhYIzyTZq4PSdHJrJ3EYyoiQbWLRUI6LgYP2UwaUQPbT2klmIbQOHhPTae4c5tlMXwWqCBRCCzx6O0VrT45sCh9DvtIudBWGEKGHjIArNdfwRWIdzj6jghaLRfScQUnZJJ7v0PORdjEmpOsBTFGJL1hXW0kSmYXQwPZ4pIb7dwc5rrV0KyF7YxClG92jgIvJcHYjnlgZElJob4QYWLVU0l2lB6h+H1leKYpTwQOA5vlQ4Dw4g6r4MRsMVnPJ3nQYj7WuGf78yZT74O67i51OtzWRKG0JvUfJy7xMhbCJECRsHUfi8enwyno4/8VDbXNcCnpc/zN/V+PFbUnS4xCHv4/Wy8mbB6yXZcv8YojA46ohFn8s4AAkYHUyPz7Pklf/fmYWmvb+mQtK58VE6ddRxv77xuMc2BsQich2ohsOptlTLmp9JohclfB2SQo395Vx57Z3i9WHt9TqwhnFR2azVdYoZQg+n9r7I7oOXIIwUJWxaUWgTdjdeCJOetXp8egVx+B5jKrqvNxCBR4gIqqbkwLgQK1h2iaIheuqafmb7/ho1IgfwWHl7XCwXfUkwOpgYHOY+0X1vzzD2JV+hE8MbG/IZ0s7ELxIzGFEb47pfO91jiFebtRS1Ix88+NJRiNB7EnPe5F44tD4q0ecVK0YJGzR0CU0dHRfmkDDXurN2vmRKGkLv0FzRTxA2P0ZAWDU6CeTMdbYLxKGJrFyuvWaxilulxSBwTat0TT+zfXg1c8I/2kSG19nROalkVLpMESd8jMB56H0LGJAdw4Hg/d2UnImfkdrkJaIhKB8c92uftB5bb3mKFu0azWW0o4RRhQPut2TfArKZVPNUtaJZwamjhYlCc41jjVRR6ZFlAantRQyhxx5sm23iLwhBrHDwMQphtTvLBQNP852S98DJOIXxNXbwfO1dOLgH2imwZy6Rwn2dkwplgSgvSYuPIBRxOqHLmIsofF9CNzclZ+IpooUPqH8Zbzvs0SBhgsYKz3AkuUaBnc4+7Gc2Ua95onuoEVn26mjoYPRFtwc8M2+IG5KR2FPbNYjnTquBUFDqaPOzKMy5xlxNDALpZ95ZYJYwhH6tG6xVWqu5Z0GCEAZLrGLrNqUwqG2uJjjIpOc6xg4kPAAADVBJREFUdXnt+t3RvfAc6bK7jDDbNrexvNdWBldHDNY2K4rtzhODjd9nXYkdhh1RuM8zfLXHgSDpWZX4flrr+xh1MF/M4F00TfjphQYJfyO93Ccd2Ck6CC/tR8s/niojQONMPXDN7gG2Yvs4kZO42sZPqVFyOLtEXXwb8tkQbLsi++0EZVC5YbTAkZYYxG8nnZ3m835ZDqGHCBx7doN90XGhEcImQdGo+ZIPuUULO0NstaNnXg8E0mWPYFyuH2Y3Np4X43lXGsC5iQNLj5rEQO/cUOkyRZxJlbr0ExCFJ1uaZt2iS/K+fVjM4JfwYhacfrd0EbPYM11S2U+l06Is0SoDOHYRhThHXZqCzWL/XpEaffQOrBENY/uD7RoJaMhnw6HUe2O//0Ox7tEFI2beoEGjpkNrqmB/nrqUKCkOoW+wl915vB7g6PwXjlCfbrAvIn6wWq2Cv4VSvZwNN6izSpYmhbSkmJ0tl/DCBD142Hyt5y5CgH8J+UwPrnYZujC2PkS+phj8Uesg15KAp82nSdFbjaGyISCNXSJz4R5dnaWuK9XZ4csbmw6gMEB9O0zPkXYVJVoY6R7sTSULeN7aBhZRnWgwDkPr1v+i8++nTB8t5+6LI8e2e68xshWvRfSed8Yf+DZA88U4I69jdESOsEftnRmMNfpcYTZa09osEhHCBosxhbfsDNHCy9hppAjPXkJZxxxzcCDhZUIqqa0YPFGYVRUEDuMaxeAVxWA2+EYear5/ot8Nh3AOXm4b3u4zfjq1G18DDMpoNfOK9e7rmHPr66ZGM6jpfAjoEP29nET0ivcAp08pazdbYF88K2f6mDXyt0OjI82SjaCuo+tg9NoFMsD+RDqpRinXAuvdZJn9vnp8mlQiBhv0rdhnD2sNoc8BuQhhI+ctC2EJj+xU06Du5DGnXhxWnupQOnWRKb7rJwwF/onE16TJAlFbdhbNgICoWnZe/8Fo+E3oeVGJfhYQ7bf63gqRBbVoc0BELoQl9rjnRsfrvvHM0CTwnvc+QqgcjduE1W+u/HxEWaeIHh51SoLa/7+Lb506cfNP6+CBwvXHPhc2ZqVVHh00ToVBIykIG9m0pFBuEdGaCXbtOemE5XNYFNrdnNo00VnC7ztHAXX3ml5hk4qZGhGL3hsHORGwn+1MdU4BagwkUEtnxn5zndmzbZ2OiJrnvxWu4XcNJ5Ggk8CV788Huq/aNtyxReX32gaM7gfP37LX5QGJSlH2pge2lJQ6WiMJ9qglZpn/hNI+lQu3JtrbCDWV6ZJLofVrRCv/HYyGplDzwjX9Bqk/3dbkXxG2zsVD0HZwUymoh2fmS+Lve9xtLNOpM6hRDH7i4UA0EEw9XGgar1j/bQe9HM6RT6jXtn0utZqbaL1vDmeZRqlH7CYzz56jElSfJ7IVl9lzmjataOpopcTeo7Z9Xs336Xum4f8k39VsbhASOSnp122N32A0bFCw34bE172IJ7jxJ4WEhltRaF0svY/AZggaXHdqNWvsKNogVTSriBIJIrfDQ8pAVndYtF3+kK6VKjXft1mZVlSKKeRuRBdZxmkwGA3f4Oy0Xa8cLZQG6+fJZGAhOqRRDtV2HY2a4lwYy0xs8VodNzfdkgTpCGE7uDXWbEIfjpEG9g65yd3Xa/y3kvKE22LpWYi3yaS9oHg3pBmCBgdwMHypVAw26H5Goy8/fO9JFuMqOkhdT7TGUmh6dYn0nTcQadLD7FuWKDNomyWce0ZuZgrXeK9YFpBiltlybR3NhCMwt6mibnDKniCyvGsdmLX2JzNCvmcFxLQXl67z3mAwaw2sfxc6sL5yYovljXui8hpIwQKp+z85pURrCL+/aVhOPfHHubEONqNJYa3fayJ6EwRiR0hBe1uknQNIeQ9Ns95YWxEbnC0nnZdLRsey0yzhDl7fB806bEJIHSj2yBAZJUZIKCqCsMmj62jfmcPoedgQ7h7DiBpTtCcl6rwx4kbgHvZnDkIDKeBfBd6KjgtCSG9RnpUoOt+VEB/UBGHz3wM0izyjj5CSyEI0kM0gGvWP58+ThYASbJ3e626IhBCiLArpdCNJEa8hXONcse6DkJJ5TzGYNxBAvvtXLnUhEo0rbigGCSF9B9k8Y2T3SPPOYXA+IeKoRggb2ZQlQmrh+9wXkjeBEbakc6YE0/YZHSSEEKAYKVSfL70OMmEmKCM66nThf5DqXk/KQF0QNqwnJKSLiTidsG6wDAIdWknrQoSayVgPcSaEkL5QuijEfNrLPY1yjL0yYTZTP9BOGX0BLVtv+v5jk96zxOZKMVgIOAh926KfCg6FdwKzs4I7i3I+JiGE/EonfVR6bEY7X1plfBFGjN1hlNe+rqmHmtdC8iKKIGz+e3jOlfKuCSmFC3raiiREFF2HzAf1ASlAEkLOZzg7IYT0AsxLHSsEPFpRKOZQNOcQRin94zg+48B1diMpk2iCEIyFh9ASUgqfECknhRE4PPkwwWE6ExgnY9JdaQQQQsgeEPB4K2zfmj38C7I9gkDZ1oPvXF1kuxzJfTWSI1EFYSfETlFI+sQN20kXT8j9O4vVPW4wGl4L1LQshbqTEkJIL4DDV6MD6UeT4ukTLTTnDmrJPwuUEFAQVk6UpjLrsMkM6REcPl8JSLfx9bAa3mpGiSEGzwTeKml3VEIIKRnB+a/rmEwVs8/PttkUEI4TvEJFYBeeC5WTRBA2FIWkH7CjaGUMRsOHwAic+PBh1ChOhcSgqmglhJA+AGE2VRpi38C+6NZ4v1L8LMOf7IFQN8kEYSPr0SYkN6LPEyL6QHw9BHpe52gwFOxthdFxLeQJphgkhBBBUAN4KVDXnZLF6vGJKaOVE7upzE+gEJfjKEhtUAxWCqK9k8A66GM0C7j27SJn/t5gNJyhdTjFICGEZAiacxkxdVVw/wyeDT0gaYSwhZFCUhlMragczGW6E/L6LtAZ1Lzfw6ZRD4hMnqBpwUQ4NYhikBBClEGnznM0KSslYjhfPT5xDmEPyEUQvoIxpJn/TEgMaFz3BBzuM6V9a4nU1CPhxgDrn8FINiGERAQ2bysMtfZ3CUwTmwn7IPSDLARhQ1FI6oBisGcIN3SJya0xSHjQE0JIOlA2cI7Mj1yihsZZOF09Pl1mcC0kEtkIwoaikJQNxWCPGYyGE9RZ5J4GtEBDm1kG10IIIQTgHJmgNCBF5HCBc2xKZ2H/yEoQNhSFpEwoBkm7d10qzZ8KZYlIJg96QgjJHNSpt3XjJ4o28T3KE2acM9hvshOEzQ/DyhjYrzO4HEK2sUS0hWKQfAe1hZeZpJEuIASvKQQJIaRckF7aNhhrIBZbNs0hvF/7/63gMwLwmfXjpEuWgrCF3UdJxrAhB9lJp3HAeeSMhyWa3cyYGkoIIYSQfWQtCBuKQpInFIPECUQN2/qQU4Vfbw7v7x1FICGEEEJcyF4QNv8ZU6Y178cMLoWQObozUgwSbzr1IUf456stKT9d2vSfb23KD9J+WPdBCCGEEG+KEITNfwaUSbv6nMGlkP4yR2SQtViEEEIIIaQKihGEzQ+v+l0Brd1JfdysHp/OeV8JIYQQQkhN/FbSd0Ga3gkiNYTE4j3FICGEEEIIqZGiBGHznyh8Rqvdmwwuh9SNaR7zZvX4NOV9JoQQQgghNVJUyug6bDZDFGHzGEIIIYQQUj1FC8Lmx6DOGesKiSA3GDjP5jGEEEIIIaRqiheEzY8B0DOl+V6kPywhBK95zwkhhBBCSB+oQhC2MIWUBGBSRCeoUSWEEEIIIaQXVCUImx+jKa73DHgmpMvV6vHpkr8IIYQQQgjpG9UJwpbBaGgM/A95XA3JFDaOIYQQQgghvaZaQdgwWkh2w6ggIYQQQgjpPVULwhZECy/YiZQwKkgIIYQQQsgPeiEIm/9E4RGihexE2k9MB9FLDpknhBBCCCHkB70RhC2D0XDSNI0RBYd5XBGJAOcKEkIIIYQQsoHeCcIWppH2gnsIQaaHEkIIIYQQsoHeCsLmx0B7IwzfZXA5RI4FhOCMvykhhBBCCCHb6bUgbEF9oRGGZ3lcEfFkgTrBa/6AhBBCCCGE7IeCsAOFYbFQCBJCCCGEEOIBBeEGKAyLgUKQEEIIIYSQACgIdwBheM7mM9lhmsVcUwgSQgghhBASBgWhBWg+M0HUkOMq0mHGR0zZNZQQQgghhBAZKAgdGYyGY0QNmU4ahwXmRl5zjiAhhBBCCCGyUBB6gqjhOV7HRX6JfFk2TTODCLzr+49BCCGEEEKIFhSEAgxGwxMIwwlTSoO4hRCcMRpICCGEEEKIPhSEwlAcOkMRSAghhBBCSCIoCBVBl9IJXqfVflE3TE3gHQTgrKQLJ4QQQgghpDYoCCMyGA2NMBzj1Ze6wyUE4MuLHUIJIYQQQgjJBwrCRKApzUlHIJ5UMutw3jTNAwTgAwUgIYQQQggh+UJBmBFIMT3pvI4yjiQuIfzM6xnijx1BCSGEEEIIKQgKwgKAUGzF4qvOP18pCsZW8DX457f2nxR+hBBCCCGE1AEFYUVgaP4mWkHZsk3QPa8en577/jsSQgghhBDSC5qm+f9qj3Ae2ixV+wAAAABJRU5ErkJggg==" alt="Grupo Juan Ruiz">
-  <div class="gjr-titulo">
-    <h1>Costeo operativo</h1>
-    <span class="gjr-header-sub">Materia prima, producción, contenedores, precios y tarifas</span>
-  </div>
-  <div class="gjr-acciones">
-    <button type="button" id="hayNuevos" hidden onclick="CosteoNube.recargar()">Hay datos nuevos · Actualizar</button>
-    <button type="button" id="btnCopia" class="gjr-btn-carga" disabled title="Actualiza todos los submódulos con el archivo del programa de costeo">Subir XML<em> completo</em></button>
-    <span id="estadoNube" class="gjr-status"></span>
-  </div>
+  <h1>Costeo operativo</h1>
 </div>
 <nav class="tabs" id="pestanas" aria-label="Apartados del submódulo">
   <h2 id="subNombre"></h2>
   <div class="subtabs" id="subtabs" role="tablist"></div>
+  <div class="avisa" id="avisa"><button type="button" id="hayNuevos" hidden onclick="CosteoNube.recargar()">Hay datos nuevos · Actualizar</button><span id="estadoNube"></span></div>
 </nav>
-
-<!-- ═══ ACTUALIZAR TODO EL MÓDULO: la abre el botón general de la cabecera, desde cualquier submódulo ═══ -->
-<div class="ov" id="copiaOv" role="dialog" aria-modal="true" aria-labelledby="copiaTit" hidden>
-  <div class="dlg" id="copiaDlg" tabindex="-1">
-    <div class="cab"><div><h2 id="copiaTit">Actualizar todo el módulo</h2><p class="hint" id="copiaHoy"></p></div>
-      <button type="button" class="btn" id="copiaCerrar">Cerrar</button></div>
-    <p>En el programa de costeo pulsa «Exportar XML completo» y sube aquí el archivo tal como se descarga. Con ese archivo se actualizan todos los submódulos:</p>
-    <div class="sum" id="copiaPest"></div>
-    <p class="hint">Los lotes y guías que ya están se actualizan: no se duplican ni se borran. Los demás submódulos quedan como en el archivo.</p>
-    <div class="acts"><label class="btn pri" id="copiaElegir"><span>Elegir archivo (.zip o .xml)</span><input type="file" id="copiaArchivo" accept=".zip,.xml" hidden></label></div>
-    <div id="copiaRes"></div>
-    <p class="hint" id="copiaCopia">¿Quieres guardar antes una copia de lo que hay ahora? <button type="button" class="btn" id="copiaBajar">Descargar XML completo</button></p>
-  </div>
-</div>
 
 <div class="app" data-m="mp" data-v="reportes">
   <div class="status" id="status" role="status"></div>
@@ -529,7 +497,6 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
     <nav class="mos" id="mosaicos" aria-label="Submódulos de Costeo operativo"></nav>
     <p id="iniFalta" hidden></p>
   </section>
-  <div class="card empty" id="sinArchivo" hidden><h2>Todavía no se ha cargado el archivo completo</h2><p>En el programa de costeo pulsa «Exportar XML completo» y sube aquí el archivo: trae producción, clientes, operaciones, precios y tarifas.</p><button class="btn pri" type="button" onclick="CosteoNube.abrirCopia()">Subir XML completo</button></div>
   <div class="mpm">
   <section class="card vc" id="guiasCard" hidden>
     <div class="hd"><div><h2>Paso 1 · Guías de remisión (PDF)</h2><p class="hint" id="hGuias"></p></div>
@@ -619,7 +586,6 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
   </section>
   </div>
   <div class="prm" id="prodApp">
-    <p class="hint avisoCarga vc" data-m="prod" hidden></p>
     <section class="card vc" id="pcCard">
       <div class="hd"><div><h2>Cajas empacadas del packing</h2><p class="hint">Sube aquí el reporte que envía cada packing. Sus cajas se guardan en Producción, unidas a su lote por la guía o el FUC, y los kg de cada lote pasan a Análisis de Materia Prima y a Liquidaciones: no hace falta subirlo otra vez.</p></div>
         <div class="acts" id="pcActs"></div></div>
@@ -682,7 +648,6 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
     </div>
   </div>
   <div class="clm" id="cliApp">
-    <p class="hint avisoCarga vc" data-m="cli" hidden></p>
     <section class="card vc" id="clFormCard">
       <div class="hd"><div><h2 id="clFormT">Agregar cliente</h2><p class="hint">Registra a tus clientes y a la empresa filial por la que a veces facturas. El nombre del cliente es el que usarás al cargar cada packing list; los rebates los defines por año y producto.</p></div></div>
       <div id="clForm"></div>
@@ -706,7 +671,6 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
     </section>
   </div>
   <div class="opm" id="opsApp">
-    <p class="hint avisoCarga vc" data-m="ops" hidden></p>
     <section class="card vc" id="opTopCard">
       <div class="hd"><div><h2>Cargar información</h2><p class="hint">Packing list de la planta y documentos del embarque (booking y guía de remisión de exportación).</p></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div class="acts" id="opActs"></div><div class="acts" id="emActs"></div></div></div>
@@ -733,7 +697,6 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
     </div>
   </div>
   <div class="pvm" id="pvApp">
-    <p class="hint avisoCarga vc" data-m="pv" hidden></p>
     <section class="card vc" id="pvFormCard">
       <div class="hd"><div><h2 id="pvFormT">Agregar precios</h2><p class="hint">Registra el precio de venta por kilo (USD) según año, semana, cliente, producto, variedad y calibre. Puedes poner varias semanas (28-32) y varios calibres a la vez: se crea un precio por cada combinación. La variedad vacía vale para todas. El precio admite hasta 3 decimales.</p></div><div class="acts" id="pvActs"></div></div>
       <div id="pvForm"></div>
@@ -753,7 +716,6 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
     </div>
   </div>
   <div class="trm" id="trApp">
-    <p class="hint avisoCarga vc" data-m="tar" hidden></p>
     <section class="card vc" id="trFormCard">
       <div class="hd"><div><h2>Registrar tarifa</h2><p class="hint">Tarifas de maquila (MQ = empaque + fungicida + armado + materiales, en USD x kg) y por contenedor (OPL y Otros, en USD x FCL), por packing, producto, campaña, etapa, presentación (4 kg o 10 kg) y destino (Europa o USA y Asia). Cuando una tarifa cambia, registra la nueva con su fecha «Vigente desde»: la anterior queda guardada y las operaciones ya costeadas no se tocan.</p></div></div>
       <div id="trForm"></div>
@@ -778,7 +740,6 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
     </div>
   </div>
   <div class="mtm" id="mtApp">
-    <p class="hint avisoCarga vc" data-m="mte" hidden></p>
     <section class="card vc" id="mtFormCard">
       <div class="hd"><div><h2>Registrar precio de material</h2><p class="hint">Precio de cada material de empaque (cajas y otros) por proveedor, packing y presentación (4 kg o 10 kg), en USD por unidad. Cuando se negocie un precio nuevo, regístralo con su fecha «Vigente desde»: el anterior queda guardado y las operaciones ya costeadas no se tocan.</p></div></div>
       <div id="mtForm"></div>
@@ -803,7 +764,6 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
     </div>
   </div>
   <div class="cdm" id="cdApp">
-    <p class="hint avisoCarga vc" data-m="dash" hidden></p>
     <section class="card vc" id="fvCard" style="margin-bottom:14px">
       <div class="hd"><div><h2>Facturas, notas de crédito y notas de débito</h2><p class="hint">Sube en PDF las facturas de venta y sus notas, tal como las entrega SUNAT. La factura se une a su operación por el contenedor o la guía de remisión; la nota, por la factura que modifica. La de crédito resta y la de débito suma en «NC / ND». Montos en USD.</p></div><div class="acts" id="fvActs"></div></div>
       <div class="sum" id="fvSum"></div>
@@ -877,7 +837,7 @@ var CosteoNube = (function () {
   function $(id) { return document.getElementById(id); }
   function estado(txt, mal) {
     var e = $('estadoNube'); if (!e) return;
-    e.textContent = txt || ''; e.style.color = mal ? '#FFB4AB' : '';
+    e.textContent = txt || ''; e.className = mal ? 'mal' : '';
   }
   function legible(e) {
     var m = String((e && (e.message || e.details)) || e || '');
@@ -918,20 +878,16 @@ var CosteoNube = (function () {
       ajustes[t.bloque] = r[1];
       r[0].forEach(function (f) { if (f.actualizado_en > marca) marca = f.actualizado_en; });
       estado('Nube ✓');
-      if (tipo === 'guias') activarCopia(); else avisarLotes();
+      if (tipo === 'lotes') avisarLotes();
       return r[0].map(function (f) { return tipo === 'lotes' ? alPrograma(copiar(f.datos)) : copiar(f.datos); });
     } catch (e) { estado('Sin conexión', true); throw new Error(legible(e)); }
   }
 
-  function activarCopia() {   // el archivo se compara con los lotes y guías de la nube: hasta tenerlos, el botón general espera
-    $('btnCopia').disabled = false;
-  }
-
-  /* ── Secciones del archivo completo: una fila de ajustes por sección («completo_produccion»…);
-        «completo», a secas, dice qué archivo está cargado ── */
+  /* ── Las secciones del costeo: una fila de ajustes por sección («completo_produccion»…);
+        «completo», a secas, dice qué secciones se cambiaron y cuándo ── */
   function claveSeccion(n) { return n ? 'completo_' + n : 'completo'; }
   var CIFRA = /^(kg_\w+|cajas|cajas_\w+|pallets|pallets_\w+|lotes|lotes_\w+|semana|etapa|valor|posicion|filas|operaciones|dias_camara|dias_camara_\w+|sobrepeso_kg|presentacion_kg|tipo_cambio|\w+_unidades|pct_\w+|\w+_soles|\w+_soles_kg|\w+_usd|\w+_usd_(kg|contenedor))$/;
-  function valor(campo, x) {   // cada dato del archivo, con su tipo: cifra, sí/no o texto
+  function valor(campo, x) {   // cada dato, con su tipo: cifra, sí/no o texto
     if (x == null || x === '') return null;
     var t = String(x); return CIFRA.test(campo) && isFinite(t) ? Number(t) : t === 'true' ? true : t === 'false' ? false : t;
   }
@@ -1003,7 +959,6 @@ var CosteoNube = (function () {
     await enviar(args); if (costos) costos.listo();
     if (ahora) { base[tipo] = new Map(); ahora.forEach(function (r, k) { base[tipo].set(k, copiar(r)); }); }
     ajustes[t.bloque] = ajuste;
-    activarCopia();
   }
 
   /* ── Lo que pide el código de Renato: doc('ingreso_mp/c0'), doc('config/guias')… ── */
@@ -1070,243 +1025,8 @@ var CosteoNube = (function () {
     location.reload();
   }
 
-  return { base: base, ajustes: ajustes, zonales: zonales, cliente: cliente, legible: legible, firma: firma, porClave: porClave, diferencias: diferencias, enviar: enviar, recargar: recargar,
+  return { base: base, ajustes: ajustes, zonales: zonales, cliente: cliente, legible: legible, firma: firma, enviar: enviar, recargar: recargar,
     secciones: secciones, claveSeccion: claveSeccion, lotesListos: lotesListos, valor: valor, alPrograma: alPrograma, hayNuevos: hayNuevos };
-})();
-</script>
-<script id="copia">
-/* ══════════════════════════════════════════════════════════════
-   COPIA · Actualizar todo el módulo con el archivo del programa
-   Se abre con «Subir XML completo», el botón general de la cabecera.
-   Lee el archivo de «Exportar XML completo» (el .zip o el .xml), recalcula
-   cada lote y cada contenedor, comprueba que da lo mismo que traía el
-   archivo y, si se confirma, lo guarda todo en una única operación.
-   Acepta los dos formatos: el de materia prima (costeo_materia_prima)
-   y el completo (costeo_gjr), con producción, operaciones y precios.
-   Los lotes y guías se suman a lo que hay; las demás secciones son una
-   foto del programa y se sustituyen enteras.
-   ══════════════════════════════════════════════════════════════ */
-(function () {
-  'use strict';
-  var $ = function (id) { return document.getElementById(id); };
-  var LOTE = { fuc: 'fuc', fecha_ingreso: 'fecha', packing: 'packing', viaje: 'viaje', producto: 'producto', variedad: 'variedad', guia: 'guia', clp: 'clp',
-    productor: 'productor', proveedor: 'proveedor', modalidad: 'modalidad', precio_pactado_mp: 'precio_pactado', kg_guia: 'kg_guia', kg_ingreso: 'kg_ingreso', kg_exportable: 'kg_exportable',
-    kg_descarte: 'kg_descarte', kg_sobrepeso: 'kg_sobrepeso', mp_soles: 'mp', mo_soles: 'mo', flete_soles: 'flete', valor_descarte_soles: 'valor_descarte' };
-  var GUIA = { numero: 'guia', fecha_traslado: 'fecha', destinatario: 'destinatario', destinatario_ruc: 'dest_ruc', producto: 'producto', variedad: 'variedad',
-    kg: 'kg', jabas: 'jabas', clp: 'clp', productor: 'productor', placa: 'placa', zonal: 'zonal' };
-  var DOCU = { numero: 'n', tipo: 't', ruc_emisor: 'r', emisor: 'e', semana_liquidacion: 's', monto_soles: 'v',
-    total_documento_soles: 'total', kg_lote_reparto: 'kg_lote', kg_total_reparto: 'kg_total' };
-  var NUM = /^(kg|kg_\w+|jabas|mp|mo|flete|valor_descarte|v|total|precio_pactado)$/;
-  var CTRL = { inversion_soles: 'pagado', penalidad_soles: 'penal', costo_neto_soles: 'costo', costo_unit_exportable_soles: 'cu' };
-  var ETIQ = { mp: 'MP', mo: 'MO', flete: 'flete', mp_docs: 'liquidación', mo_docs: 'factura de MO', flete_docs: 'factura de flete', kg_ingreso: 'kg ingreso',
-    kg_exportable: 'exportable', kg_descarte: 'descarte', kg_sobrepeso: 'sobrepeso', kg_guia: 'kg guía', valor_descarte: 'valor del descarte', precio_pactado: 'precio pactado' };
-  var F = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), F0 = new Intl.NumberFormat('en-US');
-
-  function nodo(tag, clase, texto, hijos) {
-    var e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto;
-    (hijos || []).forEach(function (h) { if (h) e.appendChild(h); }); return e;
-  }
-  function hijos(n, tag) { return Array.prototype.filter.call(n ? n.children : [], function (x) { return !tag || x.tagName === tag; }); }
-  function campos(n, mapa) {
-    var o = {};
-    hijos(n).forEach(function (x) {
-      var k = mapa[x.tagName], t = x.textContent.trim(); if (!k || t === '') return;
-      o[k] = NUM.test(k) || ((k === 'viaje' || k === 's') && /^\d+$/.test(t)) ? Number(t) : t;
-    });
-    return o;
-  }
-  async function texto(f) {
-    if (!/\.zip$/i.test(f.name)) return f.text();
-    if (typeof JSZip === 'undefined') throw new Error('no se cargó el lector de .zip: descomprime el archivo y sube el .xml');
-    var z = await JSZip.loadAsync(f), n = Object.keys(z.files).filter(function (x) { return /\.xml$/i.test(x); })[0];
-    if (!n) throw new Error('el .zip no trae ningún .xml');
-    return z.files[n].async('string');
-  }
-  /* Las secciones que no son materia prima se guardan como tabla: {campos: […], filas: [[…]]} */
-  var DE_MP = { lotes: 1, guias: 1, documentos: 1, resumen_mensual: 1, resumen_zonal: 1, resumen_proveedor: 1 };
-  function tabla(sec) {   // la producción siempre con sus columnas en el mismo orden: Metas la lee por posición
-    var c = (CosteoNube.puente.ORDEN[sec.tagName] || []).slice(), pos = {}, filas; c.forEach(function (k, i) { pos[k] = i; });
-    filas = hijos(sec).map(function (n) {
-      var f = [];
-      hijos(n).forEach(function (x) {
-        var k = x.tagName, t = x.textContent.trim(); if (t === '') return;
-        if (!(k in pos)) { pos[k] = c.length; c.push(k); }
-        f[pos[k]] = CosteoNube.valor(k, t);
-      });
-      return f;
-    });
-    filas.forEach(function (f) { for (var i = 0; i < c.length; i++) if (f[i] === undefined) f[i] = null; });
-    return { campos: c, filas: filas };
-  }
-  /* Cada contenedor se vuelve a sumar con sus partes: venta por calibre, componentes del costo y utilidad */
-  var PARTES = ['costo_mp_usd', 'costo_maquila_usd', 'costo_embalaje_usd', 'costo_complementarios_usd', 'costo_qi_usd', 'costo_opl_usd', 'costo_otros_usd', 'costo_adicional_usd', 'costo_seguro_usd'];
-  function controlar(s) {
-    if (!s.costeo_operaciones || !s.costeo_calibres) return null;
-    var filas = function (t) { return t.filas.map(function (f) { return function (k) { return f[t.campos.indexOf(k)]; }; }); };
-    var cal = {}, R = { n: 0, venta: [0, 0], costo: [0, 0], util: [0, 0], distintos: [] };
-    filas(s.costeo_calibres).forEach(function (c) { cal[c('operacion')] = (cal[c('operacion')] || 0) + (c('venta_usd') || 0); });
-    filas(s.costeo_operaciones).forEach(function (o) {
-      var v = function (k) { return o(k) || 0; }, venta = (cal[o('operacion')] || 0) + v('ajuste_venta_usd'), costo = PARTES.reduce(function (a, k) { return a + v(k); }, 0);
-      var util = venta - v('nota_credito_usd') + v('nota_debito_usd') - costo - v('costo_operaciones_usd') + v('drawback_usd') + v('rebate_usd');
-      R.n++; [['venta', 'venta_usd', venta], ['costo', 'costo_total_usd', costo], ['util', 'utilidad_antes_ir_usd', util]].forEach(function (x) {
-        R[x[0]][0] += v(x[1]); R[x[0]][1] += x[2];
-        if (Math.abs(v(x[1]) - x[2]) > 0.11 && R.distintos.indexOf(o('operacion')) < 0) R.distintos.push(o('operacion'));
-      });
-    });
-    return R;
-  }
-  /* La penalidad de una liquidación es el descuento que trae el propio documento. El archivo solo la da en el lote: se anota en su respaldo para que el costo salga igual */
-  function calcular(l, P, penalidad) {
-    var con = function (D) { l.mp_docs = D; return Core.derive(CosteoNube.alPrograma(l), P); }, va = function (c) { return Math.abs(c.penal - penalidad) <= 0.03; };
-    if (!l.mp_docs) return Core.derive(CosteoNube.alPrograma(l), P);
-    var D = l.mp_docs.map(function (d) { return Object.assign({}, d, { descuento: null }); }), c = con(D); if (va(c)) return c;
-    var a = (CosteoNube.base.lotes.get(String(l.fuc).toUpperCase()) || {}).mp_docs || [];   // el que ya está anotado, si da lo mismo
-    c = con(D.map(function (d) { var x = a.filter(function (y) { return y.n === d.n; })[0]; return Object.assign({}, d, { descuento: x && x.descuento != null ? x.descuento : null }); })); if (va(c)) return c;
-    c = con(D.map(function (d, i) { return Object.assign({}, d, { descuento: i ? 0 : penalidad }); })); return va(c) ? c : con(D);
-  }
-  function interpretar(xml) {
-    var d = new DOMParser().parseFromString(xml, 'application/xml'), r = d.documentElement;
-    if (d.getElementsByTagName('parsererror').length || (r.tagName !== 'costeo_gjr' && r.tagName !== 'costeo_materia_prima')) throw new Error('no es un archivo de «Exportar XML completo» del programa de costeo');
-    var sec = function (s, item) { return hijos(hijos(r, s)[0], item); };
-    var docs = {}, res = { generado: r.getAttribute('generado') || '', actualizado: r.getAttribute('actualizado') || '', secciones: null, lotes: [], guias: [], docs: 0, distintos: [], sinValor: 0, tot: { ki: 0, inv: [0, 0], costo: [0, 0] } };
-    sec('documentos', 'documento').forEach(function (n) {
-      var c = campos(n, { fuc: 'fuc', concepto: 'concepto' }), k = String(c.fuc).toUpperCase() + '|' + c.concepto;
-      (docs[k] = docs[k] || []).push(campos(n, DOCU)); res.docs++;
-    });
-    var P = (CosteoNube.ajustes.ingreso_mp || {}).params || Core.DEF_P;
-    sec('lotes', 'lote').forEach(function (n) {
-      var l = campos(n, LOTE), ctrl = campos(n, CTRL);
-      if (!l.fuc || !l.fecha) return;
-      ['mp', 'mo', 'flete'].forEach(function (c) { var x = docs[String(l.fuc).toUpperCase() + '|' + c]; if (x) l[c + '_docs'] = x; });
-      // el formato de materia prima escribe 0 cuando el valor del descarte está vacío: se deja por completar. En el completo, 0 es 0
-      if (r.tagName !== 'costeo_gjr' && l.valor_descarte === 0 && l.kg_descarte > 0) { delete l.valor_descarte; res.sinValor++; }
-      var c = calcular(l, P, Number(ctrl.penal || 0));
-      var mal = Object.keys(CTRL).filter(function (k) { var a = Number(ctrl[CTRL[k]] || 0), b = c[CTRL[k]] || 0; return Math.abs(a - b) > 0.03; });
-      if (mal.length) res.distintos.push(l.fuc);
-      res.tot.ki += l.kg_ingreso || 0;
-      res.tot.inv[0] += Number(ctrl.pagado || 0); res.tot.inv[1] += c.pagado;
-      res.tot.costo[0] += Number(ctrl.costo || 0); res.tot.costo[1] += c.costo;
-      res.lotes.push(l);
-    });
-    sec('guias', 'guia').forEach(function (n) { var g = campos(n, GUIA); if (g.guia && g.fecha) res.guias.push(g); });
-    if (!res.lotes.length && !res.guias.length) throw new Error('el archivo no trae lotes ni guías');
-    if (r.tagName === 'costeo_gjr') {
-      res.secciones = {};
-      hijos(r).forEach(function (s) { if (!DE_MP[s.tagName]) res.secciones[s.tagName] = tabla(s); });
-      res.control = controlar(res.secciones);
-    }
-    return res;
-  }
-  /* Lo que trae el archivo se suma a lo que ya hay: no borra lotes ni datos que el archivo no tenga */
-  function cruzar(tipo, lista) {
-    var out = { nuevos: [], cambian: [], iguales: 0, filas: [], ausentes: [] }, vienen = CosteoNube.porClave(tipo, lista);
-    CosteoNube.base[tipo].forEach(function (_, k) { if (!vienen.has(k)) out.ausentes.push(k); });
-    vienen.forEach(function (r, k) {
-      var a = CosteoNube.base[tipo].get(k);
-      Object.keys(r).forEach(function (f) {   // el formato anterior no trae el reparto del documento: no se pierde
-        if (!/_docs$/.test(f)) return; var antes = a && Array.isArray(a[f]) ? a[f] : [];
-        r[f] = r[f].map(function (d) { d = Object.assign({}, antes.filter(function (x) { return x.n === d.n && (x.r || '') === (d.r || ''); })[0], d); if (d.descuento == null) delete d.descuento; return d; });
-      });
-      if (!a) { out.nuevos.push(k); out.filas.push({ clave: k, nuevo: true, cambios: r }); return; }
-      var c = {}; Object.keys(r).forEach(function (f) {
-        if (CosteoNube.firma(r[f]) !== CosteoNube.firma(a[f])) c[f] = r[f];
-      });
-      if (!Object.keys(c).length) { out.iguales++; return; }
-      out.cambian.push(k + ': ' + Object.keys(c).map(function (f) { return ETIQ[f] || f; }).join(', ')); out.filas.push({ clave: k, cambios: c });
-    });
-    return out;
-  }
-  function fechaHora(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }); }
-  function plural(n, uno, varios) { return F0.format(n) + ' ' + (n === 1 ? uno : varios); }
-
-  /* ── La ventana ── */
-  var ov = $('copiaOv'), guardando = false;
-  function dia(s) { return /^\d{4}-\d{2}-\d{2}/.test(s || '') ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(2, 4) : ''; }
-  function vaciar() {
-    $('copiaRes').textContent = ''; $('copiaElegir').classList.add('pri'); $('copiaElegir').firstChild.textContent = 'Elegir archivo (.zip o .xml)';
-  }
-  function abrir() {
-    if ($('btnCopia').disabled) return;
-    vaciar(); ov.hidden = false; ov.scrollTop = 0;
-    try { $('copiaDlg').focus({ preventScroll: true }); } catch (e) { $('copiaDlg').focus(); }
-    var p = $('copiaPest'); p.textContent = '';
-    CosteoNube.mosaicos.nombres.forEach(function (n) { p.appendChild(nodo('span', null, n)); });
-    CosteoNube.secciones(['']).then(function (o) {
-      var m = o[''], de = m && fechaHora(m.generado);
-      $('copiaHoy').textContent = !m ? 'Todavía no se ha cargado ningún archivo completo.' : 'Último archivo completo cargado: ' + (de ? 'del ' + de : m.archivo) + (dia(m.actualizado) ? ' · datos al ' + dia(m.actualizado) : '');
-    }).catch(function () { $('copiaHoy').textContent = ''; });
-  }
-  function cerrar() { if (guardando || ov.hidden) return; ov.hidden = true; vaciar(); $('btnCopia').focus(); }
-  $('btnCopia').addEventListener('click', abrir);
-  $('copiaCerrar').addEventListener('click', cerrar);
-  ov.addEventListener('click', function (e) { if (e.target === ov && !$('copiaRes').firstChild) cerrar(); });   // con un archivo ya leído, solo se cierra a propósito
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrar(); });
-  CosteoNube.abrirCopia = abrir;
-
-  /* El programa anterior no lleva el packing en los materiales: los precios por packing registrados aquí se guardan con el archivo y, al abrir la página, vuelven a su sitio (puente.reponer) */
-  function conPacking(nuevo, hoy, m) {
-    if (nuevo && nuevo.campos.indexOf('packing') >= 0) return null;
-    var suyas = function (t) { var i = t && t.campos ? t.campos.indexOf('packing') : -1; return i < 0 ? [] : t.filas.filter(function (x) { return x[i]; }).map(function (x) { var o = {}; t.campos.forEach(function (k, j) { if (x[j] != null) o[k] = x[j]; }); return o; }); };
-    var L = suyas(hoy).concat((m && m.packing) || []); return L.length ? L : null;
-  }
-  async function subir(f) {
-    var caja = $('copiaRes'); if (!f || guardando) return;
-    vaciar();
-    caja.appendChild(nodo('p', 'hint', 'Leyendo ' + f.name + '…'));
-    var r, L, G, previo = null, porPk = null;
-    try { r = interpretar(await texto(f)); L = cruzar('lotes', r.lotes); G = cruzar('guias', r.guias); if (r.secciones) { var hayYa = await CosteoNube.secciones(['', 'materiales_empaque']); previo = hayYa['']; porPk = conPacking(r.secciones.materiales_empaque, hayYa.materiales_empaque, previo); } }
-    catch (e) { caja.textContent = ''; var m = nodo('div', 'note', 'No se pudo leer ' + f.name + ': ' + (e.message || e) + '.'); m.style.background = 'var(--bad-soft)'; caja.appendChild(m); return; }
-    caja.textContent = ''; $('copiaElegir').classList.remove('pri'); $('copiaElegir').firstChild.textContent = 'Elegir otro archivo';
-    var chip = function (t, c) { return nodo('span', c, t); };
-    var S = r.secciones, cuantos = function (n) { return S && S[n] ? S[n].filas.length : 0; };
-    caja.appendChild(nodo('p', 'ttl', 'Archivo del ' + (fechaHora(r.generado) || f.name)));
-    caja.appendChild(nodo('div', 'sum', null, [
-      chip(plural(L.nuevos.length, 'lote nuevo', 'lotes nuevos')), L.cambian.length ? chip(plural(L.cambian.length, 'lote con cambios', 'lotes con cambios'), 'w') : null, L.iguales ? chip(plural(L.iguales, 'lote igual', 'lotes iguales')) : null,
-      chip(plural(G.nuevos.length, 'guía nueva', 'guías nuevas')), G.cambian.length ? chip(plural(G.cambian.length, 'guía con cambios', 'guías con cambios'), 'w') : null, G.iguales ? chip(plural(G.iguales, 'guía igual', 'guías iguales')) : null,
-      chip(plural(r.docs, 'documento de respaldo', 'documentos de respaldo')),
-      S ? chip(plural(cuantos('operaciones'), 'contenedor', 'contenedores')) : null, S ? chip(plural(cuantos('produccion'), 'registro de producción', 'registros de producción')) : null,
-      S ? chip(plural(cuantos('clientes'), 'cliente', 'clientes')) : null, S ? chip(plural(cuantos('precios_venta'), 'precio de venta', 'precios de venta')) : null, S ? chip(plural(cuantos('tarifas'), 'tarifa', 'tarifas')) : null]));
-    caja.appendChild(S ? nodo('p', 'hint', 'El archivo viene completo: al guardar se actualizan todos los submódulos.')
-      : nodo('div', 'note', 'Este archivo solo trae Materia Prima: los demás submódulos se quedan como están. Para actualizar todo, usa «Exportar XML completo» en el programa de costeo.'));
-    var t = nodo('table', null, null, [nodo('thead', null, null, [nodo('tr', null, null, ['Comprobación', 'En el archivo', 'Recalculado aquí'].map(function (x, i) { return nodo('th', i ? null : 'tl', x); }))]),
-      nodo('tbody', null, null, [['Kg ingreso', r.tot.ki, r.tot.ki], ['Inversión (S/)', r.tot.inv[0], r.tot.inv[1]], ['Costo neto (S/)', r.tot.costo[0], r.tot.costo[1]]].concat(r.control ? [['Venta de los contenedores (USD)', r.control.venta[0], r.control.venta[1]], ['Costo total de los contenedores (USD)', r.control.costo[0], r.control.costo[1]], ['Utilidad antes de IR (USD)', r.control.util[0], r.control.util[1]]] : []).map(function (x) {
-        return nodo('tr', null, null, [nodo('td', 'tl', x[0]), nodo('td', null, F.format(x[1])), nodo('td', null, F.format(x[2]))]); }))]);
-    t.style.maxWidth = '560px'; t.style.marginTop = '10px';
-    caja.appendChild(nodo('div', 'tw', null, [t]));
-    if (!r.distintos.length && Math.abs(r.tot.costo[0] - r.tot.costo[1]) > 0.004) caja.appendChild(nodo('p', 'hint', 'Cada lote da el mismo costo. La diferencia de céntimos en el total es del redondeo del archivo.'));
-    if (r.distintos.length) caja.appendChild(nodo('div', 'note', plural(r.distintos.length, 'lote da', 'lotes dan') + ' un costo distinto al recalcular: ' + r.distintos.slice(0, 12).join(', ') + (r.distintos.length > 12 ? '…' : '') + '. En total, S/ ' + F.format(Math.abs(r.tot.costo[0] - r.tot.costo[1])) + '. Aquí se guarda el dato del lote y se muestra lo recalculado.'));
-    if (r.control && r.control.distintos.length) caja.appendChild(nodo('div', 'note', plural(r.control.distintos.length, 'contenedor no cuadra', 'contenedores no cuadran') + ' al sumar sus partes: ' + r.control.distintos.slice(0, 12).join(', ') + (r.control.distintos.length > 12 ? '…' : '') + '.'));
-    if (L.ausentes.length) caja.appendChild(nodo('div', 'note', plural(L.ausentes.length, 'lote que ya está en el sistema no viene', 'lotes que ya están en el sistema no vienen') + ' en el archivo: ' + L.ausentes.slice(0, 12).join(', ') + (L.ausentes.length > 12 ? '…' : '') + (L.ausentes.length === 1 ? '. Se conserva.' : '. Se conservan.')));
-    if (r.sinValor) caja.appendChild(nodo('p', 'hint', plural(r.sinValor, 'lote', 'lotes') + ' con descarte y sin valor recuperado: quedan en el Paso 4 por completar.'));
-    if (L.cambian.length + G.cambian.length) caja.appendChild(nodo('details', null, null, [nodo('summary', null, 'Ver lo que cambia de lo ya cargado'),
-      nodo('ul', null, null, L.cambian.concat(G.cambian).slice(0, 60).map(function (x) { return nodo('li', null, x); }))]));
-    if (S && previo && CosteoNube.cambios(previo).length) caja.appendChild(nodo('div', 'note', 'Después de la última carga se cambiaron datos aquí: ' + CosteoNube.cambios(previo).join(', ') + '. Al guardar este archivo, esos submódulos quedan como en el programa: si algún cambio no se hizo también allí, se pierde.'));
-    if (porPk) caja.appendChild(nodo('div', 'note', 'Este archivo no trae el packing de los materiales de empaque. ' + (porPk.length === 1 ? 'Se conserva el precio por packing registrado aquí, y sus operaciones se vuelven a costear con él.' : 'Se conservan los ' + porPk.length + ' precios por packing registrados aquí, y sus operaciones se vuelven a costear con ellos.')));
-    if (previo && previo.generado > r.generado) caja.appendChild(nodo('div', 'note', 'Este archivo es más antiguo que el que ya está cargado (del ' + fechaHora(previo.generado) + '). Si lo guardas, volverás a esas cifras.'));
-    var n = L.filas.length + G.filas.length + (S && !(previo && previo.generado === r.generado && !previo.editado) ? 1 : 0), b = nodo('button', 'btn pri', n ? 'Guardar en la plataforma' : 'Ya estaba todo cargado'); b.type = 'button'; b.disabled = !n; b.id = 'copiaGuardar';
-    var x = nodo('button', 'btn', 'Cancelar'); x.type = 'button'; x.onclick = vaciar;
-    var err = nodo('span', 'hint'), pie = nodo('div', 'acts', null, [b, x, err]); pie.style.marginTop = '12px'; pie.style.alignItems = 'center';
-    caja.appendChild(pie);
-    b.onclick = async function () {
-      var g = $('manSave'); if (g && !g.disabled && !confirm('Tienes cambios sin guardar en el Paso 4. ¿Actualizar de todos modos?')) return;
-      guardando = true; b.disabled = x.disabled = true; b.textContent = 'Guardando…'; err.textContent = '';
-      var hoy = new Date(), dia = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0'), A = CosteoNube.ajustes;
-      if (r.actualizado) dia = r.actualizado;   // la fecha de los datos, no la de la carga
-      var cfg = { ingreso_mp: Object.assign({ params: Core.DEF_P }, A.ingreso_mp, { updated: dia, count: CosteoNube.base.lotes.size + L.nuevos.length, source: 'Archivo ' + f.name }),
-        guias: Object.assign({}, A.guias, { updated: dia, count: CosteoNube.base.guias.size + G.nuevos.length }) };
-      if (S) {
-        var hay = {}; Object.keys(S).forEach(function (k) { cfg[CosteoNube.claveSeccion(k)] = S[k]; hay[k] = S[k].filas.length; });
-        cfg[CosteoNube.claveSeccion('embarque_web')] = {};   // lo que se cargó aquí de los embarques ya viene en el archivo
-        cfg[CosteoNube.claveSeccion('')] = { archivo: f.name, generado: r.generado, actualizado: r.actualizado, secciones: hay }; if (porPk) cfg[CosteoNube.claveSeccion('')].packing = porPk;
-      }
-      try {
-        await CosteoNube.enviar({ p_lotes: L.filas, p_guias: G.filas, p_config: cfg });
-        if (/carga$/.test(location.hash)) location.hash = location.hash === '#carga' ? 'reportes' : location.hash.replace(/\/carga$/, '');
-        location.reload();   // en el mismo submódulo desde el que se abrió
-      } catch (e) { guardando = false; b.disabled = x.disabled = false; b.textContent = 'Guardar en la plataforma'; err.textContent = 'No se pudo guardar: ' + e.message; }
-    };
-  }
-  $('copiaArchivo').addEventListener('change', function (e) { var f = e.target.files[0]; e.target.value = ''; subir(f); });
 })();
 </script>
 <script id="core">
@@ -2798,7 +2518,7 @@ function calc(o, rs, ctx) {
   const unit = (mat, def) => { const b = ctx.caja(mat, '', date, '', mayor); return b && !b.amb && b.precio != null ? b.precio : def; };
   const nf = num(man.nf) != null ? num(man.nf) : P.nf, nt = num(man.nt) != null ? num(man.nt) : P.nt, ft = nf * unit(FIL_MAT, P.pf) + nt * unit(TER_MAT, P.pt);
   const compFijo = num(man.compFijo);
-  let ftUsd = null, beUsd = null;   // detalle de los complementarios (F/T y B.E.), para el XML; con complementarios fijos no aplica
+  let ftUsd = null, beUsd = null;   // detalle de los complementarios (F/T y B.E.); con complementarios fijos no aplica
   if (compFijo != null) costos.comp = compFijo;
   else if (man.be === 'no') { costos.comp = ft; ftUsd = ft; beUsd = 0; }
   else if (man.be === 'si') {
@@ -3259,7 +2979,8 @@ return {parse, parseLiq, parseFac, guiaKeysIn, plan, apply, lotNum, DOCF};
    AJUSTES · Lo que la plataforma corrige o añade al código de Renato
    Va aparte para no tocarlo y para que no se pierda cuando entregue
    una versión nueva. Si ya trae las dos primeras, aquí no hacen nada;
-   la tercera es por lo que el XML no cuenta, y la cuarta, un formato más.
+   la tercera es por lo que el reporte del packing no cuenta, y la
+   cuarta, un formato más.
    ══════════════════════════════════════════════════════════════ */
 /* 1. Paso 2: el reporte de un packing que aún no tiene lotes daba error («Core.title is not a function») */
 if (!Core.title) Core.title = function (s) {
@@ -3365,21 +3086,21 @@ Traz.sinRepetir = function (filas, sale, kgDe, desde) {
 </script>
 <script id="puente">
 /* ══════════════════════════════════════════════════════════════
-   PUENTE · El programa trabaja con lo que trae el XML completo
+   PUENTE · El programa trabaja con las secciones que guarda la base
    El programa pide sus documentos (config/clientes, config/tarifas…).
-   Aquí se arman con las secciones «completo_…» que guarda el bloque
-   «copia», y lo que se carga o corrige en «Cargar información» vuelve
-   a esas mismas secciones, con su mismo formato: hay un solo sitio
-   para cada dato y los módulos que las leen ven también los cambios.
+   Aquí se arman con las secciones «completo_…», y lo que se carga o
+   corrige en «Cargar información» vuelve a ellas con su mismo formato:
+   hay un solo sitio para cada dato y los módulos que las leen ven
+   también los cambios. Nacieron del XML del programa, que se subió
+   entero en diciembre de 2026; desde el 30/12/26 ya no se sube.
 
-   · Las cifras de cada contenedor (Dashboard) son las del archivo. Al
+   · Las cifras de cada contenedor (Dashboard) son las guardadas. Al
      cambiar algo aquí, el programa calcula antes y después, y solo se
      mueve lo que cambia.
-   · Lo que el XML no trae (nombres alternativos de un cliente, lista de
-     pallets, trazabilidad…) va en una columna más, «programa».
+   · Lo que aquel XML no traía (nombres alternativos de un cliente, lista
+     de pallets, trazabilidad…) va en una columna más, «programa».
    · Antes de guardar se comprueba que nadie haya cargado o cambiado algo
-     mientras tanto: la fila «completo» dice qué archivo hay y qué se
-     cambió después de cargarlo.
+     mientras tanto: la fila «completo» dice qué se cambió y cuándo.
    ══════════════════════════════════════════════════════════════ */
 CosteoNube.puente = (function () {
   'use strict';
@@ -3615,7 +3336,7 @@ CosteoNube.puente = (function () {
 
   /* ── doc('config/…') de esos documentos ── */
   const LEE = {
-    produccion: () => ({ chunks: 1, count: ((T.produccion || {}).filas || []).length, updated: fechaDe('produccion'), source: editado('produccion') ? 'con cambios hechos aquí' : (meta && meta.archivo) || '' }), 'produccion/c0': () => ({ rows: produccion() }),
+    produccion: () => ({ chunks: 1, count: ((T.produccion || {}).filas || []).length, updated: fechaDe('produccion') }), 'produccion/c0': () => ({ rows: produccion() }),
     despachos: () => despachos(clientes()), clientes: () => ({ rows: clientes(), updated: fechaDe('clientes', 'clientes_rebates') }),
     precios: () => ({ chunks: 1, updated: fechaDe('precios_venta') }), precios_c0: () => ({ rows: precios() }), tarifas: () => ({ rows: tarifas(), updated: fechaDe('tarifas') }), materiales: () => ({ rows: materiales(), updated: fechaDe('materiales_empaque') }),
     costeo: () => costeo(CosteoNube.ui.leerPrecios)
@@ -3633,7 +3354,7 @@ CosteoNube.puente = (function () {
       'delete': async function () {}
     };
   }
-  /* Los precios por packing que el archivo subido no traía: se suman a los suyos y se corrige el costo de esas operaciones. Si falla, se intenta la próxima vez que se abra */
+  /* Los precios de materiales por packing que el último XML no traía, si alguno quedó pendiente: se suman a los suyos y se corrige el costo de esas operaciones */
   async function reponer() {
     const L = meta && meta.packing; if (!L || !L.length) return 0;
     const ya = materiales(), van = materiales(L).filter(r => !Mte.find(ya, r)), o = { rows: ya.concat(van), updated: fechaDe('materiales_empaque') }, poner = CosteoNube.ui.poner('materiales', o);
@@ -3649,9 +3370,8 @@ CosteoNube.puente = (function () {
 /* ══════════════════════════════════════════════════════════════
    EXTRAS · Lo que la plataforma añade a los reportes del programa
    La ficha de un contenedor (al tocar una operación en Operaciones),
-   el aviso de los lotes que descuadran los promedios de Materia Prima,
-   de qué archivo salen las cifras y la letra con la que cada tabla
-   entra en su tarjeta.
+   el aviso de los lotes que descuadran los promedios de Materia Prima
+   y la letra con la que cada tabla entra en su tarjeta.
    ══════════════════════════════════════════════════════════════ */
 CosteoNube.extras = (function () {
   'use strict';
@@ -3747,22 +3467,6 @@ CosteoNube.extras = (function () {
     const ov = document.querySelector('#modal .ov'); if (ov) ov.scrollTop = 0;
   }
 
-  /* De qué archivo sale lo que se ve */
-  function hora(iso) { const d = new Date(iso || ''); return isNaN(d) ? '' : fecha(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
-  function estado(m, el) {
-    const t = P.meta(); if (!t) return;
-    const c = CosteoNube.cambios(t, m); if (el.firstChild) el.firstChild.append(' · archivo del ' + (hora(t.generado) || t.archivo) + (c.length ? ', con cambios hechos aquí' : ''));
-  }
-  const PEST = { produccion: ['prod', 'Producción'], operaciones: ['ops', 'Operaciones'], clientes: ['cli', 'Clientes'], clientes_rebates: ['cli', 'Clientes'], clientes_destinos: ['cli', 'Clientes'], precios_venta: ['pv', 'Precios de Venta'], tarifas: ['tar', 'Tarifas'], materiales_empaque: ['mte', 'Materiales de empaque'], parametros_costeo: ['dash', 'Dashboard'], costeo_datos_operacion: ['dash', 'Dashboard'] };
-  CosteoNube.cambios = function (t, m) {   // pestañas con datos cambiados aquí desde la última carga del archivo
-    const u = {}; Object.keys((t && t.editado) || {}).forEach(s => { const p = PEST[s]; if (p && (!m || p[0] === m) && !(u[p[1]] > t.editado[s])) u[p[1]] = t.editado[s]; });
-    return Object.keys(u).map(k => k + ' (' + hora(u[k]) + ')');
-  };
-  function aviso(m, el) {
-    const t = P.meta(), c = t ? CosteoNube.cambios(t, m) : []; el.hidden = !U().S.canEdit || U().S.mode !== 'ready';
-    el.textContent = 'Lo que cargues o corrijas aquí se guarda en la plataforma, para todos. Al subir otro «XML completo», este submódulo queda como en ese archivo: si sigues usando el programa de costeo, haz el cambio también allí.' + (c.length ? ' Último cambio hecho aquí: ' + c[0].replace(/^.*\(|\)$/g, '') + '.' : '');
-  }
-
   /* En Materia Prima, el aviso del lote que descuadra los promedios: va sobre los indicadores, sin tocar el código del programa.
      Solo sale cuando ese lote entra en el filtro; si no entra, los promedios que se ven están bien */
   CosteoNube.lotesListos.then(() => {
@@ -3801,10 +3505,8 @@ CosteoNube.extras = (function () {
   const mide = () => { clearTimeout(espera); espera = setTimeout(alAncho, 100); };
   addEventListener('resize', mide); addEventListener('load', mide);
   if (window.ResizeObserver) new ResizeObserver(mide).observe(app);
-  /* Copia de lo que hay ahora, desde la ventana de «Subir XML completo» */
-  $('copiaBajar').addEventListener('click', () => { if (U().S.mode === 'ready' && U().S.resto === 'listo') U().exportarTodo(); else U().toast('Espera a que terminen de cargar los datos.'); });
 
-  return { ficha: ficha, estado: estado, aviso: aviso, contenedores: contenedores };
+  return { ficha: ficha, contenedores: contenedores };
 })();
 </script>
 <script id="agricultores">
@@ -4253,8 +3955,8 @@ CosteoNube.clientes = (function () {
      compara con la venta del costeo: si no coincide, quien la carga
      decide si la diferencia va a «Ajuste de venta».
    · Se guardan en gjr_costeo_config, clave «facturas_venta»: {filas: […]},
-     una por documento y sin el PDF. «Subir XML completo» no las toca; si
-     luego el costeo no lleva lo que dicen las notas, la tabla lo avisa.
+     una por documento y sin el PDF. Si luego el costeo no lleva lo que
+     dicen las notas, la tabla lo avisa.
    ══════════════════════════════════════════════════════════════ */
 CosteoNube.facturas = (function () {
   'use strict';
@@ -4369,7 +4071,7 @@ CosteoNube.facturas = (function () {
       { k: 'ac', l: '', cls: 'tl', el: o => h('button', { class: 'btn', type: 'button', text: 'Ver', 'aria-label': 'Ver los documentos de ' + o.op, onclick: () => ficha(o.op) }) }], todas ? O : O.slice(0, VER), {}));
     if (O.length > VER) pie.append(h('button', { class: 'btn', id: 'fvTodas', type: 'button', style: 'margin-top:10px', text: todas ? 'Ver solo las últimas' : 'Ver todas (' + n0(O.length) + ')', onclick: () => { todas = !todas; pintar(); } }));
   }
-  /* Después de un XML nuevo, el costeo queda como en ese archivo: las notas cargadas aquí se vuelven a pasar de una vez. Lo escrito a mano no se toca */
+  /* Las notas cargadas aquí que el costeo no lleva se vuelven a pasar de una vez. Lo escrito a mano no se toca */
   async function pasarTodas(e) {
     const b = e.target, c = {}, L = porOperacion().filter(o => o.vacias.length); L.forEach(o => { c[o.op] = {}; o.vacias.forEach(k => { c[o.op][k] = o[k]; }); }); b.disabled = true;
     try { await guardar(X => X, c); U().toast('Notas pasadas al costeo de ' + U().n0(L.length) + (L.length === 1 ? ' operación' : ' operaciones') + '.'); } catch (x) { b.disabled = false; U().toast('No se pudo guardar: ' + (x && x.message ? x.message : x) + '.'); }
@@ -4941,8 +4643,7 @@ CosteoNube.planta = (function () {
      costeo_produccion          ve sus Reportes
      costeo_produccion_editar   además carga y corrige
    y lo mismo con materia_prima, clientes, operaciones, precios, tarifas,
-   materiales y dashboard. «Subir XML completo» sustituye los datos de
-   todos: solo sale a quien carga en los ocho.
+   materiales y dashboard.
    Esto decide qué se enseña. Lo que protege los datos es la base: no
    asignar claves de submódulo hasta que sus políticas hagan lo mismo.
    ══════════════════════════════════════════════════════════════ */
@@ -4998,7 +4699,7 @@ CosteoNube.mosaicos = (function () {
     medir();
   }
   function aplicar() {   // con el usuario ya comprobado
-    $('btnCopia').hidden = !A.todo(); if (A.porClave()) CosteoNube.ui.alCambiarAccesos();
+    if (A.porClave()) CosteoNube.ui.alCambiarAccesos();
   }
   /* «Costeo operativo», en el menú lateral o en la barra de arriba, vuelve a los mosaicos sin leer otra vez los datos ni perder lo escrito */
   document.addEventListener('click', e => {
@@ -5007,9 +4708,10 @@ CosteoNube.mosaicos = (function () {
   });
   const v = /^(\d\d)(\d\d)-(\d\d)-(\d\d)/.exec(document.querySelector('meta[name="version"]').content);   // al pie, el día de la última versión publicada
   $('ver').textContent = 'Versión actualizada a la ' + v[4] + '/' + v[3] + '/' + v[2];
+  new MutationObserver(medir).observe($('avisa'), { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });   // al salir un aviso encima, vuelven a repartirse el sitio
   window.addEventListener('resize', medir); window.addEventListener('load', medir); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', medir);   // la letra de los nombres llega después
   document.addEventListener('DOMContentLoaded', () => { if (window.GJRAcceso && GJRAcceso.comprobado) GJRAcceso.comprobado.then(aplicar, () => {}); });
-  return { pintar: pintar, nombre: m => M[m].n, nombres: Object.keys(M).map(m => M[m].n) };
+  return { pintar: pintar, nombre: m => M[m].n };
 })();
 </script>
 <script id="hoja">
@@ -5361,20 +5063,19 @@ function syncFilters() {
 
 // ---- Estado superior ----
 const updatedDate = () => { const u = S.cfg && S.cfg.updated; return /^\d{4}-\d{2}-\d{2}/.test(u || '') ? u.slice(0, 10) : todayStr(); };
-function renderStatus() {   // plataforma: lo del XML completo llega aparte y se dice de qué archivo sale
+function renderStatus() {   // plataforma: lo que no es Materia Prima llega aparte
   if (PS.mod === 'inicio') {   // los mosaicos no esperan a los datos; si no se pudieron leer, se dice
-    delete document.querySelector('.app').dataset.espera; $('sinArchivo').hidden = true; if (S.mode === 'error') renderStatus0(); else { $('status').textContent = ''; if (S.resto === 'error') $('status').append(h('span', {text: 'No se pudieron leer los datos: ' + S.rerr + '.'}), h('button', {class: 'btn', type: 'button', text: 'Reintentar', onclick: cargarResto})); }
+    delete document.querySelector('.app').dataset.espera; if (S.mode === 'error') renderStatus0(); else { $('status').textContent = ''; if (S.resto === 'error') $('status').append(h('span', {text: 'No se pudieron leer los datos: ' + S.rerr + '.'}), h('button', {class: 'btn', type: 'button', text: 'Reintentar', onclick: cargarResto})); }
     CosteoNube.mosaicos.pintar(); return;
   }
   const el = $('status'), app = document.querySelector('.app'), otra = PS.mod !== 'mp', falta = otra && S.mode === 'ready' && S.resto !== 'listo';
   if (falta || (otra && S.mode !== 'ready')) app.dataset.espera = '1'; else delete app.dataset.espera;
-  $('sinArchivo').hidden = !otra || S.mode !== 'ready' || falta || !!CosteoNube.puente.meta();
   if (falta) {
     el.textContent = '';
     if (S.resto === 'error') el.append(h('span', {text: 'No se pudieron leer los datos: ' + S.rerr + '.'}), h('button', {class: 'btn', type: 'button', text: 'Reintentar', onclick: cargarResto})); else el.append('Cargando datos…');
     return;
   }
-  renderStatus0(); if (otra && S.mode === 'ready') CosteoNube.extras.estado(PS.mod, el); CosteoNube.hoja.botones(el);
+  renderStatus0(); CosteoNube.hoja.botones(el);
 }
 function renderStatus0() {
   const el = $('status'); el.textContent = '';
@@ -5414,7 +5115,7 @@ function renderStatus0() {
   const d = updatedDate();
   const left = h('span', {text: VIEW === 'agricultores' ? CosteoNube.agricultores.resumen() : S.raw.length ? 'Actualizado al ' + fechaDMY(d) : 'Aún no hay lotes cargados'});
   const acts = h('div', {class: 'acts vr'});
-  if (S.dl && S.raw.length) acts.append(h('button', {class: 'btn', id: 'btnPdf', type: 'button', text: 'Exportar a PDF', onclick: () => CosteoNube.papel.hacer(exportPdf)}), h('button', {class: 'btn', id: 'btnXls', type: 'button', text: 'Exportar a Excel', onclick: exportExcel}), h('button', {class: 'btn', id: 'btnXml', type: 'button', text: 'Exportar a XML', title: 'Todos los lotes y guías, sin filtros, más el esquema XSD (en un .zip)', onclick: () => exportXml(false)}));
+  if (S.dl && S.raw.length) acts.append(h('button', {class: 'btn', id: 'btnPdf', type: 'button', text: 'Exportar a PDF', onclick: () => CosteoNube.papel.hacer(exportPdf)}), h('button', {class: 'btn', id: 'btnXls', type: 'button', text: 'Exportar a Excel', onclick: exportExcel}));
   el.append(left, acts);
   if (S.mode === 'nodb') el.append(h('div', {class: 'note', style: 'flex-basis:100%'}, 'Sin base de datos en esta vista: lo que cargues se ve aquí pero no queda guardado.'));
 }
@@ -5842,7 +5543,7 @@ const difKg = (g, l) => l && g.kg > 0 && l.kg_ingreso > 0 && G.keys(l.guia).leng
 const fDifKg = (d, g) => d == null ? '—' : (isAlert(d) ? '⚠ ' : '') + fKg(d) + ' kg (' + fDif(d / g.kg) + ')';
 // ---- Faltante guía vs recepción por proveedor / productor (solo cuando se recibe menos que la guía) ----
 const GDIMS = [['proveedor', 'Proveedor'], ['productor', 'Productor']];
-// Faltante por proveedor (o productor) y los 10 mayores: los usan el reporte y el XML. L: lotes con peso de guía
+// Faltante por proveedor (o productor) y los 10 mayores. L: lotes con peso de guía
 function gdAgg(L, dim) {
   const m = new Map();
   L.forEach(r => { const k = r[dim] || '(vacío)'; let g = m.get(k); if (!g) m.set(k, g = {key: k, n: 0, kg: 0, nf: 0, falt: 0, al: 0, max: 0});
@@ -6866,7 +6567,7 @@ const REPORTE = {mp: () => S.D.length && render(), prod: () => renderProd(), cli
 function pintarReporte() { if (S.mode === 'ready' && REPORTE[PS.mod]) REPORTE[PS.mod](); }
 function applyView() { const a = document.querySelector('.app'); if (a) a.dataset.v = VIEW; renderView(); if (VIEW === 'agricultores') CosteoNube.agricultores.abrir(); }
 function renderView() {
-  const nav = $('subtabs'); nav.textContent = ''; $('pestanas').hidden = PS.mod === 'inicio'; if (PS.mod === 'inicio') return;
+  const nav = $('subtabs'), ini = PS.mod === 'inicio'; nav.textContent = ''; $('pestanas').hidden = ini; if (ini) $('mosaicos').before($('avisa')); else $('pestanas').append($('avisa')); if (ini) return;
   $('subNombre').textContent = CosteoNube.mosaicos.nombre(PS.mod);   // plataforma: arriba, el nombre del submódulo y sus apartados
   const np = S.raw.filter(pendMan).length;
   Object.keys(VIEWS).forEach(k => {
@@ -6954,33 +6655,10 @@ async function exportPdf() {   // plataforma: con el diseño de la hoja (bloque 
   await P.guardar(fileStamp() + '.pdf');
 }
 
-// ---- Exportar a XML (todos los datos, para integrar con otro sistema) ----
-const xe = v => String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// ---- Las secciones del costeo, tal como se guardan en la base ----
 const r2x = v => v == null || v === '' || !isFinite(v) ? null : Math.round(v * 100) / 100;
 const r4x = v => v == null || v === '' || !isFinite(v) ? null : Math.round(v * 1e6) / 1e6;
-// [elemento, tipo XSD, descripción, función]: de aquí salen el XML y el esquema (XSD), así nunca se desfasan
-const XF_LOTE = [
-  ['fuc', 'string', 'Código de lote (FUC), p. ej. 26TT-0001', r => r.fuc], ['fecha_ingreso', 'date', 'Fecha de ingreso a planta (AAAA-MM-DD)', r => r.fecha], ['semana', 'string', 'Semana ISO del ingreso (AAAA-Www)', r => r.wk],
-  ['packing', 'string', 'Planta de empaque', r => r.packing], ['viaje', 'string', 'Viaje', r => r.viaje], ['producto', 'string', 'Producto', r => r.producto], ['variedad', 'string', 'Variedad', r => r.variedad],
-  ['guia', 'string', 'Guía(s) de remisión del lote', r => r.guia], ['clp', 'string', 'Código de lote del productor (CLP)', r => r.clp], ['productor', 'string', 'Productor', r => r.productor], ['proveedor', 'string', 'Proveedor', r => r.proveedor],
-  ['zonal', 'string', 'Zonal encargado del abastecimiento («Sin zonal» si no está asignado)', r => r.zonal], ['modalidad', 'string', 'Compra en campo | Pasado faja', r => r.modalidad], ['precio_pactado_mp', 'decimal', 'Precio pactado de la MP (S/ por kg); solo en compra en campo. Si existe, MP = precio × kg_guia', r => r.precio_mp == null ? null : r2x(r.precio_mp)],
-  ['kg_guia', 'decimal', 'Kg según la guía de remisión', r => r2x(r.kgG)], ['kg_ingreso', 'decimal', 'Kg recibidos en planta', r => r2x(r.kg_ingreso)], ['kg_exportable', 'decimal', 'Kg exportables', r => r2x(r.kg_exportable)],
-  ['kg_descarte', 'decimal', 'Kg de descarte (mercado nacional)', r => r2x(r.kg_descarte)], ['kg_sobrepeso', 'decimal', 'Kg de sobrepeso (reporte del packing)', r => r2x(r.kg_sobrepeso)],
-  ['pct_descarte', 'decimal', 'Descarte ÷ ingreso (0.1303 = 13.03 %)', r => r4x(r.pct)], ['pct_sobrepeso', 'decimal', 'Sobrepeso ÷ ingreso (0.0296 = 2.96 %)', r => r4x(r.sobPct)],
-  ['mp_soles', 'decimal', 'Materia prima (S/)', r => r2x(r.mp)], ['mo_soles', 'decimal', 'Mano de obra (S/, sin IGV)', r => r2x(r.mo)], ['flete_soles', 'decimal', 'Flete (S/, sin IGV)', r => r2x(r.flete)],
-  ['inversion_soles', 'decimal', 'Inversión = MP + MO + Flete (S/)', r => r2x(r.pagado)], ['valor_descarte_soles', 'decimal', 'Valor recuperado por el descarte (S/)', r => r2x(r.vdesc)], ['penalidad_soles', 'decimal', 'Penalidad por descarte alto (S/)', r => r2x(r.penal)],
-  ['costo_neto_soles', 'decimal', 'Inversión − valor del descarte + penalidad (S/)', r => r2x(r.costo)], ['costo_unit_exportable_soles', 'decimal', 'Costo por kg exportable (S/)', r => r2x(r.cu)]];
-const XF_GUIA = [
-  ['numero', 'string', 'N° de guía de remisión', g => g.guia], ['fecha_traslado', 'date', 'Fecha de traslado', g => g.fecha], ['destinatario', 'string', 'Destinatario', g => g.destinatario], ['destinatario_ruc', 'string', 'RUC del destinatario', g => g.dest_ruc],
-  ['producto', 'string', 'Producto', g => g.producto], ['variedad', 'string', 'Variedad', g => g.variedad], ['kg', 'decimal', 'Kg de la guía', g => r2x(g.kg)], ['jabas', 'integer', 'Jabas', g => g.jabas == null ? null : Math.round(g.jabas)],
-  ['clp', 'string', 'Código de lote del productor (CLP)', g => g.clp], ['productor', 'string', 'Productor', g => g.productor], ['placa', 'string', 'Placa del vehículo', g => g.placa], ['zonal', 'string', 'Zonal asignado', g => g.zonal], ['fuc_lote', 'string', 'FUC del lote de ingreso, si ya ingresó', g => { const l = lotOf(g); return l ? l.fuc : null; }]];
-const XF_RES = [['clave', 'string', 'Mes (AAAA-MM), zonal o proveedor', r => r[0]], ['lotes', 'integer', 'Cantidad de lotes', r => r[1]], ['kg_ingreso', 'decimal', 'Kg ingreso', r => r2x(r[2])], ['kg_exportable', 'decimal', 'Kg exportable', r => r2x(r[3])],
-  ['kg_descarte', 'decimal', 'Kg descarte', r => r2x(r[4])], ['pct_descarte', 'decimal', 'Promedio simple del % de descarte de los lotes', r => r4x(r[5])], ['inversion_soles', 'decimal', 'Inversión (S/)', r => r2x(r[6])], ['costo_unit_exportable_soles', 'decimal', 'Costo por kg exportable (S/)', r => r2x(r[7])]];
-const XF_DOC = [['fuc', 'string', 'FUC del lote al que se imputa', d => d.fuc], ['concepto', 'string', 'mp (liquidación) | mo (mano de obra) | flete', d => d.concepto], ['numero', 'string', 'N° de liquidación, factura o recibo por honorarios', d => d.n],
-  ['tipo', 'string', 'RHE = recibo por honorarios; vacío en facturas y liquidaciones', d => d.t], ['ruc_emisor', 'string', 'RUC del emisor', d => d.r], ['emisor', 'string', 'Razón social del emisor', d => d.e], ['semana_liquidacion', 'string', 'Semana de la liquidación', d => d.s], ['monto_soles', 'decimal', 'Importe imputado al lote (S/, sin IGV)', d => r2x(d.v)],
-  ['total_documento_soles', 'decimal', 'Importe total del documento, si se repartió entre varias guías', d => d.tot == null ? null : r2x(d.tot)], ['kg_lote_reparto', 'decimal', 'Kg de las guías del lote usados para repartir el documento', d => d.kg == null ? null : r2x(d.kg)], ['kg_total_reparto', 'decimal', 'Kg totales de las guías del documento', d => d.kt == null ? null : r2x(d.kt)]];
-const XML_SECS = [['lotes', 'lote', XF_LOTE, 'Un registro por lote de ingreso'], ['guias', 'guia', XF_GUIA, 'Guías de remisión leídas'], ['documentos', 'documento', XF_DOC, 'Liquidaciones, facturas y recibos que respaldan MP, MO y flete de cada lote'], ['resumen_mensual', 'mes', XF_RES, 'Totales por mes de ingreso'], ['resumen_zonal', 'zonal', XF_RES, 'Totales por zonal'], ['resumen_proveedor', 'proveedor', XF_RES, 'Totales por proveedor']];
-// ---- XML completo: además de Materia Prima, producción, operaciones, costeo y catálogos ----
+// [columna, tipo, descripción, función]
 const sN = v => v == null || v === '' || !isFinite(v) ? null : r2x(+v), sI = v => v == null || v === '' || !isFinite(v) ? null : Math.round(+v);
 const XF_PAL = [
   ['fecha_proceso', 'date', 'Fecha de proceso (AAAA-MM-DD)', r => r.fecha], ['semana', 'string', 'Semana ISO del proceso (SS)', r => r.ww], ['fuc', 'string', 'FUC del lote de ingreso', r => r.fuc], ['guia', 'string', 'Guía de remisión del lote', r => r.guia],
@@ -7019,34 +6697,10 @@ const XF_TAR = [['campana', 'string', 'Campaña', r => r.camp], ['etapa', 'integ
   ['vigente_desde', 'date', 'Vigente desde (vacío = desde siempre)', r => r.v.desde], ['registrado', 'date', 'Fecha de registro de esta versión', r => r.v.reg], ['empaque_usd_kg', 'decimal', 'Maquila: empaque (USD por kg)', r => r4x(r.v.emp)], ['fungicida_usd_kg', 'decimal', 'Maquila: fungicida (USD por kg)', r => r4x(r.v.fung)], ['armado_usd_kg', 'decimal', 'Maquila: armado (USD por kg)', r => r4x(r.v.arm)],
   ['materiales_usd_kg', 'decimal', 'Maquila: materiales (USD por kg)', r => r4x(r.v.mat)], ['opl_usd_contenedor', 'decimal', 'OPL (USD por contenedor)', r => r4x(r.v.opl)], ['otros_usd_contenedor', 'decimal', 'Otros (USD por contenedor)', r => r4x(r.v.otros)], ['nota', 'string', 'Motivo o nota', r => r.v.nota], ['vigente_hasta', 'date', 'Hasta cuándo rige esta versión (vacío = sigue vigente)', r => r.vigHasta], ['vigente_hoy', 'boolean', 'true = es la versión que rige hoy', r => r.vigHoy ? 'true' : 'false']];
 const XF_MAT = [['material', 'string', 'Material', r => r.material], ['presentacion_kg', 'string', 'Presentación (kg), vacío = todas', r => r.pres], ['proveedor', 'string', 'Proveedor', r => r.proveedor], ['vigente_desde', 'date', 'Vigente desde', r => r.v.desde], ['registrado', 'date', 'Fecha de registro de esta versión', r => r.v.reg], ['precio_usd', 'decimal', 'Precio unitario (USD)', r => r4x(r.v.precio)], ['nota', 'string', 'Nota', r => r.v.nota], ['vigente_hasta', 'date', 'Hasta cuándo rige esta versión (vacío = sigue vigente)', r => r.vigHasta], ['vigente_hoy', 'boolean', 'true = es la versión que rige hoy', r => r.vigHoy ? 'true' : 'false'], ['packing', 'string', 'Packing, vacío = todos', r => r.packing]];
-const XML_SECS_X = [['produccion', 'pallet', XF_PAL, 'Producción: una fila por pallet y calibre, con su estado, operación y días en cámara'], ['operaciones', 'operacion', XF_OPE, 'Operaciones de exportación y sus datos de embarque'],
+const SECCIONES = [['produccion', 'pallet', XF_PAL, 'Producción: una fila por pallet y calibre, con su estado, operación y días en cámara'], ['operaciones', 'operacion', XF_OPE, 'Operaciones de exportación y sus datos de embarque'],
   ['costeo_operaciones', 'costeo', XF_CST, 'Costeo y rentabilidad por operación (importes en USD)'], ['costeo_calibres', 'calibre', XF_CCAL, 'Kg, cajas y venta por calibre de cada operación'], ['costeo_proveedores', 'proveedor', XF_CPRV, 'Kg y costo unitario de materia prima por proveedor de cada operación'], ['costeo_presentaciones', 'presentacion', XF_CPRE, 'Cajas y kg por presentación de cada operación'],
   ['parametros_costeo', 'parametro', XF_PAR, 'Parámetros generales del costeo'], ['clientes', 'cliente', XF_CLI, 'Catálogo de clientes'], ['clientes_rebates', 'rebate', XF_REB, 'Rebates por cliente, campaña y producto'], ['clientes_destinos', 'destino', XF_DST, 'Destinos adicionales de los clientes con varios destinos'],
   ['precios_venta', 'precio', XF_PVE, 'Precios de venta por campaña, semana, cliente, producto y calibre'], ['tarifas', 'tarifa', XF_TAR, 'Tarifas de maquila, OPL y otros, con su historial de versiones'], ['materiales_empaque', 'material', XF_MAT, 'Precios de materiales de empaque, con su historial de versiones']];
-// ---- XML completo: reportes de cada pestaña y datos que se escriben a mano ----
-// Los mismos cálculos que las pantallas, sobre todos los datos y sin filtros. Cada sección lleva los atributos pestana y parte (carga_informacion | reporte).
-const XF_RSE = [['semana_ingreso', 'string', 'Semana ISO de ingreso (AAAA-Wss)', r => r.wk], ['producto', 'string', 'Producto', r => r.producto], ['lotes', 'integer', 'Lotes (FUC)', r => sI(r.n)], ['kg_ingreso', 'decimal', 'Kg ingreso', r => sN(r.ki)], ['kg_exportable', 'decimal', 'Kg exportable', r => sN(r.ex)], ['kg_descarte', 'decimal', 'Kg descarte', r => sN(r.de)],
-  ['pct_descarte', 'decimal', '% de descarte (fracción)', r => r4x(r.pct)], ['inversion_soles', 'decimal', 'Inversión: MP + MO + flete (S/)', r => sN(r.pagado)], ['cu_neto_soles_kg', 'decimal', 'C.U. neto (S/ por kg exportable)', r => r4x(r.cu)]];
-const XF_TOP = [['ranking', 'string', 'inversion | kg_exportable: por qué se ordena', r => r.rk], ['posicion', 'integer', 'Lugar en el ranking (1 = el mayor)', r => sI(r.pos)], ['proveedor', 'string', 'Proveedor', r => r.key], ['lotes', 'integer', 'Lotes (FUC)', r => sI(r.n)], ['inversion_soles', 'decimal', 'Inversión (S/)', r => sN(r.pagado)],
-  ['kg_exportable', 'decimal', 'Kg exportable', r => sN(r.ex)], ['pct_descarte', 'decimal', '% de descarte (fracción)', r => r4x(r.pct)], ['cu_neto_soles_kg', 'decimal', 'C.U. neto (S/ por kg exportable)', r => r4x(r.cu)]];
-const XF_DIF = [['proveedor', 'string', 'Proveedor', r => r.key], ['lotes', 'integer', 'Lotes con peso de guía', r => sI(r.n)], ['kg_guia', 'decimal', 'Kg según la guía', r => sN(r.kg)], ['lotes_con_faltante', 'integer', 'Lotes recibidos con menos peso que su guía', r => sI(r.nf)],
-  ['kg_faltante_total', 'decimal', 'Faltante total (kg): solo lotes con menos peso, los excesos no cuentan', r => sN(r.falt)], ['kg_faltante_promedio', 'decimal', 'Faltante promedio por lote (kg): el total entre todos los lotes', r => sN(r.avg)], ['pct_faltante', 'decimal', 'Faltante sobre los kg de guía (fracción)', r => r4x(r.pct)],
-  ['kg_faltante_mayor', 'decimal', 'Mayor faltante de un lote (kg)', r => sN(r.max)], ['lotes_alerta', 'integer', 'Lotes con faltante de ' + C.UMBRAL_KG + ' kg o más', r => sI(r.al)]];
-const XF_DMA = [['posicion', 'integer', 'Lugar (1 = el mayor faltante)', r => sI(r.pos)], ['guia', 'string', 'Guía de remisión', r => r.guia], ['fuc', 'string', 'FUC', r => r.fuc], ['fecha', 'date', 'Fecha de ingreso', r => r.fecha], ['proveedor', 'string', 'Proveedor', r => r.proveedor], ['kg_guia', 'decimal', 'Kg según la guía', r => sN(r.kgG)],
-  ['kg_ingreso', 'decimal', 'Kg ingreso', r => sN(r.kg_ingreso)], ['kg_diferencia', 'decimal', 'Kg ingreso − kg de la guía (negativo = llegó menos de lo que dice la guía)', r => sN(r.difG)], ['pct_diferencia', 'decimal', 'Diferencia sobre los kg de guía (fracción)', r => r4x(r.difGp)]];
-const XF_OBS = [['codigo', 'string', 'Código de la observación', r => r.cod], ['tipo', 'string', 'advertencia | informacion', r => r.tipo], ['observacion', 'string', 'Qué se observó', r => r.txt], ['lotes', 'integer', 'Cantidad de lotes (o de grafías distintas)', r => sI(r.n)], ['fucs', 'string', 'FUC de los lotes observados, separados por «; »', r => r.fucs],
-  ['detalle', 'string', 'Detalle, p. ej. las grafías de un proveedor', r => r.det], ['revisados_desde', 'date', 'Se revisan los lotes ingresados desde esta fecha', r => r.desde]];
-const XF_TRK = [['guia', 'string', 'Guía de remisión', x => x.r.guia], ['fuc', 'string', 'FUC', x => x.r.fuc], ['fecha', 'date', 'Fecha de ingreso', x => x.r.fecha], ['proveedor', 'string', 'Proveedor', x => x.r.proveedor], ['tipo_compra', 'string', 'Compra en campo | Pasado faja | Sin modalidad', x => TKM[x.r.modalidad || '']],
-  ['liquidacion_mp', 'string', 'Estado de la liquidación de la MP', x => x.c.liq.t], ['factura_mo', 'string', 'Estado de la factura de cosecha (MO)', x => x.c.mo.t], ['factura_flete', 'string', 'Estado de la factura de flete', x => x.c.fl.t], ['estado', 'string', 'Completo | Pendiente', x => x.p.length ? 'Pendiente' : 'Completo'],
-  ['pendientes', 'string', 'Qué falta: liquidacion, mo, flete', x => x.p.map(k => ({liq: 'liquidacion', mo: 'mo', fl: 'flete'})[k]).join(', ')], ['en_seguimiento', 'boolean', 'true = entra al seguimiento de la pantalla (ingresado desde la fecha de corte)', x => x.en ? 'true' : 'false']];
-const XF_CUR = [['calibre', 'string', 'Calibre', r => r.k], ['cajas', 'integer', 'Cajas', r => sI(r.cajas)], ['kg_pt', 'decimal', 'Kg de producto terminado', r => sN(r.kg)], ['pct_kg', 'decimal', '% de los kg (fracción): es la curva de calibres', r => r4x(r.pk)], ['pct_cajas', 'decimal', '% de las cajas (fracción)', r => r4x(r.pcj)]];
-const XF_PCA = [['calibre', 'string', 'Calibre', r => r.cal], ['presentacion', 'string', 'Presentación: 4 kg | 10 kg', r => r.pr], ['pallets_completos', 'integer', 'Pallets completos sin despachar que tienen este calibre', r => sI(r.pc.size)], ['cajas_incompletos', 'integer', 'Cajas de este calibre en pallets incompletos sin despachar', r => sI(r.ci)],
-  ['detalle_incompletos', 'string', 'Cajas por pallet incompleto', r => pCalLst(r.pi)]];
-const XF_SAL = [['calibre', 'string', 'Calibre', r => r.cal], ['presentacion', 'string', 'Presentación: 4 kg | 10 kg', r => r.pr], ['cajas', 'integer', 'Cajas sin despachar', r => sI(r.cj)], ['dias_camara', 'decimal', 'Días en cámara: promedio ponderado por cajas', r => r.w ? sN(r.dc / r.w) : null],
-  ['dias_camara_menor', 'integer', 'Días de la caja más reciente', r => sI(r.mn)], ['dias_camara_mayor', 'integer', 'Días de la caja más antigua', r => sI(r.mx)]];
-const XF_CDE = [['cliente', 'string', 'Cliente', r => r.c.cliente], ['tipo', 'string', 'Filial intermediaria | Intermediario | Cliente final', r => r.c.tipo === 'filial' ? 'Filial intermediaria' : isInter(r.c) ? 'Intermediario' : 'Cliente final'],
-  ['se_factura_a_traves_de', 'string', 'Directo | Tropical Baez (vacío en la filial)', r => r.c.tipo === 'filial' ? '' : (viaOf(r.c) || 'Directo')], ['pais', 'string', 'País(es) de destino', r => cliPaises(r.c)], ['puerto', 'string', 'Puerto(s) de destino', r => cliPuertos(r.c)],
-  ['operaciones', 'integer', 'Operaciones', r => sI(r.ops)], ['pallets', 'integer', 'Pallets despachados', r => sI(r.pal)], ['cajas', 'integer', 'Cajas despachadas', r => sI(r.cajas)], ['kg_pt', 'decimal', 'Kg de producto terminado', r => sN(r.kg)]];
 const XF_DOP = [['operacion', 'string', 'Operación', x => x.op], ['etapa', 'integer', 'Etapa de la tarifa de maquila', x => sI(x.m.etapa)], ['campana', 'string', 'Campaña de la tarifa; vacío = el año de la operación', x => x.m.camp],
   ['tipo_cambio', 'decimal', 'Tipo de cambio propio de la operación (S/ por USD); vacío = el general', x => r4x(x.m.tc)], ['costo_operaciones_usd', 'decimal', 'Costo de operaciones propio (USD); vacío = el general', x => sN(x.m.cop)],
   ['lleva_sobres_etileno', 'boolean', 'true = lleva sobres de etileno (B.E.); false = no lleva', x => x.m.be === 'si' ? 'true' : x.m.be === 'no' ? 'false' : null], ['filtros_unidades', 'decimal', 'Filtros de etileno; vacío = los de los parámetros', x => sN(x.m.nf)], ['termografos_unidades', 'decimal', 'Termógrafos; vacío = los de los parámetros', x => sN(x.m.nt)],
@@ -7054,78 +6708,7 @@ const XF_DOP = [['operacion', 'string', 'Operación', x => x.op], ['etapa', 'int
   ['embalaje_fijo_usd', 'decimal', 'Embalaje fijo (USD): reemplaza al calculado', x => sN(x.m.embFijo)], ['complementarios_fijo_usd', 'decimal', 'Complementarios fijos (USD): reemplazan a los calculados', x => sN(x.m.compFijo)],
   ['precios_venta_propios', 'string', 'Precios de venta propios por calibre (calibre: USD por kg); «*» = todos', x => pvfTxt(x.m.pvFijo)], ['ajuste_venta_usd', 'decimal', 'Ajuste de venta (USD)', x => sN(x.m.ajVenta)], ['motivo_ajuste_venta', 'string', 'Motivo del ajuste de venta', x => x.m.ajVentaNota],
   ['nota_credito_usd', 'decimal', 'Nota de crédito (USD)', x => sN(x.m.nc)], ['nota_debito_usd', 'decimal', 'Nota de débito (USD)', x => sN(x.m.nd)]];
-const XF_IND = [['pestana', 'string', 'Pestaña del programa', r => r[0]], ['indicador', 'string', 'Nombre del indicador, como en la tarjeta', r => r[1]], ['valor', 'decimal', 'Valor (los porcentajes en fracción: 0.13 = 13 %)', r => r4x(r[2])],
-  ['unidad', 'string', 'kg | cajas | pallets | lotes | operaciones | clientes | S/ | S/ por kg | USD | USD por kg | fracción', r => r[3]], ['detalle', 'string', 'Aclaración', r => r[4]]];
-const XF_IDX = [['pestana', 'string', 'Pestaña del programa a la que pertenece', r => r.pestana], ['parte', 'string', 'carga_informacion | reporte', r => r.parte], ['seccion', 'string', 'Nombre de la sección en este XML', r => r.sec], ['descripcion', 'string', 'Qué contiene', r => r.doc],
-  ['filas', 'integer', 'Filas de la sección', r => sI(r.n)], ['tambien_en_reporte', 'boolean', 'true = sus filas también son la tabla de «Reportes» de la pestaña', r => r.tr ? 'true' : 'false']];
-const XML_SECS_R = [
-  ['resumen_semanal', 'semana', XF_RSE, 'Análisis de MP, reporte «C.U. por semana»: ingreso, descarte, inversión y C.U. neto por semana de ingreso y producto'], ['top10_proveedores', 'puesto', XF_TOP, 'Análisis de MP, reporte «Top 10 proveedores»: los 10 mayores por inversión y por kg exportable'],
-  ['diferencias_proveedor', 'diferencia', XF_DIF, 'Análisis de MP, reporte «Diferencias vs guía»: faltante de peso por proveedor'], ['diferencias_mayores', 'faltante', XF_DMA, 'Análisis de MP, reporte «Diferencias vs guía»: los 10 lotes con mayor faltante'],
-  ['observaciones', 'observacion', XF_OBS, 'Análisis de MP, reporte «Observaciones»: lotes con datos por revisar (los ingresados desde la fecha de corte)'], ['seguimiento_documentos', 'seguimiento', XF_TRK, 'Análisis de MP, carga: seguimiento de liquidaciones y facturas de cada lote'],
-  ['curva_calibres', 'curva', XF_CUR, 'Producción, reporte «Curva de calibres»: cajas y kg por calibre'], ['pallets_saldos_camara', 'saldo_pallets', XF_PCA, 'Producción, reporte «Pallets y saldos en cámara»: lo que queda sin despachar, por calibre y presentación'],
-  ['saldos_dias_camara', 'saldo_dias', XF_SAL, 'Producción, reporte «Saldos - días en cámara»: cajas sin despachar y su antigüedad'], ['clientes_despachos', 'despacho', XF_CDE, 'Clientes, reporte: operaciones, pallets, cajas y kg despachados por cliente'],
-  ['costeo_datos_operacion', 'datos', XF_DOP, 'Dashboard, carga: datos que se escriben a mano en cada operación'], ['indicadores', 'indicador', XF_IND, 'Indicadores (tarjetas) de cada pestaña, sobre todos los datos']];
-const XML_INDICE = ['indice', 'entrada', XF_IDX, 'Índice: en qué pestaña y en qué parte (carga de información o reporte) va cada sección'];
-// pestaña, parte y si las filas de la sección también son la tabla de Reportes
-const XT = {mp: 'Análisis de Materia Prima', pr: 'Producción', cl: 'Clientes', op: 'Operaciones', pv: 'Precios de Venta', ta: 'Tarifas', me: 'Materiales de empaque', db: 'Dashboard', todas: 'Todas'};
-const XML_TAB = {
-  lotes: [XT.mp, 'carga_informacion', 1], guias: [XT.mp, 'carga_informacion'], documentos: [XT.mp, 'carga_informacion'], seguimiento_documentos: [XT.mp, 'carga_informacion'],
-  resumen_mensual: [XT.mp, 'reporte'], resumen_zonal: [XT.mp, 'reporte'], resumen_proveedor: [XT.mp, 'reporte'], resumen_semanal: [XT.mp, 'reporte'], top10_proveedores: [XT.mp, 'reporte'], diferencias_proveedor: [XT.mp, 'reporte'], diferencias_mayores: [XT.mp, 'reporte'], observaciones: [XT.mp, 'reporte'],
-  produccion: [XT.pr, 'carga_informacion', 1], curva_calibres: [XT.pr, 'reporte'], pallets_saldos_camara: [XT.pr, 'reporte'], saldos_dias_camara: [XT.pr, 'reporte'],
-  clientes: [XT.cl, 'carga_informacion'], clientes_rebates: [XT.cl, 'carga_informacion', 1], clientes_destinos: [XT.cl, 'carga_informacion'], clientes_despachos: [XT.cl, 'reporte'],
-  operaciones: [XT.op, 'carga_informacion', 1], precios_venta: [XT.pv, 'carga_informacion', 1], tarifas: [XT.ta, 'carga_informacion', 1], materiales_empaque: [XT.me, 'carga_informacion', 1],
-  parametros_costeo: [XT.db, 'carga_informacion'], costeo_datos_operacion: [XT.db, 'carga_informacion'], costeo_operaciones: [XT.db, 'reporte'], costeo_calibres: [XT.db, 'reporte'], costeo_proveedores: [XT.db, 'reporte'], costeo_presentaciones: [XT.db, 'reporte'],
-  indicadores: [XT.todas, 'reporte'], indice: [XT.todas, 'indice']};
-const xmlSecs = full => full ? [XML_INDICE].concat(XML_SECS, XML_SECS_X, XML_SECS_R) : XML_SECS;
-function xmlIndice(secs, data) {
-  const ord = Object.values(XT), pt = {carga_informacion: 0, reporte: 1};
-  return secs.filter(x => x[0] !== 'indice').map(([sec, , , doc]) => { const t = XML_TAB[sec] || ['', '', 0]; return {pestana: t[0], parte: t[1], sec, doc, n: (data[sec] || []).length, tr: t[2]}; })
-    .sort((a, b) => ord.indexOf(a.pestana) - ord.indexOf(b.pestana) || pt[a.parte] - pt[b.parte]);
-}
-function xmlDataR() {
-  const D = S.D, cs = cstAll(), corte = (S.P && S.P.revDesde) || '2026-12-01', sum = (a, f) => a.reduce((t, r) => t + (f(r) || 0), 0), byKey = (a, b) => a < b ? -1 : a > b ? 1 : 0;
-  // Análisis de Materia Prima
-  const prods = [...new Set(D.map(r => r.producto))].sort((a, b) => slot(a) - slot(b));
-  const semanal = [].concat(...prods.map(p => [...C.agg(D.filter(r => r.producto === p), r => r.wk)].sort((a, b) => byKey(a[0], b[0])).map(([k, a]) => Object.assign({}, C.fin(a, S.avg), {wk: k, producto: p}))));
-  const prv = [...C.agg(D, r => r.proveedor || '(sin proveedor)').values()].map(g => C.fin(g, S.avg));
-  const top = [].concat(...[['inversion', 'pagado'], ['kg_exportable', 'ex']].map(([nm, k]) => prv.slice().sort((a, b) => b[k] - a[k]).slice(0, 10).map((g, i) => Object.assign({}, g, {rk: nm, pos: i + 1}))));
-  const L = D.filter(r => r.difG != null), dif = gdAgg(L, 'proveedor').sort((a, b) => b.falt - a.falt || byKey(a.key, b.key)), may = gdTop(L).map((r, i) => Object.assign({}, r, {pos: i + 1}));
-  const au = S.au && S.au.ids ? S.au : C.audit(D.filter(r => r.fecha >= corte)), obs = [];
-  Object.keys(au.ids).forEach(k => { const v = au.ids[k]; if (v.length) obs.push({cod: k, tipo: k === 'penal' ? 'informacion' : 'advertencia', txt: FLAG_LBL[k], n: v.length, fucs: v.join('; '), desde: corte}); });
-  (au.dupProv || []).forEach(g => obs.push({cod: 'proveedor_varias_grafias', tipo: 'advertencia', txt: 'Proveedor con más de una grafía', n: g.length, det: g.map(x => x.name).join(' / '), desde: corte}));
-  const trk = (S.raw || []).map(r => { const c = trkCells(r); return {r, c, p: trkPend(c), en: String(r.fecha || '') >= corte}; }).sort((a, b) => byKey(String(b.r.fecha || ''), String(a.r.fecha || '')) || byKey(String(a.r.fuc), String(b.r.fuc)));
-  // Producción
-  const pr = PS.rows, sd = pr.filter(r => r.despL === 'Sin despachar');
-  const cur = [...pAgg(pr, r => r.calS).values()].sort((a, b) => (+a.k - +b.k) || String(a.k).localeCompare(String(b.k))), tcj = sum(cur, a => a.cajas), tkg = sum(cur, a => a.kg);
-  cur.forEach(a => { a.pk = tkg ? a.kg / tkg : null; a.pcj = tcj ? a.cajas / tcj : null; });
-  // Clientes y Dashboard (datos a mano de cada operación, también los de operaciones que ya no aparecen)
-  const cd = cliStats().rows.slice().sort((a, b) => b.kg - a.kg || byKey(String(a.c.cliente), String(b.c.cliente)));
-  const opn = new Map(opRows().filter(r => r.op).map(r => [C.nm(r.op), r.op]));
-  const dop = Object.keys(S.cst.ops || {}).map(k => ({op: opn.get(k) || k, m: S.cst.ops[k] || {}})).filter(x => XF_DOP.slice(1).some(f => { const v = f[3](x); return v != null && v !== ''; })).sort((a, b) => byKey(a.op, b.op));
-  // Indicadores: las tarjetas de cada pestaña
-  const ind = [], add = (pest, nom, val, uni, det) => ind.push([pest, nom, val, uni, det || '']);
-  const g = D.length ? C.fin(C.agg(D, () => 1).get(1), S.avg) : null;
-  if (g) {
-    add(XT.mp, 'Kg ingreso', g.ki, 'kg'); add(XT.mp, 'Kg exportable', g.ex, 'kg'); add(XT.mp, 'Lotes - FUC', g.n, 'lotes'); add(XT.mp, '% descarte', g.pct, 'fracción'); add(XT.mp, 'Kg descarte', g.de, 'kg');
-    add(XT.mp, '% sobre peso', g.sobPct, 'fracción', g.nsp ? '' : 'aún sin datos del packing'); add(XT.mp, 'Kg sobrepeso', g.sob, 'kg'); add(XT.mp, 'Inversión (S/)', g.pagado, 'S/', 'MP + MO + Flete'); add(XT.mp, 'Costo Unit Exportable (S/)', g.cu, 'S/ por kg');
-  }
-  if (au.mermaKg != null) { add(XT.mp, 'Kg sin clasificar', au.mermaKg, 'kg', 'Kg ingreso − exportable − descarte, de los lotes ingresados desde la fecha de corte'); add(XT.mp, '% sin clasificar', au.mermaPct, 'fracción', 'Sobre el ingreso de esos lotes'); }
-  const pal = new Map(); pr.forEach(r => { if (r.pallet && !pal.has(r.pallet)) pal.set(r.pallet, r.estado); });
-  const comp = [...pal.values()].filter(x => /^completo/i.test(x)).length, lotF = new Map(); pr.forEach(r => { if (!lotF.has(r.fuc)) lotF.set(r.fuc, r.lot); });
-  add(XT.pr, 'Total de Cajas', sum(pr, r => r.cajas), 'cajas'); add(XT.pr, 'Kg Neto Total', sum(pr, r => r.peso_pt), 'kg'); add(XT.pr, 'Pallets', pal.size, 'pallets'); add(XT.pr, 'Pallets completos', comp, 'pallets'); add(XT.pr, 'Pallets incompletos', pal.size - comp, 'pallets');
-  add(XT.pr, 'Lotes (FUC)', lotF.size, 'lotes'); add(XT.pr, 'Lotes sin lote en el costeo', [...lotF.values()].filter(l => !l).length, 'lotes'); add(XT.pr, 'Cajas sin despachar', sum(pr.filter(r => !r.L), r => r.cajas), 'cajas'); add(XT.pr, 'Clientes con despacho', uniq(pr.filter(r => r.L).map(r => r.cliL)).length, 'clientes');
-  const ov = opRows(); add(XT.op, 'Operaciones', ov.length, 'operaciones', ov.some(r => !r.op) ? ov.filter(r => !r.op).length + ' sin número de operación' : ''); add(XT.op, 'Clientes', uniq(ov.map(r => r.cliente)).length, 'clientes');
-  add(XT.op, 'Pallets', sum(ov, r => r.tot), 'pallets', 'Del packing list'); add(XT.op, 'Pallets con producción vinculada', sum(ov, r => r.pal), 'pallets'); add(XT.op, 'Cajas', sum(ov, r => r.cajas), 'cajas'); add(XT.op, 'Kg Net Exp', sum(ov, r => r.kg), 'kg');
-  if (cs.length) {
-    const t = Cst.sum(cs.map(x => x.c));
-    add(XT.db, 'Operaciones costeadas', t.n, 'operaciones'); add(XT.db, 'Operaciones con costeo completo', cs.filter(x => x.c.completo).length, 'operaciones'); add(XT.db, 'Total Kg.Neto Exportado', t.kg, 'kg'); add(XT.db, 'Venta total (USD)', t.venta, 'USD');
-    add(XT.db, 'Costo total (USD)', t.costo, 'USD', t.completo ? '' : 'Parcial: falta algún dato en alguna operación'); add(XT.db, 'Resultado de explotación (USD)', t.res, 'USD'); add(XT.db, 'Utilidad antes de IR (USD)', t.antes, 'USD'); add(XT.db, 'Utilidad neta (USD)', t.neta, 'USD');
-    add(XT.db, 'P.V. promedio (USD por kg)', t.pvProm, 'USD por kg'); add(XT.db, 'C.U. promedio (USD por kg)', t.cuProm, 'USD por kg');
-  }
-  return {resumen_semanal: semanal, top10_proveedores: top, diferencias_proveedor: dif, diferencias_mayores: may, observaciones: obs, seguimiento_documentos: trk, curva_calibres: cur, pallets_saldos_camara: pCalAgg(sd).data, saldos_dias_camara: pSalAgg(sd).data,
-    clientes_despachos: cd, costeo_datos_operacion: dop, indicadores: ind};
-}
-function xmlDataX() {
+function datosSecciones() {
   prodDerive(); const cs = cstAll(), P = cstP();
   const PAR = [['tipo_cambio', P.tc, 'Tipo de cambio general (S/ por USD)'], ['drawback', P.dwb, 'Drawback (fracción de la venta, después de NC/ND)'], ['renta', P.renta, 'Impuesto a la renta (fracción)'], ['seguro', P.seguro, 'Seguro (fracción de la venta)'], ['costo_operaciones_usd', P.cop, 'Costo de operaciones por contenedor (USD)'], ['qi_usd', P.qi, 'Q.I. por contenedor (USD)'],
     ['filtro_usd', P.pf, 'Precio del filtro (USD)'], ['termografo_usd', P.pt, 'Precio del termógrafo (USD)'], ['filtros_por_contenedor', P.nf, 'Filtros por contenedor'], ['termografos_por_contenedor', P.nt, 'Termógrafos por contenedor']];
@@ -7140,44 +6723,6 @@ function xmlDataX() {
     clientes_destinos: [].concat(...S.cli.rows.map(c => (c.destinos || []).map(d => ({cliente: c.cliente, pais: d.pais, puerto: d.puerto})))),
     precios_venta: S.pv.rows.slice().sort((a, b) => a.a < b.a ? -1 : a.a > b.a ? 1 : a.s - b.s || String(a.c).localeCompare(String(b.c)) || String(a.k).localeCompare(String(b.k), 'es', {numeric: true})),
     tarifas: flat(S.tar.rows), materiales_empaque: flat(S.mte.rows)};
-}
-function buildXml(full) {
-  const rows = S.D, el = (fields, o, ind) => fields.map(([n, , , fn]) => { const v = fn(o); return v == null || v === '' ? '' : ind + '<' + n + '>' + xe(v) + '</' + n + '>\n'; }).join('');
-  const agg = keyFn => [...C.agg(rows, keyFn)].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0).map(([k, a]) => { const f = C.fin(a, S.avg); return [k, f.n, f.ki, f.ex, f.de, f.pct, f.pagado, f.cu]; });
-  const data = {
-    lotes: [...rows].sort((a, b) => a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : String(a.fuc).localeCompare(String(b.fuc))), guias: S.guias,
-    documentos: rows.flatMap(r => [['mp', r.mp_docs], ['mo', r.mo_docs], ['flete', r.flete_docs]].flatMap(([c, ds]) => (ds || []).map(d => Object.assign({fuc: r.fuc, concepto: c}, d)))),
-    resumen_mensual: agg(r => r.mes), resumen_zonal: agg(r => r.zonal || 'Sin zonal'), resumen_proveedor: agg(r => r.proveedor || '(sin proveedor)')};
-  const root = full ? 'costeo_gjr' : 'costeo_materia_prima', SECS = xmlSecs(full); if (full) { Object.assign(data, xmlDataX(), xmlDataR()); data.indice = xmlIndice(SECS, data); }
-  let x = '<?xml version="1.0" encoding="UTF-8"?>\n<' + root + ' version="' + (full ? '1.1' : '1.0') + '" empresa="Grupo Juan Ruiz" modulo="' + (full ? 'Todos los módulos' : 'Análisis de Materia Prima') + '" generado="' + new Date().toISOString() + '" actualizado="' + updatedDate() + '" moneda="' + (full ? 'PEN y USD según cada campo' : 'PEN') + '" unidad_peso="kg">\n';
-  SECS.forEach(([sec, item, fields]) => {
-    x += '  <' + sec + ' cantidad="' + data[sec].length + '"' + (full && XML_TAB[sec] ? ' pestana="' + xe(XML_TAB[sec][0]) + '" parte="' + XML_TAB[sec][1] + '"' : '') + '>\n';
-    data[sec].forEach(o => { x += '    <' + item + '>\n' + el(fields, o, '      ') + '    </' + item + '>\n'; });
-    x += '  </' + sec + '>\n';
-  });
-  return x + '</' + root + '>\n';
-}
-function buildXsd(full) {
-  const T = {string: 'xs:string', decimal: 'xs:decimal', date: 'xs:date', integer: 'xs:integer', boolean: 'xs:boolean'}, root = full ? 'costeo_gjr' : 'costeo_materia_prima', SECS = xmlSecs(full);
-  let x = '<?xml version="1.0" encoding="UTF-8"?>\n<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">\n  <xs:element name="' + root + '">\n    <xs:annotation><xs:documentation>' + (full ? 'Grupo Juan Ruiz - Costeo Operativo, todos los módulos. Materia prima en soles (PEN) sin IGV; costeo, ventas, precios y tarifas en dólares (USD), como lo dice cada campo; pesos en kg;' : 'Grupo Juan Ruiz - Análisis de Materia Prima. Importes en soles (PEN) sin IGV; pesos en kg;') + ' porcentajes como fracción (0.13 = 13 %). Los elementos vacíos se omiten.' + (full ? ' Cada sección lleva los atributos pestana (pestaña del programa) y parte (carga_informacion | reporte); la sección indice las enumera.' : '') + '</xs:documentation></xs:annotation>\n    <xs:complexType>\n      <xs:sequence>\n';
-  SECS.forEach(([sec]) => { x += '        <xs:element name="' + sec + '" type="t_' + sec + '"/>\n'; });
-  x += '      </xs:sequence>\n      <xs:attribute name="version" type="xs:string"/><xs:attribute name="empresa" type="xs:string"/><xs:attribute name="modulo" type="xs:string"/><xs:attribute name="generado" type="xs:dateTime"/><xs:attribute name="actualizado" type="xs:date"/><xs:attribute name="moneda" type="xs:string"/><xs:attribute name="unidad_peso" type="xs:string"/>\n    </xs:complexType>\n  </xs:element>\n';
-  SECS.forEach(([sec, item, fields, doc]) => {
-    x += '  <xs:complexType name="t_' + sec + '">\n    <xs:annotation><xs:documentation>' + xe(doc) + '</xs:documentation></xs:annotation>\n    <xs:sequence>\n      <xs:element name="' + item + '" minOccurs="0" maxOccurs="unbounded">\n        <xs:complexType>\n          <xs:sequence>\n';
-    fields.forEach(([n, t, d]) => { x += '            <xs:element name="' + n + '" type="' + T[t] + '" minOccurs="0"><xs:annotation><xs:documentation>' + xe(d) + '</xs:documentation></xs:annotation></xs:element>\n'; });
-    x += '          </xs:sequence>\n        </xs:complexType>\n      </xs:element>\n    </xs:sequence>\n    <xs:attribute name="cantidad" type="xs:integer"/>' + (full ? '<xs:attribute name="pestana" type="xs:string"/><xs:attribute name="parte" type="xs:string"/>' : '') + '\n  </xs:complexType>\n';
-  });
-  return x + '</xs:schema>\n';
-}
-async function exportXml(full) {
-  full = full === true; let xml, xsd; try { xml = buildXml(full); xsd = buildXsd(full); } catch (e) { toast('No se pudo armar el XML.'); return; }
-  const base = (full ? 'Costeo_GJR_Completo_' : 'Costeo_GJR_') + todayStr();
-  try {
-    if (typeof JSZip !== 'undefined') {
-      const z = new JSZip(); z.file(base + '.xml', xml); z.file(full ? 'esquema_costeo_gjr_completo.xsd' : 'esquema_costeo_gjr.xsd', xsd);
-      await S.dl.save({filename: base + '_xml.zip', data: await z.generateAsync({type: 'blob', compression: 'DEFLATE', compressionOptions: {level: 6}})});
-    } else await S.dl.save({filename: base + '.xml.txt', data: xml});
-  } catch (e) { if (!e || e.code !== 'declined') toast('No se pudo descargar el archivo.'); }
 }
 // ---- Módulo Producción: cajas empacadas de cada packing, vinculadas a su lote (FUC) ----
 const PRD = Prod;
@@ -7377,7 +6922,7 @@ function renderPChart() {
 }
 const presOf = r => r.peso_caja ? r.peso_caja + ' kg' : '—', calPres = (a, b) => (+a.cal - +b.cal) || String(a.cal).localeCompare(String(b.cal)) || String(a.pr).localeCompare(String(b.pr), 'es', {numeric: true});
 // Calibres: lo que queda sin despachar, en pallets completos e incompletos (con sus cajas)
-function pCalAgg(rows) {   // rows: filas de producción sin despachar; lo usan el reporte y el XML
+function pCalAgg(rows) {   // rows: filas de producción sin despachar
   const m = new Map(), tot = {cal: 'Total', pr: '', pc: new Map(), pi: new Map(), cc: 0, ci: 0};
   rows.forEach(r => {
     const comp = /^completo/i.test(r.est || ''), pal = r.pallet || '(sin pallet)', cj = r.cajas || 0;
@@ -7401,7 +6946,7 @@ function renderPCal() {
     h('p', {class: 'hint', text: 'Solo pallets sin despachar. Un pallet con varios calibres cuenta en cada uno; el Total cuenta cada pallet una vez. Pasa el cursor sobre las cajas en incompletos para ver el detalle por pallet.'}));
 }
 // Saldos sin despachar por calibre y su antigüedad en cámara (promedio ponderado por cajas)
-function pSalAgg(rows) {   // rows: filas de producción sin despachar; lo usan el reporte y el XML
+function pSalAgg(rows) {   // rows: filas de producción sin despachar
   const m = new Map(), agg = r => { const pr = presOf(r), k = r.calS + '|' + pr; let a = m.get(k); if (!a) { a = {cal: r.calS, pr, cj: 0, dc: 0, w: 0, mn: null, mx: null}; m.set(k, a); } return a; }, tot = {cal: 'Total', pr: '', cj: 0, dc: 0, w: 0, mn: null, mx: null};
   rows.forEach(r => {
     const cj = r.cajas || 0;
@@ -7635,7 +7180,6 @@ async function exportProd() {
 
 // ---- Dibujo del módulo ----
 function renderProd(keepFocus) {
-  avisoCarga('prod');
   prodDerive();
   if (PS.rows.length) defYM('prod', PS.F, 'anio', 'mes');
   pFix(); pFilter();
@@ -7833,7 +7377,6 @@ function drawPL() {
 }
 
 // plataforma: dónde queda lo que se carga aquí
-function avisoCarga(m) { const el = document.querySelector('.avisoCarga[data-m="' + m + '"]'); if (el) CosteoNube.extras.aviso(m, el); }
 // ---- Módulo Clientes ----
 const UNI = {contenedor: 'USD por contenedor', kg: 'USD por kg'};
 const CL = {editId: '', cliente: '', tipo: 'final', via: '', pais: '', puerto: '', multi: false, destinos: [], dd: {pais: '', puerto: ''}, ddErr: '', rebates: [], rb: {anio: '', producto: '', destino: '', monto: '', unidad: 'contenedor'}, err: '', rbErr: ''};
@@ -7973,7 +7516,7 @@ function renderClList() {
         h('button', {class: 'btn clDel', type: 'button', text: 'Eliminar', onclick: () => { CDEL = r.id; renderClList(); }})))}];
   host.append(mkTable(cols, S.cli.rows, {}));
 }
-// Clientes (más la filial) con sus operaciones, pallets, cajas y kg despachados; lo usan el reporte y el XML
+// Clientes (más la filial) con sus operaciones, pallets, cajas y kg despachados
 function cliStats() {
   const base = S.cli.rows.slice();
   base.push({id: '__tb', cliente: TB, tipo: 'filial', pais: '', puerto: '', rebates: []});
@@ -8008,7 +7551,6 @@ function renderClRep() {
   }
 }
 function renderCli() {
-  avisoCarga('cli');
   // cada parte por separado: si una falla, las demás se siguen mostrando
   [prodDerive, drawClForm, renderClList, renderClRep, CosteoNube.clientes.pintar].forEach(f => { try { f(); } catch (e) { try { console.error('Clientes:', e); } catch (x) { /* nada */ } } });   // plataforma: el reporte por cliente (bloque «clientes»)
 }
@@ -8106,7 +7648,6 @@ async function exportOps() {
   } catch (e) { if (!e || e.code !== 'declined') toast('No se pudo descargar el archivo.'); }
 }
 function renderOps() {
-  avisoCarga('ops');
   // cada parte por separado: si una falla, las demás se siguen mostrando
   try { OS.rows = opRows(); } catch (e) { OS.rows = []; try { console.error('Operaciones:', e); } catch (x) { /* nada */ } }
   const has = OS.rows.length > 0; $('opEmpty').hidden = has; $('opBody').hidden = !has;
@@ -8424,7 +7965,6 @@ async function exportPV() {
   } catch (e) { if (!e || e.code !== 'declined') toast('No se pudo descargar el archivo.'); }
 }
 function renderPV() {
-  avisoCarga('pv');
   const has = S.pv.rows.length > 0;
   [() => { $('pvEmpty').hidden = has; $('pvRep').hidden = !has; }, drawPVForm, renderPVList, () => { if (!has) return; if (!$('pf2_anio')) buildPVFilters(); renderPVRep(); }]
     .forEach(f => { try { f(); } catch (e) { try { console.error('Precios de venta:', e); } catch (x) { /* nada */ } } });
@@ -8720,7 +8260,6 @@ async function exportTar() {
   catch (e) { if (!e || e.code !== 'declined') toast('No se pudo descargar el archivo.'); }
 }
 function renderTar() {
-  avisoCarga('tar');
   const has = S.tar.rows.length > 0;
   [() => { $('trEmpty').hidden = has; $('trRep').hidden = !has; }, drawTarForm, renderTarList, renderTarHist, () => { if (!has) return; if (!$('tf_camp')) buildTarFilters(); renderTarRep(); }]
     .forEach(f => { try { f(); } catch (e) { try { console.error('Tarifas:', e); } catch (x) { /* nada */ } } });
@@ -8883,7 +8422,6 @@ async function exportMte() {
   catch (e) { if (!e || e.code !== 'declined') toast('No se pudo descargar el archivo.'); }
 }
 function renderMte() {
-  avisoCarga('mte');
   const has = S.mte.rows.length > 0;
   [() => { $('mtEmpty').hidden = has; $('mtRep').hidden = !has; }, drawMteForm, renderMteList, renderMteHist, () => { if (!has) return; if (!$('mf_material')) buildMteFilters(); renderMteRep(); }]
     .forEach(f => { try { f(); } catch (e) { try { console.error('Materiales:', e); } catch (x) { /* nada */ } } });
@@ -9133,7 +8671,6 @@ async function exportDashPdf() {
   await P.guardar(['Costeo_Dashboard_GJR', fn(clis.length > 1 ? 'Varios_clientes' : clis[0]), fn(single ? t.op : 'Varias_operaciones'), td.slice(8, 10) + '-' + td.slice(5, 7) + '-' + td.slice(2, 4)].join('_') + '.pdf');
 }
 function renderDash() {
-  avisoCarga('dash');
   const has = opRows().some(r => r.op);
   [() => { $('cdEmpty').hidden = has; $('cdRep').hidden = !has; }, CosteoNube.facturas.pintar, drawCstParams, drawCstOp, renderCstList, () => { if (has) renderDashRep(); }]
     .forEach(f => { try { f(); } catch (e) { try { console.error('Dashboard:', e); } catch (x) { /* nada */ } } });
@@ -9324,7 +8861,7 @@ async function loadProv() {
   catch (e) { S.provCat = []; }
 }
 async function loadAll() { cargarResto(); await loadLots(); await loadG(); await Promise.all([loadProf(), loadProv(), loadEsp()]); }
-// plataforma: producción, clientes, operaciones, precios, tarifas, materiales y costeo salen del XML completo (bloque «puente») y llegan aparte
+// plataforma: producción, clientes, operaciones, precios, tarifas, materiales y costeo salen de las secciones «completo_…» (bloque «puente») y llegan aparte
 async function cargarResto() {
   S.resto = 'cargando'; S.rerr = ''; if (S.mode === 'ready') renderStatus();
   try { await CosteoNube.puente.traer(); await Promise.all([loadProd(), loadCli(), loadPV(), loadTar(), loadMte(), loadCst()]); S.resto = 'listo'; }
@@ -9333,7 +8870,7 @@ async function cargarResto() {
   if (PS.mod !== 'mp') setMod(PS.mod); else { renderStatus(); if (VIEW === 'agricultores') CosteoNube.agricultores.abrir(); }
   reponer();
 }
-async function reponer() {   // plataforma: tras subir un archivo sin packing, los precios de materiales por packing vuelven a su sitio
+async function reponer() {   // plataforma: si el último XML dejó pendiente algún precio de material por packing, vuelve a su sitio
   if (S.mode !== 'ready' || S.resto !== 'listo' || !ACC.todo()) return;
   try { const n = await CosteoNube.puente.reponer(); if (n) { setMod(PS.mod); toast(n === 1 ? 'Se conservó el precio de material por packing' : 'Se conservaron ' + n + ' precios de materiales por packing'); } } catch (e) { console.warn('Precios por packing sin reponer todavía:', e); }
 }
@@ -9351,18 +8888,18 @@ async function boot() {
 let qT, rT;
 $('q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => { S.q = e.target.value; S.page = 0; renderLots(); syncFilters(); }, 120); });
 addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (S.D.length) { renderMonth(); renderWeek(); } }, 150); });
-// ---- plataforma: enlace con los bloques «puente» (leer y guardar en las secciones del XML completo) y «extras» (reportes propios) ----
-const PROGRAMA = {   // lo que el XML no lleva y hace falta para seguir trabajando
+// ---- plataforma: enlace con los bloques «puente» (leer y guardar en las secciones «completo_…») y «extras» (reportes propios) ----
+const PROGRAMA = {   // lo que esas secciones no llevan y hace falta para seguir trabajando
   produccion: r => { const o = {}; CosteoNube.puente.DE_MAS.forEach(k => { const v = k === 'estado' ? r.estadoOrig : r[k]; if (v != null && v !== '') o[k] = v; }); return Object.keys(o).length ? o : null; },
   operaciones: r => S.desp.lists.filter(l => r.ids.includes(l.id)), clientes: c => c,
   tarifas: r => r.v.ant && r.v.ant.length ? {ant: r.v.ant} : null, materiales_empaque: r => r.v.ant && r.v.ant.length ? {ant: r.v.ant} : null
 };
-function foto() {   // todas las secciones, calculadas por el programa con sus mismas definiciones del XML
+function foto() {   // todas las secciones, calculadas por el programa con sus mismas definiciones
   CRUDO = true;
   try {
-    const d = xmlDataX(), o = {}, ops = new Map(opRows().filter(r => r.op).map(r => [C.nm(r.op), r.op]));
+    const d = datosSecciones(), o = {}, ops = new Map(opRows().filter(r => r.op).map(r => [C.nm(r.op), r.op]));
     d.costeo_datos_operacion = Object.keys(S.cst.ops || {}).map(k => ({op: ops.get(k) || k, m: S.cst.ops[k] || {}}));
-    XML_SECS_X.concat([['costeo_datos_operacion', '', XF_DOP]]).forEach(([s, , campos]) => {
+    SECCIONES.concat([['costeo_datos_operacion', '', XF_DOP]]).forEach(([s, , campos]) => {
       o[s] = d[s].map(x => { const r = {}; campos.forEach(([c, , , f]) => { const v = CosteoNube.valor(c, f(x)); if (v != null) r[c] = v; }); const p = PROGRAMA[s] && PROGRAMA[s](x); if (p) r.programa = p; return r; });
     });
     o.costeo_datos_operacion = o.costeo_datos_operacion.filter(r => Object.keys(r).length > 1);
@@ -9384,7 +8921,7 @@ const PONER = {   // cada documento del programa, en su sitio
   precios: o => { S.pv = {rows: o.rows.map(a => ({a: String(a[0]), s: +a[1], c: a[2], p: a[3], v: a[4] || '', k: String(a[5]), pr: +a[6]})), updated: o.updated, chunks: 1, err: ''}; },
   tarifas: o => { S.tar = {rows: o.rows, updated: o.updated, err: ''}; }, materiales: o => { S.mte = {rows: o.rows, updated: o.updated, err: ''}; }, costeo: o => { S.cst = {params: o.params, ops: o.ops, updated: o.updated, err: ''}; }
 };
-CosteoNube.ui = {S, PS, OS, PVS, DBF, PFK, LOGO: LOGO_PDF, dateField, dmyIso, drawCurva, renderDashRep, pintarReporte, C, h, sv, seg, mkTable, sortRows, showTip, hideTip, toast, openModal, closeModal, n0, n2, pc, fechaDMY, mesNom, HOY, loadPdf, renderStatus, opRows, cstAll, cstMan, cstCon, cstPuesto, cliFind, ir, rutaDe, alCambiarAccesos: () => { const d = desvio(leerRuta()); if (d) location.replace('#' + d); else { applyView(); setMod(PS.mod); } }, uniq, comparar, poner: (quien, o) => () => PONER[quien](o), leerPrecios: pvfParse, exportarTodo: () => exportXml(true), xml: () => buildXml(true)};
+CosteoNube.ui = {S, PS, OS, PVS, DBF, PFK, LOGO: LOGO_PDF, dateField, dmyIso, drawCurva, renderDashRep, pintarReporte, C, h, sv, seg, mkTable, sortRows, showTip, hideTip, toast, openModal, closeModal, n0, n2, pc, fechaDMY, mesNom, HOY, loadPdf, renderStatus, opRows, cstAll, cstMan, cstCon, cstPuesto, cliFind, ir, rutaDe, alCambiarAccesos: () => { const d = desvio(leerRuta()); if (d) location.replace('#' + d); else { applyView(); setMod(PS.mod); } }, uniq, comparar, poner: (quien, o) => () => PONER[quien](o), leerPrecios: pvfParse};
 PS.mod = leerRuta().m; document.querySelector('.app').dataset.m = PS.mod; applyView();
 boot();
 })();
@@ -9396,7 +8933,7 @@ boot();
    haya otra publicada (pasa en el iPad al volver a una pestaña). Se
    compara la <meta name="version"> de esta página con la publicada:
    al abrir, pasa sola a la nueva; si ya se está trabajando, avisa con
-   el botón de la cabecera.
+   un botón, arriba.
    Al publicar un cambio en este archivo, cambia esa etiqueta.
    ══════════════════════════════════════════════════════════════ */
 (function () {
