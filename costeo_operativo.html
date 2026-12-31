@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-30.10">
+<meta name="version" content="2026-12-30.11">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <script src="lector_planta.js?v=1"></script>
@@ -344,16 +344,14 @@ table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
 .dih header .btn{flex:none;border:1px solid rgba(255,255,255,.55);background:none;color:#fff}.dih header .btn:hover{background:rgba(255,255,255,.12)}
 .dic{position:relative;padding:16px 20px 18px}.dic>.di1,.dic>.di2,.dic>.din{position:relative}
 .dim{position:absolute;z-index:1;left:19%;top:172px;width:62%;opacity:.055;pointer-events:none}   /* el logotipo de fondo, sobre los cuadros */
-.di1{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));grid-gap:12px;margin-bottom:14px}
-.dit{grid-row:span 2;display:flex;flex-direction:column;justify-content:center;padding:18px 22px;background:#007852;color:#fff;border-radius:16px}.dit b{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:50px;line-height:1.05}.dit strong{margin-top:4px;font-size:16px;font-weight:700}.dit span{margin-top:8px;font-size:14px;color:#E3F0EB}
-.dik{min-width:0;padding:11px 12px 11px 14px;background:#fff;border:1px solid #E6E1D3;border-left:4px solid #007852;border-radius:11px}.dik.ancha{grid-column:span 2}
-.dik span{display:block;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:#6B6B66}.dik b{display:block;margin:2px 0;font-size:20px;line-height:25px;font-weight:700;white-space:nowrap}.dik small{display:block;font-size:12.5px;line-height:1.35;color:#6B6B66}
+.di1{display:grid}
+.dik{min-width:0;background:#fff}
+.dik span{display:block;color:#6B6B66}.dik b{display:block;white-space:nowrap}.dik small{display:block}
 .di2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:14px}.dip{display:flex;flex-direction:column;min-width:0;padding:14px 16px;background:#fff;border:1px solid #E6E1D3;border-radius:14px}.dip h3{margin:0 0 8px;font-family:'DM Sans',system-ui,sans-serif !important;font-size:15px;font-weight:700 !important;color:#00633F}.dig{flex:1 0 240px;min-height:240px}.dig svg{font-variant-numeric:tabular-nums}
 .app .dip td,.app .dip th{padding:4px 10px !important;font-size:13.5px !important;line-height:1.4;text-align:right;white-space:nowrap;border-bottom:1px solid #EDEADF !important;color:#272822}.app .dip th{font-weight:500 !important;color:#6B6B66 !important;border-bottom:1px solid #CFC9B8 !important}.app .dip tr>:first-child{text-align:left}.app .dip tfoot td{font-weight:700;border-bottom:0 !important}
 .din{margin-top:12px;font-size:12.5px;line-height:1.45;color:#6B6B66}.din p{margin:0 0 3px}.dix{margin:0;padding:44px 12px;text-align:center;color:#6B6B66;font-size:14.5px}.dix .btn{margin:6px}
 #calen .d button:disabled{color:#C3CAC4;cursor:default;background:none}#calen .d .hay{background:#E6F1EC;color:#00633F;font-weight:600}#calen .d .hay.on{background:#007852;color:#fff}
-@media(max-width:1180px){.di1{grid-template-columns:repeat(4,minmax(0,1fr))}.dit{grid-row:auto;grid-column:1/-1;padding:16px 20px}.dit b{font-size:42px}.dim{top:250px}}
-@media(max-width:760px){.di1{grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:10px}.di2{grid-template-columns:minmax(0,1fr)}.dih header{flex-wrap:wrap;padding:14px 16px}.dih header img{height:32px}.dih header>div{order:3;flex:1 1 100%;margin:12px 0 0}.dih header .btn{margin-left:auto}.dih header h2{font-size:24px}.dic{padding:14px 12px 16px}.dip{padding:12px}.app .dip td,.app .dip th{padding:6px 6px !important;font-size:13px !important}.dim{left:6%;width:88%;top:420px}#diFiltros .did .dmy{flex:1 1 auto}}
+@media(max-width:760px){.di2{grid-template-columns:minmax(0,1fr)}.dih header{flex-wrap:wrap;padding:14px 16px}.dih header img{height:32px}.dih header>div{order:3;flex:1 1 100%;margin:12px 0 0}.dih header .btn{margin-left:auto}.dih header h2{font-size:24px}.dic{padding:14px 12px 16px}.dip{padding:12px}.app .dip td,.app .dip th{padding:6px 6px !important;font-size:13px !important}.dim{left:6%;width:88%;top:420px}#diFiltros .did .dmy{flex:1 1 auto}}
 
 /* ── Botones y campos: la hoja común trata toda etiqueta como rótulo ── */
 label.btn{display:inline-flex;align-items:center;cursor:pointer;color:var(--texto) !important}
@@ -449,27 +447,30 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
 .him{position:absolute;z-index:1;right:0;left:0;pointer-events:none;background-repeat:repeat-y;background-position:50% 0;background-size:62% auto}   /* el logotipo de fondo, sobre los cuadros; su alto lo pone el bloque, para que no salga cortado */
 .hoja header .acts{flex:none;flex-wrap:nowrap;gap:0;margin:0}.hoja header .btn{white-space:nowrap}.hoja header .btn+.btn{margin-left:8px}
 .hoja .grid{grid-gap:14px}.hoja .note{margin:0 0 12px}
-/* Indicadores: la tarjeta verde, con la cifra principal, y las blancas, con su borde de color */
-.hoja .tiles,.hoja .dstrip{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));grid-gap:12px;margin-bottom:14px}#opTiles{grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr)) !important}.hoja .dstrip{margin-bottom:0}
-.hoja .tile{padding:11px 12px 11px 14px;text-align:left;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:11px}
+/* Indicadores: una fila baja, también en «Producción Diaria» (.di1). La tarjeta verde lleva la cifra principal, y las blancas, su borde de color */
+.hoja .tiles,.hoja .dstrip,.di1{grid-gap:8px;margin-bottom:12px}.hoja .dstrip{margin-bottom:0}
+#tiles{grid-template-columns:minmax(0,1.35fr) repeat(6,minmax(0,1fr))}#pTiles{grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr) repeat(2,minmax(0,1.2fr)) minmax(0,2.3fr)}#trTiles,#mtTiles{grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr))}
+.hoja .dstrip{grid-template-columns:minmax(0,1.35fr) minmax(0,1.5fr) minmax(0,.7fr) repeat(2,minmax(0,.85fr)) minmax(0,1.25fr) minmax(0,1.2fr)}.di1{grid-template-columns:minmax(0,1.35fr) repeat(5,minmax(0,1fr)) minmax(0,1.3fr) minmax(0,1.1fr)}.di1.vv{grid-template-columns:minmax(0,1.35fr) repeat(5,minmax(0,1fr)) minmax(0,1.3fr) minmax(0,1.7fr)}   /* vv: con varias variedades */
+.hoja .tile,.dik{padding:7px 8px 7px 10px;text-align:left;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px}
 .hoja .tile.rojo{border-left-color:var(--pierde)}.hoja .tile.ambar{border-left-color:var(--vigila)}
-.hoja .tile .l{font-size:11.5px;line-height:1.4;letter-spacing:.04em;text-transform:uppercase}
-.hoja .tile .v,.hoja .tile .v.sm{margin:2px 0;padding:0;font-size:20px;line-height:25px;font-weight:700;letter-spacing:0}.hoja .tile .v.wrap{font-size:17px;line-height:1.3}.hoja .tile .v.largo{font-size:14px;line-height:1.4;font-weight:600}.hoja .dstrip .v.sm{font-size:17px}
-.hoja .tile .s{margin:0;font-size:12.5px;line-height:1.35;color:var(--ink2)}.tile .nada{display:none}
-.hoja .tile.pri{order:-1;display:grid;grid-template-columns:minmax(0,max-content) minmax(112px,1fr);grid-column-gap:16px;align-content:center;align-items:end;padding:11px 20px;border:0;border-radius:16px;background:var(--accent);color:#fff}
-.hoja .tile.pri .v{grid-column:1;grid-row:1/3;align-self:center;margin:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:46px;line-height:1.05}
-.hoja .tile.pri .l{grid-column:2;grid-row:1;font-size:16px;line-height:1.25;font-weight:700;letter-spacing:0;text-transform:none;color:#fff}.hoja .tile.pri .s{grid-column:2;grid-row:2;align-self:start;color:#E3F0EB}.hoja .tile.pri .nada+*,.hoja .tile.pri .l:only-child{align-self:center}
-#tiles .pri,#pTiles .pri,.hoja .dstrip .pri{grid-row:span 2;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:18px 22px}
-#tiles .pri .v,#pTiles .pri .v,.hoja .dstrip .pri .v{order:-1;align-self:flex-start;max-width:100%;font-size:50px}#tiles .pri .l,#pTiles .pri .l,.hoja .dstrip .pri .l{margin-top:4px}
-#pTiles .tile:last-child{grid-column:span 3}
+.hoja .tile .l,.dik span{font-size:10.5px;line-height:13px;letter-spacing:.02em;text-transform:uppercase}
+.hoja .tile .v,.hoja .tile .v.sm,.dik b{margin:1px 0 0;padding:0;font-size:17px;line-height:21px;font-weight:700;letter-spacing:0}.hoja .tile .v.sm{font-size:15px}
+.hoja .tile .v.wrap{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13.5px;line-height:17px;font-weight:600}.hoja .tile .v.mas{cursor:pointer}.hoja .tile .v.wrap.todo{-webkit-line-clamp:unset}   /* una lista larga de clientes se corta en dos líneas; al tocarla sale entera */
+.hoja .tile .s,.dik small{margin:0;font-size:11px;line-height:14px;color:var(--ink2)}.tile .nada{display:none}
+.hoja .tile.pri,.dit{order:-1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0;padding:7px 12px;border:0;border-radius:11px;background:var(--accent);color:#fff}
+.hoja .tile.pri .v,.dit b{order:-1;max-width:100%;margin:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:27px;line-height:28px;white-space:nowrap}
+.hoja .tile.pri .l,.dit strong{margin-top:2px;font-size:12.5px;line-height:16px;font-weight:700;letter-spacing:0;text-transform:none;color:#fff}.hoja .tile.pri .s,.dit span{font-size:11px;line-height:14px;color:#E3F0EB}
+#trTiles .pri,#mtTiles .pri{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);grid-column-gap:12px;align-content:center}#trTiles .pri .v,#mtTiles .pri .v{grid-row:1/3;align-self:center}
 #crCaja .crt .crn{display:flex;flex-direction:column;justify-content:center;background:var(--accent) !important;border-color:var(--accent) !important}.crn b{font-family:'DM Serif Display',Georgia,serif;font-size:34px;line-height:1.05;font-weight:400;color:#fff}.crn span{font-size:13px;font-weight:700;color:#fff}
 .tzc span{font-size:11.5px;letter-spacing:.04em;text-transform:uppercase}.tzc b{font-size:20px;font-weight:700}.tzc small{font-size:12px}
 /* Gráficos, tablas y ventanas */
 .dlg .ttl,.app .ttl{color:var(--titulo)}svg .gr{stroke:var(--raya)}svg.cv .tk,svg.cv .vl{font-size:12px}svg.cv .vl{font-weight:500}
 #lotsCard{padding-left:8px !important;padding-right:8px !important}#lotsCard>.hd,#lotsCard>.pg{margin-left:8px;margin-right:8px}   /* la tabla más ancha del módulo: el aire, para su letra */
-.hoja .dstat{padding:0}.hoja .dchip{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:8px 12px !important;border-radius:11px !important;font-size:14px !important;font-weight:700 !important;white-space:normal}
-@media(max-width:1180px){.hoja .tiles,#opTiles{grid-template-columns:repeat(3,minmax(0,1fr)) !important}#opTiles{grid-template-columns:repeat(4,minmax(0,1fr)) !important}.hoja .dstrip{grid-template-columns:repeat(3,minmax(0,1fr))}.hoja .tile.pri{grid-row:auto !important;grid-column:1/-1}.hoja .dstat{grid-column:auto}.hoja .tile.pri .v,#tiles .pri .v,#pTiles .pri .v,.hoja .dstrip .pri .v{font-size:42px}}
-@media(max-width:760px){.hoja .tiles,#opTiles,.hoja .dstrip{grid-template-columns:repeat(2,minmax(0,1fr)) !important;grid-gap:10px}#pTiles .tile:last-child,#pTiles .tile:nth-child(4),#pvTiles .tile:last-child,#trTiles .tile:last-child,#mtTiles .tile:last-child{grid-column:1/-1}.hoja .dic{padding:12px 8px}.him{background-size:88% auto}.hoja header .acts{order:2;flex:none;margin:0 0 0 auto}.hoja.mp header .acts{order:4;flex:1 1 100%;flex-wrap:wrap;margin:10px 0 -6px}.hoja.mp header .btn{margin:0 6px 6px 0;padding:6px 7px !important;font-size:11.5px !important}}
+.hoja .dstat{padding:0}.hoja .dchip{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:6px 8px !important;border-radius:9px !important;font-size:13px !important;line-height:1.3;font-weight:700 !important;white-space:normal}
+@media(min-width:1600px){.hoja .tiles,.hoja .dstrip,.di1{grid-gap:10px}.hoja .tile,.dik{padding:9px 10px 9px 13px}.hoja .tile .l,.dik span{font-size:11px;line-height:14px}.hoja .tile .v,.dik b{font-size:20px;line-height:25px}.hoja .tile .v.sm{font-size:17px}.hoja .tile .v.wrap{font-size:15px;line-height:19px}.hoja .tile .s,.dik small,.hoja .tile.pri .s,.dit span{font-size:12px;line-height:15px}.hoja .tile.pri,.dit{padding:9px 16px}.hoja .tile.pri .v,.dit b{font-size:32px;line-height:33px}.hoja .tile.pri .l,.dit strong{font-size:14px;line-height:18px}}
+@media(max-width:1250px){.di1.di1{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1180px){.hoja .tiles,.hoja .dstrip{grid-template-columns:repeat(4,minmax(0,1fr)) !important}#tiles .pri,#pTiles .pri,.hoja .dstrip .pri{grid-column:span 2}#pTiles .tile:last-child{grid-column:span 3}.hoja .dstat{grid-column:auto}}
+@media(max-width:760px){.hoja .tiles,.hoja .dstrip,.di1.di1{grid-template-columns:repeat(2,minmax(0,1fr)) !important}#trTiles .pri,#mtTiles .pri{display:flex}#trTiles .pri .v,#mtTiles .pri .v{align-self:flex-start}#pTiles .pri,.hoja .dstrip .pri{grid-column:auto}#pTiles .tile:last-child,.hoja .dstat,.di1 .dik:last-child{grid-column:1/-1}.di1 .dit{grid-column:1/-1}.hoja .dic{padding:12px 8px}.him{background-size:88% auto}.hoja header .acts{order:2;flex:none;margin:0 0 0 auto}.hoja.mp header .acts{order:4;flex:1 1 100%;flex-wrap:wrap;margin:10px 0 -6px}.hoja.mp header .btn{margin:0 6px 6px 0;padding:6px 7px !important;font-size:11.5px !important}}
 /* «Cargar información» y «BD - Agricultores»: el mismo papel crema, las mismas tarjetas y tablas */
 .app.lista[data-v=carga]>.mpm,.app[data-v=carga]>.prm,.app[data-v=carga]>.clm,.app[data-v=carga]>.opm,.app[data-v=carga]>.pvm,.app[data-v=carga]>.trm,.app[data-v=carga]>.mtm,.app[data-v=carga]>.cdm,.app.lista[data-v=agricultores]>.mpm{padding:14px 12px 1px;background:#FFFCF5;border:1px solid var(--line);border-radius:14px}
 .app.lista[data-v=agricultores]>.mpm{padding-bottom:14px}
@@ -680,8 +681,7 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
     </section>
     <div class="vr" id="opBody" hidden>
       <div class="filters" id="opFilters"></div>
-      <div class="tiles" id="opTiles"></div>
-      <section class="card" style="margin-top:14px"><div class="hd"><div><h2>Listado general de operaciones</h2><p class="hint" id="hOpRep"></p></div></div><div class="tw" id="opRepT"></div></section>
+      <section class="card" id="opRepCard"><div class="hd"><div><h2>Listado general de operaciones</h2><p class="hint" id="hOpRep"></p></div></div><div class="tw" id="opRepT"></div></section>
     </div>
   </div>
   <div class="pvm" id="pvApp">
@@ -699,8 +699,7 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
     </section>
     <div class="vr" id="pvRep" hidden>
       <div class="filters" id="pvFilters"></div>
-      <div class="tiles" id="pvTiles"></div>
-      <section class="card" style="margin-top:14px"><div class="hd"><div><h2>Precios de venta</h2><p class="hint" id="hPvRep"></p></div></div><div class="tw" id="pvRepT"></div></section>
+      <section class="card" id="pvRepCard"><div class="hd"><div><h2>Precios de venta</h2><p class="hint" id="hPvRep"></p></div></div><div class="tw" id="pvRepT"></div></section>
     </div>
   </div>
   <div class="trm" id="trApp">
@@ -4550,12 +4549,12 @@ CosteoNube.diaria = (function () {
       const u = dias().pop(); $('diDe').textContent = periodo(); cu.append(h('p', { class: 'dix' }, 'No hay cajas empacadas ' + (F.fecha ? 'el ' + dia(F.fecha) : F.mes && F.anio ? 'en ' + U().mesNom(F.mes).toLowerCase() + ' de ' + F.anio : 'con estos filtros') + '. ', u ? h('button', { type: 'button', class: 'btn', text: 'Ver el último día empacado, ' + dia(u), onclick: () => elige('fecha', u) }) : null)); return;
     }
     $('diDe').textContent = queEs(t); const c = h('div', { class: 'dig' }), N = notas(t);
-    cu.append(h('div', { class: 'di1' }, h('section', { class: 'dit' }, h('b', { text: n0(t.cajas) + ' cjs' }), h('strong', { text: 'cajas empacadas' }), h('span', { text: n0(t.kg) + ' kg neto · ' + cuantos(t.pallets, 'pallet', 'pallets') })),
-      ...tarjetas(t).map(k => { const e = h('section', { class: 'dik' + (k.ancha ? ' ancha' : '') }, h('span', { text: k.l }), h('b', { text: k.v }), h('small', { text: k.s })); if (k.c) e.style.borderLeftColor = k.c; return e; })),
+    cu.append(h('div', { class: 'di1' + (t.vari.length > 1 ? ' vv' : '') }, h('section', { class: 'dit' }, h('b', { text: n0(t.cajas) + ' cjs' }), h('strong', { text: 'cajas empacadas' }), h('span', { text: n0(t.kg) + ' kg neto · ' + cuantos(t.pallets, 'pallet', 'pallets') })),
+      ...tarjetas(t).map(k => { const e = h('section', { class: 'dik' }, h('span', { text: k.l }), h('b', { text: k.v, title: k.v }), h('small', { text: k.s })); if (k.c) e.style.borderLeftColor = k.c; return e; })),
       h('div', { class: 'di2' }, h('section', { class: 'dip' }, h('h3', { text: 'Curva de calibres' }), c),
         h('section', { class: 'dip' }, h('h3', { text: 'Cajas por calibre' }), h('table', {}, h('thead', {}, h('tr', {}, ...columnas(t).map(x => h('th', { scope: 'col', text: x })))), h('tbody', {}, ...t.cal.map(x => h('tr', {}, ...renglon(t, x).map(v => h('td', { text: v }))))), h('tfoot', {}, h('tr', {}, ...totales(t).map(v => h('td', { text: v }))))))),
       N.length ? h('div', { class: 'din' }, ...N.map(x => h('p', { text: x }))) : '', h('img', { class: 'dim', src: U().LOGO, alt: '', 'aria-hidden': 'true' }));
-    Array.from(cu.querySelectorAll('.dik b')).forEach(e => { for (let f = 20; f > 13 && e.scrollWidth > e.clientWidth + 1; f--) e.style.fontSize = f - 1 + 'px'; });   // una cifra larga baja de letra para no partirse
+    Array.from(cu.querySelectorAll('.dik b,.dit b')).forEach(e => CosteoNube.hoja.entra(e, 12));   // una cifra larga baja de letra para no partirse
     pintarCurva(c, t.cal);
   }
 
@@ -4718,7 +4717,7 @@ CosteoNube.hoja = (function () {
   /* desde: lo primero que entra en la hoja, hasta el final de su caja (los filtros quedan encima) · mayor: el indicador de la tarjeta verde */
   const HOJAS = [
     { m: 'mp', filtros: 'filters', desde: 'tiles', mayor: 'Kg ingreso' }, { m: 'prod', filtros: 'pFilters', desde: 'pTiles', mayor: 'Total de Cajas' }, { m: 'prod', v: 'trazabilidad', t: 'Trazabilidad', filtros: 'tzFiltros', desde: 'tzCadena' },
-    { m: 'cli', filtros: 'crFiltros', desde: 'clRep', clase: 'vr' }, { m: 'ops', filtros: 'opFilters', desde: 'opTiles', mayor: 'Operaciones' }, { m: 'pv', filtros: 'pvFilters', desde: 'pvTiles', mayor: 'Precio promedio (USD x kg)' },
+    { m: 'cli', filtros: 'crFiltros', desde: 'clRep', clase: 'vr' }, { m: 'ops', filtros: 'opFilters', desde: 'opRepCard' }, { m: 'pv', filtros: 'pvFilters', desde: 'pvRepCard' },
     { m: 'tar', filtros: 'trFilters', desde: 'trTiles', mayor: 'Combinaciones' }, { m: 'mte', filtros: 'mtFilters', desde: 'mtTiles', mayor: 'Combinaciones' }, { m: 'dash', filtros: 'cdFilters', desde: 'cdBoard', mayor: 'Total Kg.Neto Exportado', botones: 'cdActs' }];
   const TONO = { '% descarte': 'rojo', '% sobre peso': 'ambar', '$ C.U. Prom': 'ambar' };   // los mismos sentidos que en «Producción Diaria»: rojo, lo que se pierde; ámbar, lo que hay que vigilar
 
@@ -4737,7 +4736,7 @@ CosteoNube.hoja = (function () {
     x.dice.textContent = queSeVe(x); x.hoja.hidden = !Array.from(x.cuerpo.children).some(e => e !== x.fondo && !e.hidden);   // en Clientes puede no haber nada que enseñar
     Array.from(x.cuerpo.querySelectorAll('.tile')).forEach(t => {
       const l = t.querySelector('.l').textContent, v = t.querySelector('.v'), s = t.querySelector('.s'), c = t.classList;
-      if (l === x.mayor) c.add('pri'); if (TONO[l]) c.add(TONO[l]); if (s && !s.textContent.trim()) s.classList.add('nada'); if (!v.classList.contains('wrap')) entra(v, 13); else v.classList.toggle('largo', v.textContent.length > 70);
+      if (l === x.mayor) c.add('pri'); if (TONO[l]) c.add(TONO[l]); if (s && !s.textContent.trim()) s.classList.add('nada'); if (!v.classList.contains('wrap')) entra(v, 12); else v.classList.toggle('mas', v.scrollHeight > v.clientHeight + 1);
     });
     fondo(x);
   }
@@ -4747,6 +4746,7 @@ CosteoNube.hoja = (function () {
     que.append(nuevo('small', '', 'Resumen'), nuevo('h2', '', x.t || CosteoNube.mosaicos.nombre(x.m)), x.dice); cab.append(x.logo, que, x.acts); if (x.botones) x.acts.append($(x.botones));
     de.before(x.hoja); while (x.hoja.nextSibling) x.cuerpo.append(x.hoja.nextSibling); x.cuerpo.append(x.fondo); x.hoja.append(cab, x.cuerpo);
     new MutationObserver(() => repasar(x)).observe(x.cuerpo, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });   // el programa rehace los reportes con cada filtro
+    x.cuerpo.addEventListener('click', e => { const v = e.target.closest && e.target.closest('.tile .mas'); if (v) v.classList.toggle('todo'); });   // la lista de clientes que no cabe en dos líneas
   });
 
   /* ── El logotipo: el de la cabecera y el del fondo, que se repite hacia abajo mientras quepa entero ── */
@@ -4765,7 +4765,7 @@ CosteoNube.hoja = (function () {
     const u = CosteoNube.ui, app = document.querySelector('.app'), m = app.dataset.m; if (!u) return; logotipo(); app.classList.toggle('lista', u.S.mode !== 'loading' && u.S.mode !== 'error');
     HOJAS.forEach(x => { if (x.m !== m || x.botones) return; const a = estado.querySelector(x.v ? '.acts.vt' : '.acts.vr'); x.acts.textContent = ''; if (!a) return; while (a.firstChild) x.acts.append(a.firstChild); a.remove(); });
   }
-  return { botones: botones };
+  return { botones: botones, entra: entra };
 })();
 </script>
 <script id="papel">
@@ -5115,15 +5115,15 @@ function tilesData() {
     {l: 'Kg ingreso', v: n2(g.ki), raw: Math.round(g.ki * 100) / 100, z: '#,##0.00', s: ''},
     {l: 'Kg exportable', v: n2(g.ex), raw: Math.round(g.ex * 100) / 100, z: '#,##0.00', s: pc(g.ki ? g.ex / g.ki : null) + ' exportable'},
     {l: 'Lotes - FUC', v: n0(g.n), raw: g.n, z: '#,##0', s: ''},
-    {l: '% descarte', v: pc(g.pct), raw: g.pct == null ? null : Math.round(g.pct * 10000) / 10000, z: '0.00%', s: n2(g.de) + ' kg de descarte'},
-    {l: '% sobre peso', v: pc(g.sobPct), raw: g.sobPct == null ? null : Math.round(g.sobPct * 10000) / 10000, z: '0.00%', s: g.nsp ? n2(g.sob) + ' kg de sobrepeso' : 'aún sin datos del packing'},
+    {l: '% descarte', v: pc(g.pct), raw: g.pct == null ? null : Math.round(g.pct * 10000) / 10000, z: '0.00%', s: n2(g.de) + ' kg de descarte', c: n2(g.de) + ' kg'},   // plataforma: c, más corto, para la pantalla
+    {l: '% sobre peso', v: pc(g.sobPct), raw: g.sobPct == null ? null : Math.round(g.sobPct * 10000) / 10000, z: '0.00%', s: g.nsp ? n2(g.sob) + ' kg de sobrepeso' : 'aún sin datos del packing', c: g.nsp ? n2(g.sob) + ' kg' : ''},
     {l: 'Inversión (S/)', v: n2(g.pagado), raw: Math.round(g.pagado * 100) / 100, z: '#,##0.00', s: 'MP + MO + Flete'},
     {l: 'Costo Unit Exportable (S/)', v: n2(g.cu), raw: g.cu == null ? null : Math.round(g.cu * 100) / 100, z: '#,##0.00', s: ''}];
 }
 function renderTiles() {
   const host = $('tiles');
   host.textContent = '';
-  tilesData().forEach(x => host.append(h('div', {class: 'tile'}, h('div', {class: 'l', text: x.l}), h('div', {class: 'v', text: x.v}), h('div', {class: 's', text: x.s || '\u00a0'}))));
+  tilesData().forEach(x => host.append(h('div', {class: 'tile'}, h('div', {class: 'l', text: x.l}), h('div', {class: 'v', text: x.v}), h('div', {class: 's', text: x.c || x.s || '\u00a0'}))));
 }
 
 function render() {
@@ -7444,17 +7444,9 @@ const OCOLS = () => [
   {k: 'cliente', l: 'Cliente', get: r => r.cliente, f: (v, r) => v || (r.op === 'Total' ? '' : '— sin cliente —'), cls: 'tl'}, {k: 'pais', l: 'País', get: r => r.pais, cls: 'tl'}, {k: 'viaL', l: 'Factura a', get: r => r.viaL, cls: 'tl'}, {k: 'producto', l: 'Producto', get: r => r.producto, cls: 'tl'}, {k: 'packing', l: 'Packing', get: r => r.packing, cls: 'tl'},
   {k: 'pal', l: 'Pallets', get: r => r.pal, f: (v, r) => n0(v) + (r.tot > v ? ' de ' + n0(r.tot) : '')}, {k: 'cajas', l: 'Cajas', get: r => r.cajas, f: n0}, {k: 'kg', l: 'Kg Net Exp', get: r => r.kg, f: n0}, {k: 'kgGr', l: 'Kg netos GR', get: r => r.kgGr, f: v => v == null ? '' : n0(v)},
   {k: 'rbFcl', l: 'Rebate (USD x FCL)', get: r => r.rbFcl, f: v => v == null ? '' : n2(v)}];
-function renderOpsTiles() {
-  const host = $('opTiles'); host.textContent = ''; const v = OS.view;
-  const sinOp = v.filter(r => !r.op).length, sinCli = v.filter(r => !r.cliente).length, cajas = v.reduce((a, r) => a + r.cajas, 0), kg = v.reduce((a, r) => a + r.kg, 0), cli = uniq(v.map(r => r.cliente));
-  [{l: 'Operaciones', v: n0(v.length), s: sinOp ? n0(sinOp) + (sinOp === 1 ? ' sin número de operación' : ' sin número de operación') : 'todas con número'}, {l: 'Clientes', v: n0(cli.length), s: sinCli ? n0(sinCli) + (sinCli === 1 ? ' operación sin cliente' : ' operaciones sin cliente') : 'todas con cliente'},
-    {l: 'Pallets', v: n0(v.reduce((a, r) => a + r.tot, 0)), s: n0(v.reduce((a, r) => a + r.pal, 0)) + ' con producción vinculada'}, {l: 'Cajas', v: n0(cajas), s: ''}, {l: 'Kg Net Exp', v: n0(kg), s: v.length ? n0(kg / v.length) + ' kg por operación' : ''}]
-    .forEach(x => host.append(h('div', {class: 'tile'}, h('div', {class: 'l', text: x.l}), h('div', {class: 'v', text: x.v}), h('div', {class: 's', text: x.s || '\u00a0'}))));
-}
 function renderOpsRep(keep) {
   oFilter();
   if (!keep) syncOFilters(); else $('oClear').hidden = !(Object.values(OS.F).some(Boolean) || OS.q);
-  renderOpsTiles();
   const cols = OCOLS(), host = $('opRepT'); host.textContent = '';
   $('hOpRep').textContent = n0(OS.view.length) + (OS.view.length === 1 ? ' operación' : ' operaciones') + (OS.view.length !== OS.rows.length ? ' de ' + n0(OS.rows.length) : '') + ' · Cada fila es un embarque; los pallets, cajas y kg salen de la producción vinculada al packing list';
   if (!OS.view.length) { host.append(h('p', {class: 'hint', text: 'No hay operaciones con este filtro.'})); return; }
@@ -7770,10 +7762,7 @@ function renderPVRep(keep) {
   });
   const q = $('pvq'); if (q && q.value !== PVS.q) q.value = PVS.q;
   $('pvClear').hidden = !(Object.values(PVS.F).some(Boolean) || PVS.q);
-  const v = pvView(), cols = PVCOLS(), tl = $('pvTiles'); tl.textContent = '';
-  const pr = v.map(r => r.pr), avg = pr.length ? pr.reduce((a, b) => a + b, 0) / pr.length : null;
-  [{l: 'Precios', v: n0(v.length), s: 'de ' + n0(S.pv.rows.length) + ' registrados'}, {l: 'Clientes', v: n0(new Set(v.map(r => r.c)).size), s: ''}, {l: 'Precio promedio (USD x kg)', v: avg == null ? '—' : pvPrecio(avg), s: 'simple, de las filas del filtro'},
-    {l: 'Mínimo – máximo', v: pr.length ? pvPrecio(Math.min(...pr)) + ' – ' + pvPrecio(Math.max(...pr)) : '—', s: 'USD x kg'}].forEach(x => tl.append(h('div', {class: 'tile'}, h('div', {class: 'l', text: x.l}), h('div', {class: 'v', text: x.v}), h('div', {class: 's', text: x.s || '\u00a0'}))));
+  const v = pvView(), cols = PVCOLS();
   $('hPvRep').textContent = n0(v.length) + (v.length === 1 ? ' precio' : ' precios') + ' · Cada fila es un calibre en una semana, para un cliente, producto y variedad';
   const host = $('pvRepT'); host.textContent = '';
   if (!v.length) { host.append(h('p', {class: 'hint', text: 'No hay precios con este filtro.'})); return; }
