@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-30.9">
+<meta name="version" content="2026-12-30.10">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <script src="lector_planta.js?v=1"></script>
@@ -378,8 +378,8 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--verde)}
 .app tfoot td,.dlg tfoot td{background:none !important;font-weight:700 !important;border-top:0 !important;border-bottom:0 !important}
 .app tbody tr:hover,.dlg tbody tr:hover{background:#F3F8F5 !important}
 /* Las de Materia Prima y Producción entran enteras en su tarjeta: el bloque «extras» da la letra que cabe (--letra) */
-#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td,#tblAgObs th,#tblAgObs td,#pDet th,#pDet td,#pdTbl th,#pdTbl td,#clRepT th,#clRepT td,#fvTbl th,#fvTbl td,#tzOtros th,#tzOtros td,#tzDet th,#tzDet td,#trRepT th,#trRepT td,#trRepH th,#trRepH td,#trList th,#trList td,#clList th,#clList td,#opTbl th,#opTbl td,#mtList th,#mtList td,#mtRepT th,#mtRepT td,#mtRepH th,#mtRepH td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
-#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th,#tblAgObs th,#pDet th,#pdTbl th,#clRepT th,#fvTbl th,#tzOtros th,#tzDet th,#trRepT th,#trRepH th,#trList th,#clList th,#opTbl th,#mtList th,#mtRepT th,#mtRepH th{white-space:normal;vertical-align:bottom}
+#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td,#tblAgObs th,#tblAgObs td,#pDet th,#pDet td,#clRepT th,#clRepT td,#fvTbl th,#fvTbl td,#tzOtros th,#tzOtros td,#tzDet th,#tzDet td,#trRepT th,#trRepT td,#trRepH th,#trRepH td,#trList th,#trList td,#clList th,#clList td,#opTbl th,#opTbl td,#mtList th,#mtList td,#mtRepT th,#mtRepT td,#mtRepH th,#mtRepH td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
+#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th,#tblAgObs th,#pDet th,#clRepT th,#fvTbl th,#tzOtros th,#tzDet th,#trRepT th,#trRepH th,#trList th,#clList th,#opTbl th,#mtList th,#mtRepT th,#mtRepH th{white-space:normal;vertical-align:bottom}
 #body .una th,.trm .una th,.clm .una th,.opm .una th,.mtm .una th{white-space:nowrap}
 #fvTbl th,#fvTbl td{padding:.5em .6em !important}#fvTbl td.wrap{min-width:16.5em}#fvTbl .hint{margin:0;font-size:inherit}#fvBox td.wrap,#fvFicha td.wrap{overflow-wrap:break-word;min-width:10em}#fvBox .drop{margin-top:12px}
 #tblLots th,#tblLots td{padding:.45em .22em !important}#tblLots th:nth-child(19),#tblLots td:nth-child(19){padding-left:.6em !important}
@@ -387,7 +387,6 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--verde)}
 #tblLots td:nth-child(5){min-width:6.6em}#tblLots td:nth-child(7){min-width:0}#tblLots td:nth-child(8){min-width:8em}#tblLots td:nth-child(21){min-width:8.6em}#tblLots td:nth-child(22){min-width:5.6em}   /* packing, variedad, proveedor, observaciones y zonal: dos líneas como mucho */
 #tblLots .tl+.tl,#tblLots td:not(.tl)+.tl,#tblLots th:not(.tl)+.tl{padding-left:.4em !important}
 #pDet th,#pDet td{padding:.5em .42em !important}#pDet th:last-child{min-width:6.8em}   /* «¿Con lote en el costeo?», en dos líneas */
-#pdTbl td:nth-child(2),#pdTbl td:nth-child(4){white-space:normal}#pdTbl td:nth-child(2){min-width:10em}#pdTbl td:nth-child(4){min-width:8em}#pdTbl td.wrap{min-width:8em}#pdTbl th:nth-child(8){min-width:5.4em}   /* cliente, rebate y archivo: dos líneas como mucho, las que ya ocupan los botones */
 th{cursor:default}
 th[tabindex]{cursor:pointer}
 table.man td{padding:4px 6px !important}
@@ -587,12 +586,6 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
       <div class="sum" id="pcSum"></div>
       <div id="pcTbl" style="margin-top:12px"></div>
     </section>
-    <section class="card vc" id="pdCard" style="margin-top:14px">
-      <div class="hd"><div><h2>Packing list de la planta (despachos)</h2><p class="hint">Sube el packing list que envía la planta: cada pallet que figure ahí pasa a «Despachado» en Producción. A cada packing list le asignas su operación (por ejemplo 26EXP-00001) y su cliente.</p></div>
-        <div class="acts" id="pdActs"></div></div>
-      <div class="sum" id="pdSum"></div>
-      <div class="tw" id="pdTbl" style="margin-top:10px"></div>
-    </section>
     <section class="card empty vr" id="pEmpty" hidden>
       <h2>Todavía no hay cajas empacadas cargadas</h2>
       <p>Cuando subas el reporte del packing en «Cargar información», aquí aparece todo el detalle por lote, calibre y pallet.</p>
@@ -656,7 +649,7 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
       <p>Agrégalos en «Cargar información» y aquí verás, por cliente, sus operaciones y pallets despachados.</p>
     </section>
     <section class="card vr" id="clRep" hidden>
-      <div class="hd"><div><h2>Clientes y sus despachos</h2><p class="hint">De todas las campañas, sin los filtros de arriba. Las operaciones, pallets, cajas y kg salen de los packing list que cargaste en Producción</p></div></div>
+      <div class="hd"><div><h2>Clientes y sus despachos</h2><p class="hint">De todas las campañas, sin los filtros de arriba. Las operaciones, pallets, cajas y kg salen de los packing list que cargaste en Operaciones</p></div></div>
       <div id="clUnreg"></div>
       <div class="tw" id="clRepT"></div>
     </section>
@@ -671,7 +664,7 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div class="acts" id="opActs"></div><div class="acts" id="emActs"></div></div></div>
     </section>
     <section class="card vc" id="opLoadCard" style="margin-top:14px">
-      <div class="hd"><div><h2>Operaciones registradas</h2><p class="hint">Sube el packing list que envía la planta: contenedor, booking, fechas, nave y puertos se leen del archivo. Solo asignas la operación (por ejemplo 26EXP-00001) y el cliente; si el archivo trae varios contenedores, se crea una operación por cada uno.</p></div></div>
+      <div class="hd"><div><h2>Operaciones registradas</h2><p class="hint">Sube el packing list que envía la planta: contenedor, booking, fechas, nave y puertos se leen del archivo. Solo asignas la operación (por ejemplo 26EXP-00001) y el cliente; si el archivo trae varios contenedores, se crea una operación por cada uno. Sus pallets pasan a «Despachado» en Producción.</p></div></div>
       <div class="sum" id="opSum"></div>
       <div class="tw" id="opTbl" style="margin-top:10px"></div>
     </section>
@@ -3475,7 +3468,7 @@ CosteoNube.extras = (function () {
   });
   /* Tablas sin barra horizontal: cada una toma la letra más grande con la que entra en su tarjeta, con los encabezados en una línea si se puede.
      Si ni con la mínima entra (celular), letra cómoda y se desliza. Letra mayor y mínima de cada tabla: */
-  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10], tblAgri: [13, 10], tblAgObs: [13, 10], pDet: [13, 10], pdTbl: [13, 10], clRepT: [13, 10], fvTbl: [13, 10], tzOtros: [12.5, 10], tzDet: [12, 9.5], trRepT: [13, 9.5], trRepH: [13, 9.5], trList: [13, 9.5], clList: [13, 10], opTbl: [13, 10], mtList: [13, 10], mtRepT: [13, 10], mtRepH: [13, 10] }, UNA_LINEA = 10.5, COMODA = 11;
+  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10], tblAgri: [13, 10], tblAgObs: [13, 10], pDet: [13, 10], clRepT: [13, 10], fvTbl: [13, 10], tzOtros: [12.5, 10], tzDet: [12, 9.5], trRepT: [13, 9.5], trRepH: [13, 9.5], trList: [13, 9.5], clList: [13, 10], opTbl: [13, 10], mtList: [13, 10], mtRepT: [13, 10], mtRepH: [13, 10] }, UNA_LINEA = 10.5, COMODA = 11;
   function encajar(id) {
     const h = $(id); if (!h.clientWidth) return;
     const prueba = (una, min) => {   // baja desde la mayor hasta que entra
@@ -6836,14 +6829,14 @@ function renderPCarga() {
   const d = S.prod.cfg && S.prod.cfg.updated;
   sum.append(chip(n0(rows.length) + ' filas'), chip(n0(lots.size) + ' lotes'), chip(n0(new Set(rows.map(r => r.pallet).filter(Boolean)).size) + ' pallets'), chip(n0(rows.reduce((a, r) => a + (r.cajas || 0), 0)) + ' cajas'),
     ...(d ? [chip('Última carga: ' + fechaDMY(d) + (S.prod.cfg.source ? ' · ' + S.prod.cfg.source : ''))] : []));
-  if (sin.length) sum.append(h('span', {class: 'w', text: n0(sin.length) + ' lotes aún sin lote en el costeo'}));
+  if (sin.length) sum.append(h('span', {class: 'w', text: n0(sin.length) + (sin.length === 1 ? ' lote' : ' lotes') + ' aún sin lote en el costeo'}));
   const byP = pAgg(rows, r => r.pk), cols = [{k: 'k', l: 'Packing', get: r => r.k, cls: 'tl'}, {k: 'lots', l: 'Lotes', get: r => r.lots.size, f: n0}, {k: 'cajas', l: 'Cajas', get: r => r.cajas, f: n0}, {k: 'kg', l: 'Kg PT', get: r => r.kg, f: n0},
     {k: 'fin', l: 'Último proceso', get: r => r.rows.reduce((m, x) => x.fecha > m ? x.fecha : m, ''), f: fechaDMY, cls: 'tl'}];
   tb.append(h('div', {class: 'tw'}, mkTable(cols, [...byP.values()].sort((a, b) => b.cajas - a.cajas), {})));
   if (sin.length) {
     const g = pAgg(rows.filter(r => sin.includes(r.fuc)), r => r.fuc), cs = [{k: 'k', l: 'FUC esperado', get: r => r.k, cls: 'tl'}, {k: 'lote', l: 'Lote/OPR', get: r => r.rows[0].lote, cls: 'tl'}, {k: 'guia', l: 'Guía de ingreso', get: r => r.rows[0].guia, cls: 'tl'},
       {k: 'prod', l: 'Productor', get: r => r.rows[0].productor, cls: 'tl wrap'}, {k: 'cajas', l: 'Cajas', get: r => r.cajas, f: n0}, {k: 'kg', l: 'Kg PT', get: r => r.kg, f: n0}];
-    tb.append(h('details', {id: 'pcSin', style: 'margin-top:10px'}, h('summary', {text: 'Ver los ' + n0(sin.length) + ' lotes que todavía no están en el costeo'}),
+    tb.append(h('details', {id: 'pcSin', style: 'margin-top:10px'}, h('summary', {text: sin.length === 1 ? 'Ver el lote que todavía no está en el costeo' : 'Ver los ' + n0(sin.length) + ' lotes que todavía no están en el costeo'}),
       h('p', {class: 'hint', text: 'Sus cajas están guardadas y se vinculan solas cuando el lote exista (por su guía o su FUC) en Análisis de Materia Prima.'}), h('div', {class: 'tw'}, mkTable(cs, [...g.values()].slice(0, 60)))));
   }
   // plataforma: qué cajas no se cuentan en cámara porque ya salieron en un pallet conformado, de qué pallet eran y en cuál salieron
@@ -7023,7 +7016,7 @@ function renderProd(keepFocus) {
   const has = PS.rows.length > 0;
   $('pBody').hidden = !has; $('pEmpty').hidden = has;
   if (!$('pf_anio')) buildPFilters();
-  syncPFilters(); renderPCarga(); renderPDesp();
+  syncPFilters(); renderPCarga();
   if (VIEW === 'trazabilidad' || VIEW === 'diaria') { CosteoNube[VIEW].pintar(); return; }   // plataforma: los reportes, ocultos, se dibujan al volver a ellos
   if (!has) return;
   renderPTiles(); renderPCal(); renderPSal(); renderPChart(); renderPDet();   // plataforma: la curva, después de las tablas: toma su alto
@@ -7061,25 +7054,24 @@ function plStats(tokens, editId, prow, g) {   // plataforma: g, el contenedor (s
   return {tokens: tokens.length, found: tokens.filter(isK).length, miss: tokens.filter(t => !isK(t)), pallets: pal.size, cajas: rows.reduce((a, r) => a + (r.cajas || 0), 0), kg: rows.reduce((a, r) => a + (r.peso_pt || 0), 0), ya: ya.size};
 }
 
-// ---- Tabla de packing list cargados ----
+// ---- Packing list cargados, uno por operación (Operaciones › Cargar información). Los pallets que figuran en ellos pasan a «Despachado» en Producción ----
 let PDEL = '';
-function renderPDesp(px) {
-  px = px || 'pd';
-  const acts = $(px + 'Acts'), sum = $(px + 'Sum'), tb = $(px + 'Tbl'); acts.textContent = ''; sum.textContent = ''; tb.textContent = '';
-  if (S.canEdit) acts.append(h('button', {class: 'btn pri', id: px + 'Load', type: 'button', text: 'Cargar packing list', onclick: () => openPL()}), ...(px === 'op' ? [h('button', {class: 'btn', id: 'opImp', type: 'button', text: 'Importar base (Excel)', onclick: openImpBase})] : []));
+function renderPDesp() {
+  const acts = $('opActs'), sum = $('opSum'), tb = $('opTbl'); acts.textContent = ''; sum.textContent = ''; tb.textContent = '';
+  if (S.canEdit) acts.append(h('button', {class: 'btn pri', id: 'opLoad', type: 'button', text: 'Cargar packing list', onclick: () => openPL()}), h('button', {class: 'btn', id: 'opImp', type: 'button', text: 'Importar base (Excel)', onclick: openImpBase}));
   const ls = S.desp.lists, palAll = new Set(PS.rows.map(r => r.pallet).filter(Boolean)), palD = new Set(PS.rows.filter(r => r.L && r.pallet).map(r => r.pallet));
-  if (!ls.length) { sum.append(h('span', {text: px === 'op' ? 'Todavía no hay operaciones registradas' : 'Todavía no hay packing list cargados'}), ...(palAll.size ? [h('span', {text: n0(palAll.size) + ' pallets sin despachar'})] : [])); return; }
-  sum.append(h('span', {text: n0(ls.length) + (ls.length === 1 ? ' packing list' : ' packing list')}), h('span', {text: n0(palD.size) + ' pallets despachados'}), h('span', {text: n0(palAll.size - palD.size) + ' sin despachar'}),
+  if (!ls.length) { sum.append(h('span', {text: 'Todavía no hay operaciones registradas'}), ...(palAll.size ? [h('span', {text: n0(palAll.size) + ' pallets sin despachar'})] : [])); return; }
+  sum.append(h('span', {text: n0(ls.length) + ' packing list'}), h('span', {text: n0(palD.size) + ' pallets despachados'}), h('span', {text: n0(palAll.size - palD.size) + ' sin despachar'}),
     ...(ls.some(l => !l.op) ? [h('span', {class: 'w', text: n0(ls.filter(l => !l.op).length) + ' sin operación'})] : []), ...(ls.some(l => !l.cliente) ? [h('span', {class: 'w', text: n0(ls.filter(l => !l.cliente).length) + ' sin cliente'})] : []));
-  const st = l => { const rs = deDl(l.id), pal = new Set(rs.map(r => r.pallet)); return {pal: pal.size, cajas: rs.reduce((a, r) => a + (r.cajas || 0), 0), kg: rs.reduce((a, r) => a + (r.peso_pt || 0), 0)}; };
-  const rows = ls.map((l, i) => ({l, i})).sort((a, b) => (b.l.f_carga || '').localeCompare(a.l.f_carga || '') || b.i - a.i).map(x => x.l).map(l => Object.assign({l, rb: l.cliente ? (ap => rebateFor(l.cliente, ap.anio, ap.producto, l.pod))(plAnioProd(l)) : null}, st(l)));
+  const st = l => { const rs = deDl(l.id), pal = new Set(rs.map(r => r.pallet)); return {pal: pal.size, tot: Math.max(pal.size, (l.pallets || []).length), cajas: rs.reduce((a, r) => a + (r.cajas || 0), 0), kg: rs.reduce((a, r) => a + (r.peso_pt || 0), 0)}; };
+  const rows = ls.map((l, i) => ({l, i})).sort((a, b) => (b.l.f_carga || '').localeCompare(a.l.f_carga || '') || b.i - a.i).map(x => Object.assign({l: x.l}, st(x.l))), nowrap = 'display:inline-flex;gap:6px;flex-wrap:nowrap;white-space:nowrap';
   const cols = [{k: 'op', l: 'Operación', get: r => r.l.op || '', f: (v, r) => r.l.op || '— sin operación —', cls: 'tl'}, {k: 'cli', l: 'Cliente', get: r => r.l.cliente || '', f: (v, r) => r.l.cliente || '— sin cliente —', cls: 'tl'},
-    {k: 'via', l: 'Factura a', get: r => r.l.via || 'Directo', cls: 'tl'}, ...(px === 'op' ? [] : [{k: 'reb', l: 'Rebate aplicable', get: r => r.rb ? r.rb.monto : null, f: (v, r) => r.rb ? n2(r.rb.monto) + ' ' + UNI[r.rb.unidad || 'contenedor'] : '—', cls: 'tl'}]), {k: 'cont', l: 'Contenedor', get: r => r.l.contenedor || '', cls: 'tl'}, {k: 'fd', l: 'Fecha despacho', get: r => r.l.f_desp || '', f: fechaDMY, cls: 'tl'}, ...(px === 'op' ? [{k: 'book', l: 'Booking', get: r => r.l.booking || '', cls: 'tl'}, {k: 'pod', l: 'Puerto descarga', get: r => r.l.pod || '', cls: 'tl'}] : [{k: 'arch', l: 'Archivo', get: r => r.l.archivo || '', cls: 'tl wrap'}]),
-    {k: 'n', l: px === 'op' ? 'Pallets' : 'Pallets en la lista', get: r => (r.l.pallets || []).length || r.pal, f: n0}, ...(px === 'op' ? [] : [{k: 'pal', l: 'Con producción', get: r => r.pal, f: n0}, {k: 'miss', l: 'Sin producción', get: r => (r.l.pallets || []).length - r.pal, f: v => n0(Math.max(0, v))}]),
+    {k: 'via', l: 'Factura a', get: r => r.l.via || 'Directo', cls: 'tl'}, {k: 'cont', l: 'Contenedor', get: r => r.l.contenedor || '', cls: 'tl'}, {k: 'fd', l: 'Fecha despacho', get: r => r.l.f_desp || '', f: fechaDMY, cls: 'tl'}, {k: 'book', l: 'Booking', get: r => r.l.booking || '', cls: 'tl'}, {k: 'pod', l: 'Puerto descarga', get: r => r.l.pod || '', cls: 'tl'},
+    {k: 'n', l: 'Pallets', get: r => r.tot, f: (v, r) => r.pal < v ? n0(r.pal) + ' de ' + n0(v) : n0(v)},   // plataforma: «20 de 22», como en Reportes, si de alguno todavía no hay cajas en Producción
     {k: 'cajas', l: 'Cajas', get: r => r.cajas, f: n0}, {k: 'kg', l: 'Kg PT', get: r => r.kg, f: n0},
     {k: 'ac', l: '', get: r => '', cls: 'tl', el: r => !S.canEdit ? '' : (PDEL === r.l.id
-      ? h('span', {class: 'acts', style: 'display:inline-flex;gap:6px;flex-wrap:nowrap;white-space:nowrap'}, h('button', {class: 'btn', type: 'button', text: 'Sí, eliminar', onclick: async () => { PDEL = ''; try { await persistDesp(S.desp.lists.filter(x => x.id !== r.l.id)); toast('Packing list eliminado'); } catch (e) { toast('No se pudo eliminar: ' + (e && e.message ? e.message : e)); } }}), h('button', {class: 'btn', type: 'button', text: 'No', onclick: () => { PDEL = ''; renderPDesp(px); }}))
-      : h('span', {class: 'acts', style: 'display:inline-flex;gap:6px;flex-wrap:nowrap;white-space:nowrap'}, h('button', {class: 'btn pdEd', type: 'button', text: 'Editar', onclick: () => openPL(r.l.id)}), h('button', {class: 'btn pdDel', type: 'button', text: 'Eliminar', onclick: () => { PDEL = r.l.id; renderPDesp(px); }})))}];
+      ? h('span', {class: 'acts', style: nowrap}, h('button', {class: 'btn', type: 'button', text: 'Sí, eliminar', onclick: async () => { PDEL = ''; try { await persistDesp(S.desp.lists.filter(x => x.id !== r.l.id)); toast('Packing list eliminado'); } catch (e) { toast('No se pudo eliminar: ' + (e && e.message ? e.message : e)); } }}), h('button', {class: 'btn', type: 'button', text: 'No', onclick: () => { PDEL = ''; renderPDesp(); }}))
+      : h('span', {class: 'acts', style: nowrap}, h('button', {class: 'btn pdEd', type: 'button', text: 'Editar', onclick: () => openPL(r.l.id)}), h('button', {class: 'btn pdDel', type: 'button', text: 'Eliminar', onclick: () => { PDEL = r.l.id; renderPDesp(); }})))}];
   tb.append(mkTable(cols, rows, {}));
 }
 
@@ -7490,7 +7482,7 @@ function renderOps() {
   const has = OS.rows.length > 0; $('opEmpty').hidden = has; $('opBody').hidden = !has;
   if (has) defYM('ops', OS.F, 'anio', 'mes');
   try { renderEmbDocs(); } catch (e) { try { console.error('Operaciones:', e); } catch (x) { /* nada */ } }
-  try { renderPDesp('op'); } catch (e) { try { console.error('Operaciones:', e); } catch (x) { /* nada */ } }
+  try { renderPDesp(); } catch (e) { try { console.error('Operaciones:', e); } catch (x) { /* nada */ } }
   if (!has) return;
   try { if (!$('of_anio')) buildOFilters(); renderOpsRep(); } catch (e) { try { console.error('Operaciones:', e); } catch (x) { /* nada */ } }
 }

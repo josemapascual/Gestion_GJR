@@ -159,6 +159,7 @@ Cada submódulo tiene «Cargar información» y «Reportes», con su propia dire
 - El packing sale de sus lotes, de sus guías, de cómo numera los pallets o de lo que dice el propio archivo (`packingDe`). Si no se sabe, se pide: de él salen la tarifa y los materiales.
 - Los kg de los lotes y los de sus cajas vienen de hojas distintas: la ventana dice si no coinciden (`Prod.cruce`).
 - Un lote cuya guía aún no se ha cargado queda en `espera` (`gjr_costeo_config`) y entra solo al cargarla en el Paso 1 de Materia Prima (`entrarEspera`), que dice cuáles faltan. Sus cajas ya están guardadas.
+- El packing list de la planta se carga solo en Operaciones › Cargar información, a petición de GJR; los pallets que figuran en él pasan a «Despachado» en Producción.
 - Un pallet se busca por su código entero, también si es de solo números (`26-45-00001`). Hay packing list que traen nada más el número, y cada planta numera desde el 1: son del packing que tiene más de ellos en cámara, y si dos empatan se avisa (`deNumeros`).
 
 **Los datos se cargan en la web**, en «Cargar información» de cada submódulo. Todo lo que había en el programa de costeo entró con su XML completo en diciembre de 2026; desde el 30/12/26 ya no se sube ni se exporta, a petición de GJR. Quien lo necesite tiene ese código en el historial (bloque `copia` y `exportXml`).
@@ -179,7 +180,7 @@ Cada submódulo tiene «Cargar información» y «Reportes», con su propia dire
 - en Clientes, la llamada al reporte por cliente (en `renderCli` y en `REPORTE`);
 - los filtros: abren en el año y mes actuales, cada uno ofrece lo que existe con los demás, y «Año» en Operaciones y Dashboard es el del embarque (la campaña va aparte);
 - el aspecto, que ponen los estilos y los bloques `hoja` y `papel`. En el programa solo cambian: la llamada a `hoja.botones` en `renderStatus`; los colores de las series (`C_ING`, `DB_GREENS` y `dbTono`: cada presentación, siempre con el suyo); la «Curva de calibres», una sola para Producción, Clientes, Dashboard y Trazabilidad (`drawCurva`); la pérdida en rojo en la Rentabilidad del Dashboard, y los dos PDF. Las tablas entran sin barra horizontal desde 1366 px, menos el listado de Operaciones y el Paso 3, porque `encajar` (en `extras`) busca la letra que cabe; para sumar otra, su id va en `LETRA` y en la regla de `--letra` de `estilosPlataforma`;
-- en Producción, el filtro «Fuc/Lote» en lugar del buscador, y la «Curva de Calibres» en la misma fila que las dos tablas de cámara (se dibuja después de ellas y toma su alto);
+- en Producción, sin la tarjeta del packing list (`renderPDesp` pinta solo la de Operaciones), el filtro «Fuc/Lote» en lugar del buscador, y la «Curva de Calibres» en la misma fila que las dos tablas de cámara (se dibuja después de ellas y toma su alto);
 - el inicio con mosaicos y los accesos: `inicio` en `RUTAS`, `desvio`, `S.canEdit` (que depende del submódulo abierto) y lo suyo en `renderStatus`, `renderView` y `setMod`;
 - en Materiales, el precio por packing (`Mte.para`: el del packing si lo tiene, si no el de «Todos») y, en `Cst.calc`, las cajas y los sobres contados por packing. Se guarda en la columna `packing`, que el programa original no trae;
 - las fechas del packing list con `dateField`, como las de Tarifas y Materiales, para que salga el calendario;
