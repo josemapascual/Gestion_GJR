@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-30.12">
+<meta name="version" content="2027-01-01.1">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <script src="lector_planta.js?v=1"></script>
@@ -353,6 +353,22 @@ table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
 #calen .d button:disabled{color:#C3CAC4;cursor:default;background:none}#calen .d .hay{background:#E6F1EC;color:#00633F;font-weight:600}#calen .d .hay.on{background:#007852;color:#fff}
 @media(max-width:760px){.di2{grid-template-columns:minmax(0,1fr)}.dih header{flex-wrap:wrap;padding:14px 16px}.dih header img{height:32px}.dih header>div{order:3;flex:1 1 100%;margin:12px 0 0}.dih header .btn{margin-left:auto}.dih header h2{font-size:24px}.dic{padding:14px 12px 16px}.dip{padding:12px}.app .dip td,.app .dip th{padding:6px 6px !important;font-size:13px !important}.dim{left:6%;width:88%;top:420px}#diFiltros .did .dmy{flex:1 1 auto}}
 
+/* ── Producción › Cargar información: los lotes y el precio de su descarte (bloque «lotes») ── */
+#pcCard{margin-bottom:12px;padding-top:12px;padding-bottom:10px}#pcCard>.hd{margin-bottom:6px}#pcTbl{display:flex;flex-wrap:wrap}#pcTbl details{margin:6px 22px 0 0 !important}#pcTbl details[open]{flex:1 1 100%;margin-right:0 !important}#pcTbl .tw{margin-top:6px}
+#ltCard{padding:10px 8px 8px}#ltCard>.hd,#ltCard>.filters,#ltCard>.note{margin-left:8px;margin-right:8px}#ltCard>.hd{align-items:center;min-height:33px;margin-bottom:2px}#ltCard>.filters{margin-bottom:6px;gap:6px 8px}#ltCard>.note{margin-bottom:8px;background:var(--bad-soft)}
+#ltSum{flex:1 1 auto;align-items:center}#ltSum .ltAviso{min-height:0;line-height:1.5;padding:4px 10px;border:0;border-radius:7px;background:var(--warn-soft);color:var(--ink);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
+#ltTbl{overflow-y:auto;scrollbar-gutter:stable;padding-bottom:0 !important}.app #ltTbl table{border-collapse:separate !important;border-spacing:0 !important}   /* con los bordes separados, los de los títulos y los totales no se van al deslizar */
+#ltTbl th,#ltTbl td{padding:.36em .28em !important;line-height:1.2}#ltTbl td{white-space:nowrap;vertical-align:middle}
+#ltTbl td:nth-child(4),#ltTbl td:nth-child(5),#ltTbl td:nth-child(6),#ltTbl td:nth-child(7),#ltTbl td:nth-child(10),#ltTbl td:nth-child(11),#ltTbl td:nth-child(20),#ltTbl td:nth-child(21){white-space:normal}
+#ltTbl td:nth-child(10){min-width:10.5em}#ltTbl td:nth-child(11){min-width:8em}#ltTbl td:nth-child(20){min-width:5.2em}
+#ltTbl td small{display:block;font-size:.9em;color:var(--ink2)}#ltTbl .ltMal,#ltTbl .ltMal small{color:var(--pierde);font-weight:600}#ltTbl .ltNo{color:var(--ink2);white-space:normal}
+.app #ltTbl thead th{position:-webkit-sticky;position:sticky;top:0;z-index:2;background:#fff !important}.app #ltTbl tfoot td{position:-webkit-sticky;position:sticky;bottom:0;z-index:2;background:#fff !important;border-top:1px solid var(--axis) !important}
+.app #ltTbl .ltPr{background:var(--accent-soft) !important}#ltTbl .ltP{display:inline-block;width:4.9em}
+.app #ltTbl .ltP input{width:100%;min-width:0;padding:.22em .4em !important;border:1px solid var(--axis);border-radius:.45em !important;background:#fff;font:inherit;font-size:inherit !important;text-align:right}.app #ltTbl .ltP input.ojo{border-color:var(--vigila) !important;background:var(--warn-soft) !important}.app #ltTbl .ltP input.van{border-color:var(--accent) !important;box-shadow:inset 0 0 0 1px var(--accent) !important;background:#fff !important}.app #ltTbl .ltP input.bad{border-color:var(--pierde) !important;box-shadow:inset 0 0 0 1px var(--pierde) !important;color:var(--pierde);background:#fff !important}
+.ltMas{margin:8px;color:var(--ink2);font-size:12.5px}.ltMas .btn{margin-left:6px}
+@media(max-width:900px){#ltTbl{overflow-y:visible}#ltActs{flex:1 1 100%}.app #ltTbl thead th,.app #ltTbl tfoot td{position:static}}
+.app #ltTbl.desliza tr>:first-child,.app #ltTbl.desliza tr>.ltPr{position:-webkit-sticky;position:sticky;z-index:1}.app #ltTbl.desliza tr>:first-child{left:0;background:#fff !important;box-shadow:inset -1px 0 0 var(--line)}.app #ltTbl.desliza tr>.ltPr{right:0;box-shadow:inset 1px 0 0 var(--line)}.app #ltTbl.desliza thead tr>:first-child,.app #ltTbl.desliza thead tr>.ltPr,.app #ltTbl.desliza tfoot tr>:first-child,.app #ltTbl.desliza tfoot tr>.ltPr{z-index:3}   /* se desliza a los lados con el lote y el precio siempre a la vista */
+
 /* ── Botones y campos: la hoja común trata toda etiqueta como rótulo ── */
 label.btn{display:inline-flex;align-items:center;cursor:pointer;color:var(--texto) !important}
 label.btn.pri{color:#fff !important}
@@ -376,8 +392,8 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--verde)}
 .app tfoot td,.dlg tfoot td{background:none !important;font-weight:700 !important;border-top:0 !important;border-bottom:0 !important}
 .app tbody tr:hover,.dlg tbody tr:hover{background:#F3F8F5 !important}
 /* Las de Materia Prima y Producción entran enteras en su tarjeta: el bloque «extras» da la letra que cabe (--letra) */
-#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td,#tblAgObs th,#tblAgObs td,#pDet th,#pDet td,#clRepT th,#clRepT td,#fvTbl th,#fvTbl td,#tzOtros th,#tzOtros td,#tzDet th,#tzDet td,#trRepT th,#trRepT td,#trRepH th,#trRepH td,#trList th,#trList td,#clList th,#clList td,#opTbl th,#opTbl td,#mtList th,#mtList td,#mtRepT th,#mtRepT td,#mtRepH th,#mtRepH td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
-#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th,#tblAgObs th,#pDet th,#clRepT th,#fvTbl th,#tzOtros th,#tzDet th,#trRepT th,#trRepH th,#trList th,#clList th,#opTbl th,#mtList th,#mtRepT th,#mtRepH th{white-space:normal;vertical-align:bottom}
+#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td,#tblAgObs th,#tblAgObs td,#pDet th,#pDet td,#clRepT th,#clRepT td,#fvTbl th,#fvTbl td,#tzOtros th,#tzOtros td,#tzDet th,#tzDet td,#trRepT th,#trRepT td,#trRepH th,#trRepH td,#trList th,#trList td,#clList th,#clList td,#opTbl th,#opTbl td,#mtList th,#mtList td,#mtRepT th,#mtRepT td,#mtRepH th,#mtRepH td,#ltTbl th,#ltTbl td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
+#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th,#tblAgObs th,#pDet th,#clRepT th,#fvTbl th,#tzOtros th,#tzDet th,#trRepT th,#trRepH th,#trList th,#clList th,#opTbl th,#mtList th,#mtRepT th,#mtRepH th,#ltTbl th{white-space:normal;vertical-align:bottom}
 #body .una th,.trm .una th,.clm .una th,.opm .una th,.mtm .una th{white-space:nowrap}
 #fvTbl th,#fvTbl td{padding:.5em .6em !important}#fvTbl td.wrap{min-width:16.5em}#fvTbl .hint{margin:0;font-size:inherit}#fvBox td.wrap,#fvFicha td.wrap{overflow-wrap:break-word;min-width:10em}#fvBox .drop{margin-top:12px}
 #tblLots th,#tblLots td{padding:.45em .22em !important}#tblLots th:nth-child(19),#tblLots td:nth-child(19){padding-left:.6em !important}
@@ -582,10 +598,17 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
   </div>
   <div class="prm" id="prodApp">
     <section class="card vc" id="pcCard">
-      <div class="hd"><div><h2>Cajas empacadas del packing</h2><p class="hint">Sube aquí el reporte que envía cada packing. Sus cajas se guardan en Producción, unidas a su lote por la guía o el FUC, y los kg de cada lote pasan a Análisis de Materia Prima y a Liquidaciones: no hace falta subirlo otra vez.</p></div>
+      <div class="hd"><div><h2>Cajas empacadas del packing</h2><p class="hint">Se sube una sola vez: sus cajas quedan en Producción y los kg de cada lote pasan a Materia Prima y a Liquidaciones.</p></div>
         <div class="acts" id="pcActs"></div></div>
       <div class="sum" id="pcSum"></div>
-      <div id="pcTbl" style="margin-top:12px"></div>
+      <div id="pcTbl"></div>
+    </section>
+    <!-- plataforma: los lotes con todos sus kg, y el único sitio donde se pone el precio del descarte; lo llena el bloque «lotes» -->
+    <section class="card vc" id="ltCard" hidden>
+      <div class="hd"><h2>Lotes y precio del descarte</h2><div class="sum" id="ltSum"></div><div class="acts" id="ltActs"></div></div>
+      <div class="note" id="ltError" hidden></div>
+      <div class="filters" id="ltFiltros"></div>
+      <div class="tw" id="ltTbl"></div>
     </section>
     <section class="card empty vr" id="pEmpty" hidden>
       <h2>Todavía no hay cajas empacadas cargadas</h2>
@@ -1007,12 +1030,16 @@ var CosteoNube = (function () {
     } catch (e) { /* sin conexión: se vuelve a mirar en la próxima vuelta */ }
   });
   function recargar() {
-    var b = $('manSave');
-    if (b && !b.disabled && !confirm('Tienes cambios sin guardar en el Paso 3. ¿Actualizar de todos modos?')) return;
-    location.reload();
+    if (dejaria()) location.reload();
+  }
+  function dejaria() {   // pregunta si hay algo escrito y sin guardar
+    var b = $('manSave'), L = [];
+    if (b && !b.disabled) L.push('en el Paso 3 de Materia Prima');
+    if (CosteoNube.lotes.sinGuardar()) L.push('en los precios del descarte');
+    return !L.length || confirm('Tienes cambios sin guardar ' + L.join(' y ') + '. ¿Actualizar de todos modos?');
   }
 
-  return { base: base, ajustes: ajustes, zonales: zonales, cliente: cliente, legible: legible, firma: firma, enviar: enviar, recargar: recargar,
+  return { base: base, ajustes: ajustes, zonales: zonales, cliente: cliente, legible: legible, firma: firma, enviar: enviar, recargar: recargar, dejaria: dejaria,
     secciones: secciones, claveSeccion: claveSeccion, lotesListos: lotesListos, valor: valor, alPrograma: alPrograma, hayNuevos: hayNuevos };
 })();
 </script>
@@ -1590,7 +1617,12 @@ const PF = [
   {k: 'kg_ingreso', label: 'Kg ingreso', req: 1, al: ['Kg Ingreso', 'Kilos Ingresados', 'Peso Ingreso', 'Kg Ingresados', 'Kilos recibidos', 'Peso recibido', 'Kg recepción', 'Kg netos']},
   {k: 'kg_exportable', label: 'Kg exportable', al: ['Kg Exportable', 'Kilos Exportables', 'Exportable', 'CAT 1', 'TOTAL EXP.', 'Total exportable', 'Peso exportable', 'Kg Export']},
   {k: 'kg_descarte', label: 'Descarte (mercado nacional)', al: ['Kg Descarte', 'Kilos de Descarte', 'Descarte', 'M.L KG.', 'M.L. KG', 'Mercado Nacional', 'Mercado local', 'Kg ML']},
-  {k: 'kg_sobrepeso', label: 'Sobrepeso (kg)', late: 1, al: ['Sobre Peso', 'Sobrepeso', 'Kilos de Sobrepeso', 'Kg Sobrepeso', 'SOBREPESO KG', 'Sobrepeso Total', 'Kilos Sobrepeso']}
+  {k: 'kg_sobrepeso', label: 'Sobrepeso (kg)', late: 1, al: ['Sobre Peso', 'Sobrepeso', 'Kilos de Sobrepeso', 'Kg Sobrepeso', 'SOBREPESO KG', 'Sobrepeso Total', 'Kilos Sobrepeso']},
+  // plataforma: lo demás que enseña la tabla de lotes de Producción (bloque «lotes»)
+  {k: 'jabas', label: 'N° de jabas', late: 1, al: ['Jabas', 'Jabas Ingreso', 'Jabas Ingresadas', 'N° Jabas', 'Nro Jabas', 'Cantidad de Jabas', 'Total Jabas']},
+  {k: 'kg_contramuestra', label: 'Contramuestra (kg)', late: 1, al: ['Contra Muestra', 'Contramuestra', 'C/M', 'Kg Contra Muestra', 'Kg Contramuestra', 'Contramuestra KG', 'Peso Contramuestra', 'Kilos Contramuestra']},
+  {k: 'kg_deshidratado', label: 'Deshidratación (kg)', late: 1, al: ['Peso Deshidrt', 'Deshidratado', 'Deshidratación', 'Deshidrt', 'Kg Deshidratado', 'Kg Deshidratación', 'Deshidratado KG', 'Peso Deshidratado', 'Kilos Deshidratado']},
+  {k: 'kg_merma', label: 'Merma (kg)', late: 1, al: ['Destrios Merma', 'Destrios', 'Merma', 'Kg Merma', 'Merma KG', 'Peso Merma', 'Kilos Merma']}
 ];
 const PFBY = Object.fromEntries(PF.map(f => [f.k, f]));
 const PRI = PF.map(f => [f, f.al.map(pnm)]);
@@ -1691,12 +1723,14 @@ function readRows(aoa, hdrIdx, map, offset) {
     o.kge = map.kg_exportable != null ? num(ln[map.kg_exportable]) : null;
     o.kgd = map.kg_descarte != null ? num(ln[map.kg_descarte]) : null;
     o.kgs = map.kg_sobrepeso != null ? num(ln[map.kg_sobrepeso]) : null;
+    MAS.forEach(([f, k]) => { o[f] = map[k] != null && map[k] !== map.kg_descarte ? num(ln[map[k]]) : null; });   // plataforma: hay packing que llama «merma» al descarte
     rows.push(o);
   }
   return {rows, blank};
 }
 
 const r2 = x => Math.round(x * 100) / 100;
+const MAS = [['jab', 'jabas'], ['kgc', 'kg_contramuestra'], ['kgh', 'kg_deshidratado'], ['kgm', 'kg_merma']];   // plataforma: en la fila del reporte y en el lote
 // plataforma: un lote que se procesó en dos días, o que llegó con dos guías, puede venir en dos filas. Se juntan solo si su suma es lo que dan sus cajas; si no, se dejan como vienen
 // kgDe: kg de cajas de cada código, tal como los suma Prod.kgDe
 function unir(rows, kgDe) {
@@ -1706,7 +1740,7 @@ function unir(rows, kgDe) {
     const L = by.get(clave(r)) || [r], kg = kgDe && kgDe.get(clave(r)); if (L.length < 2 || kg == null) { out.push(r); return; }
     const s = f => L.some(x => x[f] != null) ? r2(L.reduce((a, x) => a + (x[f] || 0), 0)) : null, ks = uniq([].concat(...L.map(x => guiaKeys(x.guia))));
     if (Math.abs(s('kge') - kg) > 1 || new Set(ks.map(k => k.split('-')[0])).size > 1) { out.push(r); return; }
-    if (L[0] === r) out.push(Object.assign({}, r, {guia: guiaText(ks) || r.guia, kgi: s('kgi'), kge: s('kge'), kgd: s('kgd'), kgs: s('kgs')}));
+    if (L[0] === r) out.push(Object.assign({}, r, {guia: guiaText(ks) || r.guia, kgi: s('kgi'), kge: s('kge'), kgd: s('kgd'), kgs: s('kgs'), jab: s('jab'), kgc: s('kgc'), kgh: s('kgh'), kgm: s('kgm')}));
   });
   return out;
 }
@@ -1755,7 +1789,7 @@ function plan(rows, ctx) {
         continue;
       }
       const ch = {};
-      [['kg_ingreso', r.kgi], ['kg_exportable', r.kge], ['kg_descarte', r.kgd], ['kg_sobrepeso', r.kgs]].forEach(([k, v]) => { if (v != null && (lot[k] == null || !same(lot[k], v))) ch[k] = [lot[k] == null ? null : lot[k], r2(v)]; });
+      [['kg_ingreso', r.kgi], ['kg_exportable', r.kge], ['kg_descarte', r.kgd], ['kg_sobrepeso', r.kgs]].concat(MAS.map(([f, k]) => [k, r[f]])).forEach(([k, v]) => { if (v != null && (lot[k] == null || !same(lot[k], v))) ch[k] = [lot[k] == null ? null : lot[k], r2(v)]; });
       if (ch.kg_ingreso && lot.kg_ingreso > 0 && Math.abs(ch.kg_ingreso[1] - lot.kg_ingreso) / lot.kg_ingreso > 0.1) warns.push({fuc: lot.fuc, msg: 'El Kg ingreso cambia de ' + r2(lot.kg_ingreso) + ' a ' + ch.kg_ingreso[1] + ' (más de 10%): confírmalo con la guía en PDF antes de guardar, porque MP, MO y flete quedan como estaban.'});
       if (ch.kg_descarte && lot.valor_descarte > 0 && lot.kg_descarte > 0) ch.valor_descarte = [lot.valor_descarte, r2(lot.valor_descarte / lot.kg_descarte * ch.kg_descarte[1])];
       if (!lot.guia && loaded.length === ks.length) ch.guia = [null, gtxt];
@@ -1772,6 +1806,7 @@ function plan(rows, ctx) {
     const nl = {fuc, fecha: date, packing: pickPacking(g0.destinatario, fuc), producto: g0.producto, variedad: uniq(loaded.map(g => g.variedad)).join(' / ') || null, guia: gtxt,
       clp: uniq(loaded.map(g => g.clp)).join(' / ') || null, productor: uniq(loaded.map(g => g.productor)).join(' / ') || null, kg_guia: r2(loaded.reduce((a, g) => a + (g.kg || 0), 0)) || null,
       kg_ingreso: r2(r.kgi), kg_exportable: r.kge == null ? null : r2(r.kge), kg_descarte: r.kgd == null ? null : r2(r.kgd), kg_sobrepeso: r.kgs == null ? null : r2(r.kgs), viaje: null};
+    MAS.forEach(([f, k]) => { if (r[f] != null) nl[k] = r2(r[f]); });   // plataforma
     if (!nl.fecha || !nl.producto) { bad.push({row: r.row, guia: gtxt, msg: 'La guía cargada no trae fecha o producto'}); continue; }
     if ((nl.kg_exportable || 0) + (nl.kg_descarte || 0) > nl.kg_ingreso + 1) warns.push({fuc, msg: 'Exportable + descarte (' + r2((nl.kg_exportable || 0) + (nl.kg_descarte || 0)) + ' kg) superan el ingreso (' + nl.kg_ingreso + ' kg).'});
     seen.set(fuc.toUpperCase(), 1);
@@ -3467,7 +3502,7 @@ CosteoNube.extras = (function () {
   });
   /* Tablas sin barra horizontal: cada una toma la letra más grande con la que entra en su tarjeta, con los encabezados en una línea si se puede.
      Si ni con la mínima entra (celular), letra cómoda y se desliza. Letra mayor y mínima de cada tabla: */
-  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10], tblAgri: [13, 10], tblAgObs: [13, 10], pDet: [13, 10], clRepT: [13, 10], fvTbl: [13, 10], tzOtros: [12.5, 10], tzDet: [12, 9.5], trRepT: [13, 9.5], trRepH: [13, 9.5], trList: [13, 9.5], clList: [13, 10], opTbl: [13, 10], mtList: [13, 10], mtRepT: [13, 10], mtRepH: [13, 10] }, UNA_LINEA = 10.5, COMODA = 11;
+  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10], tblAgri: [13, 10], tblAgObs: [13, 10], pDet: [13, 10], clRepT: [13, 10], fvTbl: [13, 10], tzOtros: [12.5, 10], tzDet: [12, 9.5], trRepT: [13, 9.5], trRepH: [13, 9.5], trList: [13, 9.5], clList: [13, 10], opTbl: [13, 10], mtList: [13, 10], mtRepT: [13, 10], mtRepH: [13, 10], ltTbl: [12.5, 8] }, UNA_LINEA = 10.5, COMODA = 11;
   function encajar(id) {
     const h = $(id); if (!h.clientWidth) return;
     const prueba = (una, min) => {   // baja desde la mayor hasta que entra
@@ -3476,6 +3511,7 @@ CosteoNube.extras = (function () {
       return h.scrollWidth - h.clientWidth <= 1;
     };
     if (!prueba(true, UNA_LINEA) && !prueba(false, LETRA[id][1])) { h.classList.add('una'); h.style.setProperty('--letra', COMODA + 'px'); }
+    if (id === 'ltTbl' && CosteoNube.lotes) CosteoNube.lotes.alto();
   }
   const encajarTodas = () => Object.keys(LETRA).forEach(encajar);
   Object.keys(LETRA).forEach(id => new MutationObserver(() => encajar(id)).observe($(id), { childList: true }));   // el programa rehace la tabla con cada filtro, orden o página
@@ -4573,6 +4609,136 @@ CosteoNube.diaria = (function () {
   }
   document.addEventListener('DOMContentLoaded', () => { $('diPdf').addEventListener('click', () => { const b = $('diPdf'); b.disabled = true; CosteoNube.papel.hacer(pdf).then(() => { b.disabled = false; }); }); });
   return { pintar: pintar, piezas: curva };
+})();
+</script>
+<script id="lotes">
+/* ══════════════════════════════════════════════════════════════
+   LOTES · Producción › Cargar información
+   Una fila por lote con todo lo que se sabe de él: sus datos, las
+   jabas, los kg de guía y de ingreso y en qué se repartió ese ingreso
+   (exportable, C/M, descarte, sobrepeso, merma y deshidratación, en kg
+   y en %). Los kg son los del reporte del packing; lo demás sale de su
+   guía y de Análisis de Materia Prima. Aquí solo se escribe una cosa:
+   el precio de venta del descarte. Es su único sitio, a petición de
+   GJR: antes se ponía en el Paso 3 de Materia Prima.
+   · Se guarda el valor (precio × kg de descarte) en «valor_descarte»,
+     que se resta del costo del lote, como siempre.
+   · En pasado faja el descarte no se vende. Si uno tiene venta, se
+     enseña para corregirla: nunca se borra sola.
+   · Merma es la del reporte; si no la trae, lo que falta para llegar al
+     ingreso (con C/M y deshidratación, si tampoco las separa).
+   · Las jabas son las de la guía y, si no están, las del packing.
+   ══════════════════════════════════════════════════════════════ */
+CosteoNube.lotes = (function () {
+  'use strict';
+  const $ = id => document.getElementById(id), U = () => CosteoNube.ui, h = function () { return U().h.apply(null, arguments); }, n0 = v => U().n0(v), n2 = v => U().n2(v), r2 = x => Math.round(x * 100) / 100, NAT = new Intl.Collator('es', { numeric: true }).compare;
+  const pc = v => U().pc(v), cuantos = (n, uno, varios) => n0(n) + ' ' + (n === 1 ? uno : varios), unicos = (R, f) => { const s = new Set(); R.forEach(r => { const v = f(r); if (v) s.add(v); }); return Array.from(s); };
+  const filas = () => U().S.D, enFaja = r => r.modalidad === 'Pasado faja', falta = r => r.valor_descarte == null && r.kg_descarte > 0 && !enFaja(r), rara = r => enFaja(r) && r.valor_descarte > 0;
+  const PASO = 60; let tope = PASO, orden = { k: 'fecha', d: -1 }, guardando = false, error = '';
+
+  /* ── Precio: lo escrito y sin guardar, por FUC ── */
+  const B = new Map();
+  function precioDe(r) {   // el que da el valor guardado: con dos decimales o, si hicieron falta, con tres
+    if (r.valor_descarte == null || !(r.kg_descarte > 0)) return null; const p = r.valor_descarte / r.kg_descarte, tres = Math.round(p * 1000) / 1000;
+    return r2(p) !== tres && Math.abs(r2(tres * r.kg_descarte) - r.valor_descarte) < 0.011 && Math.abs(r2(r2(p) * r.kg_descarte) - r.valor_descarte) > 0.011 ? tres : r2(p);
+  }
+  const txt = p => p == null ? '' : p.toFixed(r2(p) === p ? 2 : 3), lee = t => { t = String(t).trim(); return !t ? null : /^\d{0,4}([.,]\d{0,3})?$/.test(t) && /\d/.test(t) ? parseFloat(t.replace(',', '.')) : NaN; };
+  const valor = r => { const b = B.get(r.fuc); return b ? (b.p == null || isNaN(b.p) ? null : r2(b.p * r.kg_descarte)) : r.valor_descarte; };
+  function escribe(r, t) { const p = lee(t); if (p === precioDe(r)) B.delete(r.fuc); else B.set(r.fuc, { t: t, p: p }); botones(); }
+
+  /* ── Lo que se enseña de cada lote ── */
+  function jabas(r, G) { const L = Guia.keys(r.guia).map(k => G.get(k)); return L.length && L.every(g => g && g.jabas > 0) ? L.reduce((a, g) => a + g.jabas, 0) : r.jabas > 0 ? r.jabas : null; }
+  const PARTES = [['ex', 'Exportable'], ['cm', 'C/M'], ['de', 'Descarte'], ['so', 'Sobre Peso'], ['me', 'Merma'], ['dh', 'Deshidra\u00ADtación']];
+  function ficha(r, G) {   // G: las guías, por número
+    const o = Object.create(r), v = x => x == null ? null : x; o.jb = jabas(r, G); o.kj = o.jb && r.kg_ingreso > 0 ? r.kg_ingreso / o.jb : null; o.zn = r.zonal === 'Sin zonal' ? '' : r.zonal;
+    o.ex = v(r.kg_exportable); o.cm = v(r.kg_contramuestra); o.de = v(r.kg_descarte); o.so = v(r.kg_sobrepeso); o.dh = v(r.kg_deshidratado);
+    const resto = r.kg_ingreso > 0 && o.ex != null && o.de != null && o.so != null ? r2(r.kg_ingreso - o.ex - o.de - o.so - (o.cm || 0) - (o.dh || 0)) || 0 : null, suya = r.kg_merma != null;
+    o.me = suya ? r.kg_merma : resto; o.mal = resto == null ? 0 : suya ? r2(resto - r.kg_merma) : Math.min(0, resto); if (Math.abs(o.mal) <= 1) o.mal = 0; o.junto = !suya && resto > 1 && (o.cm == null || o.dh == null); return o;   // mal: los kg que no cuadran; junto: puede llevar C/M o deshidratación
+  }
+  function totales(L) {
+    const t = { total: true, venta: 0, base: {} }, s = f => L.reduce((a, r) => a + (f(r) || 0), 0), con = L.filter(r => r.jb); t.kgG = L.some(r => r.kgG != null) ? s(r => r.kgG) : null; t.kg_ingreso = s(r => r.kg_ingreso);
+    t.jb = con.length ? con.reduce((a, r) => a + r.jb, 0) : null; t.kj = con.length ? con.reduce((a, r) => a + r.kg_ingreso, 0) / t.jb : null; L.forEach(r => { t.venta += valor(r) || 0; });
+    PARTES.forEach(p => { const k = p[0], M = L.filter(r => r[k] != null); t[k] = M.length ? r2(M.reduce((a, r) => a + r[k], 0)) : null; t.base[k] = M.reduce((a, r) => a + (r.kg_ingreso || 0), 0); }); return t;   // el % es sobre el ingreso de los lotes que tienen ese dato
+  }
+  const guion = '—', dos = (a, b, o) => h('span', o || {}, a, h('small', { text: b }));
+  function parte(k, r) {
+    const v = r[k]; if (v == null) return guion; const ki = r.total ? r.base[k] : r.kg_ingreso, o = {};
+    if (k === 'me' && r.mal) { o.class = 'ltMal'; o.title = 'No cuadra: al sumar exportable, descarte y lo demás ' + (r.mal > 0 ? 'faltan ' : 'sobran ') + n2(Math.abs(r.mal)) + ' kg frente al ingreso.'; } else if (k === 'me' && r.junto) o.title = 'Es lo que falta para llegar al ingreso. Su reporte no separa contramuestra ni deshidratación: si las hubo, están aquí.';
+    return dos(n2(v), ki > 0 ? pc(v / ki) : guion, o);
+  }
+  const corta = g => { const p = String(g || '').split(/([-\/])/), e = h('span'); if (!g) return guion; p.forEach((x, i) => { e.append(x); if (i % 2) e.append(h('wbr')); }); return e; };   // la guía, en dos líneas si hace falta
+  function precio(r) {
+    if (r.total) return h('b', { id: 'ltVenta', text: r.venta ? 'S/ ' + n2(r.venta) : guion });
+    if (!(r.kg_descarte > 0)) return h('span', { class: 'ltNo', text: r.kg_descarte == null ? guion : 'Sin descarte' });
+    if (enFaja(r) && !rara(r) && !B.has(r.fuc)) return h('span', { class: 'ltNo', title: 'En pasado faja el descarte no se vende.', text: 'No se vende' });
+    const b = B.get(r.fuc), da = () => { const v = valor(r); return v == null ? '' : 'S/ ' + n2(v); }, s = h('small', { text: da() });
+    if (!U().S.canEdit) return dos(txt(precioDe(r)) || guion, da());
+    const i = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', maxlength: 8, value: b ? b.t : txt(precioDe(r)), placeholder: '0.00', 'data-fuc': r.fuc, 'aria-label': 'Precio del descarte de ' + r.fuc + ', en soles por kg', title: rara(r) ? 'Este lote es de pasado faja, donde el descarte no se vende: corrige su tipo de compra en Materia Prima, Paso 3, o borra el precio.' : null });
+    const pinta = () => { i.className = (B.has(r.fuc) ? isNaN(B.get(r.fuc).p) ? 'bad' : 'van' : '') + (falta(r) && !B.has(r.fuc) || rara(r) ? ' ojo' : ''); s.textContent = da(); };
+    i.addEventListener('input', () => { escribe(r, i.value); pinta(); const t = $('ltVenta'); if (t) t.textContent = 'S/ ' + n2(vista().reduce((a, x) => a + (valor(x) || 0), 0)); });
+    i.addEventListener('focus', () => i.select()); i.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; e.preventDefault(); const L = Array.from($('ltTbl').querySelectorAll('input')), j = L[L.indexOf(i) + (e.key === 'ArrowUp' ? -1 : 1)]; if (j) j.focus(); });   // baja al siguiente, como en Excel
+    pinta(); return h('span', { class: 'ltP' }, i, s);
+  }
+  const COLS = () => {
+    const t = (k, l, get, o) => Object.assign({ k: k, l: l, get: get, cls: 'tl', f: (v, r) => r.total ? '' : v || guion }, o), u = U();
+    return [t('fuc', 'Fuc/Lote', r => r.fuc, { f: (v, r) => r.total ? 'Total' : v }), t('w', 'Semana', r => r.w), t('fecha', 'Fecha', r => r.fecha, { f: (v, r) => r.total ? '' : u.fechaDMY(v) }), t('packing', 'Packing', r => r.packing), t('producto', 'Producto', r => r.producto), t('variedad', 'Variedad', r => r.variedad),
+      t('guia', 'G. Remisión', r => r.guia, { el: r => r.total ? '' : corta(r.guia) }), { k: 'jb', l: '# Jabas', get: r => r.jb, f: n0 }, { k: 'kj', l: 'Kg/Jaba', get: r => r.kj, f: n2 }, t('productor', 'Productor', r => r.productor), t('proveedor', 'Proveedor', r => r.proveedor), { k: 'kgG', l: 'Kg Guía', get: r => r.kgG, f: n2 }, { k: 'ki', l: 'Kg Ingreso', get: r => r.kg_ingreso, f: n2 }]
+      .concat(PARTES.map(p => ({ k: p[0], l: p[1], get: r => r[p[0]], el: r => parte(p[0], r) })), [t('modalidad', 'Tipo de Compra', r => r.modalidad), t('zonal', 'Zonal', r => r.zn), { k: 'precio', l: 'Precio descarte S/\u00A0x\u00A0kg', cls: 'ltPr', get: r => valor(r) == null ? null : valor(r) / r.kg_descarte, el: precio }]);
+  };
+
+  /* ── Filtros: abren en el año y mes actuales y cada uno ofrece lo que existe con los demás ── */
+  const F = { anio: '', mes: '', wk: '', packing: '', producto: '', fuc: '', precio: '' }, TODOS = Object.keys(F), D = { anio: r => r.anio, mes: r => r.mm, wk: r => r.ww, packing: r => r.packing, producto: r => r.producto, fuc: r => r.fuc, precio: r => falta(r) ? 'falta' : r.valor_descarte > 0 ? 'con' : '' };
+  const ROTULO = { anio: 'Año', mes: 'Mes', wk: 'Semana', packing: 'Packing', producto: 'Producto', fuc: 'Fuc/Lote', precio: 'Precio del descarte' }, SIN = { anio: ['anio', 'mes', 'wk', 'fuc'], mes: ['mes', 'wk', 'fuc'], wk: ['wk', 'fuc'], packing: ['packing', 'fuc'], producto: ['producto', 'fuc'], fuc: ['fuc'], precio: ['precio', 'fuc'] };
+  let abierto = false; const pasa = (r, menos) => TODOS.every(k => !F[k] || (menos && menos.indexOf(k) >= 0) || D[k](r) === F[k]), vista = () => filas().filter(r => pasa(r));
+  const pon = o => { TODOS.forEach(k => { F[k] = (o && o[k]) || ''; }); tope = PASO; }, deEntrada = () => ({ anio: U().HOY.anio, mes: U().HOY.mes });
+  function elige(k, v) { F[k] = v; tope = PASO; ['fuc', 'precio', 'wk', 'producto', 'packing', 'mes', 'anio'].forEach(q => { if (q !== k && F[q] && !filas().some(r => pasa(r))) F[q] = ''; }); pintar(); }   // manda lo último que se toca
+  function filtros() {
+    const host = $('ltFiltros'); if (!host.firstChild) { TODOS.forEach(k => host.append(h('label', { class: 'fl' }, h('span', { text: ROTULO[k] }), h('select', { id: 'lt_' + k, onchange: e => elige(k, e.target.value) })))); host.append(h('button', { class: 'btn', id: 'ltLimpiar', type: 'button', text: 'Limpiar filtros', onclick: () => { pon(deEntrada()); pintar(); } })); }
+    TODOS.forEach(k => {
+      const el = $('lt_' + k), R = filas().filter(r => pasa(r, SIN[k])), sube = k === 'anio' || k === 'fuc' ? (a, b) => NAT(b, a) : NAT, L = unicos(R, D[k]).sort(sube); if (F[k] && L.indexOf(F[k]) < 0) { L.push(F[k]); L.sort(sube); }
+      const da = v => k === 'mes' ? U().mesNom(v) : k === 'wk' ? String(+v) : k === 'precio' ? (v === 'falta' ? 'Por asignar' : 'Asignado') : v, firma = L.join('|'); if (el.dataset.f !== firma) { el.textContent = ''; el.append(h('option', { value: '', text: k === 'wk' ? 'Todas' : 'Todos' }), ...L.map(v => h('option', { value: v, text: da(v) }))); el.dataset.f = firma; } el.value = F[k];
+    });
+    const E = deEntrada(); $('ltLimpiar').hidden = TODOS.every(k => F[k] === (E[k] || ''));
+  }
+
+  /* ── Guardar ── */
+  function botones() {
+    const g = $('ltGuardar'), d = $('ltDescartar'); if (!g) return; const n = B.size; g.disabled = d.disabled = !n || guardando; d.hidden = !n;
+    g.textContent = guardando ? 'Guardando…' : 'Guardar cambios' + (n ? ' (' + cuantos(n, 'lote', 'lotes') + ')' : ''); const e = $('ltError'); e.hidden = !error; e.textContent = error;
+  }
+  async function guardar() {
+    const u = U(), S = u.S, mal = Array.from(B.keys()).find(f => isNaN(B.get(f).p)), P = new Map(Array.from(B, x => [x[0], x[1].p])); if (guardando || !P.size) return;
+    if (mal) { u.toast('El precio de ' + mal + ' no es válido: escríbelo como 1.10'); const i = Array.from($('ltTbl').querySelectorAll('input')).find(x => x.dataset.fuc === mal); if (i) i.focus(); return; }
+    guardando = true; error = ''; botones();
+    try {
+      await u.persist(S.raw.map(l => P.has(l.fuc) ? Object.assign({}, l, { valor_descarte: P.get(l.fuc) == null ? null : r2(P.get(l.fuc) * (l.kg_descarte || 0)) }) : l), { source: (S.cfg && S.cfg.source) || '' });
+      P.forEach((p, f) => { if (B.has(f) && B.get(f).p === p) B.delete(f); }); guardando = false; pintar(); u.toast('Guardado: precio del descarte de ' + cuantos(P.size, 'lote', 'lotes') + (S.mode === 'nodb' ? ' · sin guardar' : ''));
+    } catch (e) { guardando = false; error = 'No se pudo guardar: ' + (e && e.message ? e.message : e) + '. Lo escrito sigue aquí.'; botones(); }
+  }
+
+  /* ── La tabla ── */
+  function alto() {   // la llama «encajar» (bloque «extras») cuando ya le dio su letra. En PC y Mac llega hasta el pie de la ventana y se desliza por dentro: títulos, totales y «Guardar cambios» quedan a la vista
+    const t = $('ltTbl'), y = t.scrollTop; t.style.maxHeight = ''; if (!t.clientWidth) return; t.classList.toggle('desliza', t.scrollWidth - t.clientWidth > 1);   // si no cabe a lo ancho (tableta y celular), el lote y el precio se quedan a la vista
+    if (window.innerWidth > 900) { const libre = window.innerHeight - t.getBoundingClientRect().top - window.pageYOffset - 46; if (t.scrollHeight > libre) t.style.maxHeight = Math.max(libre, 330) + 'px'; } t.scrollTop = y;
+  }
+  function pintar() {
+    const c = $('ltCard'), S = U().S; c.hidden = S.mode !== 'ready' && S.mode !== 'nodb' || !filas().length; if (c.hidden) return; if (!abierto) { abierto = true; pon(deEntrada()); }
+    B.forEach((b, f) => { if (!filas().some(r => r.fuc === f)) B.delete(f); }); filtros();
+    const a = $('ltActs'), s = $('ltSum'), host = $('ltTbl'), y = host.scrollTop, G = new Map(S.guias.map(g => [g.guia, g])), R = vista().map(r => ficha(r, G)), cols = COLS(), pend = filas().filter(falta).length, raras = R.filter(rara).length;
+    if (!a.firstChild && S.canEdit) a.append(h('button', { class: 'btn', id: 'ltDescartar', type: 'button', text: 'Descartar cambios', onclick: () => { B.clear(); error = ''; pintar(); } }), h('button', { class: 'btn pri', id: 'ltGuardar', type: 'button', onclick: guardar })); botones();
+    s.textContent = ''; if (pend && F.precio !== 'falta') s.append(h('button', { type: 'button', class: 'ltAviso', id: 'ltFaltan', title: 'Ver solo esos lotes', text: cuantos(pend, 'lote', 'lotes') + ' sin precio del descarte', onclick: () => { pon({ precio: 'falta' }); pintar(); } }));
+    if (raras) s.append(h('span', { class: 'w', id: 'ltRaras', title: 'En pasado faja el descarte no se vende. Corrige su tipo de compra en Materia Prima, Paso 3, o borra su precio aquí.', text: cuantos(raras, 'lote', 'lotes') + ' de pasado faja con venta de descarte' }));
+    host.textContent = '';
+    if (!R.length) {
+      const u = filas().map(r => r.fecha).sort().pop(), del = F.mes ? U().mesNom(F.mes).toLowerCase() + (F.anio ? ' de ' + F.anio : '') : F.anio;
+      host.append(h('p', { class: 'dix' }, 'No hay lotes ' + (del ? 'de ' + del : 'con estos filtros') + '. ', F.anio + F.mes !== u.slice(0, 4) + u.slice(5, 7) ? h('button', { type: 'button', class: 'btn', id: 'ltUltimo', text: 'Ver ' + U().mesNom(u.slice(5, 7)).toLowerCase() + ' de ' + u.slice(0, 4), onclick: () => { pon({ anio: u.slice(0, 4), mes: u.slice(5, 7) }); pintar(); } }) : null)); return;
+    }
+    const L = U().sortRows(R, cols, orden); host.append(U().mkTable(cols, L.slice(0, tope), { sort: orden, onSort: k => { orden = { k: k, d: orden.k === k ? -orden.d : 1 }; pintar(); }, foot: totales(R) }));
+    if (L.length > tope) host.append(h('p', { class: 'ltMas' }, 'Se ven ' + n0(tope) + ' de ' + n0(L.length) + ' lotes; el total los suma todos. ', h('button', { type: 'button', class: 'btn', text: 'Ver más', onclick: () => { tope += PASO * 2; pintar(); } })));
+    host.scrollTop = y;
+  }
+  window.addEventListener('resize', () => { if ($('ltTbl').clientWidth) alto(); });
+  return { pintar: pintar, alto: alto, faltan: () => filas().filter(falta).length, sinGuardar: () => B.size > 0 };
 })();
 </script>
 <script id="planta">
@@ -5932,7 +6098,7 @@ async function recordar(hl, rule, packs, archivo) {
   await S.db.doc('config/packings').set({profiles: list, updated: todayStr()}); S.pkProf = list; S.pkErr = '';
 }
 // ---- plataforma: lotes de un reporte ya subido que esperan su guía. Al cargarla (Paso 1) entran solos: el archivo no se sube dos veces ----
-S.esp = [];   // {guia, f: código del packing, i: kg ingreso, e: exportable, d: descarte, s: sobrepeso, p: packing, r: regla del FUC, a: archivo, t: fecha del reporte}
+S.esp = [];   // {guia, f: código del packing, i: kg ingreso, e: exportable, d: descarte, s: sobrepeso, j: jabas, c: contramuestra, h: deshidratación, m: merma, p: packing, r: regla del FUC, a: archivo, t: fecha del reporte}
 async function loadEsp() { try { const c = await S.db.doc('config/espera').get(); S.esp = c.exists ? c.data().filas || [] : []; } catch (e) { S.esp = []; } }
 async function guardaEsp(filas) { if (CosteoNube.firma(filas) === CosteoNube.firma(S.esp)) return; if (S.db) await S.db.doc('config/espera').set({filas, updated: todayStr()}); S.esp = filas; renderGuias(); }
 const codDe = v => String(v == null ? '' : v).trim().toUpperCase();
@@ -5941,13 +6107,13 @@ function esperar(pl, L, cajas, rule, pack, archivo) {
   const f = new Map(), de = new Map(L.map(r => [r.row, r])), van = new Set(L.map(r => codDe(r.fuc))); (cajas || []).forEach(r => { const k = codDe(r.lote), d = r.f_ing || r.f_proc || ''; if (d > (f.get(k) || '')) f.set(k, d); });
   const ult = [...f.values()].sort().pop(), corte = ult ? new Date(Date.parse(ult + 'T00:00:00Z') - 90 * 864e5).toISOString().slice(0, 10) : '', regla = {prefix: rule.prefix, pad: rule.pad, tail: rule.tail, cod: rule.cod};
   const nuevas = pl.ignored.filter(i => i.why !== 'sin N° de guía').map(i => de.get(i.row)).filter(r => r && codDe(r.fuc) && (f.get(codDe(r.fuc)) || corte) >= corte).slice(-200);
-  return guardaEsp(S.esp.filter(x => C.nm(x.p) !== C.nm(pack) || !van.has(codDe(x.f))).concat(nuevas.map(r => ({guia: r.guia, f: codDe(r.fuc), i: r.kgi, e: r.kge, d: r.kgd, s: r.kgs, p: pack, r: regla, a: archivo, t: todayStr()}))));
+  return guardaEsp(S.esp.filter(x => C.nm(x.p) !== C.nm(pack) || !van.has(codDe(x.f))).concat(nuevas.map(r => ({guia: r.guia, f: codDe(r.fuc), i: r.kgi, e: r.kge, d: r.kgd, s: r.kgs, j: r.jab, c: r.kgc, h: r.kgh, m: r.kgm, p: pack, r: regla, a: archivo, t: todayStr()}))));
 }
 async function entrarEspera() {   // → los FUC de los lotes que entraron
   const hay = new Set(S.guias.map(g => g.guia)), ya = S.esp.filter(x => { const k = Pk.guiaKeys(x.guia); return k.length > 0 && k.every(y => hay.has(y)); }), g = new Map(), fucs = []; if (!ya.length || !ACC.carga('mp')) return fucs;
   ya.forEach(x => { const k = JSON.stringify([x.p, x.r]); (g.get(k) || g.set(k, []).get(k)).push(x); });
   for (const L of g.values()) {
-    const p = Pk.plan(L.map((x, i) => ({row: i + 1, guia: x.guia, fuc: x.f, kgi: x.i, kge: x.e, kgd: x.d, kgs: x.s})), pkCtx(L[0].r, L[0].p));
+    const p = Pk.plan(L.map((x, i) => ({row: i + 1, guia: x.guia, fuc: x.f, kgi: x.i, kge: x.e, kgd: x.d, kgs: x.s, jab: x.j, kgc: x.c, kgh: x.h, kgm: x.m})), pkCtx(L[0].r, L[0].p));
     if (p.news.length + p.updates.length) { await persist(finalLots(p), {source: L[0].a + ' · ' + L[0].p}); p.news.forEach(n => fucs.push(n.lot.fuc)); }
   }
   await guardaEsp(S.esp.filter(x => !ya.includes(x)));
@@ -5966,9 +6132,9 @@ const liqTxt = r => !r ? [] : [h('p', {class: 'ttl', text: 'Liquidaciones'}), h(
 // lo que cambia, lo que no se carga y los avisos
 function detalleLotes(pl, id) {
   const val = v => v == null ? 'vacío' : n2(v), list = (title, items, id) => items.length ? h('details', {id}, h('summary', {text: title}), h('ul', {}, ...items.slice(0, 40).map(t => h('li', {text: t})), items.length > 40 ? h('li', {text: '… y ' + (items.length - 40) + ' más'}) : null)) : null;
-  const lab = {kg_ingreso: 'Kg ingreso', kg_exportable: 'Exportable', kg_descarte: 'Descarte', kg_sobrepeso: 'Sobrepeso', guia: 'G.Remisión', valor_descarte: 'V. descarte S/ (recalculado con el mismo precio por kg)'};
+  const lab = {kg_ingreso: 'Kg ingreso', kg_exportable: 'Exportable', kg_descarte: 'Descarte', kg_sobrepeso: 'Sobrepeso', jabas: 'Jabas', kg_contramuestra: 'C/M', kg_deshidratado: 'Deshidratación', kg_merma: 'Merma', guia: 'G.Remisión', valor_descarte: 'V. descarte S/ (recalculado con el mismo precio por kg)'};
   return h('div', {},
-    list('Lotes que cambian (' + pl.updates.length + ')', pl.updates.slice().sort((a, b) => Object.keys(b.ch).some(k => k !== 'kg_sobrepeso') - Object.keys(a.ch).some(k => k !== 'kg_sobrepeso')).map(u => u.fuc + ': ' + Object.entries(u.ch).map(([k, [a, b]]) => lab[k] + ' ' + (k === 'guia' ? (a || 'vacío') + ' → ' + b : val(a) + ' → ' + val(b))).join('; ')), id + 'Upd'),
+    list('Lotes que cambian (' + pl.updates.length + ')', pl.updates.slice().sort((a, b) => Object.keys(b.ch).some(k => !Pk.PFBY[k] || !Pk.PFBY[k].late) - Object.keys(a.ch).some(k => !Pk.PFBY[k] || !Pk.PFBY[k].late)).map(u => u.fuc + ': ' + Object.entries(u.ch).map(([k, [a, b]]) => lab[k] + ' ' + (k === 'guia' ? (a || 'vacío') + ' → ' + b : k === 'jabas' ? (a == null ? 'vacío' : n0(a)) + ' → ' + n0(b) : val(a) + ' → ' + val(b))).join('; ')), id + 'Upd'),
     list('Por revisar: no se cargan (' + pl.conflicts.length + ')', pl.conflicts.map(c => 'Fila ' + c.row + ' · guía ' + c.guia + ': ' + c.msg + (c.kgFile != null && c.kgLot != null ? ' Kg ingreso: archivo ' + n2(c.kgFile) + ' · lote guardado ' + n2(c.kgLot) + (c.gkg != null ? ' · guía en PDF ' + n2(c.gkg) : ' · la guía en PDF dirá cuál es correcto') + '.' : '')), id + 'Conf'),
     list('Filas ignoradas: su guía no está cargada (' + pl.ignored.length + ')', pl.ignored.map(i => 'Fila ' + i.row + ' · ' + (i.guia || 'sin guía') + ' · ' + i.why + (i.kgi != null ? ' · ' + n2(i.kgi) + ' kg' : '')), id + 'Ign'),
     list('Filas con error (' + pl.bad.length + ')', pl.bad.map(e => 'Fila ' + e.row + ' · ' + e.guia + ': ' + e.msg), id + 'Bad'),
@@ -5982,7 +6148,8 @@ const elegirCodigo = (id, R, raws, al, pack) => !raws.some(Pk.conLetras) ? null 
   h('select', {id, onchange: e => al(e.target.value ? Pk.guessRule('', raws) : Pk.guessRule(pack))}, h('option', {value: '1', selected: !!R.cod, text: 'Completo, con sus letras'}), h('option', {value: '', selected: !R.cod, text: 'Solo el número'})));
 
 // ---- Paso 3: completar a mano lo que no viene ni de la guía ni del packing ----
-// Proveedor, modalidad de compra (de ella dependen MO y flete) y precio de venta del descarte. MP llegará con la liquidación.
+// Proveedor y modalidad de compra (de ella dependen MO y flete). MP llegará con la liquidación.
+// plataforma: el precio de venta del descarte se pone en Producción › Cargar información (bloque «lotes»)
 const MODS = ['Compra en campo', 'Pasado faja'];
 // En «Pasado faja» MO y flete valen 0, salvo lo que haya llegado en facturas (Paso 2) por temas operativos
 const sumD = (r, f) => Array.isArray(r[f + '_docs']) && r[f + '_docs'].length ? Math.round(r[f + '_docs'].reduce((a, d) => a + d.v, 0) * 100) / 100 : 0;
@@ -6049,14 +6216,14 @@ const mpDe = r => {
   if (pactOk(r) && mval(r, 'modalidad') === 'Compra en campo' && pr != null) return kg > 0 ? {v: r2n(pr * kg), kg, pr: true} : {v: r.mp != null ? r.mp : null, kg: null, pr: true};
   return {v: r.mp != null ? r.mp : null, kg, pr: false};
 };
-const pendMan = r => !r.proveedor || (r.modalidad !== 'Pasado faja' && (r.mo == null || r.flete == null)) || (r.valor_descarte == null && r.modalidad !== 'Pasado faja' && (r.kg_descarte || 0) > 0);
+const pendMan = r => !r.proveedor || (r.modalidad !== 'Pasado faja' && (r.mo == null || r.flete == null));
 const numIn = v => { const x = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(x) && x >= 0 ? x : null; };
 const r2n = x => Math.round(x * 100) / 100;
-const mval = (r, k) => { const d = MN.draft.get(r.fuc); return d && k in d ? d[k] : (k === 'precio' ? (r.valor_descarte != null && r.kg_descarte > 0 ? r2n(r.valor_descarte / r.kg_descarte) : null) : (r[k] == null ? null : r[k])); };
+const mval = (r, k) => { const d = MN.draft.get(r.fuc); return d && k in d ? d[k] : (r[k] == null ? null : r[k]); };
 function mdraft(r, k, v) {
   let d = MN.draft.get(r.fuc); if (!d) MN.draft.set(r.fuc, d = {});
   d[k] = v;
-  const base = k === 'precio' ? (r.valor_descarte != null && r.kg_descarte > 0 ? r2n(r.valor_descarte / r.kg_descarte) : null) : (r[k] == null ? null : r[k]);
+  const base = r[k] == null ? null : r[k];
   if (d[k] === base) delete d[k];
   if (!Object.keys(d).length) MN.draft.delete(r.fuc);
 }
@@ -6066,7 +6233,7 @@ function saveBtnState() {
   const x = $('manCancel'); if (x) x.disabled = !n || MN.saving;
 }
 async function doSaveMan() {
-  MN.saving = true; MN.err = ''; saveBtnState();
+  MN.saving = true; MN.err = ''; saveBtnState(); const sinVenta = [];
   try {
     const ch = [...MN.draft].map(([fuc, d]) => {
       const base = S.raw.find(l => l.fuc === fuc); if (!base) return null;
@@ -6076,21 +6243,20 @@ async function doSaveMan() {
       if (m.modalidad === 'Pasado faja') { m.mo = sumD(m, 'mo'); m.flete = sumD(m, 'flete'); }   // en pasado faja solo cuentan las facturas que lleguen
       else { if ('mo' in d) m.mo = d.mo; if ('flete' in d) m.flete = d.flete; }
       if (m.modalidad !== 'Compra en campo') delete m.precio_mp; else if ('precio_mp' in d) { if (d.precio_mp == null) delete m.precio_mp; else m.precio_mp = d.precio_mp; }   // el precio pactado solo existe en compra en campo
-      if (m.modalidad === 'Pasado faja') m.valor_descarte = 0;   // en pasado faja el descarte no se vende
-      else if ('precio' in d) m.valor_descarte = d.precio == null ? null : (base.kg_descarte > 0 ? r2n(d.precio * base.kg_descarte) : 0);
+      if (m.modalidad === 'Pasado faja' && base.modalidad !== m.modalidad && m.valor_descarte > 0) { m.valor_descarte = 0; sinVenta.push(fuc); }   // plataforma: en pasado faja el descarte no se vende. Solo al cambiar la modalidad: guardar otro dato del lote no toca su venta
       return m;
     }).filter(Boolean);
     Core.harmonize(ch, S.raw, ['proveedor']);
     const byF = new Map(ch.map(m => [m.fuc, m]));
     await persist(S.raw.map(l => byF.get(l.fuc) || l), {source: (S.cfg && S.cfg.source) || ''});
-    const n = ch.length; MN.draft.clear(); MN.saving = false; renderMan(); toast('Guardado: ' + n + (n === 1 ? ' lote completado' : ' lotes completados') + (S.mode === 'nodb' ? ' · sin guardar' : ''));
+    const n = ch.length; MN.draft.clear(); MN.saving = false; renderMan(); toast('Guardado: ' + n + (n === 1 ? ' lote completado' : ' lotes completados') + (sinVenta.length ? ' · ' + sinVenta.join(', ') + ' pasó a pasado faja: se quitó el precio de su descarte' : '') + (S.mode === 'nodb' ? ' · sin guardar' : ''));
   } catch (e) { MN.saving = false; MN.err = 'No se pudo guardar: ' + (e && e.message ? e.message : e); renderMan(); }
 }
 function renderMan() {
   const card = $('manCard'), on = S.mode === 'ready' || S.mode === 'nodb';
   card.hidden = !on || !S.raw.length; if (card.hidden) return;
   const pend = S.raw.filter(pendMan), noMp = S.raw.filter(r => { const d = S.D.find(x => x.fuc === r.fuc); return !d || !(d.mp > 0); }).length, ed = S.canEdit;
-  $('hMan').textContent = 'Datos que no vienen ni de la guía ni del packing. Modalidad: en «Pasado faja» la mano de obra y el flete son 0, salvo que te facturen algo por temas operativos (sube esa factura en el Paso 2 y se suma sola); en «Compra en campo» MO y flete llegan con las facturas (Paso 2) o los escribes aquí (S/ del lote, sin IGV). Precio del descarte en S/ por kg: el valor se calcula con los kg de descarte (en «Pasado faja» el descarte no se vende: queda en 0). La materia prima (MP): en «Pasado faja» siempre llega con la liquidación (Paso 2); en «Compra en campo» puedes escribir el precio pactado (S/ por kg) y la MP se calcula como precio × kg de la guía, que son los kg sobre los que se paga. El precio pactado rige solo para lotes ingresados desde ' + pactTxt() + '.';
+  $('hMan').textContent = 'Datos que no vienen ni de la guía ni del packing. Modalidad: en «Pasado faja» la mano de obra y el flete son 0, salvo que te facturen algo por temas operativos (sube esa factura en el Paso 2 y se suma sola); en «Compra en campo» MO y flete llegan con las facturas (Paso 2) o los escribes aquí (S/ del lote, sin IGV). La materia prima (MP): en «Pasado faja» siempre llega con la liquidación (Paso 2); en «Compra en campo» puedes escribir el precio pactado (S/ por kg) y la MP se calcula como precio × kg de la guía, que son los kg sobre los que se paga. El precio pactado rige solo para lotes ingresados desde ' + pactTxt() + '.';
   const ctl = $('manCtl'); ctl.textContent = '';
   const only = h('input', {type: 'checkbox', id: 'manOnly', checked: MN.only, onchange: e => { MN.only = e.target.checked; MN.n = 40; renderMan(); }});
   const q = h('input', {type: 'search', id: 'manQ', placeholder: 'Buscar FUC, productor, proveedor…', value: MN.q, style: 'min-width:220px', oninput: e => { MN.q = e.target.value; MN.n = 40; clearTimeout(MN.t); MN.t = setTimeout(() => { renderMan(); const el = $('manQ'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 250); }});
@@ -6108,26 +6274,23 @@ function renderMan() {
   const th = (t, c) => h('th', {class: c || null, text: t}), dMap = new Map(S.D.map(x => [x.fuc, x]));
   const tb = h('tbody');
   rows.forEach(r => {
-    const vd = h('td', {class: 'num', text: ''}), mpc = h('td', {class: 'sm', text: ''});
+    const mpc = h('td', {class: 'sm', text: ''});
     const updMp = () => { const m = mpDe(r); mpc.textContent = m.v != null ? n2(m.v) : (m.pr ? 'Falta kg de la guía' : 'Falta (Paso 2)'); if (m.pr && m.kg > 0) mpc.append(h('small', {text: n2(mval(r, 'precio_mp')) + ' × ' + n2(m.kg) + ' kg guía'})); };
-    const upd = () => { const p = mval(r, 'modalidad') === 'Pasado faja' ? 0 : mval(r, 'precio'); vd.textContent = p != null && r.kg_descarte > 0 ? n2(p * r.kg_descarte) : (r.kg_descarte > 0 ? '—' : '0.00'); };
     const mod = h('select', {disabled: !ed, 'aria-label': 'Modalidad ' + r.fuc}, h('option', {value: '', text: '—'}), ...MODS.map(m => h('option', {value: m, text: m, selected: mval(r, 'modalidad') === m})));
     const pv = provCombo(mval(r, 'proveedor') || '', ed, v => { mdraft(r, 'proveedor', v); saveBtnState(); }, 'Proveedor ' + r.fuc);
     const num = (k, ph) => h('input', {type: 'number', min: '0', step: '0.01', value: mval(r, k) == null ? '' : String(mval(r, k)), disabled: !ed, placeholder: ph, 'aria-label': ph + ' ' + r.fuc});
-    const mo = num('mo', 'MO'), fl = num('flete', 'Flete'), pr = num('precio', 'S/ kg'), pm = num('precio_mp', 'S/ kg');
+    const mo = num('mo', 'MO'), fl = num('flete', 'Flete'), pm = num('precio_mp', 'S/ kg');
     const lockMo = () => { const pf = mval(r, 'modalidad') === 'Pasado faja', cc = mval(r, 'modalidad') === 'Compra en campo'; mo.disabled = !ed || pf; fl.disabled = !ed || pf; if (pf) { mo.value = String(sumD(r, 'mo')); fl.value = String(sumD(r, 'flete')); }
-      pr.disabled = !ed || pf; if (pf) pr.value = '0'; upd();
       pm.disabled = !ed || !cc || !pactOk(r); pm.title = pactOk(r) ? '' : 'El precio pactado rige solo para lotes desde ' + pactTxt() + '; este lote sigue con su liquidación'; if (!cc || !pactOk(r)) pm.value = ''; updMp(); };
-    mod.addEventListener('change', () => { mdraft(r, 'modalidad', mod.value || null); if (mod.value !== 'Compra en campo') mdraft(r, 'precio_mp', null); if (mod.value === 'Pasado faja') { mdraft(r, 'mo', sumD(r, 'mo')); mdraft(r, 'flete', sumD(r, 'flete')); mdraft(r, 'precio', 0); } else { const dd = MN.draft.get(r.fuc); if (dd && dd.precio === 0) { delete dd.precio; if (!Object.keys(dd).length) MN.draft.delete(r.fuc); } pr.value = mval(r, 'precio') == null ? '' : String(mval(r, 'precio')); } lockMo(); saveBtnState(); });
+    mod.addEventListener('change', () => { mdraft(r, 'modalidad', mod.value || null); if (mod.value !== 'Compra en campo') mdraft(r, 'precio_mp', null); if (mod.value === 'Pasado faja') { mdraft(r, 'mo', sumD(r, 'mo')); mdraft(r, 'flete', sumD(r, 'flete')); } lockMo(); saveBtnState(); });
     mo.addEventListener('input', () => { mdraft(r, 'mo', numIn(mo.value)); saveBtnState(); });
     fl.addEventListener('input', () => { mdraft(r, 'flete', numIn(fl.value)); saveBtnState(); });
     pm.addEventListener('input', () => { mdraft(r, 'precio_mp', numIn(pm.value)); updMp(); saveBtnState(); });
-    pr.addEventListener('input', () => { mdraft(r, 'precio', numIn(pr.value)); upd(); saveBtnState(); });
-    lockMo(); upd();
+    lockMo();
     tb.append(h('tr', {class: pendMan(r) ? 'pend' : null}, h('td', {class: 'tl', text: r.fuc}), h('td', {class: 'tl', text: r.guia || ''}), h('td', {class: 'tl', text: fechaDMY(r.fecha)}), h('td', {class: 'tl wrap', text: r.productor || ''}), h('td', {class: 'num', text: (d => d && d.kgG != null ? n2(d.kgG) : '—')(dMap.get(r.fuc))}), h('td', {class: 'num', text: n2(r.kg_ingreso)}), h('td', {class: 'num', text: n2(r.kg_descarte)}),
-      h('td', {}, mod), h('td', {}, pv), h('td', {}, mo), h('td', {}, fl), h('td', {}, pm), h('td', {}, pr), vd, mpc));
+      h('td', {}, mod), h('td', {}, pv), h('td', {}, mo), h('td', {}, fl), h('td', {}, pm), mpc));
   });
-  wrap.append(h('div', {class: 'tw'}, h('table', {class: 'man'}, h('thead', {}, h('tr', {}, th('FUC', 'tl'), th('Guía de Remisión', 'tl'), th('Fecha', 'tl'), th('Productor', 'tl'), th('Kg guía'), th('Kg ingreso'), th('Kg descarte'), th('Modalidad'), th('Proveedor'), th('MO (S/)'), th('Flete (S/)'), th('Precio pactado MP (S/ kg)'), th('Precio descarte (S/ kg)'), th('V. descarte (S/)'), th('MP (S/)'))), tb)));
+  wrap.append(h('div', {class: 'tw'}, h('table', {class: 'man'}, h('thead', {}, h('tr', {}, th('FUC', 'tl'), th('Guía de Remisión', 'tl'), th('Fecha', 'tl'), th('Productor', 'tl'), th('Kg guía'), th('Kg ingreso'), th('Kg descarte'), th('Modalidad'), th('Proveedor'), th('MO (S/)'), th('Flete (S/)'), th('Precio pactado MP (S/ kg)'), th('MP (S/)'))), tb)));
   if (total > rows.length) wrap.append(h('div', {class: 'row'}, h('span', {class: 'hint', text: 'Mostrando ' + rows.length + ' de ' + n0(total)}), h('button', {class: 'btn', type: 'button', text: 'Mostrar más', onclick: () => { MN.n += 60; renderMan(); }})));
   saveBtnState();
 }
@@ -6390,6 +6553,7 @@ function renderView() {
     if ((SOLO[k] && SOLO[k] !== PS.mod) || (!LEE[k] && !ACC.carga(PS.mod))) return;
     const b = h('button', {type: 'button', class: 'stab' + (k === VIEW ? ' on' : ''), role: 'tab', 'aria-selected': String(k === VIEW), onclick: () => ir(PS.mod, k)}, VIEWS[k]);
     if (k === 'carga' && np && PS.mod === 'mp') b.append(h('span', {class: 'bdg', title: n0(np) + (np === 1 ? ' lote' : ' lotes') + ' por completar a mano (Paso 3)', text: n0(np)}));
+    if (k === 'carga' && PS.mod === 'prod' && CosteoNube.lotes.faltan()) { const nf = CosteoNube.lotes.faltan(); b.append(h('span', {class: 'bdg', title: n0(nf) + (nf === 1 ? ' lote' : ' lotes') + ' sin precio del descarte', text: n0(nf)})); }   // plataforma
     nav.append(b); if (k === VIEW && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = b.offsetLeft - nav.offsetLeft - 12;   // en el celular no caben los tres: se deslizan
   });
 }
@@ -6819,7 +6983,9 @@ function renderPDet() {
 }
 
 // ---- Cargar información ----
+const PCA = {pack: false};   // plataforma: qué está desplegado
 function renderPCarga() {
+  CosteoNube.lotes.pintar();   // plataforma: los lotes y el precio de su descarte
   const sum = $('pcSum'), tb = $('pcTbl'), acts = $('pcActs'); sum.textContent = ''; tb.textContent = ''; acts.textContent = '';
   if (S.canEdit) acts.append(h('button', {class: 'btn pri', type: 'button', id: 'pcLoad', text: 'Cargar archivo de cajas empacadas', onclick: openPU}));
   const chip = t => h('span', {text: t}), rows = PS.rows;
@@ -6832,7 +6998,7 @@ function renderPCarga() {
   if (sin.length) sum.append(h('span', {class: 'w', text: n0(sin.length) + (sin.length === 1 ? ' lote' : ' lotes') + ' aún sin lote en el costeo'}));
   const byP = pAgg(rows, r => r.pk), cols = [{k: 'k', l: 'Packing', get: r => r.k, cls: 'tl'}, {k: 'lots', l: 'Lotes', get: r => r.lots.size, f: n0}, {k: 'cajas', l: 'Cajas', get: r => r.cajas, f: n0}, {k: 'kg', l: 'Kg PT', get: r => r.kg, f: n0},
     {k: 'fin', l: 'Último proceso', get: r => r.rows.reduce((m, x) => x.fecha > m ? x.fecha : m, ''), f: fechaDMY, cls: 'tl'}];
-  tb.append(h('div', {class: 'tw'}, mkTable(cols, [...byP.values()].sort((a, b) => b.cajas - a.cajas), {})));
+  tb.append(h('details', {id: 'pcPack', open: PCA.pack, ontoggle: e => { PCA.pack = e.target.open; }}, h('summary', {text: 'Ver por packing'}), h('div', {class: 'tw'}, mkTable(cols, [...byP.values()].sort((a, b) => b.cajas - a.cajas), {}))));   // plataforma: plegado, para que la tabla de lotes quepa en la misma pantalla
   if (sin.length) {
     const g = pAgg(rows.filter(r => sin.includes(r.fuc)), r => r.fuc), cs = [{k: 'k', l: 'FUC esperado', get: r => r.k, cls: 'tl'}, {k: 'lote', l: 'Lote/OPR', get: r => r.rows[0].lote, cls: 'tl'}, {k: 'guia', l: 'Guía de ingreso', get: r => r.rows[0].guia, cls: 'tl'},
       {k: 'prod', l: 'Productor', get: r => r.rows[0].productor, cls: 'tl wrap'}, {k: 'cajas', l: 'Cajas', get: r => r.cajas, f: n0}, {k: 'kg', l: 'Kg PT', get: r => r.kg, f: n0}];
@@ -8739,7 +8905,7 @@ const PONER = {   // cada documento del programa, en su sitio
   precios: o => { S.pv = {rows: o.rows.map(a => ({a: String(a[0]), s: +a[1], c: a[2], p: a[3], v: a[4] || '', k: String(a[5]), pr: +a[6]})), updated: o.updated, chunks: 1, err: ''}; },
   tarifas: o => { S.tar = {rows: o.rows, updated: o.updated, err: ''}; }, materiales: o => { S.mte = {rows: o.rows, updated: o.updated, err: ''}; }, costeo: o => { S.cst = {params: o.params, ops: o.ops, updated: o.updated, err: ''}; }
 };
-CosteoNube.ui = {S, PS, OS, PVS, DBF, PFK, LOGO: LOGO_PDF, dateField, dmyIso, drawCurva, renderDashRep, pintarReporte, C, h, sv, seg, mkTable, sortRows, showTip, hideTip, toast, openModal, closeModal, n0, n2, pc, fechaDMY, mesNom, HOY, loadPdf, renderStatus, opRows, cstAll, cstMan, cstCon, cstPuesto, cliFind, ir, rutaDe, alCambiarAccesos: () => { const d = desvio(leerRuta()); if (d) location.replace('#' + d); else { applyView(); setMod(PS.mod); } }, uniq, comparar, poner: (quien, o) => () => PONER[quien](o), leerPrecios: pvfParse};
+CosteoNube.ui = {S, PS, OS, PVS, DBF, PFK, LOGO: LOGO_PDF, dateField, dmyIso, drawCurva, renderDashRep, pintarReporte, C, h, sv, seg, mkTable, sortRows, showTip, hideTip, toast, openModal, closeModal, n0, n2, pc, fechaDMY, mesNom, HOY, loadPdf, renderStatus, opRows, cstAll, cstMan, cstCon, cstPuesto, cliFind, persist, ir, rutaDe, alCambiarAccesos: () => { const d = desvio(leerRuta()); if (d) location.replace('#' + d); else { applyView(); setMod(PS.mod); } }, uniq, comparar, poner: (quien, o) => () => PONER[quien](o), leerPrecios: pvfParse};
 PS.mod = leerRuta().m; document.querySelector('.app').dataset.m = PS.mod; applyView();
 boot();
 })();
@@ -8768,7 +8934,7 @@ boot();
       if (!v || v === mia) return;
       if (Date.now() - abierta < 8000 && location.search.indexOf(encodeURIComponent(v)) < 0) { ir(v); return; }
       var b = document.getElementById('hayNuevos'); b.textContent = 'Hay una versión nueva · Actualizar'; b.hidden = false;
-      b.onclick = function () { var g = document.getElementById('manSave'); if (g && !g.disabled && !confirm('Tienes cambios sin guardar en el Paso 3. ¿Actualizar de todos modos?')) return; ir(v, '&t=' + Date.now()); };
+      b.onclick = function () { if (!CosteoNube.dejaria()) return; ir(v, '&t=' + Date.now()); };
     }).catch(function () { /* sin conexión: se vuelve a mirar en la próxima vuelta */ });
   }
   mirar(); setInterval(mirar, 600000);
