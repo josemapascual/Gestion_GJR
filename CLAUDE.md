@@ -31,8 +31,8 @@ Las piezas comunes se cargan con versión (`nav.js?v=9`). **Si cambias una, sube
 | Defectos críticos | `dashboard_defectos_criticos.html` | `defectos` | `gjr_kv`: `gjr_defectos_dataset`, `gjr_defectos_calificacion` |
 | Descarte | `descarte.html` | `descarte` | `gjr_kv`: `gjr_descarte_dataset` |
 | Evaluación de productores | `evaluacion_productores.html` | `evaluacion` | tablas `gjr_eval_lote`, `gjr_eval_informe`; lee Liquidaciones y Defectos |
-| Liquidaciones | `liquidaciones_app_v6.html` | `liqui_gjr` | `gjr_kv`: `jr_liq_v5`, `jr_precios_v1`, `jr_analytics_v1`, `jr_cotizaciones_v1`, `jr_clientes_gjr_v1` |
-| Costeo operativo | `costeo_operativo.html` | `costeo`; por submódulo, ver «Accesos por submódulo» | tablas `gjr_costeo_lote`, `gjr_costeo_guia` y `gjr_costeo_config` (producción, operaciones, clientes, precios, tarifas, materiales y costeo: claves `completo_…`; base de agricultores: clave `agricultores`; facturas de venta y sus notas: clave `facturas_venta`) |
+| Liquidaciones | `liquidaciones_app_v6.html`, `lector_planta.js` | `liqui_gjr` | `gjr_kv`: `jr_liq_v5`, `jr_precios_v1`, `jr_analytics_v1`, `jr_cotizaciones_v1`, `jr_clientes_gjr_v1`; lee `gjr_reporte_planta`, que escribe Costeo |
+| Costeo operativo | `costeo_operativo.html` | `costeo`; por submódulo, ver «Accesos por submódulo» | tablas `gjr_costeo_lote`, `gjr_costeo_guia` y `gjr_costeo_config` (producción, operaciones, clientes, precios, tarifas, materiales y costeo: claves `completo_…`; base de agricultores: clave `agricultores`; facturas de venta y sus notas: clave `facturas_venta`); `gjr_kv`: `gjr_reporte_planta` |
 | Metas de abastecimiento | `metas.html` | `metas`; para modificar, además `metas_editar` | tablas `gjr_metas_config` y `gjr_metas_proyeccion` (solo crecen: vale la última fila); lee Costeo operativo con la función `gjr_metas_ingresos`, que no devuelve costos |
 | CRM | `crm.html` | `crm` | `gjr_kv`: `jr_crm_v1` |
 | Divisas | `control_divisas.html` | `divisas` | `gjr_kv`: `jr_divisas_ops`, `gjr_tc_mercado_hist` |
@@ -40,7 +40,7 @@ Las piezas comunes se cargan con versión (`nav.js?v=9`). **Si cambias una, sube
 
 `gjr.html` es la portada de GJR; `index.html`, el acceso y el índice. Las pantallas de Tropical Báez usan las tablas `erp_*`.
 
-**Piezas comunes:** `acceso.js` (sesión y permisos, el primero del `<head>`), `compat.js` (navegadores antiguos), `estilo-gjr.css` y `carga.css` (después del `<style>` propio), `sync.js` (refuerzo del guardado en `gjr_kv`), `nav.js` y `marco.js` (menús, al final del `<body>`). Cada una explica su uso en la cabecera.
+**Piezas comunes:** `acceso.js` (sesión y permisos, el primero del `<head>`), `compat.js` (navegadores antiguos), `estilo-gjr.css` y `carga.css` (después del `<style>` propio), `sync.js` (refuerzo del guardado en `gjr_kv`), `lector_planta.js` (lee el Excel de cada planta; lo usan Liquidaciones y Costeo), `nav.js` y `marco.js` (menús, al final del `<body>`). Cada una explica su uso en la cabecera.
 
 ## Enlazar módulos
 
@@ -68,6 +68,7 @@ La base aplica los permisos de quien ha entrado: quien no tiene un módulo recib
 | `completo_costeo_operaciones` | `operacion`, `contenedor`, `cliente` | `venta_usd`, `nota_credito_usd`, `costo_…_usd`, `costo_total_usd`, `resultado_explotacion_usd`, `utilidad_antes_ir_usd` |
 | `agricultores` (en `gjr_costeo_config`), `filas` [ ] | `clp` (`000-00000-00`, el mismo de las guías), `doc` (DNI o RUC), `nombre`, `certificado` | `lugar`, `distrito`, `provincia`, `departamento`, `cultivos[]` {`cultivo`, `variedad`, `area`, `cert`, `vol`}, `cert` (ha), `vol` (t), `emision`, `vence`, `telefono`, `direccion` |
 | `facturas_venta` (en `gjr_costeo_config`), `filas` [ ] | `op`, `t` (`F` factura, `NC` o `ND`), `n` (`E001-1`), `ref` (la factura que modifica la nota), `cont[]`, `gr[]` | `f`, `v` (USD), `cli`, `bl`, `kg`, `cj` (cajas), `tipo`, `mot` |
+| `gjr_reporte_planta` (se lee con `LectorPlanta.lotesDe`) | `planta`, `fuc`, `guia`, `productor`, `semana`, `fecha`, `fechaProceso` | `jabas`, `kgIngresados`, `kgExportableCat1`, `kgExportableCat2`, `kgMercadoNacional` (descarte), `sobrepeso`, `cat1` y `cat2` (kg por calibre) |
 | `gjr_descarte_dataset.raw` [ ] | `opr`, `guia`, `proveedor`, `semana`, `fecha` | `kg_ingresados`, `kg_descarte`, `pct_descarte`, `precio`, `total_soles`, `comprador`, `responsable` |
 | `gjr_descarte_dataset.ingresos` [ ] | `opr`, `guia`, `proveedor`, `semana`, `fecha` | `kg_guia`, `kg_planta`, `diferencia_kg`, `precio_campo`, `total_campo`, `precio_flete`, `total_flete` |
 | `gjr_defectos_dataset` [ ] | `fucs[]`, `fuc_details[]` {`fuc`, `razon_social`, `proveedor`}, `contenedor` | `cliente`, `operacion`, `pallet`, `kg_neto`, `defecto_critico` |
@@ -102,6 +103,8 @@ Costeo operativo lleva además, a petición de GJR, el diseño de su hoja «Prod
 
 ## Liquidaciones
 
+**El reporte de planta se sube una sola vez, en Costeo operativo.** Allí se lee con la misma pieza que aquí, `lector_planta.js`, y sus lotes quedan en `gjr_reporte_planta`: llegan con la sincronización, salen ya cargados y un aviso dice que no hace falta subirlo (`reportesSubidos`). La liquidación es la misma que subiendo el archivo. Subirlo aquí sigue sirviendo: manda sobre lo que llega y dice qué lotes no están en Costeo. Si cambias el lector, sube su versión en las dos páginas.
+
 `leerReportePlanta` reconoce el Excel de cada planta por sus hojas y columnas, no por el nombre del archivo, y deja todos los lotes con la misma estructura:
 
 | Planta | Hojas | Lote | Semana de precio |
@@ -116,7 +119,7 @@ Costeo operativo lleva además, a petición de GJR, el diseño de su hoja «Prod
 - **Cálculo** (`repartirPesos` y `recalcularTotales`, para todo lo que cambie kilos o precios): al céntimo en cada línea, para que dé lo mismo hecha a mano. `totalKgPagar` es siempre ingreso − descarte, también cuando el descarte se paga.
 - **Una liquidación no se borra: se anula.** Cada equipo sube solo las que ha guardado o cambiado y las suma a las de la nube (bloque «Liquidaciones» de «GJR CLOUD SYNC»). No escribas `jr_liq_v5` entero desde otro sitio: usa `guardarHistorial`.
 - La semana se repite cada campaña: para filtrar o comparar, con su año (`semanaDe`), y para saber si es el mismo lote, `mismoLote`.
-- `evaluacion_productores.html` tiene su propia copia de los lectores de TyT y del BD Reporte. Todavía no lee Balance + Producción CJ.
+- `evaluacion_productores.html` tiene su propia copia de los lectores de TyT y del BD Reporte. Todavía no lee Balance + Producción CJ: cuando toque, que use `lector_planta.js`.
 
 ## Costeo operativo
 
@@ -136,6 +139,7 @@ El programa nació en Claude y está integrado por bloques dentro de `costeo_ope
 | `diaria` | «Producción Diaria», el cuarto apartado de Producción (`#produccion/diaria`): la hoja de un día, un lote o un periodo, con el diseño que GJR ya usaba, modelo de las demás hojas, y su PDF, siempre de una página: `curva`, `tarjetas`, `columnas` y `renglon` dan lo mismo a la pantalla y al PDF. Abre en el último día empacado del mes actual, y su calendario solo deja elegir los días con cajas. Cuenta las cajas por fecha de empaque; los kg de ingreso, descarte, exportable y sobrepeso son los del lote, y el que se empacó en varios días reparte los suyos. «Kg liquidación» es ingreso − descarte, como «Total KG a Pagar» en Liquidaciones |
 | `hoja` | El diseño de «Producción Diaria» en los demás reportes: envuelve cada uno en la cabecera verde con el logotipo, donde va lo que se está viendo (sale de los filtros) y los botones de exportar, y en el papel crema con el logotipo de fondo. En `HOJAS` está dónde empieza cada una y qué indicador va en la tarjeta verde; en `TONO`, los que llevan rojo (lo que se pierde) o ámbar (lo que hay que vigilar). Mueve las piezas del programa sin cambiar sus `id` ni sus cifras. Los colores son las variables de la primera regla de `estilosPlataforma`, y lo demás está en «El diseño de la hoja», al final de esos estilos. «Cargar información» y «BD - Agricultores» llevan el mismo papel, tarjetas y tablas, sin la cabecera verde |
 | `papel` | Las piezas de los PDF con ese diseño: cabecera, tarjetas, cuadros, tablas, curva de calibres, logotipo de fondo y pie. Las usan Materia Prima (`exportPdf`), el Dashboard (`exportDashPdf`, siempre de una página: si hay más proveedores de los que caben, los últimos van sumados) y «Producción Diaria». Llevan dentro DM Sans y DM Serif Display recortadas a los signos que usan (`LETRAS`) |
+| `planta` | Al guardar el reporte del packing, pasa sus lotes a Liquidaciones por `gjr_reporte_planta`, sin costos ni precios. Solo si los lee igual que el programa: el formato de un packing que Liquidaciones no conoce no se le pasa. Los lotes que trae el archivo reemplazan a los suyos y los demás se quedan seis meses (`LectorPlanta.juntar`) |
 | `mosaicos` | El inicio (`#inicio`, lo que se abre sin dirección): un mosaico por submódulo, con su ícono, que lleva a sus Reportes. Las medidas se calculan (`medir`) para que entren sin deslizar en cualquier pantalla. «Costeo operativo», en los menús, regresa a él sin volver a leer los datos. También decide qué ve cada usuario (`CosteoNube.accesos`) |
 | `calendario` | El calendario que se abre en todo campo de fecha; un campo nuevo lo tiene con solo crearlo con `dateField`. Si el campo lleva `dias`, solo se pueden elegir esos |
 | `extras` | Lo que la plataforma añade a los reportes: la ficha de cada contenedor (al tocar una operación), el aviso de los lotes que descuadran los promedios y la letra con la que cada tabla entra en su tarjeta |
@@ -148,7 +152,7 @@ Cada submódulo tiene «Cargar información» y «Reportes», con su propia dire
 - Si la lista trae además claves de submódulo, solo valen esas: `costeo_produccion` ve sus Reportes, Trazabilidad y Producción Diaria; `costeo_produccion_editar` además carga y corrige. Lo mismo con `materia_prima`, `clientes`, `operaciones`, `precios`, `tarifas`, `materiales` y `dashboard`. Con un solo submódulo se entra directo a él, y «Subir XML completo» solo sale a quien carga en los ocho.
 - **Todavía no asignes claves de submódulo.** Hoy solo cambian lo que se enseña: la base sigue entregando todo el costeo a quien tiene `costeo`. Antes tiene que aplicar la misma regla al leer y al guardar, y `ROL_MODULO.costeo` abrirse a los demás roles, las dos cosas con visto bueno de Gerencia. Cuidado al hacerlo: `gjr_costeo_lote.datos` lleva los costos junto a los kg, y Clientes y Dashboard calculan en pantalla con las demás secciones.
 
-**El reporte del packing se sube una sola vez**, en Producción › Cargar información o en el Paso 2 de Materia Prima: las dos ventanas guardan lo mismo, los lotes (kg de ingreso, exportable, descarte y sobrepeso) y sus cajas.
+**El reporte del packing se sube una sola vez**, en Producción › Cargar información o en el Paso 2 de Materia Prima: las dos ventanas guardan lo mismo, los lotes (kg de ingreso, exportable, descarte y sobrepeso) y sus cajas, y lo pasan a Liquidaciones (bloque `planta`).
 
 - Las hojas y las columnas se reconocen por su título (`PF` para los lotes, `FIELDS` para las cajas): REPORTE DE PRODUCCION y CAJAS EMPACADAS de TyT; Balance y Producción CJ de Safresco, donde el lote es «FUCS» y «LOTE» es el del campo, y los kg por caja salen de «CAJA 4 KG». Si otro packing titula distinto, se añade su título a la lista.
 - El FUC conserva el código del packing si trae letras (`cod` en la regla) y, si no, es su número con el prefijo de siempre (`26TT-6735`). El año es el de la guía.

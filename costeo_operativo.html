@@ -2,9 +2,10 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-30.6">
+<meta name="version" content="2026-12-30.7">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
+<script src="lector_planta.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Costeo operativo · Grupo Juan Ruiz</title>
 <!-- Costeo operativo de GJR. Módulo realizado por Renato Ramos; aquí, conectado a la plataforma. -->
@@ -620,7 +621,7 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
   <div class="prm" id="prodApp">
     <p class="hint avisoCarga vc" data-m="prod" hidden></p>
     <section class="card vc" id="pcCard">
-      <div class="hd"><div><h2>Cajas empacadas del packing</h2><p class="hint">Sube aquí el reporte que envía cada packing. Sus cajas se guardan en Producción, unidas a su lote por la guía o el FUC, y los kg de cada lote pasan a Análisis de Materia Prima: no hace falta subirlo otra vez.</p></div>
+      <div class="hd"><div><h2>Cajas empacadas del packing</h2><p class="hint">Sube aquí el reporte que envía cada packing. Sus cajas se guardan en Producción, unidas a su lote por la guía o el FUC, y los kg de cada lote pasan a Análisis de Materia Prima y a Liquidaciones: no hace falta subirlo otra vez.</p></div>
         <div class="acts" id="pcActs"></div></div>
       <div class="sum" id="pcSum"></div>
       <div id="pcTbl" style="margin-top:12px"></div>
@@ -1069,7 +1070,7 @@ var CosteoNube = (function () {
     location.reload();
   }
 
-  return { base: base, ajustes: ajustes, zonales: zonales, firma: firma, porClave: porClave, diferencias: diferencias, enviar: enviar, recargar: recargar,
+  return { base: base, ajustes: ajustes, zonales: zonales, cliente: cliente, legible: legible, firma: firma, porClave: porClave, diferencias: diferencias, enviar: enviar, recargar: recargar,
     secciones: secciones, claveSeccion: claveSeccion, lotesListos: lotesListos, valor: valor, alPrograma: alPrograma, hayNuevos: hayNuevos };
 })();
 </script>
@@ -4885,6 +4886,47 @@ CosteoNube.diaria = (function () {
   return { pintar: pintar, piezas: curva };
 })();
 </script>
+<script id="planta">
+/* ══════════════════════════════════════════════════════════════
+   PLANTA · El reporte del packing se sube una sola vez
+   Al guardarlo aquí, en Producción o en el Paso 2, sus lotes pasan
+   también a Liquidaciones: se leen con lector_planta.js, la pieza con
+   la que allí se lee el archivo, y quedan en gjr_kv, en la clave
+   «gjr_reporte_planta». Salen ya cargados, con un aviso de que no hace
+   falta volver a subirlo. No llevan costos ni precios: gjr_kv la leen
+   todos los usuarios de la plataforma.
+   ══════════════════════════════════════════════════════════════ */
+CosteoNube.planta = (function () {
+  'use strict';
+  var L = window.LectorPlanta, SUYOS = { TyT: /\bT\s*(&|Y)?\s*T\b/i, Safresco: /safresco/i };
+  function cod(v) { return String(v == null ? '' : v).trim().toUpperCase(); }
+  /* Lo que Liquidaciones leería del archivo. filas: las de su hoja de lotes, como las leyó el programa. Si no dicen lo
+     mismo es que ese formato Liquidaciones no lo conoce, y entonces no se le pasa nada */
+  function leer(hojas, filas) {
+    if (!L || !hojas.libro) return null;
+    try {
+      var r = L.leer(hojas.libro), kg = {}; filas.forEach(function (f) { var k = cod(f.fuc); (kg[k] = kg[k] || []).push(f.kgi || 0); });
+      return r.lotes.length && r.lotes.every(function (l) { return (kg[cod(l.fuc)] || []).some(function (x) { return Math.abs(x - l.kgIngresados) <= 1; }); }) ? r : null;
+    } catch (e) { return null; }
+  }
+  /* Se escribe solo si nadie ha guardado desde que se leyó; si no, se vuelve a leer y a juntar */
+  async function pasar(r, archivo, packing) {
+    try {
+      var c = await CosteoNube.cliente(), yo = GJRAcceso.perfil() || {}, id = L.CLAVE, en = new Date().toISOString();
+      var de = { archivo: archivo, packing: packing, por: yo.nombre || '', en: en }, planta = packing && SUYOS[r.planta] && !SUYOS[r.planta].test(packing) ? packing : r.planta;
+      for (var i = 0; i < 6; i++) {
+        var a = await c.from('gjr_kv').select('datos,updated_at').eq('id', id).maybeSingle(); if (a.error) throw a.error;
+        var fila = { id: id, datos: { value: L.juntar(a.data && a.data.datos && a.data.datos.value, Object.assign({}, r, { planta: planta }), de), by: de.por, at: en }, updated_at: new Date().toISOString() };
+        var w = await (a.data ? c.from('gjr_kv').update(fila).eq('id', id).eq('updated_at', a.data.updated_at) : c.from('gjr_kv').insert(fila)).select('id');
+        if (!w.error && w.data.length) return;
+        if (w.error && w.error.code !== '23505') throw w.error;   // 23505: la acaba de crear otra persona
+      }
+      throw new Error('otra persona está guardando a la vez');
+    } catch (e) { throw new Error(CosteoNube.legible(e)); }
+  }
+  return { leer: leer, pasar: pasar };
+})();
+</script>
 <script id="mosaicos">
 /* ══════════════════════════════════════════════════════════════
    INICIO CON MOSAICOS · y qué submódulos ve cada usuario
@@ -6123,7 +6165,7 @@ const knownPackings = () => [...new Set(S.raw.map(r => r.packing).filter(Boolean
 const placaOf = l => { const g = S.guias.find(x => G.keys(l.guia).includes(x.guia)); return g && g.placa ? String(g.placa).replace(/[\s-]/g, '').toUpperCase() : null; };
 function resetPM() {
   Object.assign(PM, {name: '', sheets: [], sheet: '', aoa: [], off: 0, hdr: 0, map: {}, rd: null, rule: {prefix: '', pad: 4, tail: 0}, ruleSrc: '', ruleEdited: false,
-    packTxt: '', packEdited: false, prof: null, remember: true, plan: null, busy: false, saving: false, err: '', cajas: null, cajasRd: null, cajasOn: false});
+    packTxt: '', packEdited: false, prof: null, remember: true, plan: null, busy: false, saving: false, err: '', cajas: null, cajasRd: null, cajasOn: false, liq: null});   // plataforma: liq, lo que pasa a Liquidaciones
 }
 // Tarjeta del Paso 2: qué guías esperan el reporte del packing
 function renderPk() {
@@ -6163,6 +6205,7 @@ async function loadSheets(f) {
     const rg = ref ? XLSX.utils.decode_range(ref) : null; if (rg) rg.s.c = 0;   // plataforma: la letra de cada columna es la del Excel aunque la tabla no empiece en la A
     return {name: n, aoa: rg ? XLSX.utils.sheet_to_json(ws, {header: 1, raw: true, defval: null, range: rg}) : [], off: rg ? rg.s.r : 0, hidden: !!hid};
   });
+  hojas.libro = wb;   // plataforma: para Liquidaciones (bloque «planta»)
   hojas.de = [f.name].concat(['LastAuthor', 'Author', 'Company'].map(k => (wb.Props || {})[k]));   // plataforma: lo que el archivo dice de su origen (ver packingPorArchivo)
   return hojas;
 }
@@ -6191,7 +6234,7 @@ async function readPk(f) {
     if (!best || bs <= 0) throw new Error('No encontré en este archivo una hoja con N° de guía, FUC y Kg ingreso.');
     PM.cajas = PRD.findSheet(PM.sheets);   // plataforma: antes que los lotes, para comprobarlos con sus cajas
     if (PM.cajas) { PM.cajasRd = PRD.readRows(PM.cajas.aoa, PM.cajas.hdr, PM.cajas.map, PM.cajas.off); PM.cajasOn = PM.cajasRd.rows.length > 0 && S.canEdit; }
-    pickPkSheet(best.name);
+    pickPkSheet(best.name); if (PM.rd) PM.liq = CosteoNube.planta.leer(PM.sheets, PKX.readRows(PM.aoa, PM.hdr, PM.map, PM.off).rows);   // plataforma
   } catch (e) { PM.err = e && e.message ? e.message : String(e); PM.sheets = []; }
   PM.busy = false; drawPk();
 }
@@ -6280,8 +6323,9 @@ async function doSavePk() {
       try { await S.db.doc('config/packings').set({profiles: list, updated: todayStr()}); S.pkProf = list; S.pkErr = ''; }
       catch (e) { S.pkErr = 'Los lotes se guardaron, pero no pude recordar el formato (' + (e && e.message ? e.message : e) + ').'; }
     }
+    if (!await pasarLiq(PM, pkNames(PM.packTxt)[0] || '', () => { recomputePk(false); drawPk(); })) return;   // plataforma
     closeModal(); renderPk();
-    toast('Listo: ' + p.news.length + ' lotes nuevos, ' + p.updates.length + ' actualizados' + cajasMsg + (S.mode === 'nodb' ? ' · sin guardar' : ''));
+    toast('Listo: ' + p.news.length + ' lotes nuevos, ' + p.updates.length + ' actualizados' + cajasMsg + (PM.liq && S.db ? ' · Liquidaciones ya lo tiene' : '') + (S.mode === 'nodb' ? ' · sin guardar' : ''));
   } catch (e) { PM.saving = false; PM.err = 'No se pudo guardar: ' + (e && e.message ? e.message : e); drawPk(); }
 }
 // ---- plataforma: lotes de un reporte ya subido que esperan su guía. Al cargarla (Paso 1) entran solos: el archivo no se sube dos veces ----
@@ -6309,6 +6353,13 @@ async function entrarEspera() {   // → los FUC de los lotes que entraron
   if (S.resto === 'listo' && S.prod.rows.some(suyo)) await persistProd(S.prod.rows.map(r => { const f = suyo(r); return f ? Object.assign({}, r, {fuc: f}) : r; }));
   return fucs;
 }
+// plataforma: el mismo reporte, para Liquidaciones (bloque «planta»). Si no llega, la ventana se queda abierta y se puede repetir: lo ya guardado no se duplica
+async function pasarLiq(M, pack, pinta) {
+  if (!M.liq || !S.db) return true;
+  try { await CosteoNube.planta.pasar(M.liq, M.name, pack); return true; }
+  catch (e) { M.saving = false; M.err = 'Aquí ya quedó guardado, pero no llegó a Liquidaciones (' + (e && e.message ? e.message : e) + '). Pulsa «Guardar» otra vez para repetirlo.'; pinta(); return false; }
+}
+const liqTxt = r => !r ? [] : [h('p', {class: 'ttl', text: 'Liquidaciones'}), h('p', {class: 'hint', id: 'aLiq', text: (r.lotes.length === 1 ? 'Su lote saldrá allí ya cargado' : 'Sus ' + n0(r.lotes.length) + ' lotes saldrán allí ya cargados') + ', con un aviso de que no hace falta volver a subir este archivo.'})];
 // plataforma: lo que cambia, lo que no se carga y los avisos, en el Paso 2 y en la carga de Producción
 function detalleLotes(pl, id) {
   const val = v => v == null ? 'vacío' : n2(v), list = (title, items, id) => items.length ? h('details', {id}, h('summary', {text: title}), h('ul', {}, ...items.slice(0, 40).map(t => h('li', {text: t})), items.length > 40 ? h('li', {text: '… y ' + (items.length - 40) + ' más'}) : null)) : null;
@@ -6403,13 +6454,14 @@ function drawPk() {
         ...(pv.noCuadra.length ? [chip(n0(pv.noCuadra.length) + ' lotes no cuadran con su exportable', 'w')] : [])),
       S.canEdit ? h('label', {style: 'display:flex;gap:8px;align-items:center;margin:8px 0 0'}, h('input', {type: 'checkbox', id: 'pkCajasOn', checked: PM.cajasOn, onchange: e => { PM.cajasOn = e.target.checked; drawPk(); }}), h('span', {text: 'Guardar también estas cajas en Producción'})) : null);
   }
+  box.append(...liqTxt(PM.liq));   // plataforma
   const cb = h('label', {style: 'display:flex;gap:8px;align-items:center;margin:12px 0 0'}, h('input', {type: 'checkbox', id: 'pkRem', checked: PM.remember, onchange: e => { PM.remember = e.target.checked; }}), h('span', {text: 'Recordar este formato para la próxima vez' + (pkNames(PM.packTxt).length ? ' (' + pkNames(PM.packTxt).join(' / ') + ')' : '')}));
   if (S.canEdit && S.db) box.append(cb);
   const cjd = PM.cajas && PM.cajasOn && PM.cajasRd ? prepProd(PM.cajasRd.rows, PM.rule, pkNames(PM.packTxt)[0] || '', pl).diff : null;
-  const nothing = !pl.news.length && !pl.updates.length && !(cjd && cjd.nuevos + cjd.cambian);
-  box.append(h('div', {class: 'row'}, h('button', {class: 'btn pri', id: 'pkSave', type: 'button', disabled: PM.saving || nothing, text: PM.saving ? 'Guardando…' : 'Guardar (' + pl.news.length + ' nuevos, ' + pl.updates.length + ' actualizados)', onclick: doSavePk}),
+  const igual = !pl.news.length && !pl.updates.length && !(cjd && cjd.nuevos + cjd.cambian), nothing = igual && !PM.liq;   // plataforma: aunque aquí no cambie nada, Liquidaciones puede no tenerlo
+  box.append(h('div', {class: 'row'}, h('button', {class: 'btn pri', id: 'pkSave', type: 'button', disabled: PM.saving || nothing, text: PM.saving ? 'Guardando…' : igual && PM.liq ? 'Pasar a Liquidaciones' : 'Guardar (' + pl.news.length + ' nuevos, ' + pl.updates.length + ' actualizados)', onclick: doSavePk}),
     h('button', {class: 'btn', type: 'button', disabled: PM.saving, text: 'Elegir otro archivo', onclick: () => { resetPM(); drawPk(); }}), close,
-    nothing ? h('span', {class: 'hint', text: pl.nSame ? 'Lo que trae el archivo ya coincide con tus lotes: no hay nada que guardar.' : 'No hay nada que guardar con lo que está cargado ahora.'}) : null));
+    igual ? h('span', {class: 'hint', text: PM.liq ? 'Aquí ya está todo guardado.' : pl.nSame ? 'Lo que trae el archivo ya coincide con tus lotes: no hay nada que guardar.' : 'No hay nada que guardar con lo que está cargado ahora.'}) : null));
 }
 
 // ---- Paso 3: completar a mano lo que no viene ni de la guía ni del packing ----
@@ -7448,7 +7500,7 @@ function renderPCarga() {
 
 // ---- Ventana propia para subir el archivo ----
 const PU = {};
-function resetPU() { Object.assign(PU, {name: '', sheets: [], sheet: '', aoa: [], off: 0, hdr: 0, map: {}, rd: null, rule: {prefix: '', pad: 4, tail: 0}, ruleSrc: '', packTxt: '', pv: null, busy: false, saving: false, err: '', hl: null, lp: null, cr: null, lotOn: ACC.carga('mp'), propuesta: false}); }   // plataforma: hl, la hoja de los lotes; lp, qué se guarda de ellos; cr, si dicen lo mismo que sus cajas
+function resetPU() { Object.assign(PU, {name: '', sheets: [], sheet: '', aoa: [], off: 0, hdr: 0, map: {}, rd: null, rule: {prefix: '', pad: 4, tail: 0}, ruleSrc: '', packTxt: '', pv: null, busy: false, saving: false, err: '', hl: null, lp: null, cr: null, liq: null, lotOn: ACC.carga('mp'), propuesta: false}); }   // plataforma: hl, la hoja de los lotes; lp, qué se guarda de ellos; cr, si dicen lo mismo que sus cajas; liq, lo que pasa a Liquidaciones
 function openPU() { resetPU(); openModal(h('div', {id: 'puBox'}), true); drawPU(); }
 async function readPU(f) {
   if (!f) return;
@@ -7458,7 +7510,7 @@ async function readPU(f) {
     PU.sheets = await loadSheets(f);
     const best = PRD.findSheet(PU.sheets);
     if (!best) throw new Error('No encontré una hoja de cajas empacadas: debe traer al menos las columnas Lote/OPR, Calibre y Cajas.');
-    PU.hl = hojaLotes(PU.sheets); pickPU(best.name, true);
+    PU.hl = hojaLotes(PU.sheets); PU.liq = PU.hl ? CosteoNube.planta.leer(PU.sheets, Pk.readRows(PU.hl.aoa, PU.hl.hdr, PU.hl.map, PU.hl.off).rows) : null; pickPU(best.name, true);
   } catch (e) { PU.err = e && e.message ? e.message : String(e); PU.sheets = []; }
   PU.busy = false; drawPU();
 }
@@ -7493,7 +7545,8 @@ async function doSavePU() {
     const n = PU.pv.fresh.length, l = PU.pv.diff.lotes, u = unirProd(PU.pv.fresh);
     await persistProd(u.rows, PU.name + (PU.packTxt.trim() ? ' · ' + PU.packTxt.trim() : ''));
     if (PU.lotOn && PU.lp) await esperar(PU.lp, PU.L, PU.rd.rows, PU.rule, PU.packTxt.trim(), PU.name);
-    closeModal(); toast('Listo: ' + n0(n) + ' filas de ' + n0(l) + (l === 1 ? ' lote' : ' lotes') + u.msg + mp + (S.mode === 'nodb' ? ' · sin guardar' : ''));
+    if (!await pasarLiq(PU, PU.packTxt.trim(), () => { recomputePU(false); drawPU(); })) return;
+    closeModal(); toast('Listo: ' + n0(n) + ' filas de ' + n0(l) + (l === 1 ? ' lote' : ' lotes') + u.msg + mp + (PU.liq && S.db ? ' · Liquidaciones ya lo tiene' : '') + (S.mode === 'nodb' ? ' · sin guardar' : ''));
   } catch (e) { PU.saving = false; PU.err = (mp ? 'Los lotes se guardaron en Materia Prima, pero no las cajas: ' : 'No se pudo guardar: ') + (e && e.message ? e.message : e); drawPU(); }
 }
 // plataforma: los lotes que trae el mismo reporte
@@ -7509,7 +7562,7 @@ function lotesPU() {
 }
 function drawPU() {
   const box = $('puBox'); if (!box) return; box.textContent = '';
-  box.append(h('h2', {text: 'Cargar cajas empacadas'}), h('p', {class: 'hint', text: 'Sube el Excel que envía el packing, tal como lo recibes. De cada lote que traiga se reemplazan sus cajas; los demás no se tocan. Si trae también los kg de cada lote, pasan a Análisis de Materia Prima.'}));
+  box.append(h('h2', {text: 'Cargar cajas empacadas'}), h('p', {class: 'hint', text: 'Sube el Excel que envía el packing, tal como lo recibes. De cada lote que traiga se reemplazan sus cajas; los demás no se tocan. Si trae también los kg de cada lote, pasan a Análisis de Materia Prima y a Liquidaciones.'}));
   if (PU.err) box.append(h('div', {class: 'note', style: 'background:var(--bad-soft)', text: PU.err}));
   const close = h('button', {class: 'btn', type: 'button', text: 'Cerrar', onclick: closeModal});
   if (PU.busy) { box.append(h('p', {class: 'hint', style: 'margin:14px 0', text: 'Leyendo el archivo…'}), h('div', {class: 'row'}, close)); return; }
@@ -7556,7 +7609,7 @@ function drawPU() {
     h('ul', {}, ...cr.mal.slice(0, 30).map(x => h('li', {text: x.cod + ': sus cajas suman ' + n2(x.kg) + ' kg y su exportable es ' + n2(x.exp) + ' kg'})), ...(cr.sinCajas.length ? [h('li', {text: 'Sin cajas: ' + cr.sinCajas.slice(0, 20).join(', ') + (cr.sinCajas.length > 20 ? '…' : '')})] : []), ...(cr.sinLote.length ? [h('li', {text: 'Con cajas, pero no están en «' + PU.hl.name + '»: ' + cr.sinLote.slice(0, 20).join(', ') + (cr.sinLote.length > 20 ? '…' : '')})] : []))));
   if (pv.noCuadra.length) box.append(h('details', {id: 'puNo'}, h('summary', {text: 'Lotes cuyos kg PT no coinciden con el exportable del costeo'}),
     h('ul', {}, ...pv.noCuadra.slice(0, 30).map(a => h('li', {text: a.fuc + ': kg PT ' + n2(a.kg) + ' · exportable en costeo ' + n2(a.lot.kg_exportable)})))));
-  box.append(...lotesPU());   // plataforma
+  box.append(...lotesPU(), ...liqTxt(PU.liq));   // plataforma
   const nothing = !pv.fresh.length || sinPack;
   box.append(h('div', {class: 'row'}, h('button', {class: 'btn pri', id: 'puSave', type: 'button', disabled: PU.saving || nothing, text: PU.saving ? 'Guardando…' : 'Guardar (' + n0(pv.diff.lotes) + (pv.diff.lotes === 1 ? ' lote)' : ' lotes)'), onclick: doSavePU}),
     h('button', {class: 'btn', type: 'button', disabled: PU.saving, text: 'Elegir otro archivo', onclick: () => { resetPU(); drawPU(); }}), close));
