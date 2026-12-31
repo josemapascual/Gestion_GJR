@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2026-12-30.5">
+<meta name="version" content="2026-12-30.6">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -620,7 +620,7 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
   <div class="prm" id="prodApp">
     <p class="hint avisoCarga vc" data-m="prod" hidden></p>
     <section class="card vc" id="pcCard">
-      <div class="hd"><div><h2>Cajas empacadas del packing</h2><p class="hint">Se llena sola: al cargar el reporte del packing en Análisis de Materia Prima (Paso 2), si trae la pestaña «Cajas empacadas», sus cajas, calibres y pesos se guardan aquí y se unen a cada lote por su guía o FUC. También puedes subir el archivo directamente.</p></div>
+      <div class="hd"><div><h2>Cajas empacadas del packing</h2><p class="hint">Sube aquí el reporte que envía cada packing. Sus cajas se guardan en Producción, unidas a su lote por la guía o el FUC, y los kg de cada lote pasan a Análisis de Materia Prima: no hace falta subirlo otra vez.</p></div>
         <div class="acts" id="pcActs"></div></div>
       <div class="sum" id="pcSum"></div>
       <div id="pcTbl" style="margin-top:12px"></div>
@@ -1867,7 +1867,7 @@ function review(recs, pick) {
   });
   return out.sort((a, b) => a.id < b.id ? -1 : 1);
 }
-return {parse, toLines, keys, key: mkKey, fmtOk, compare, canon, splitDesc, simName, review};
+return {parse, toLines, keys, key: mkKey, fmtOk, compare, canon, splitDesc, simName, review, VARS};
 })();
 
 // ---- Paso 2: reporte del packing (cada packing lo arma distinto) ----
@@ -1918,9 +1918,12 @@ const guiaText = ks => ks.length < 2 ? (ks[0] || '') : ks[0] + ks.slice(1).map(k
 
 // ---- FUC interno = prefijo + número del packing ----
 const lastDigits = s => { const m = String(s == null ? '' : s).match(/\d+/g); return m ? m[m.length - 1] : ''; };
+// plataforma: hay packing que numeran aparte cada variedad («PZJ-000001», «PHJ-000001»). Con el número solo, dos lotes distintos serían el mismo: con «cod», el FUC lleva el código entero
+const codigo = raw => typeof raw === 'string' ? raw.toUpperCase().replace(/\s+/g, '').replace(/^([A-Z]{2,})-?(\d+)$/, '$1-$2') : '', conLetras = raw => /^[A-Z]{2,}-\d+$/.test(codigo(raw));
 function fucFrom(raw, rule, yy) {
   let d = lastDigits(typeof raw === 'number' ? Math.round(raw) : raw);
   if (!d) return null;
+  if (rule.cod) return /\{YY\}/.test(rule.prefix) && !yy ? null : String(rule.prefix || '').replace(/\{YY\}/g, yy || '') + (codigo(raw) || d);
   if (rule.tail > 0 && d.length > rule.tail) d = d.slice(-rule.tail);
   const n = parseInt(d, 10), num = rule.pad > 0 ? String(n).padStart(rule.pad, '0') : String(n);
   if (/\{YY\}/.test(rule.prefix) && !yy) return null;
@@ -1928,10 +1931,11 @@ function fucFrom(raw, rule, yy) {
 }
 // Deduce la regla mirando lotes que ya existen y que el archivo menciona (por N° de guía)
 function inferRule(rows, lotByKey, guias) {
-  const votes = new Map(); let n = 0, pad = 0, tail = 0, nTail = 0;
+  const votes = new Map(); let n = 0, pad = 0, tail = 0, nTail = 0, ent = 0;
   for (const r of rows) {
     const ks = guiaKeys(r.guia), lot = ks.map(k => lotByKey.get(k)).find(Boolean);
     if (!lot || r.fuc == null) continue;
+    if (conLetras(r.fuc) && String(lot.fuc).toUpperCase().replace(/^\d{2}/, '') === codigo(r.fuc)) { ent++; n++; continue; }   // plataforma: ese lote ya lleva el código entero
     const raw = lastDigits(typeof r.fuc === 'number' ? Math.round(r.fuc) : r.fuc), ld = lastDigits(lot.fuc);
     if (!raw || !ld) continue;
     const num = parseInt(ld, 10);
@@ -1947,13 +1951,15 @@ function inferRule(rows, lotByKey, guias) {
     if (t > 0) { tail = Math.max(tail, t); nTail++; }
   }
   if (!n) return null;
+  if (ent / n >= 0.6 || !votes.size) return Object.assign(ENTERO(), {n: ent});   // plataforma
   const [prefix, c] = [...votes].sort((a, b) => b[1] - a[1])[0];
   if (c / n < 0.6) return null;
   return {prefix, pad, tail: nTail ? Math.max(tail, 7) : 0, n: c};
 }
 // El FUC lleva siempre el año de la campaña (últimos 2 dígitos): evita repetidos cuando el packing reinicia su numeración
 const withYear = rule => Object.assign({}, rule, {prefix: /\{YY\}/.test(rule.prefix || '') ? rule.prefix : '{YY}' + (rule.prefix || '')});
-const guessRule = name => withYear({prefix: (String(name || '').replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() || 'XX') + '-', pad: 4, tail: 0});
+const ENTERO = () => ({prefix: '{YY}', pad: 0, tail: 0, cod: true});   // plataforma: el código entero del packing, con el año delante
+const guessRule = (name, raws) => (raws || []).some(conLetras) ? ENTERO() : withYear({prefix: (String(name || '').replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() || 'XX') + '-', pad: 4, tail: 0});
 // FUC aceptables para una fila: con año y, por los lotes antiguos que no lo llevan, sin año
 function fucAlts(raw, rule, yy, extraYy) {
   const legacy = Object.assign({}, rule, {prefix: String(rule.prefix || '').replace(/\{YY\}/g, '')});
@@ -1983,6 +1989,19 @@ function readRows(aoa, hdrIdx, map, offset) {
 }
 
 const r2 = x => Math.round(x * 100) / 100;
+// plataforma: un lote que se procesó en dos días, o que llegó con dos guías, puede venir en dos filas. Se juntan solo si su suma es lo que dan sus cajas; si no, se dejan como vienen
+// kgDe: kg de cajas de cada código, tal como los suma Prod.kgDe
+function unir(rows, kgDe) {
+  const by = new Map(), out = [], clave = r => String(r.fuc == null ? '' : r.fuc).trim().toUpperCase();
+  rows.forEach(r => { const k = clave(r); if (k) (by.get(k) || by.set(k, []).get(k)).push(r); });
+  rows.forEach(r => {
+    const L = by.get(clave(r)) || [r], kg = kgDe && kgDe.get(clave(r)); if (L.length < 2 || kg == null) { out.push(r); return; }
+    const s = f => L.some(x => x[f] != null) ? r2(L.reduce((a, x) => a + (x[f] || 0), 0)) : null, ks = uniq([].concat(...L.map(x => guiaKeys(x.guia))));
+    if (Math.abs(s('kge') - kg) > 1 || new Set(ks.map(k => k.split('-')[0])).size > 1) { out.push(r); return; }
+    if (L[0] === r) out.push(Object.assign({}, r, {guia: guiaText(ks) || r.guia, kgi: s('kgi'), kge: s('kge'), kgd: s('kgd'), kgs: s('kgs')}));
+  });
+  return out;
+}
 const same = (a, b) => a == null || (typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) < 0.05);
 const uniq = a => [...new Set(a.filter(x => x != null && x !== ''))];
 
@@ -1994,7 +2013,7 @@ function plan(rows, ctx) {
   const pickPacking = (dest, fuc) => {
     const names = ctx.packings || [];
     if (!names.length) return Core.title(Core.clean(dest).replace(/\b(S\.?\s?A\.?\s?C\.?|S\.?\s?A\.?)\s*$/i, '')) || null;
-    const hit = names.find(n => Guia.canon(n) === Guia.canon(dest));
+    const hit = names.find(n => Guia.canon(n) === Guia.canon(dest)) || names.filter(n => (' ' + Guia.canon(dest) + ' ').includes(' ' + Guia.canon(n) + ' ')).sort((a, b) => b.length - a.length)[0];   // plataforma: también si es parte de la razón social
     if (hit) return hit;
     if (dest) warns.push({fuc, msg: 'La guía dice destinatario «' + dest + '»; este reporte es de ' + names.join(' / ') + ': el lote se carga con ' + names[0] + '.'});
     return names[0];
@@ -2098,21 +2117,21 @@ function mapNames(map, hdr) {
   return o;
 }
 
-return {PF, PFBY, scoreRow, detectHeader, autoMap, missing, guiaKeys, guiaText, fucFrom, fucAlts, withYear, inferRule, guessRule, exFuc, readRows, plan, assignViaje, matchProfile, mapNames, pnm};
+return {PF, PFBY, scoreRow, detectHeader, autoMap, missing, guiaKeys, guiaText, fucFrom, fucAlts, withYear, inferRule, guessRule, exFuc, readRows, plan, assignViaje, matchProfile, mapNames, pnm, conLetras, unir};
 })();
 // ---- Producción: lectura de la pestaña «Cajas empacadas» del reporte de cada packing ----
 const Prod = (() => {
   const nm = s => Core.nm(s);
   // k = nombre interno · req = obligatorio · al = nombres con los que cada packing suele titular la columna
   const FIELDS = [
-    {k: 'lote', label: 'Lote / OPR del packing', req: 1, al: ['Lote/Opr', 'Lote Opr', 'Lote', 'OPR', 'FUC', 'Lote de Recepción', 'Lote de ingreso', 'N° lote', 'Nro lote']},
+    {k: 'lote', label: 'Lote / OPR del packing', req: 1, al: ['Lote/Opr', 'Lote Opr', 'FUCS', 'Lote', 'OPR', 'FUC', 'Lote de Recepción', 'Lote de ingreso', 'N° lote', 'Nro lote']},
     {k: 'calibre', label: 'Calibre', req: 1, al: ['Calibre', 'Cal.', 'Calib']},
     {k: 'cajas', label: 'Cajas', req: 1, al: ['Cajas', 'N° Cajas', 'Nro Cajas', 'Cantidad de cajas', 'Cant. Cajas', 'Total Cajas']},
     {k: 'guia', label: 'Guía de ingreso', al: ['Guía Ingreso', 'Guía de Ingreso', 'Guía', 'Guía de remisión', 'Guía remitente', 'G. Remisión', 'Guía de remisión remitente']},
     {k: 'f_ing', label: 'Fecha de ingreso', al: ['Fecha Ingreso', 'Fecha de ingreso', 'F. Ingreso', 'Fecha recepción', 'Fecha de recepción']},
     {k: 'f_proc', label: 'Fecha de proceso', al: ['Fecha Proceso', 'Fecha de proceso', 'F. Proceso', 'Fecha de embalaje', 'Fecha empaque']},
     {k: 'productor', label: 'Productor', al: ['Productor', 'Agricultor', 'Nombre productor']},
-    {k: 'clp', label: 'CLP', al: ['CLP', 'Código CLP', 'Cod. CLP']},
+    {k: 'clp', label: 'CLP', al: ['CLP', 'Código CLP', 'Cod. CLP', 'Código Lugar Producción', 'Código de Lugar de Producción', 'Código Lugar de Producción']},
     {k: 'fundo', label: 'Fundo / lote de campo', al: ['Lote Campo', 'Fundo', 'Parcela', 'Lote de campo']},
     {k: 'especie', label: 'Especie', al: ['Especie', 'Producto']},
     {k: 'variedad', label: 'Variedad', al: ['Variedad']},
@@ -2121,14 +2140,14 @@ const Prod = (() => {
     {k: 'traz', label: 'Trazabilidad', al: ['Trazabilidad', 'Código de trazabilidad']},
     {k: 'cli_dest', label: 'Cliente destino', al: ['Cliente Destino', 'Cliente final']},
     {k: 'pallet', label: 'Pallet', al: ['Pallet', 'N° Pallet', 'Nro Pallet', 'Código pallet']},
-    {k: 'plu', label: 'PLU', al: ['Plu']},
+    {k: 'plu', label: 'PLU', al: ['Plu', 'Etiquetas PLU']},
     {k: 'cod_env', label: 'Código de envase', al: ['Código de Envase', 'Cod. Envase', 'Código envase']},
-    {k: 'env', label: 'Tipo de envase', al: ['Tipo de Envase', 'Envase', 'Descripción envase']},
+    {k: 'env', label: 'Tipo de envase', al: ['Tipo de Envase', 'Envase', 'Descripción envase', 'Tipo de Caja']},
     {k: 'peso_caja', label: 'Peso por caja (kg)', al: ['Peso Caja', 'Kg por caja', 'Peso por caja', 'Peso Neto Caja']},
     {k: 'cat', label: 'Categoría', al: ['Categoria', 'Categoría', 'Cat.']},
-    {k: 'peso_pt', label: 'Kg producto terminado', al: ['Peso PT', 'Kg PT', 'Peso Producto Terminado', 'Kg Producto Terminado', 'Peso Neto', 'Kilos PT']},
+    {k: 'peso_pt', label: 'Kg producto terminado', al: ['Peso PT', 'Kg PT', 'Peso Producto Terminado', 'Kg Producto Terminado', 'Peso Neto', 'Kilos PT', 'Kg. Exportados']},
     {k: 'sobrepeso', label: 'Sobrepeso (kg)', al: ['Sobre Peso', 'Sobrepeso', 'Kg Sobrepeso', 'Sobrepeso Kg']},
-    {k: 'estado', label: 'Estado del pallet', al: ['Estado Pallet', 'Estado del pallet', 'Estado']},
+    {k: 'estado', label: 'Estado del pallet', al: ['Estado Pallet', 'Situación', 'Estado del pallet', 'Estado']},
     {k: 'destino', label: 'Destino / importador', al: ['Destino e Importador', 'Destino', 'Mercado', 'Importador']},
     {k: 'pre_packing', label: 'Pre-packing', al: ['Pre-Packing', 'Pre Packing', 'Prepacking']},
     // los llena la importación de la base histórica (Excel); no vienen en los reportes del packing
@@ -2155,6 +2174,8 @@ const Prod = (() => {
     for (const [f, als] of IDX) {
       for (const a of als) { const i = hs.findIndex((h, j) => h === a && !used.has(j)); if (i >= 0) { map[f.k] = i; used.add(i); break; } }
     }
+    // plataforma: donde el lote del packing es «FUCS», «LOTE» es el del campo y «CLIENTE», el mercado al que va
+    if (hs[map.lote] === 'fucs') [['fundo', 'lote'], ['destino', 'cliente']].forEach(([k, a]) => { const i = hs.indexOf(a); if (map[k] == null && i >= 0) map[k] = i; });
     return map;
   }
   const missing = map => FIELDS.filter(f => f.req && map[f.k] == null);
@@ -2191,6 +2212,9 @@ const Prod = (() => {
       });
       // «-- NO ASIGNADO --» y similares equivalen a vacío
       ['pre_packing', 'plu'].forEach(k => { if (/^-*\s*no asignado\s*-*$/i.test(o[k])) o[k] = ''; });
+      // plataforma: sin columna de peso por caja, lo dice su nombre («CAJA 4 KG») o sale de sus kg entre sus cajas. «ZUTANO JR» es Zutano: lo demás son las iniciales de la empresa
+      if (o.peso_caja == null) { const m = /(\d+(?:[.,]\d+)?)\s*KGS?\b/i.exec(o.env), q = o.peso_pt > 0 && o.cajas > 0 ? r3(o.peso_pt / o.cajas) : null; o.peso_caja = m ? r3(toNum(m[1])) : q != null && q * 2 === Math.round(q * 2) ? q : null; }
+      o.variedad = o.variedad.replace(/\s+J\.?\s?R\.?$/i, '');
       if (o.peso_pt == null && o.cajas != null && o.peso_caja != null) o.peso_pt = r3(o.cajas * o.peso_caja);
       if (!o.lote || o.cajas == null || o.calibre === '' || o.calibre == null) { skipped.push({row: i + 1 + (off || 0), why: !o.lote ? 'sin lote' : o.cajas == null ? 'sin cajas' : 'sin calibre'}); continue; }
       o.src = i + 1 + (off || 0);
@@ -2199,14 +2223,17 @@ const Prod = (() => {
     return {rows, skipped};
   }
   const yearOf = r => { const m = String(r.traz || '').match(/(20\d{2})\s*$/); return (r.f_ing || r.f_proc || '').slice(0, 4) || (m ? m[1] : ''); };
+  const anio = (r, ks, ctx) => { const g = ctx.guias && ks.map(k => ctx.guias.get(k)).find(Boolean); return ((g && g.fecha) || yearOf(r)).slice(2, 4); };   // plataforma: el año del FUC es el de la guía, como en Materia Prima
   // Une cada fila con su lote del costeo: primero por la guía (lo más seguro), luego por el FUC que sale del lote del packing
   function lotFor(r, ctx) {
     const ks = Pk.guiaKeys(r.guia), byG = ks.map(k => ctx.lotByKey.get(k)).find(Boolean);
     if (byG) return byG;
     const byF = ctx.lotByFuc.get(String(r.fuc || '').toUpperCase());
     if (byF) return byF;
-    const yy = yearOf(r).slice(2, 4), alts = r.lote && ctx.rule ? Pk.fucAlts(r.lote, ctx.rule, yy, null) : [];
-    for (const f of alts) { const l = ctx.lotByFuc.get(String(f).toUpperCase()); if (l) return l; }
+    const yy = anio(r, ks, ctx), alts = r.lote && ctx.rule ? Pk.fucAlts(r.lote, ctx.rule, yy, null) : [];
+    // plataforma: el mismo código sin año, o el de un packing que vuelve a empezar su numeración, puede ser de otro lote: si las guías no coinciden, lo es
+    const otro = (f, l) => (ctx.rule.cod || String(f).slice(0, 2) !== yy) && ks.length > 0 && Pk.guiaKeys(l.guia).length > 0 && !Pk.guiaKeys(l.guia).some(k => ks.includes(k));
+    for (const f of alts) { const l = ctx.lotByFuc.get(String(f).toUpperCase()); if (l && !otro(f, l)) return l; }
     return null;
   }
   // Asigna fuc a cada fila; devuelve cuántas se vincularon con un lote existente
@@ -2215,8 +2242,8 @@ const Prod = (() => {
     rows.forEach(r => {
       const lot = lotFor(r, ctx);
       if (lot) { r.fuc = lot.fuc; ok++; return; }
-      const yy = yearOf(r).slice(2, 4), alts = ctx.rule && r.lote ? Pk.fucAlts(r.lote, ctx.rule, yy, null) : [];
-      r.fuc = alts[0] || ('S/LOTE-' + r.lote);
+      const alts = ctx.rule && r.lote ? Pk.fucAlts(r.lote, ctx.rule, anio(r, Pk.guiaKeys(r.guia), ctx), null) : [];
+      r.fuc = alts[0] && !ctx.lotByFuc.has(alts[0].toUpperCase()) ? alts[0] : 'S/LOTE-' + r.lote;   // plataforma: nunca el FUC de un lote que no es el suyo
       if (!noLot.has(r.fuc)) noLot.set(r.fuc, r);
     });
     return {linked: ok, noLot: [...noLot.keys()]};
@@ -2225,8 +2252,10 @@ const Prod = (() => {
   // Los lotes cuyas filas ya traen operación (histórico importado) no pierden esa operación al llegar un reporte nuevo del packing:
   // se conservan las filas con operación y el reporte solo repone lo que aún no tiene operación (el stock)
   const pkey = r => { const c = canon(r.pallet).replace(/^PGJR0*/, ''); return (/^0*\d+$/.test(c) ? String(parseInt(c, 10)) : c) + '|' + String(r.calibre); };
-  function merge(old, fresh) {
-    const f = new Set(fresh.map(r => r.fuc));
+  // plataforma: conLote(fuc) dice si ese FUC es de un lote del costeo. Las cajas que se guardaron con un FUC provisional, cuando aún no tenían lote, son las mismas si coinciden guía, pallet y calibre: se reemplazan
+  function merge(old, fresh, conLote) {
+    const f = new Set(fresh.map(r => r.fuc)), id = r => { const g = Pk.guiaKeys(r.guia)[0]; return g && r.pallet ? g + '|' + canon(r.pallet) + '|' + r.calibre : ''; }, ya = new Set(fresh.map(id));
+    if (conLote) old = old.filter(r => f.has(r.fuc) || r.op || r.imp || !id(r) || !ya.has(id(r)) || conLote(r.fuc));
     const prot = new Set(old.filter(r => f.has(r.fuc) && (r.imp === 'op' || r.imp === 'x')).map(r => r.fuc));
     const keep = old.filter(r => !f.has(r.fuc) || (prot.has(r.fuc) && (r.imp === 'op' || r.imp === 'x')));
     const dsp = new Map(); keep.forEach(r => { if (prot.has(r.fuc)) { const k = r.fuc + '|' + pkey(r); const a = dsp.get(k) || {cajas: 0}; a.cajas += r.cajas || 0; dsp.set(k, a); } });
@@ -2240,6 +2269,13 @@ const Prod = (() => {
     const out = keep.concat(add);
     out.sort((a, b) => (a.fuc < b.fuc ? -1 : a.fuc > b.fuc ? 1 : 0) || String(a.pallet).localeCompare(String(b.pallet)) || (+a.calibre || 0) - (+b.calibre || 0));
     return out;
+  }
+  // plataforma: los kg de cada lote y los de sus cajas vienen de hojas distintas del mismo reporte; aquí se ve si dicen lo mismo
+  const codLote = v => String(v == null ? '' : v).trim().toUpperCase(), kgDe = cajas => { const m = new Map(); cajas.forEach(r => m.set(codLote(r.lote), (m.get(codLote(r.lote)) || 0) + (r.peso_pt || 0))); return m; };
+  function cruce(lotes, cajas) {
+    const kg = kgDe(cajas), hay = new Set(lotes.map(r => codLote(r.fuc))), o = {mal: [], sinCajas: [], sinLote: [...kg.keys()].filter(k => !hay.has(k))};
+    lotes.forEach(r => { const k = codLote(r.fuc); if (r.kge == null) return; if (!kg.has(k)) { if (r.kge > 0) o.sinCajas.push(k); } else if (Math.abs(kg.get(k) - r.kge) > 1) o.mal.push({cod: k, kg: kg.get(k), exp: r.kge}); });
+    return o;
   }
   // Compara filas nuevas contra las guardadas, por lote
   function diff(old, fresh) {
@@ -2273,7 +2309,7 @@ const Prod = (() => {
     {k: 'gr', al: ['GR', 'Guía de remisión', 'Guia de remision', 'Guía remisión', 'Guias de remisión', 'Waybill', 'GRE', 'Guía de remisión remitente']}
   ];
   const PLI = PLF.map(f => [f, f.al.map(nm)]);
-  const PL_RE = /[A-Za-z]{1,5}-?[A-Za-z]{2,6}-?\d{3,8}/g;
+  const PL_RE = /[A-Za-z]{1,5}-?[A-Za-z]{2,6}-?\d{3,8}|\b\d{2}-\d{2,3}-\d{4,6}\b/g;   // plataforma: y los códigos de solo números, «26-45-00001»
   function plMap(row) { const hs = (row || []).map(nm), map = {}; PLI.forEach(([f, als]) => { for (const a of als) { const i = hs.indexOf(a); if (i >= 0) { map[f.k] = i; if (f.k === 'pallet') map._pal = hs.map((x, j) => als.includes(x) ? j : -1).filter(j => j >= 0); break; } } }); return map; }
   // Lee un packing list (cualquier formato): usa la columna «Pallet» si existe; si no, busca en todas las celdas códigos que ya existen en la producción
   // Datos del embarque escritos como «Etiqueta: valor» fuera de la tabla (encabezado del packing list)
@@ -2338,7 +2374,7 @@ const Prod = (() => {
     }
     return best;
   }
-  return {canon, trailInt, plParse, FIELDS, FBY, KEYS, COLS, scoreRow, detectHeader, autoMap, missing, findSheet, readRows, link, lotFor, merge, diff, pack, unpack, yearOf};
+  return {canon, trailInt, plParse, FIELDS, FBY, KEYS, COLS, scoreRow, detectHeader, autoMap, missing, findSheet, readRows, link, lotFor, merge, diff, pack, unpack, yearOf, kgDe, cruce};
 })();
 // ---- Importar base (Excel con las pestañas OPERACIONES y PRODUCCIÓN) ----
 // Sirve para cargar el histórico y para volver a subir el archivo actualizado: la operación se identifica por su número y
@@ -5993,8 +6029,9 @@ async function doSaveGuias() {
     const map = new Map(S.guias.map(g => [g.guia, g]));
     p.news.forEach(r => map.set(r.guia, r)); p.changes.forEach(c => map.set(c.guia, c.rec));
     await persistG([...map.values()]);
+    let esp = ''; try { const f = await entrarEspera(); if (f.length) { esp = ' · ' + (f.length === 1 ? 'entró el lote ' + f[0] : 'entraron ' + n0(f.length) + ' lotes') + ' del reporte del packing ya subido'; } } catch (e) { esp = ' · su lote no entró (' + (e && e.message ? e.message : e) + '): vuelve a subir el reporte del packing'; }   // plataforma
     closeModal();
-    toast('Listo: ' + n0(S.guias.length) + ' guías (' + p.news.length + ' nuevas, ' + p.changes.length + ' actualizadas)' + (S.mode === 'nodb' ? ' · sin guardar' : ''));
+    toast('Listo: ' + n0(S.guias.length) + ' guías (' + p.news.length + ' nuevas, ' + p.changes.length + ' actualizadas)' + esp + (S.mode === 'nodb' ? ' · sin guardar' : ''));
   } catch (e) { GM.saving = false; GM.err = 'No se pudo guardar: ' + (e && e.message ? e.message : e); drawGM(); }
 }
 function drawGM() {
@@ -6095,13 +6132,14 @@ function renderPk() {
   const acts = $('pkActs'); acts.textContent = '';
   const pend = S.guias.filter(g => !lotOf(g));
   if (S.canEdit) acts.append(h('button', {class: 'btn' + (pend.length ? ' pri' : ''), type: 'button', text: 'Cargar reporte del packing', onclick: openPk}));
-  $('hPk').textContent = 'Cada packing te envía su reporte con su propio formato. De ahí solo se toma el N° de guía, el FUC del packing, Kg ingreso, Exportable y Descarte, y solo de las guías que ya cargaste en el Paso 1; lo demás se ignora. Si el archivo trae la pestaña «Cajas empacadas», sus cajas, calibres y pesos se guardan además en el módulo Producción.';
+  $('hPk').textContent = 'Cada packing te envía su reporte con su propio formato. De ahí solo se toma el N° de guía, el FUC del packing, Kg ingreso, Exportable y Descarte, y solo de las guías que ya cargaste en el Paso 1; lo demás se ignora. Si el archivo trae la pestaña «Cajas empacadas», sus cajas, calibres y pesos se guardan además en el módulo Producción: basta con subirlo aquí o allí, una sola vez.';
   const sum = $('pkSum'), tb = $('pkList'); sum.textContent = ''; tb.textContent = '';
   const chip = t => h('span', {text: t});
   if (!S.guias.length) { sum.append(chip('Primero carga las guías (Paso 1): el reporte del packing se une a ellas por el N° de guía.')); return; }
   sum.append(chip(n0(pend.length) + (pend.length === 1 ? ' guía espera' : ' guías esperan') + ' el reporte del packing'), chip(n0(S.guias.length - pend.length) + ' ya tienen su lote'));
   if (S.pkProf.length) sum.append(chip('Formatos recordados: ' + S.pkProf.map(p => (p.packings || []).join(' / ')).filter(Boolean).join(' · ')));
   if (S.pkErr) sum.append(h('div', {class: 'note', style: 'flex-basis:100%', text: S.pkErr}));
+  if (S.esp.length) sum.append(h('span', {class: 'w', id: 'pkEsp', title: S.esp.map(x => x.f + ' · ' + x.guia).slice(0, 30).join('\n'), text: (S.esp.length === 1 ? 'Falta la guía ' + S.esp[0].guia : S.esp.length < 4 ? 'Faltan las guías ' + S.esp.map(x => x.guia).join(', ') : 'Faltan ' + n0(S.esp.length) + ' guías') + ' de un reporte ya subido: al cargarla' + (S.esp.length === 1 ? ' entra su lote' : 's entran sus lotes')}));   // plataforma
   if (pend.length) {
     const cols = [{k: 'guia', l: 'N° de guía', get: r => r.guia, cls: 'tl'}, {k: 'fecha', l: 'Fecha traslado', get: r => r.fecha, f: fechaDMY, cls: 'tl'}, {k: 'destinatario', l: 'Destinatario', get: r => r.destinatario, cls: 'tl wrap'},
       {k: 'producto', l: 'Producto', get: r => [r.producto, r.variedad].filter(Boolean).join(' '), cls: 'tl wrap'}, {k: 'kg', l: 'Kg guía', get: r => r.kg, f: n2}];
@@ -6120,11 +6158,22 @@ async function loadSheets(f) {
     return [{name: 'CSV', aoa: C.parseCSV(t), off: 0, hidden: false}];
   }
   if (typeof XLSX === 'undefined') throw new Error('No se pudo cargar el lector de Excel en esta vista. Guarda la hoja como CSV y vuelve a intentar.');
-  const wb = XLSX.read(buf, {type: 'array'});
-  return wb.SheetNames.map((n, i) => {
+  const wb = XLSX.read(buf, {type: 'array'}), hojas = wb.SheetNames.map((n, i) => {
     const ws = wb.Sheets[n], ref = ws['!ref'], hid = wb.Workbook && wb.Workbook.Sheets && wb.Workbook.Sheets[i] && wb.Workbook.Sheets[i].Hidden;
-    return {name: n, aoa: ref ? XLSX.utils.sheet_to_json(ws, {header: 1, raw: true, defval: null}) : [], off: ref ? XLSX.utils.decode_range(ref).s.r : 0, hidden: !!hid};
+    const rg = ref ? XLSX.utils.decode_range(ref) : null; if (rg) rg.s.c = 0;   // plataforma: la letra de cada columna es la del Excel aunque la tabla no empiece en la A
+    return {name: n, aoa: rg ? XLSX.utils.sheet_to_json(ws, {header: 1, raw: true, defval: null, range: rg}) : [], off: rg ? rg.s.r : 0, hidden: !!hid};
   });
+  hojas.de = [f.name].concat(['LastAuthor', 'Author', 'Company'].map(k => (wb.Props || {})[k]));   // plataforma: lo que el archivo dice de su origen (ver packingPorArchivo)
+  return hojas;
+}
+// plataforma: la hoja de los lotes, con los kg de cada uno: la que tiene guía, FUC y kg de ingreso
+function hojaLotes(sheets) {
+  let best = null;
+  sheets.forEach(s => {
+    const d = PKX.detectHeader(s.aoa), hdr = s.aoa[d.i] || [], pm = PKX.matchProfile(S.pkProf, hdr), map = pm ? pm.map : PKX.autoMap(hdr), sc = d.score + (pm ? 100 : 0) - (s.hidden ? 50 : 0);
+    if (!PKX.missing(map).length && (!best || sc > best.sc)) best = {sc, name: s.name, aoa: s.aoa, off: s.off, hdr: d.i, map, prof: pm ? pm.profile : null};
+  });
+  return best;
 }
 async function readPk(f) {
   if (!f) return;
@@ -6140,9 +6189,9 @@ async function readPk(f) {
       if (s.aoa.length && s.score > bs) { bs = s.score; best = s; }
     });
     if (!best || bs <= 0) throw new Error('No encontré en este archivo una hoja con N° de guía, FUC y Kg ingreso.');
-    pickPkSheet(best.name);
-    PM.cajas = PRD.findSheet(PM.sheets);
+    PM.cajas = PRD.findSheet(PM.sheets);   // plataforma: antes que los lotes, para comprobarlos con sus cajas
     if (PM.cajas) { PM.cajasRd = PRD.readRows(PM.cajas.aoa, PM.cajas.hdr, PM.cajas.map, PM.cajas.off); PM.cajasOn = PM.cajasRd.rows.length > 0 && S.canEdit; }
+    pickPkSheet(best.name);
   } catch (e) { PM.err = e && e.message ? e.message : String(e); PM.sheets = []; }
   PM.busy = false; drawPk();
 }
@@ -6154,41 +6203,55 @@ function pickPkSheet(name) {
   PM.map = pm ? pm.map : PKX.autoMap(hdr);
   recomputePk(true);
 }
-const pkCtx = rule => {
+const pkCtx = (rule, txt) => {   // plataforma: txt, el packing elegido en la carga de Producción
   const lotByKey = new Map(S.D.flatMap(r => G.keys(r.guia).map(k => [k, r])));
-  return {guias: new Map(S.guias.map(g => [g.guia, g])), lotByKey, lotByFuc: new Map(S.raw.map(l => [String(l.fuc).toUpperCase(), l])), rule, packings: pkNames(PM.packTxt)};
+  return {guias: new Map(S.guias.map(g => [g.guia, g])), lotByKey, lotByFuc: new Map(S.raw.map(l => [String(l.fuc).toUpperCase(), l])), rule, packings: pkNames(txt == null ? PM.packTxt : txt)};
 };
+// plataforma: el packing que nombra un texto, entre los que ya aparecen en los datos (el más largo de los que contiene entero)
+const packingEn = t => { const x = ' ' + G.canon(t) + ' '; return tarPackings().filter(n => { const k = G.canon(n); return k.length > 2 && x.includes(' ' + k + ' '); }).sort((a, b) => b.length - a.length)[0] || ''; };
+// plataforma: si ni los lotes ni las guías dicen de quién es el reporte, es del packing cuyos pallets se numeran igual («26-45-…») o del que nombra el propio archivo
+function packingPorArchivo(cajas, de) {
+  const raiz = r => String(r.pallet || '').replace(/\d+\s*$/, ''), ini = new Set((cajas || []).map(raiz).filter(x => x.length > 1)), cnt = new Map();
+  if (ini.size) S.prod.rows.forEach(r => { if (r.packing && ini.has(raiz(r))) cnt.set(r.packing, (cnt.get(r.packing) || 0) + 1); });
+  const a = [...cnt].sort((a, b) => b[1] - a[1])[0]; return a ? a[0] : (de || []).map(packingEn).find(Boolean) || '';
+}
 // packing de cada fila: el de su lote si ya existe; si no, el destinatario de su guía llevado al nombre que ya usas
 function guessPackings(rows) {
   const ctx = pkCtx(PM.rule), known = knownPackings(), cnt = new Map();
   rows.forEach(r => {
     const ks = PKX.guiaKeys(r.guia); let nm = null;
     const lot = ks.map(k => ctx.lotByKey.get(k)).find(Boolean), g = ks.map(k => ctx.guias.get(k)).find(Boolean);
-    if (lot) nm = lot.packing; else if (g) nm = known.find(n => G.canon(n) === G.canon(g.destinatario)) || Core.title(Core.clean(g.destinatario).replace(/\b(S\.?\s?A\.?\s?C\.?|S\.?\s?A\.?)\s*$/i, ''));
+    if (lot) nm = lot.packing; else if (g) nm = known.find(n => G.canon(n) === G.canon(g.destinatario)) || packingEn(g.destinatario) || Core.title(Core.clean(g.destinatario).replace(/\b(S\.?\s?A\.?\s?C\.?|S\.?\s?A\.?)\s*$/i, ''));
     if (nm) cnt.set(nm, (cnt.get(nm) || 0) + 1);
   });
   const tot = [...cnt.values()].reduce((a, b) => a + b, 0);
   return [...cnt].filter(([, c]) => c / tot >= 0.1).sort((a, b) => b[1] - a[1]).map(([n]) => n);
 }
+// plataforma: el packing de un reporte. Un destinatario que no es ninguno de los packing conocidos (la razón social de la planta, por ejemplo) solo vale si el archivo no dice otro
+function packingDe(rows, cajas, de) {
+  const g = guessPackings(rows), ya = tarPackings().map(C.nm); return g.length && g.every(n => ya.includes(C.nm(n))) ? g : pkNames(packingPorArchivo(cajas, de) || g.join(', '));
+}
 function recomputePk(first) {
   PM.rd = null; PM.plan = null;
   if (PKX.missing(PM.map).length) return;
   PM.rd = PKX.readRows(PM.aoa, PM.hdr, PM.map, PM.off);
+  if (PM.cajasRd) PM.rd.rows = PKX.unir(PM.rd.rows, PRD.kgDe(PM.cajasRd.rows));   // plataforma
   const rows = PM.rd.rows;
   if (first) {
     if (PM.prof) { PM.rule = PKX.withYear(Object.assign({prefix: '', pad: 0, tail: 0}, PM.prof.rule || {})); PM.ruleSrc = 'Formato recordado de ' + (PM.prof.packings || []).join(' / '); PM.packTxt = (PM.prof.packings || []).join(', '); }
     else {
       const inf = PKX.inferRule(rows, pkCtx(PM.rule).lotByKey);
-      PM.packTxt = guessPackings(rows).join(', ');
-      if (inf) { PM.rule = PKX.withYear({prefix: inf.prefix, pad: inf.pad, tail: inf.tail}); PM.ruleSrc = 'Deducido de ' + n0(inf.n) + ' lotes que ya tenías' + (/\{YY\}/.test(inf.prefix) ? '' : ', agregando el año de la campaña'); }
-      else { PM.rule = PKX.guessRule(pkNames(PM.packTxt)[0] || ''); PM.ruleSrc = 'Propuesta: no hay lotes tuyos para deducirlo, revísala'; }
+      PM.packTxt = packingDe(rows, PM.cajasRd && PM.cajasRd.rows, PM.sheets.de).join(', ');
+      if (inf) { PM.rule = PKX.withYear({prefix: inf.prefix, pad: inf.pad, tail: inf.tail, cod: inf.cod}); PM.ruleSrc = 'Deducido de ' + n0(inf.n) + ' lotes que ya tenías' + (/\{YY\}/.test(inf.prefix) ? '' : ', agregando el año de la campaña'); }
+      else { PM.rule = PKX.guessRule(pkNames(PM.packTxt)[0] || '', rows.map(r => r.fuc)); PM.ruleSrc = deRegla(PM.rule); }
     }
   } else if (!PM.packEdited && !PM.prof && !PM.packTxt) PM.packTxt = guessPackings(rows).join(', ');
   PM.plan = PKX.plan(rows, pkCtx(PM.rule));
 }
 // ---- Guardado ----
-function finalLots() {
-  const p = PM.plan, upd = new Map(p.updates.map(u => [u.fuc.toUpperCase(), u]));
+const deRegla = r => r.cod ? 'Se conserva el código del packing, con el año delante' : 'Propuesta: no hay lotes tuyos para deducirlo, revísala';   // plataforma
+function finalLots(p) {   // plataforma: p, el plan; también lo pide la carga de Producción
+  const upd = new Map(p.updates.map(u => [u.fuc.toUpperCase(), u]));
   const out = S.raw.map(l => {
     const u = upd.get(String(l.fuc).toUpperCase()); if (!u) return Object.assign({}, l);
     const m = Object.assign({}, l); Object.entries(u.ch).forEach(([k, [, b]]) => { m[k] = b; }); return m;
@@ -6203,15 +6266,16 @@ function finalLots() {
 async function doSavePk() {
   const p = PM.plan; PM.saving = true; PM.err = ''; drawPk();
   try {
-    if (p.news.length || p.updates.length) await persist(finalLots(), {source: PM.name + ' · ' + (pkNames(PM.packTxt).join(' / ') || 'packing')});
+    if (p.news.length || p.updates.length) await persist(finalLots(p), {source: PM.name + ' · ' + (pkNames(PM.packTxt).join(' / ') || 'packing')});
     let cajasMsg = '';
     if (PM.cajas && PM.cajasOn && PM.cajasRd) {
       try { const pv = await saveProdFrom(PM.cajasRd.rows, PM.rule, pkNames(PM.packTxt)[0] || '', PM.name + (pkNames(PM.packTxt).length ? ' · ' + pkNames(PM.packTxt).join(' / ') : '')); cajasMsg = ' · ' + n0(pv.fresh.length) + ' filas de cajas en Producción' + pv.msg; }
       catch (e) { S.prod.err = 'Los lotes se guardaron, pero no pude guardar las cajas empacadas (' + (e && e.message ? e.message : e) + ').'; cajasMsg = ' · las cajas empacadas NO se guardaron'; }
     }
+    if (S.canEdit) await esperar(p, PM.rd.rows, PM.cajasRd && PM.cajasRd.rows, PM.rule, pkNames(PM.packTxt)[0] || '', PM.name);   // plataforma
     if (PM.remember && S.db) {
       const hdr = PM.aoa[PM.hdr] || [], id = pkNames(PM.packTxt).map(n => Core.nm(n).replace(/ /g, '-')).join('+') || Core.nm(PM.name).replace(/ /g, '-');
-      const prof = {id, packings: pkNames(PM.packTxt), map: PKX.mapNames(PM.map, hdr), rule: {prefix: PM.rule.prefix, pad: PM.rule.pad, tail: PM.rule.tail}, updated: todayStr()};
+      const prof = {id, packings: pkNames(PM.packTxt), map: PKX.mapNames(PM.map, hdr), rule: {prefix: PM.rule.prefix, pad: PM.rule.pad, tail: PM.rule.tail, cod: PM.rule.cod}, updated: todayStr()};
       const list = S.pkProf.filter(x => x.id !== id).concat([prof]);
       try { await S.db.doc('config/packings').set({profiles: list, updated: todayStr()}); S.pkProf = list; S.pkErr = ''; }
       catch (e) { S.pkErr = 'Los lotes se guardaron, pero no pude recordar el formato (' + (e && e.message ? e.message : e) + ').'; }
@@ -6220,6 +6284,48 @@ async function doSavePk() {
     toast('Listo: ' + p.news.length + ' lotes nuevos, ' + p.updates.length + ' actualizados' + cajasMsg + (S.mode === 'nodb' ? ' · sin guardar' : ''));
   } catch (e) { PM.saving = false; PM.err = 'No se pudo guardar: ' + (e && e.message ? e.message : e); drawPk(); }
 }
+// ---- plataforma: lotes de un reporte ya subido que esperan su guía. Al cargarla (Paso 1) entran solos: el archivo no se sube dos veces ----
+S.esp = [];   // {guia, f: código del packing, i: kg ingreso, e: exportable, d: descarte, s: sobrepeso, p: packing, r: regla del FUC, a: archivo, t: fecha del reporte}
+async function loadEsp() { try { const c = await S.db.doc('config/espera').get(); S.esp = c.exists ? c.data().filas || [] : []; } catch (e) { S.esp = []; } }
+async function guardaEsp(filas) { if (CosteoNube.firma(filas) === CosteoNube.firma(S.esp)) return; if (S.db) await S.db.doc('config/espera').set({filas, updated: todayStr()}); S.esp = filas; renderPk(); }
+const codDe = v => String(v == null ? '' : v).trim().toUpperCase();
+// L: las filas del reporte. Las de un lote de hace más de tres meses no se guardan: su guía ya no va a llegar
+function esperar(pl, L, cajas, rule, pack, archivo) {
+  const f = new Map(), de = new Map(L.map(r => [r.row, r])), van = new Set(L.map(r => codDe(r.fuc))); (cajas || []).forEach(r => { const k = codDe(r.lote), d = r.f_ing || r.f_proc || ''; if (d > (f.get(k) || '')) f.set(k, d); });
+  const ult = [...f.values()].sort().pop(), corte = ult ? new Date(Date.parse(ult + 'T00:00:00Z') - 90 * 864e5).toISOString().slice(0, 10) : '', regla = {prefix: rule.prefix, pad: rule.pad, tail: rule.tail, cod: rule.cod};
+  const nuevas = pl.ignored.filter(i => i.why !== 'sin N° de guía').map(i => de.get(i.row)).filter(r => r && codDe(r.fuc) && (f.get(codDe(r.fuc)) || corte) >= corte).slice(-200);
+  return guardaEsp(S.esp.filter(x => C.nm(x.p) !== C.nm(pack) || !van.has(codDe(x.f))).concat(nuevas.map(r => ({guia: r.guia, f: codDe(r.fuc), i: r.kgi, e: r.kge, d: r.kgd, s: r.kgs, p: pack, r: regla, a: archivo, t: todayStr()}))));
+}
+async function entrarEspera() {   // → los FUC de los lotes que entraron
+  const hay = new Set(S.guias.map(g => g.guia)), ya = S.esp.filter(x => { const k = PKX.guiaKeys(x.guia); return k.length > 0 && k.every(y => hay.has(y)); }), g = new Map(), fucs = []; if (!ya.length || !ACC.carga('mp')) return fucs;
+  ya.forEach(x => { const k = JSON.stringify([x.p, x.r]); (g.get(k) || g.set(k, []).get(k)).push(x); });
+  for (const L of g.values()) {
+    const p = PKX.plan(L.map((x, i) => ({row: i + 1, guia: x.guia, fuc: x.f, kgi: x.i, kge: x.e, kgd: x.d, kgs: x.s})), pkCtx(L[0].r, L[0].p));
+    if (p.news.length + p.updates.length) { await persist(finalLots(p), {source: L[0].a + ' · ' + L[0].p}); p.news.forEach(n => fucs.push(n.lot.fuc)); }
+  }
+  await guardaEsp(S.esp.filter(x => !ya.includes(x)));
+  // sus cajas ya estaban, unidas por la guía: que lleven también su FUC si se guardaron con otro provisional
+  const suyo = r => { const l = PKX.guiaKeys(r.guia).map(k => S.lotByKey.get(k)).find(Boolean); return l && fucs.includes(l.fuc) && l.fuc !== r.fuc ? l.fuc : ''; };
+  if (S.resto === 'listo' && S.prod.rows.some(suyo)) await persistProd(S.prod.rows.map(r => { const f = suyo(r); return f ? Object.assign({}, r, {fuc: f}) : r; }));
+  return fucs;
+}
+// plataforma: lo que cambia, lo que no se carga y los avisos, en el Paso 2 y en la carga de Producción
+function detalleLotes(pl, id) {
+  const val = v => v == null ? 'vacío' : n2(v), list = (title, items, id) => items.length ? h('details', {id}, h('summary', {text: title}), h('ul', {}, ...items.slice(0, 40).map(t => h('li', {text: t})), items.length > 40 ? h('li', {text: '… y ' + (items.length - 40) + ' más'}) : null)) : null;
+  const lab = {kg_ingreso: 'Kg ingreso', kg_exportable: 'Exportable', kg_descarte: 'Descarte', kg_sobrepeso: 'Sobrepeso', guia: 'G.Remisión', valor_descarte: 'V. descarte S/ (recalculado con el mismo precio por kg)'};
+  return h('div', {},
+    list('Lotes que cambian (' + pl.updates.length + ')', pl.updates.slice().sort((a, b) => Object.keys(b.ch).some(k => k !== 'kg_sobrepeso') - Object.keys(a.ch).some(k => k !== 'kg_sobrepeso')).map(u => u.fuc + ': ' + Object.entries(u.ch).map(([k, [a, b]]) => lab[k] + ' ' + (k === 'guia' ? (a || 'vacío') + ' → ' + b : val(a) + ' → ' + val(b))).join('; ')), id + 'Upd'),
+    list('Por revisar: no se cargan (' + pl.conflicts.length + ')', pl.conflicts.map(c => 'Fila ' + c.row + ' · guía ' + c.guia + ': ' + c.msg + (c.kgFile != null && c.kgLot != null ? ' Kg ingreso: archivo ' + n2(c.kgFile) + ' · lote guardado ' + n2(c.kgLot) + (c.gkg != null ? ' · guía en PDF ' + n2(c.gkg) : ' · la guía en PDF dirá cuál es correcto') + '.' : '')), id + 'Conf'),
+    list('Filas ignoradas: su guía no está cargada (' + pl.ignored.length + ')', pl.ignored.map(i => 'Fila ' + i.row + ' · ' + (i.guia || 'sin guía') + ' · ' + i.why + (i.kgi != null ? ' · ' + n2(i.kgi) + ' kg' : '')), id + 'Ign'),
+    list('Filas con error (' + pl.bad.length + ')', pl.bad.map(e => 'Fila ' + e.row + ' · ' + e.guia + ': ' + e.msg), id + 'Bad'),
+    list('Avisos (' + pl.warns.length + ')', pl.warns.map(w => w.fuc + ': ' + w.msg), id + 'Warn'));
+}
+const LOTE_COLS = [{k: 'fuc', l: 'FUC', get: r => r.lot.fuc, cls: 'tl'}, {k: 'fecha', l: 'Fecha', get: r => r.lot.fecha, f: fechaDMY, cls: 'tl'}, {k: 'packing', l: 'Packing', get: r => r.lot.packing, cls: 'tl wrap'}, {k: 'guia', l: 'G.Remisión', get: r => r.lot.guia, cls: 'tl'},
+  {k: 'productor', l: 'Productor', get: r => r.lot.productor, cls: 'tl wrap'}, {k: 'kg_guia', l: 'Kg guía', get: r => r.lot.kg_guia, f: n2}, {k: 'kg_ingreso', l: 'Kg ingreso', get: r => r.lot.kg_ingreso, f: n2},
+  {k: 'kg_exportable', l: 'Exportable', get: r => r.lot.kg_exportable, f: n2}, {k: 'kg_descarte', l: 'Descarte', get: r => r.lot.kg_descarte, f: n2}, {k: 'kg_sobrepeso', l: 'Sobrepeso', get: r => r.lot.kg_sobrepeso, f: n2}];
+// plataforma: el FUC lleva el código entero del packing o solo su número. Solo se pregunta si el código trae letras
+const elegirCodigo = (id, R, raws, al, pack) => !raws.some(PKX.conLetras) ? null : h('label', {class: 'fl', title: 'Hay packing que numeran aparte cada variedad: con el número solo, dos lotes distintos tendrían el mismo FUC.'}, h('span', {text: 'Código del packing'}),
+  h('select', {id, onchange: e => al(e.target.value ? PKX.guessRule('', raws) : PKX.guessRule(pack))}, h('option', {value: '1', selected: !!R.cod, text: 'Completo, con sus letras'}), h('option', {value: '', selected: !R.cod, text: 'Solo el número'})));
 function openPk() { resetPM(); openModal(h('div', {id: 'pkBox'}), true); drawPk(); }
 // ---- Ventana ----
 function drawPk() {
@@ -6266,9 +6372,10 @@ function drawPk() {
     h('p', {class: 'hint', text: 'El FUC del packing se convierte en el FUC interno con un prefijo que lleva siempre el año de la campaña ({YY} = últimos 2 dígitos del año de la guía), así no se repite cuando el packing reinicia su numeración. Los lotes antiguos que no llevan año se siguen reconociendo.'}),
     h('div', {class: 'row'},
       h('label', {class: 'fl'}, h('span', {text: 'Packing(s) de este reporte'}), h('input', {type: 'text', id: 'pkPack', value: PM.packTxt, placeholder: 'Ej.: Packing Norte, Packing Sur', style: 'min-width:240px', onchange: e => { PM.packTxt = e.target.value; PM.packEdited = true; recomputePk(false); drawPk(); }})),
+      elegirCodigo('pkCod', R, rd.rows.map(r => r.fuc), r => { PM.rule = r; PM.ruleSrc = 'Editado por ti'; recomputePk(false); drawPk(); }, pkNames(PM.packTxt)[0]),
       h('label', {class: 'fl'}, h('span', {text: 'Prefijo del FUC'}), h('input', {type: 'text', id: 'pkPre', value: R.prefix, style: 'width:120px', onchange: e => { PM.rule.prefix = e.target.value.trim(); PM.ruleEdited = true; PM.ruleSrc = 'Editado por ti'; recomputePk(false); drawPk(); }})),
-      h('label', {class: 'fl'}, h('span', {text: 'Dígitos (relleno de ceros)'}), h('input', {type: 'number', id: 'pkPad', min: '0', max: '9', value: String(R.pad), style: 'width:90px', onchange: e => { PM.rule.pad = Math.max(0, parseInt(e.target.value, 10) || 0); PM.ruleSrc = 'Editado por ti'; recomputePk(false); drawPk(); }})),
-      h('label', {class: 'fl', title: '0 = usar todo el número. En algunos packing el lote trae la fecha delante: se usan solo los últimos 7 dígitos.'}, h('span', {text: 'Últimos N dígitos (0 = todos)'}), h('input', {type: 'number', id: 'pkTail', min: '0', max: '15', value: String(R.tail), style: 'width:90px', onchange: e => { PM.rule.tail = Math.max(0, parseInt(e.target.value, 10) || 0); PM.ruleSrc = 'Editado por ti'; recomputePk(false); drawPk(); }}))),
+      R.cod ? null : h('label', {class: 'fl'}, h('span', {text: 'Dígitos (relleno de ceros)'}), h('input', {type: 'number', id: 'pkPad', min: '0', max: '9', value: String(R.pad), style: 'width:90px', onchange: e => { PM.rule.pad = Math.max(0, parseInt(e.target.value, 10) || 0); PM.ruleSrc = 'Editado por ti'; recomputePk(false); drawPk(); }})),
+      R.cod ? null : h('label', {class: 'fl', title: '0 = usar todo el número. En algunos packing el lote trae la fecha delante: se usan solo los últimos 7 dígitos.'}, h('span', {text: 'Últimos N dígitos (0 = todos)'}), h('input', {type: 'number', id: 'pkTail', min: '0', max: '15', value: String(R.tail), style: 'width:90px', onchange: e => { PM.rule.tail = Math.max(0, parseInt(e.target.value, 10) || 0); PM.ruleSrc = 'Editado por ti'; recomputePk(false); drawPk(); }}))),
     h('p', {class: 'hint', id: 'pkEx', text: 'Ejemplo: ' + ex + (PM.ruleSrc ? '   (' + PM.ruleSrc + ')' : '')}));
   // resumen
   const chip = (t, c) => h('span', {class: c || null, text: t});
@@ -6283,24 +6390,13 @@ function drawPk() {
   const matched = pl.updates.length + pl.nSame + pl.conflicts.length;
   if (matched >= 5 && pl.conflicts.length / matched > 0.5) box.append(h('div', {class: 'note', text: 'Casi todos los FUC del archivo no coinciden con los de tus lotes: revisa el prefijo y los dígitos de arriba.'}));
   if (!pl.news.length && !pl.updates.length && !pl.nSame && !pl.conflicts.length) box.append(h('div', {class: 'note', text: S.guias.length ? 'Ninguna fila de este archivo tiene su guía cargada ni su lote registrado. Carga primero las guías en PDF (Paso 1) de estos lotes.' : 'Aún no hay guías cargadas. Carga primero las guías en PDF (Paso 1).'}));
-  const list = (title, items, id) => items.length ? h('details', {id}, h('summary', {text: title}), h('ul', {}, ...items.slice(0, 40).map(t => h('li', {text: t})), items.length > 40 ? h('li', {text: '… y ' + (items.length - 40) + ' más'}) : null)) : null;
   if (pl.news.length) {
-    const cols = [{k: 'fuc', l: 'FUC', get: r => r.lot.fuc, cls: 'tl'}, {k: 'fecha', l: 'Fecha', get: r => r.lot.fecha, f: fechaDMY, cls: 'tl'}, {k: 'packing', l: 'Packing', get: r => r.lot.packing, cls: 'tl wrap'}, {k: 'guia', l: 'G.Remisión', get: r => r.lot.guia, cls: 'tl'},
-      {k: 'productor', l: 'Productor', get: r => r.lot.productor, cls: 'tl wrap'}, {k: 'kg_guia', l: 'Kg guía', get: r => r.lot.kg_guia, f: n2}, {k: 'kg_ingreso', l: 'Kg ingreso', get: r => r.lot.kg_ingreso, f: n2},
-      {k: 'kg_exportable', l: 'Exportable', get: r => r.lot.kg_exportable, f: n2}, {k: 'kg_descarte', l: 'Descarte', get: r => r.lot.kg_descarte, f: n2}, {k: 'kg_sobrepeso', l: 'Sobrepeso', get: r => r.lot.kg_sobrepeso, f: n2}];
-    box.append(h('p', {class: 'hint', style: 'font-weight:600;color:var(--ink);margin:10px 0 6px', text: 'Lotes nuevos (se completan con la guía; el viaje se asigna solo)'}), h('div', {class: 'tw', id: 'pkNews'}, mkTable(cols, pl.news.slice(0, 15))));
+    box.append(h('p', {class: 'hint', style: 'font-weight:600;color:var(--ink);margin:10px 0 6px', text: 'Lotes nuevos (se completan con la guía; el viaje se asigna solo)'}), h('div', {class: 'tw', id: 'pkNews'}, mkTable(LOTE_COLS, pl.news.slice(0, 15))));
     if (pl.news.length > 15) box.append(h('p', {class: 'hint', text: '… y ' + (pl.news.length - 15) + ' más'}));
   }
-  const val = v => v == null ? 'vacío' : n2(v);
-  const lab = {kg_ingreso: 'Kg ingreso', kg_exportable: 'Exportable', kg_descarte: 'Descarte', kg_sobrepeso: 'Sobrepeso', guia: 'G.Remisión', valor_descarte: 'V. descarte S/ (recalculado con el mismo precio por kg)'};
-  box.append(h('div', {},
-    list('Lotes que cambian (' + pl.updates.length + ')', pl.updates.slice().sort((a, b) => Object.keys(b.ch).some(k => k !== 'kg_sobrepeso') - Object.keys(a.ch).some(k => k !== 'kg_sobrepeso')).map(u => u.fuc + ': ' + Object.entries(u.ch).map(([k, [a, b]]) => lab[k] + ' ' + (k === 'guia' ? (a || 'vacío') + ' → ' + b : val(a) + ' → ' + val(b))).join('; ')), 'pkUpd'),
-    list('Por revisar: no se cargan (' + pl.conflicts.length + ')', pl.conflicts.map(c => 'Fila ' + c.row + ' · guía ' + c.guia + ': ' + c.msg + (c.kgFile != null && c.kgLot != null ? ' Kg ingreso: archivo ' + n2(c.kgFile) + ' · lote guardado ' + n2(c.kgLot) + (c.gkg != null ? ' · guía en PDF ' + n2(c.gkg) : ' · la guía en PDF dirá cuál es correcto') + '.' : '')), 'pkConf'),
-    list('Filas ignoradas: su guía no está cargada (' + pl.ignored.length + ')', pl.ignored.map(i => 'Fila ' + i.row + ' · ' + (i.guia || 'sin guía') + ' · ' + i.why + (i.kgi != null ? ' · ' + n2(i.kgi) + ' kg' : '')), 'pkIgn'),
-    list('Filas con error (' + pl.bad.length + ')', pl.bad.map(e => 'Fila ' + e.row + ' · ' + e.guia + ': ' + e.msg), 'pkBad'),
-    list('Avisos (' + pl.warns.length + ')', pl.warns.map(w => w.fuc + ': ' + w.msg), 'pkWarn')));
+  box.append(detalleLotes(pl, 'pk'));
   if (PM.cajas && PM.cajasRd) {
-    const pv = prepProd(PM.cajasRd.rows, PM.rule, pkNames(PM.packTxt)[0] || '');
+    const pv = prepProd(PM.cajasRd.rows, PM.rule, pkNames(PM.packTxt)[0] || '', pl);
     box.append(h('p', {class: 'ttl', text: 'Cajas empacadas (módulo Producción)'}),
       h('div', {class: 'sum', id: 'pkCajas'}, chip('Pestaña «' + PM.cajas.name + '»: ' + n0(PM.cajasRd.rows.length) + ' filas'), chip(n0(pv.diff.lotes) + ' lotes'), chip(n0(pv.cajas) + ' cajas'), chip(n0(pv.kg) + ' kg PT'),
         chip(n0(pv.diff.nuevos) + ' lotes nuevos · ' + n0(pv.diff.cambian) + ' con cambios · ' + n0(pv.diff.iguales) + ' sin cambios'), ...(pv.diff.lotes - pv.lotesVinc ? [chip(n0(pv.diff.lotes - pv.lotesVinc) + ' lotes sin guía cargada: se guardan y se vinculan cuando existan', 'w')] : []),
@@ -6309,7 +6405,7 @@ function drawPk() {
   }
   const cb = h('label', {style: 'display:flex;gap:8px;align-items:center;margin:12px 0 0'}, h('input', {type: 'checkbox', id: 'pkRem', checked: PM.remember, onchange: e => { PM.remember = e.target.checked; }}), h('span', {text: 'Recordar este formato para la próxima vez' + (pkNames(PM.packTxt).length ? ' (' + pkNames(PM.packTxt).join(' / ') + ')' : '')}));
   if (S.canEdit && S.db) box.append(cb);
-  const cjd = PM.cajas && PM.cajasOn && PM.cajasRd ? prepProd(PM.cajasRd.rows, PM.rule, pkNames(PM.packTxt)[0] || '').diff : null;
+  const cjd = PM.cajas && PM.cajasOn && PM.cajasRd ? prepProd(PM.cajasRd.rows, PM.rule, pkNames(PM.packTxt)[0] || '', pl).diff : null;
   const nothing = !pl.news.length && !pl.updates.length && !(cjd && cjd.nuevos + cjd.cambian);
   box.append(h('div', {class: 'row'}, h('button', {class: 'btn pri', id: 'pkSave', type: 'button', disabled: PM.saving || nothing, text: PM.saving ? 'Guardando…' : 'Guardar (' + pl.news.length + ' nuevos, ' + pl.updates.length + ' actualizados)', onclick: doSavePk}),
     h('button', {class: 'btn', type: 'button', disabled: PM.saving, text: 'Elegir otro archivo', onclick: () => { resetPM(); drawPk(); }}), close,
@@ -7077,11 +7173,24 @@ async function persistProd(rows, source) {
   S.prod.cfg = cfg; S.prod.rows = rows; S.prod.err = '';
   renderStatus(); renderProd();
 }
-const lotCtx = rule => ({lotByKey: S.lotByKey, lotByFuc: new Map(S.D.map(l => [String(l.fuc).toUpperCase(), l])), rule});
+const lotCtx = (rule, pl) => {   // plataforma: pl, los lotes que se guardan en la misma carga
+  const ctx = {lotByKey: S.lotByKey, lotByFuc: new Map(S.D.map(l => [String(l.fuc).toUpperCase(), l])), rule};
+  if (rule) ctx.guias = new Map(S.guias.map(g => [g.guia, g]));
+  if (pl && (pl.news.length || pl.updates.length)) {
+    const pon = l => { ctx.lotByFuc.set(String(l.fuc).toUpperCase(), l); G.keys(l.guia).forEach(k => ctx.lotByKey.set(k, l)); }; ctx.lotByKey = new Map(ctx.lotByKey);
+    pl.news.forEach(n => pon(n.lot)); pl.updates.forEach(u => { const m = Object.assign({}, u.lot); Object.keys(u.ch).forEach(k => { m[k] = u.ch[k][1]; }); pon(m); });
+  }
+  return ctx;
+};
 // Prepara las filas de un archivo: les pone packing y FUC, y calcula qué cambia respecto a lo guardado
-function prepProd(rows, rule, packing) {
+function prepProd(rows, rule, packing, pl) {
   const fresh = rows.map(r => Object.assign({}, r, {packing: packing || ''}));
-  const ctx = lotCtx(rule), lk = PRD.link(fresh, ctx);
+  const ctx = lotCtx(rule, pl), lk = PRD.link(fresh, ctx);
+  // plataforma: hay reportes que no dicen el producto. Es el de su lote o, si aún no lo tiene, el de esa variedad en las guías y los lotes
+  if (fresh.some(r => !r.especie)) {
+    const de = new Map(); Object.keys(G.VARS).forEach(p => G.VARS[p].forEach(v => de.set(C.nm(v), p))); S.raw.concat(S.guias).forEach(x => { if (x.producto && x.variedad) de.set(C.nm(x.variedad), x.producto); });
+    fresh.forEach(r => { if (!r.especie) r.especie = String((ctx.lotByFuc.get(String(r.fuc).toUpperCase()) || {}).producto || de.get(C.nm(r.variedad)) || '').toUpperCase(); });
+  }
   const byF = new Map(); fresh.forEach(r => { const a = byF.get(r.fuc) || {fuc: r.fuc, kg: 0, cajas: 0, lot: ctx.lotByFuc.get(String(r.fuc).toUpperCase())}; a.kg += r.peso_pt || 0; a.cajas += r.cajas || 0; byF.set(r.fuc, a); });
   const noCuadra = [...byF.values()].filter(a => a.lot && a.lot.kg_exportable != null && Math.abs(a.kg - a.lot.kg_exportable) > 0.5);
   const lotesVinc = [...byF.values()].filter(a => a.lot).length;
@@ -7097,22 +7206,34 @@ async function saveProdFrom(rows, rule, packing, source) {
 // suma en el reporte; si eso no se parece a su exportable, el reporte no lo trae entero y se deja como viene
 function unirProd(fresh) {
   const kg = new Map(), lots = lotCtx(null).lotByFuc; fresh.forEach(r => kg.set(r.fuc, (kg.get(r.fuc) || 0) + (r.peso_pt || 0)));
-  const u = Traz.sinRepetir(PRD.merge(S.prod.rows, fresh), salidas(), f => { const l = lots.get(String(f).toUpperCase()), ex = l && l.kg_exportable, t = kg.get(f); return ex && Math.abs(t - ex) > ex * 0.01 ? null : t; }, repDesde());
+  const u = Traz.sinRepetir(PRD.merge(S.prod.rows, fresh, f => lots.has(String(f).toUpperCase())), salidas(), f => { const l = lots.get(String(f).toUpperCase()), ex = l && l.kg_exportable, t = kg.get(f); return ex && Math.abs(t - ex) > ex * 0.01 ? null : t; }, repDesde());
   const n = u.quitadas.reduce((a, x) => a + x.cajas, 0); u.msg = n ? ' · ' + n0(n) + (n === 1 ? ' caja ya había salido' : ' cajas ya habían salido') + ' en otro pallet' : '';
   return u;
 }
 
 // ---- Fila derivada (con su lote del costeo) ----
 // Pallets despachados: cada packing list cargado trae sus pallets, su operación y su cliente
+// plataforma: el pallet va por su código entero, también si es de solo números («26-45-00001»). Hay listas que traen nada más el número («676»), y cada packing numera los suyos desde el 1:
+// son del packing que tiene más de ellos sin haber salido en otra operación y empacados antes de ese despacho. Si dos empatan no se adivina: se avisa al cargar la lista
+const suelto = t => { const c = PRD.canon(t); return /^\d{1,6}$/.test(c) ? parseInt(c, 10) : null; };
+const aTiempo = (r, L) => !L.f_desp || !r.f_proc || Date.parse(r.f_proc.slice(0, 10)) - Date.parse(L.f_desp.slice(0, 10)) <= 15 * 864e5;   // con unos días de margen, por si una de las dos fechas está mal
+function deNumeros(L) {   // → {L, vale(fila): si ese pallet es de la lista; entre: los packing que empatan}
+  const T = new Set((L.pallets || []).map(suelto).filter(n => n != null)), otras = S.desp.lists.filter(x => x.id !== L.id), cod = new Set([].concat(...otras.map(x => (x.pallets || []).filter(t => suelto(t) == null).map(PRD.canon)))), ops = new Set(otras.filter(x => x.op).map(x => C.nm(x.op)));
+  const sirve = libre => r => T.has(PRD.trailInt(r.pallet)) && aTiempo(r, L) && !(libre && ((r.op && C.nm(r.op) !== C.nm(L.op) && ops.has(C.nm(r.op))) || cod.has(PRD.canon(r.pallet))));
+  const cuenta = f => { const m = new Map(); S.prod.rows.forEach(r => { if (f(r)) (m.get(r.packing || '') || m.set(r.packing || '', new Set()).get(r.packing || '')).add(PRD.trailInt(r.pallet)); }); return [...m].map(x => [x[0], x[1].size]).sort((a, b) => b[1] - a[1]); };
+  let f = sirve(true), m = cuenta(f); if (!m.length) { f = sirve(false); m = cuenta(f); }
+  const e = m.filter(x => x[1] === m[0][1]), pk = e.length === 1 ? C.nm(e[0][0]) : null;
+  return {L, vale: r => pk != null && C.nm(r.packing) === pk && f(r), entre: e.length > 1 ? e.map(x => x[0] || '(sin packing)') : []};
+}
 function despIndex(lists) {
   const d = new Map(), n = new Map();
-  (lists || S.desp.lists).forEach(L => (L.pallets || []).forEach(t => { const c = PRD.canon(t); if (/^\d+$/.test(c)) n.set(parseInt(c, 10), L); else d.set(c, L); }));
+  (lists || S.desp.lists).forEach(L => { let q = null; (L.pallets || []).forEach(t => { const k = suelto(t); d.set(PRD.canon(t), L); if (k != null) { q = q || deNumeros(L); (n.get(k) || n.set(k, []).get(k)).push(q); } }); });
   return {d, n};
 }
-const despOf = (ix, pallet) => pallet ? (ix.d.get(PRD.canon(pallet)) || ix.n.get(PRD.trailInt(pallet)) || null) : null;
+const despOf = (ix, r) => { if (!r.pallet) return null; const L = ix.d.get(PRD.canon(r.pallet)); if (L || !ix.n.size) return L || null; const q = (ix.n.get(PRD.trailInt(r.pallet)) || []).find(x => x.vale(r)); return q ? q.L : null; };
 const repDesde = () => S.P.revDesde || '2026-12-01';   // plataforma: las cajas repetidas se miran desde la fecha de corte, como las demás revisiones
 // plataforma: el packing list con el que salió una fila. La operación que trae la fila (histórico importado) manda sobre los pallets del packing list
-const salidas = () => { const dx = despIndex(), byOp = new Map(); S.desp.lists.forEach(l => { if (l.op) byOp.set(C.nm(l.op), l); }); return r => (r.op && byOp.get(C.nm(r.op))) || despOf(dx, r.pallet); };
+const salidas = () => { const dx = despIndex(), byOp = new Map(); S.desp.lists.forEach(l => { if (l.op) byOp.set(C.nm(l.op), l); }); return r => (r.op && byOp.get(C.nm(r.op))) || despOf(dx, r); };
 // plataforma: con una campaña entera (miles de pallets) estos cálculos se pedían decenas de veces; se guardan mientras no cambie nada de lo que usan
 const guarda = (f, usa) => { let k = null, v; return () => { const q = usa(); if (!k || q.some((x, i) => x !== k[i])) { v = f(); k = q; } return v.slice(); }; };
 const DL = {rows: null, m: null}, deDl = id => { if (DL.rows !== PS.rows) { DL.rows = PS.rows; DL.m = new Map(); PS.rows.forEach(r => { if (r.dl) (DL.m.get(r.dl) || DL.m.set(r.dl, []).get(r.dl)).push(r); }); } return DL.m.get(id) || []; };   // las cajas de un packing list
@@ -7176,7 +7297,7 @@ function pLots() {
   return [...m.values()].map(a => {
     const r0 = a.rows[0], lot = r0.lot, tc = topCal(a.rows), fs = a.rows.map(r => r.fecha).filter(Boolean).sort();
     const full = all.get(a.k) && all.get(a.k).rows.length === a.rows.length, exp = lot ? lot.kg_exportable : null;
-    return {fuc: a.k, pk: r0.pk, fecha: fs[0] || '', productor: r0.productor || '', guia: r0.guia || (lot && lot.guia) || '', cajas: a.cajas, kg: a.kg, sob: a.sob, pal: a.pal.size, pdes: new Set(a.rows.filter(r => r.L && r.pallet).map(r => r.pallet)).size, cal: tc ? tc.k : '', exp, dif: full && exp != null ? a.kg - exp : null, vinc: lot ? 'Sí' : 'No'};
+    return {fuc: a.k, pk: r0.pk, fecha: fs[0] || '', productor: r0.productor || '', guia: r0.guia || (lot && lot.guia) || '', cajas: a.cajas, kg: a.kg, sob: a.sob || (full && lot && lot.kg_sobrepeso) || 0, pal: a.pal.size, pdes: new Set(a.rows.filter(r => r.L && r.pallet).map(r => r.pallet)).size, cal: tc ? tc.k : '', exp, dif: full && exp != null ? a.kg - exp : null, vinc: lot ? 'Sí' : 'No'};
   });
 }
 
@@ -7327,7 +7448,7 @@ function renderPCarga() {
 
 // ---- Ventana propia para subir el archivo ----
 const PU = {};
-function resetPU() { Object.assign(PU, {name: '', sheets: [], sheet: '', aoa: [], off: 0, hdr: 0, map: {}, rd: null, rule: {prefix: '', pad: 4, tail: 0}, ruleSrc: '', packTxt: '', pv: null, busy: false, saving: false, err: ''}); }
+function resetPU() { Object.assign(PU, {name: '', sheets: [], sheet: '', aoa: [], off: 0, hdr: 0, map: {}, rd: null, rule: {prefix: '', pad: 4, tail: 0}, ruleSrc: '', packTxt: '', pv: null, busy: false, saving: false, err: '', hl: null, lp: null, cr: null, lotOn: ACC.carga('mp'), propuesta: false}); }   // plataforma: hl, la hoja de los lotes; lp, qué se guarda de ellos; cr, si dicen lo mismo que sus cajas
 function openPU() { resetPU(); openModal(h('div', {id: 'puBox'}), true); drawPU(); }
 async function readPU(f) {
   if (!f) return;
@@ -7337,7 +7458,7 @@ async function readPU(f) {
     PU.sheets = await loadSheets(f);
     const best = PRD.findSheet(PU.sheets);
     if (!best) throw new Error('No encontré una hoja de cajas empacadas: debe traer al menos las columnas Lote/OPR, Calibre y Cajas.');
-    pickPU(best.name, true);
+    PU.hl = hojaLotes(PU.sheets); pickPU(best.name, true);
   } catch (e) { PU.err = e && e.message ? e.message : String(e); PU.sheets = []; }
   PU.busy = false; drawPU();
 }
@@ -7349,27 +7470,46 @@ function recomputePU(first) {
   PU.rd = null; PU.pv = null;
   if (PRD.missing(PU.map).length) return;
   PU.rd = PRD.readRows(PU.aoa, PU.hdr, PU.map, PU.off);
-  const rows = PU.rd.rows;
+  const rows = PU.rd.rows, hl = PU.hl;   // plataforma: el packing sale de sus lotes, de sus guías o del archivo; los lotes que trae el reporte van a Análisis de Materia Prima con la misma regla del FUC
   if (first) {
-    const lk = lotCtx(null).lotByKey, inf = Pk.inferRule(rows.map(r => ({guia: r.guia, fuc: r.lote})), lk);
-    const cnt = new Map(); rows.forEach(r => { const l = Pk.guiaKeys(r.guia).map(k => lk.get(k)).find(Boolean); if (l && l.packing) cnt.set(l.packing, (cnt.get(l.packing) || 0) + 1); });
-    PU.packTxt = [...cnt].sort((a, b) => b[1] - a[1]).map(x => x[0])[0] || '';
-    if (inf) { PU.rule = Pk.withYear({prefix: inf.prefix, pad: inf.pad, tail: inf.tail}); PU.ruleSrc = 'Deducido de ' + n0(inf.n) + ' lotes que ya tienes'; }
-    else { PU.rule = Pk.guessRule(PU.packTxt); PU.ruleSrc = 'Propuesta: no hay lotes tuyos para deducirlo, revísala'; }
+    const L = rows.map(r => ({guia: r.guia, fuc: r.lote})), inf = Pk.inferRule(L, S.lotByKey), prof = hl && hl.prof;
+    PU.packTxt = (prof && (prof.packings || [])[0]) || packingDe(L, rows, PU.sheets.de)[0] || ''; PU.propuesta = false;
+    if (inf) { PU.rule = Pk.withYear({prefix: inf.prefix, pad: inf.pad, tail: inf.tail, cod: inf.cod}); PU.ruleSrc = inf.cod ? deRegla(PU.rule) : 'Deducido de ' + n0(inf.n) + ' lotes que ya tienes'; }
+    else if (prof && prof.rule) { PU.rule = Pk.withYear(Object.assign({prefix: '', pad: 0, tail: 0}, prof.rule)); PU.ruleSrc = 'Formato recordado de ' + (prof.packings || []).join(' / '); }
+    else PU.propuesta = true;
   }
-  PU.pv = prepProd(rows, PU.rule, PU.packTxt.trim());
+  if (PU.propuesta) { PU.rule = Pk.guessRule(PU.packTxt, rows.map(r => r.lote)); PU.ruleSrc = deRegla(PU.rule); }
+  if (hl) { const L = PU.L = Pk.unir(Pk.readRows(hl.aoa, hl.hdr, hl.map, hl.off).rows, PRD.kgDe(rows)); PU.lp = Pk.plan(L, pkCtx(PU.rule, PU.packTxt)); PU.cr = PRD.cruce(L, rows); PU.nl = L.length; }
+  PU.pv = prepProd(rows, PU.rule, PU.packTxt.trim(), PU.lotOn ? PU.lp : null);
 }
+const hayLotes = () => PU.lotOn && PU.lp && PU.lp.news.length + PU.lp.updates.length > 0;
 async function doSavePU() {
-  PU.saving = true; PU.err = ''; drawPU();
+  PU.saving = true; PU.err = ''; drawPU(); let mp = '';
   try {
+    if (hayLotes()) {   // plataforma: primero los lotes, y así sus cajas ya quedan unidas a ellos
+      const a = PU.lp.news.length, b = PU.lp.updates.length; await persist(finalLots(PU.lp), {source: PU.name + ' · ' + (PU.packTxt.trim() || 'packing')});
+      mp = ' · en Materia Prima, ' + [a ? n0(a) + (a === 1 ? ' lote nuevo' : ' lotes nuevos') : '', b ? n0(b) + (b === 1 ? ' actualizado' : ' actualizados') : ''].filter(Boolean).join(' y '); recomputePU(false);
+    }
     const n = PU.pv.fresh.length, l = PU.pv.diff.lotes, u = unirProd(PU.pv.fresh);
     await persistProd(u.rows, PU.name + (PU.packTxt.trim() ? ' · ' + PU.packTxt.trim() : ''));
-    closeModal(); toast('Listo: ' + n0(n) + ' filas de ' + n0(l) + ' lotes' + u.msg + (S.mode === 'nodb' ? ' · sin guardar' : ''));
-  } catch (e) { PU.saving = false; PU.err = 'No se pudo guardar: ' + (e && e.message ? e.message : e); drawPU(); }
+    if (PU.lotOn && PU.lp) await esperar(PU.lp, PU.L, PU.rd.rows, PU.rule, PU.packTxt.trim(), PU.name);
+    closeModal(); toast('Listo: ' + n0(n) + ' filas de ' + n0(l) + (l === 1 ? ' lote' : ' lotes') + u.msg + mp + (S.mode === 'nodb' ? ' · sin guardar' : ''));
+  } catch (e) { PU.saving = false; PU.err = (mp ? 'Los lotes se guardaron en Materia Prima, pero no las cajas: ' : 'No se pudo guardar: ') + (e && e.message ? e.message : e); drawPU(); }
+}
+// plataforma: los lotes que trae el mismo reporte
+function lotesPU() {
+  const pl = PU.lp; if (!pl) return []; const chip = (t, c) => h('span', {class: c || null, text: t}), uno = (n, a, b) => n0(n) + ' ' + (n === 1 ? a : b), sinG = pl.ignored.filter(i => i.why !== 'sin N° de guía'), G = uniq(sinG.map(i => i.guia));
+  const out = [h('p', {class: 'ttl', text: 'Lotes · Análisis de Materia Prima'}), h('div', {class: 'sum', id: 'puLotes'}, chip('Hoja «' + PU.hl.name + '»: ' + uno(PU.nl, 'lote', 'lotes')), ...(pl.news.length ? [chip(uno(pl.news.length, 'nuevo', 'nuevos'))] : []), ...(pl.updates.length ? [chip(uno(pl.updates.length, 'con cambios', 'con cambios'))] : []), ...(pl.nSame ? [chip(uno(pl.nSame, 'sin cambios', 'sin cambios'))] : []),
+    ...(sinG.length ? [chip(uno(sinG.length, 'espera su guía', 'esperan su guía'), 'w')] : []), ...(pl.conflicts.length ? [chip(n0(pl.conflicts.length) + ' por revisar (no se cargan)', 'w')] : []), ...(pl.bad.length ? [chip(n0(pl.bad.length) + ' con error (se omiten)', 'e')] : []), ...(pl.warns.length ? [chip(n0(pl.warns.length) + ' con avisos', 'w')] : []))];
+  if (G.length && G.length <= 6) out.push(h('div', {class: 'note', id: 'puSinGuia', text: (G.length === 1 ? 'Falta cargar la guía ' : 'Falta cargar las guías ') + G.join(', ') + ' (Análisis de Materia Prima, Paso 1). ' + (G.length === 1 ? 'Sus cajas se guardan ya; el lote entra solo al cargarla' : 'Sus cajas se guardan ya; los lotes entran solos al cargarlas') + ', sin volver a subir este archivo.'}));
+  if (pl.news.length) { out.push(h('div', {class: 'tw', id: 'puNews'}, mkTable(LOTE_COLS.filter(c => c.k !== 'packing'), pl.news.slice(0, 15)))); if (pl.news.length > 15) out.push(h('p', {class: 'hint', text: '… y ' + n0(pl.news.length - 15) + ' más'})); }
+  out.push(detalleLotes(G.length <= 6 ? Object.assign({}, pl, {ignored: []}) : pl, 'pu'));   // con pocas guías ya lo dice el aviso
+  if (pl.news.length + pl.updates.length) out.push(ACC.carga('mp') ? h('label', {style: 'display:flex;gap:8px;align-items:center;margin:10px 0 0'}, h('input', {type: 'checkbox', id: 'puLotOn', checked: PU.lotOn, onchange: e => { PU.lotOn = e.target.checked; recomputePU(false); drawPU(); }}), h('span', {text: 'Guardar también estos lotes en Análisis de Materia Prima'})) : h('p', {class: 'hint', text: 'Estos lotes los guarda quien carga en Análisis de Materia Prima.'}));
+  return out;
 }
 function drawPU() {
   const box = $('puBox'); if (!box) return; box.textContent = '';
-  box.append(h('h2', {text: 'Cargar cajas empacadas'}), h('p', {class: 'hint', text: 'Sube el reporte del packing que trae la pestaña «Cajas empacadas» (cada fila: pallet, envase, calibre y cajas de un lote). De cada lote que traiga el archivo se reemplazan sus cajas; los demás lotes no se tocan.'}));
+  box.append(h('h2', {text: 'Cargar cajas empacadas'}), h('p', {class: 'hint', text: 'Sube el Excel que envía el packing, tal como lo recibes. De cada lote que traiga se reemplazan sus cajas; los demás no se tocan. Si trae también los kg de cada lote, pasan a Análisis de Materia Prima.'}));
   if (PU.err) box.append(h('div', {class: 'note', style: 'background:var(--bad-soft)', text: PU.err}));
   const close = h('button', {class: 'btn', type: 'button', text: 'Cerrar', onclick: closeModal});
   if (PU.busy) { box.append(h('p', {class: 'hint', style: 'margin:14px 0', text: 'Leyendo el archivo…'}), h('div', {class: 'row'}, close)); return; }
@@ -7394,25 +7534,31 @@ function drawPU() {
     PU.map[f.k] != null ? h('small', {class: 'hint', text: sample(PU.map[f.k])}) : null)));
   box.append(h('details', {id: 'puCols', open: miss.length ? '' : null}, h('summary', {text: 'Columnas reconocidas: ' + nm + ' de ' + PRD.FIELDS.filter(f => !f.hid).length + (miss.length ? ' · falta indicar: ' + miss.map(f => f.label).join(', ') : '')}), mapEl));
   if (miss.length) { box.append(h('div', {class: 'row'}, close)); return; }
-  const R = PU.rule, ex = PU.rd.rows.slice(0, 3).map(r => r.lote + ' → ' + (Pk.fucFrom(r.lote, R, PRD.yearOf(r).slice(2, 4)) || '?')).join('   ·   ');
+  const R = PU.rule, vis = new Set(), ex = PU.rd.rows.filter(r => !vis.has(r.lote) && vis.add(r.lote)).slice(0, 3).map(r => r.lote + ' → ' + (Pk.fucFrom(r.lote, R, PRD.yearOf(r).slice(2, 4)) || '?')).join('   ·   '), edita = r => { PU.rule = r; PU.propuesta = false; PU.ruleSrc = 'Editado por ti'; recomputePU(false); drawPU(); };   // plataforma: un ejemplo por lote
   box.append(h('p', {class: 'ttl', text: 'Packing y vínculo con el lote'}),
     h('p', {class: 'hint', text: 'Cada fila se une a su lote del costeo primero por la guía de ingreso y, si no, por el FUC que sale del lote del packing con este prefijo ({YY} = año).'}),
     h('div', {class: 'row'},
-      h('label', {class: 'fl'}, h('span', {text: 'Packing de este reporte'}), h('input', {type: 'text', id: 'puPack', value: PU.packTxt, placeholder: 'Ej.: Packing Norte', style: 'min-width:200px', onchange: e => { PU.packTxt = e.target.value; recomputePU(false); drawPU(); }})),
-      h('label', {class: 'fl'}, h('span', {text: 'Prefijo del FUC'}), h('input', {type: 'text', id: 'puPre', value: R.prefix, style: 'width:120px', onchange: e => { PU.rule.prefix = e.target.value.trim(); PU.ruleSrc = 'Editado por ti'; recomputePU(false); drawPU(); }})),
-      h('label', {class: 'fl'}, h('span', {text: 'Dígitos (relleno de ceros)'}), h('input', {type: 'number', id: 'puPad', min: '0', max: '9', value: String(R.pad), style: 'width:90px', onchange: e => { PU.rule.pad = Math.max(0, parseInt(e.target.value, 10) || 0); PU.ruleSrc = 'Editado por ti'; recomputePU(false); drawPU(); }}))),
+      h('label', {class: 'fl'}, h('span', {text: 'Packing de este reporte'}), h('input', {type: 'text', id: 'puPack', value: PU.packTxt, list: 'puPacks', placeholder: 'Elige o escribe', style: 'min-width:200px', onchange: e => { PU.packTxt = tarCanonPack(e.target.value); recomputePU(false); drawPU(); }}), h('datalist', {id: 'puPacks'}, ...tarPackings().map(n => h('option', {value: n})))),
+      elegirCodigo('puCod', R, PU.rd.rows.map(r => r.lote), edita, PU.packTxt),
+      h('label', {class: 'fl'}, h('span', {text: 'Prefijo del FUC'}), h('input', {type: 'text', id: 'puPre', value: R.prefix, style: 'width:120px', onchange: e => edita(Object.assign({}, R, {prefix: e.target.value.trim()}))})),
+      R.cod ? null : h('label', {class: 'fl'}, h('span', {text: 'Dígitos (relleno de ceros)'}), h('input', {type: 'number', id: 'puPad', min: '0', max: '9', value: String(R.pad), style: 'width:90px', onchange: e => edita(Object.assign({}, R, {pad: Math.max(0, parseInt(e.target.value, 10) || 0)}))}))),
     h('p', {class: 'hint', id: 'puEx', text: 'Ejemplo: ' + ex + (PU.ruleSrc ? '   (' + PU.ruleSrc + ')' : '')}));
+  const sinPack = !PU.packTxt.trim(), cr = PU.cr; if (sinPack) box.append(h('div', {class: 'note', id: 'puSinPack', text: 'Elige de qué packing es este reporte: de él salen la tarifa y los materiales del costeo.'}));   // plataforma
   const pv = PU.pv, chip = (t, c) => h('span', {class: c || null, text: t});
-  const sum = h('div', {class: 'sum', id: 'puSum'}, chip(n0(PU.rd.rows.length) + ' filas leídas'), chip(n0(pv.diff.lotes) + ' lotes'), chip(n0(pv.pallets) + ' pallets'), chip(n0(pv.cajas) + ' cajas'), chip(n0(pv.kg) + ' kg PT'),
-    chip(n0(pv.diff.nuevos) + ' lotes nuevos'), chip(n0(pv.diff.cambian) + ' con cambios'), chip(n0(pv.diff.iguales) + ' sin cambios'), chip(n0(pv.lotesVinc) + ' con lote en el costeo'));
+  const sum = h('div', {class: 'sum', id: 'puSum'}, chip(n0(PU.rd.rows.length) + ' filas leídas'), chip(n0(pv.diff.lotes) + (pv.diff.lotes === 1 ? ' lote' : ' lotes')), chip(n0(pv.pallets) + ' pallets'), chip(n0(pv.cajas) + ' cajas'), chip(n0(pv.kg) + ' kg PT'),
+    ...[[pv.diff.nuevos, pv.diff.nuevos === 1 ? ' lote nuevo' : ' lotes nuevos'], [pv.diff.cambian, ' con cambios'], [pv.diff.iguales, ' sin cambios'], [pv.lotesVinc, ' con lote en el costeo']].filter(x => x[0]).map(x => chip(n0(x[0]) + x[1])));
   if (pv.diff.lotes - pv.lotesVinc) sum.append(chip(n0(pv.diff.lotes - pv.lotesVinc) + ' sin lote en el costeo (se guardan igual)', 'w'));
   if (pv.noCuadra.length) sum.append(chip(n0(pv.noCuadra.length) + ' lotes no cuadran con su exportable', 'w'));
   if (PU.rd.skipped.length) sum.append(chip(n0(PU.rd.skipped.length) + ' filas omitidas', 'w'));
-  box.append(h('p', {class: 'ttl', text: 'Vista previa'}), sum);
+  if (cr && !cr.mal.length && !cr.sinCajas.length && !cr.sinLote.length) sum.append(chip('Los kg cuadran con «' + PU.hl.name + '»'));   // plataforma: lo que dicen los lotes y lo que suman sus cajas
+  box.append(h('p', {class: 'ttl', text: 'Cajas · Producción'}), sum);
+  if (cr && cr.mal.length + cr.sinCajas.length + cr.sinLote.length) box.append(h('details', {id: 'puCruce', open: ''}, h('summary', {text: 'Las cajas y la hoja «' + PU.hl.name + '» no dicen lo mismo'}),
+    h('ul', {}, ...cr.mal.slice(0, 30).map(x => h('li', {text: x.cod + ': sus cajas suman ' + n2(x.kg) + ' kg y su exportable es ' + n2(x.exp) + ' kg'})), ...(cr.sinCajas.length ? [h('li', {text: 'Sin cajas: ' + cr.sinCajas.slice(0, 20).join(', ') + (cr.sinCajas.length > 20 ? '…' : '')})] : []), ...(cr.sinLote.length ? [h('li', {text: 'Con cajas, pero no están en «' + PU.hl.name + '»: ' + cr.sinLote.slice(0, 20).join(', ') + (cr.sinLote.length > 20 ? '…' : '')})] : []))));
   if (pv.noCuadra.length) box.append(h('details', {id: 'puNo'}, h('summary', {text: 'Lotes cuyos kg PT no coinciden con el exportable del costeo'}),
     h('ul', {}, ...pv.noCuadra.slice(0, 30).map(a => h('li', {text: a.fuc + ': kg PT ' + n2(a.kg) + ' · exportable en costeo ' + n2(a.lot.kg_exportable)})))));
-  const nothing = !pv.fresh.length;
-  box.append(h('div', {class: 'row'}, h('button', {class: 'btn pri', id: 'puSave', type: 'button', disabled: PU.saving || nothing, text: PU.saving ? 'Guardando…' : 'Guardar (' + n0(pv.diff.lotes) + ' lotes)', onclick: doSavePU}),
+  box.append(...lotesPU());   // plataforma
+  const nothing = !pv.fresh.length || sinPack;
+  box.append(h('div', {class: 'row'}, h('button', {class: 'btn pri', id: 'puSave', type: 'button', disabled: PU.saving || nothing, text: PU.saving ? 'Guardando…' : 'Guardar (' + n0(pv.diff.lotes) + (pv.diff.lotes === 1 ? ' lote)' : ' lotes)'), onclick: doSavePU}),
     h('button', {class: 'btn', type: 'button', disabled: PU.saving, text: 'Elegir otro archivo', onclick: () => { resetPU(); drawPU(); }}), close));
 }
 
@@ -7473,11 +7619,11 @@ async function persistDesp(lists, docs) {
 }
 // ¿qué pallets de la producción reconoce una lista de códigos?
 function plKnown() { const k = new Set(); PS.rows.forEach(r => { if (!r.pallet) return; k.add(PRD.canon(r.pallet)); const n = PRD.trailInt(r.pallet); if (n != null) k.add('#' + n); }); return k; }
-function plStats(tokens, editId, prow) {
-  const known = plKnown(), isK = t => { const c = PRD.canon(t); return known.has(c) || (/^\d+$/.test(c) && known.has('#' + parseInt(c, 10))); };
-  const mine = {id: '__nuevo', pallets: tokens}, dx = despIndex([mine]), others = despIndex(S.desp.lists.filter(l => l.id !== editId));
-  const base = prow || PS.rows, rows = base.filter(r => despOf(dx, r.pallet)), pal = new Set(rows.map(r => r.pallet));
-  const ya = new Set(base.filter(r => despOf(dx, r.pallet) && despOf(others, r.pallet)).map(r => r.pallet));
+function plStats(tokens, editId, prow, g) {   // plataforma: g, el contenedor (su operación y su fecha dicen de qué packing son los números sueltos)
+  const mine = {id: editId || '__nuevo', pallets: tokens, op: g && g.op, f_desp: g && g.f_desp}, dx = despIndex([mine]), others = despIndex(S.desp.lists.filter(l => l.id !== editId));
+  const base = prow || PS.rows, rows = base.filter(r => despOf(dx, r)), pal = new Set(rows.map(r => r.pallet));
+  const known = plKnown(), nums = new Set([...pal].map(PRD.trailInt)), isK = t => { const n = suelto(t); return known.has(PRD.canon(t)) || (n != null && nums.has(n)); };
+  const ya = new Set(rows.filter(r => despOf(others, r)).map(r => r.pallet));
   return {tokens: tokens.length, found: tokens.filter(isK).length, miss: tokens.filter(t => !isK(t)), pallets: pal.size, cajas: rows.reduce((a, r) => a + (r.cajas || 0), 0), kg: rows.reduce((a, r) => a + (r.peso_pt || 0), 0), ya: ya.size};
 }
 
@@ -7598,7 +7744,7 @@ function drawPL() {
   const all = PLM.groups.reduce((a, g) => a.concat(g.tokens), []), multi = PLM.groups.length > 1;
   // producción con la trazabilidad de lo que se está cargando (y de los packing list ya guardados)
   const hyp = S.desp.lists.filter(l => l.id !== PLM.editId).concat(PLM.groups.map((g, i) => ({id: '__g' + i, op: g.op, contenedor: g.contenedor, pallets: g.tokens, traz: g.traz}))), hz = (prodDerive(), Traz.apply(PS.rep.rows, hyp));
-  const stAll = plStats(all, PLM.editId, hz.rows), miss = stAll.miss;
+  const stAll = plStats(all, PLM.editId, hz.rows, PLM.groups[0]), miss = stAll.miss;
   const sum = h('div', {class: 'sum', id: 'plSum'}, chip(n0(stAll.tokens) + ' pallets en la lista'), chip(n0(stAll.found) + ' con producción cargada'), chip(n0(stAll.cajas) + ' cajas · ' + n0(stAll.kg) + ' kg PT'));
   if (multi) sum.append(chip(n0(PLM.groups.length) + ' contenedores'));
   if (miss.length) sum.append(chip(n0(miss.length) + ' sin producción todavía (se guardan igual)', 'w'));
@@ -7608,7 +7754,7 @@ function drawPL() {
   const dl = h('datalist', {id: 'plClis'}, ...clientNames().map(n => h('option', {value: n})));
   box.append(dl);
   PLM.groups.forEach((g, i) => {
-    const sx = i ? String(i) : '', st = plStats(g.tokens, PLM.editId, hz.rows), zi = (hz.info.find(x => x.id === '__g' + i) || {}).pallets || [];
+    const sx = i ? String(i) : '', st = plStats(g.tokens, PLM.editId, hz.rows, g), dudan = g.tokens.some(t => suelto(t) != null) ? deNumeros({id: PLM.editId, pallets: g.tokens, op: g.op, f_desp: g.f_desp}).entre : [], zi = (hz.info.find(x => x.id === '__g' + i) || {}).pallets || [];
     const inp = (id, label, key, o) => h('label', {class: 'fl'}, h('span', {text: label}), h('input', Object.assign({type: 'text', id: id + sx, value: g[key], style: 'min-width:170px', onchange: e => { g[key] = e.target.value; if (key === 'op') g.op = e.target.value.toUpperCase(); if (key === 'cliente') { const c = cliFind(e.target.value); if (c) { if (!g.viaSet) g.via = viaOf(c); if (c.puerto && (!g.pod || g.podAuto)) { g.pod = c.puerto; g.podAuto = true; } } } drawPL(); }}, o || {})));
     const det = [g.contenedor ? 'Contenedor ' + g.contenedor : '', g.booking ? 'Booking ' + g.booking : '', g.f_desp ? 'Despacho ' + fechaDMY(g.f_desp) : ''].filter(Boolean);
     const lost = [!g.contenedor ? 'contenedor' : '', !g.booking ? 'booking' : '', !g.f_desp ? 'fecha de despacho' : ''].filter(Boolean);
@@ -7616,6 +7762,7 @@ function drawPL() {
     blk.append(h('p', {class: 'ttl', id: 'plT' + sx, text: (multi ? (i + 1) + '. ' : '') + (det.length ? det.join(' · ') : 'Operación y cliente')}),
       ...(multi ? [h('div', {class: 'sum'}, chip(n0(g.tokens.length) + ' pallets'), chip(n0(st.cajas) + ' cajas · ' + n0(st.kg) + ' kg PT'))] : []),
       ...g.notes.map(t => h('div', {class: 'note', text: t})),
+      ...(dudan.length ? [h('div', {class: 'note', id: 'plDuda' + sx, text: 'Los pallets vienen solo con su número, y esos números existen en ' + dudan.join(' y en ') + ': no sé de cuál son. Pega los códigos completos.'})] : []),   // plataforma
       ...trazNotes(g, zi),
       h('div', {class: 'row'}, inp('plOp', 'N° de operación', 'op', {placeholder: '26EXP-00001'}), inp('plCli', 'Cliente', 'cliente', {list: 'plClis', placeholder: S.cli.rows.length ? 'Elige o escribe' : 'Escribe el cliente'}),
         h('label', {class: 'fl'}, h('span', {text: 'Se factura a través de'}), h('select', {id: 'plVia' + sx, onchange: e => { g.via = e.target.value; g.viaSet = true; }}, h('option', {value: '', selected: !g.via, text: 'Directo al cliente'}), ...interNames().map(n => h('option', {value: n, selected: n === g.via, text: n}))))));
@@ -9123,7 +9270,7 @@ async function loadProv() {
   try { const c = await S.db.doc('config/proveedores').get(); S.provCat = c.exists ? (c.data().names || []) : []; }
   catch (e) { S.provCat = []; }
 }
-async function loadAll() { cargarResto(); await loadLots(); await loadG(); await Promise.all([loadProf(), loadProv()]); }
+async function loadAll() { cargarResto(); await loadLots(); await loadG(); await Promise.all([loadProf(), loadProv(), loadEsp()]); }
 // plataforma: producción, clientes, operaciones, precios, tarifas, materiales y costeo salen del XML completo (bloque «puente») y llegan aparte
 async function cargarResto() {
   S.resto = 'cargando'; S.rerr = ''; if (S.mode === 'ready') renderStatus();

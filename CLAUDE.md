@@ -77,7 +77,7 @@ La base aplica los permisos de quien ha entrado: quien no tiene un módulo recib
 **Cuidado al cruzar lotes:**
 
 - La **guía de remisión** es la clave más fiable: está en Costeo, Liquidaciones, Descarte y Evaluación. Compárala por serie y número (`EG07-00001407`); en algunos registros viene con «N°» delante o sin ceros.
-- El **FUC lo numera cada planta a su manera** (`6735`, `PHJ-000086`, `SF-0012`, `26TT-6735`). No enlaces por el número suelto: `SF-0086` y `PHJ-000086` son lotes distintos. Usa planta y número, o la guía. Safresco numera aparte cada variedad y vuelve a empezar cada campaña: `PHJ-000001` (Hass) y `PZJ-000001` (Zutano) no son el mismo.
+- El **FUC lo numera cada planta a su manera** (`6735`, `PHJ-000086`, `SF-0012`, `26TT-6735`). No enlaces por el número suelto: `SF-0086` y `PHJ-000086` son lotes distintos. Usa planta y número, o la guía. Safresco numera aparte cada variedad y vuelve a empezar cada campaña: `PHJ-000001` (Hass) y `PZJ-000001` (Zutano) no son el mismo. En Costeo, sus lotes llevan desde dic. de 2026 el código entero con el año delante (`26PZJ-000001`); los anteriores, solo el número (`SF-0001`).
 - Productor y proveedor: compara sin tildes, mayúsculas ni forma societaria. Si hay duda, enséñala; no los unas por tu cuenta.
 - Muestra siempre cuántos registros quedaron sin enlazar.
 
@@ -148,6 +148,15 @@ Cada submódulo tiene «Cargar información» y «Reportes», con su propia dire
 - Si la lista trae además claves de submódulo, solo valen esas: `costeo_produccion` ve sus Reportes, Trazabilidad y Producción Diaria; `costeo_produccion_editar` además carga y corrige. Lo mismo con `materia_prima`, `clientes`, `operaciones`, `precios`, `tarifas`, `materiales` y `dashboard`. Con un solo submódulo se entra directo a él, y «Subir XML completo» solo sale a quien carga en los ocho.
 - **Todavía no asignes claves de submódulo.** Hoy solo cambian lo que se enseña: la base sigue entregando todo el costeo a quien tiene `costeo`. Antes tiene que aplicar la misma regla al leer y al guardar, y `ROL_MODULO.costeo` abrirse a los demás roles, las dos cosas con visto bueno de Gerencia. Cuidado al hacerlo: `gjr_costeo_lote.datos` lleva los costos junto a los kg, y Clientes y Dashboard calculan en pantalla con las demás secciones.
 
+**El reporte del packing se sube una sola vez**, en Producción › Cargar información o en el Paso 2 de Materia Prima: las dos ventanas guardan lo mismo, los lotes (kg de ingreso, exportable, descarte y sobrepeso) y sus cajas.
+
+- Las hojas y las columnas se reconocen por su título (`PF` para los lotes, `FIELDS` para las cajas): REPORTE DE PRODUCCION y CAJAS EMPACADAS de TyT; Balance y Producción CJ de Safresco, donde el lote es «FUCS» y «LOTE» es el del campo, y los kg por caja salen de «CAJA 4 KG». Si otro packing titula distinto, se añade su título a la lista.
+- El FUC conserva el código del packing si trae letras (`cod` en la regla) y, si no, es su número con el prefijo de siempre (`26TT-6735`). El año es el de la guía.
+- El packing sale de sus lotes, de sus guías, de cómo numera los pallets o de lo que dice el propio archivo (`packingDe`). Si no se sabe, se pide: de él salen la tarifa y los materiales.
+- Los kg de los lotes y los de sus cajas vienen de hojas distintas: la ventana dice si no coinciden (`Prod.cruce`).
+- Un lote cuya guía aún no se ha cargado queda en `espera` (`gjr_costeo_config`) y entra solo al cargarla en el Paso 1 (`entrarEspera`). Sus cajas ya están guardadas.
+- Un pallet se busca por su código entero, también si es de solo números (`26-45-00001`). Hay packing list que traen nada más el número, y cada planta numera desde el 1: son del packing que tiene más de ellos en cámara, y si dos empatan se avisa (`deNumeros`).
+
 **Actualizar los datos no necesita tocar el código:** se sube el archivo con «Subir XML completo», el botón general de la cabecera de Costeo operativo. Los lotes y guías se suman a lo que hay; las demás secciones se sustituyen enteras, también lo que se hubiera cambiado en la web (la ventana lo avisa antes de guardar). La excepción son los precios de materiales por packing, que el archivo del programa no trae: viajan en `packing`, dentro de `completo`, y al abrir la página vuelven a su sitio y se recalculan sus operaciones (`puente.reponer`).
 
 **Las secciones `completo_…`:**
@@ -161,6 +170,7 @@ Cada submódulo tiene «Cargar información» y «Reportes», con su propia dire
 **Para traer una versión nueva del programa:** sustituye `core`, `ui`, sus estilos y el HTML de `.app` por los nuevos, y conserva los demás bloques, la cabecera y los menús. Después vuelve a poner los cambios de la plataforma, que se ven comparando con la versión anterior:
 
 - lo marcado con `plataforma:` (entre otras cosas, `unirProd` y `Traz.sinRepetir` en `prodDerive`, por las cajas repetidas) y las llamadas a `CosteoNube` (el enlace con `puente` y `extras` está al final de `ui`);
+- en el Paso 2 y en «Cajas empacadas», lo del reporte del packing que se explica arriba: los títulos nuevos en `PF` y `FIELDS`, `cod`, `unir`, `cruce`, `lotFor` y `link` (nunca unen por el número solo si las guías son distintas), `packingDe`, `detalleLotes`, `lotesPU`, `espera` y `deNumeros`;
 - en el Paso 3, los recibos y facturas que unen sus guías con guiones, «EG07-0001-0002» (`LISTA_GUION`); el reparto guía por guía, con los kg enteros si así el precio por kg sale exacto y sin esperar a la guía que aún no tiene lote (`splitMulti`); la tabla que enseña esa cuenta (`dmRep`), y el aviso cuando la MO por kg no es la de los dos meses anteriores (`avisaMo`);
 - en Clientes, la llamada al reporte por cliente (en `renderCli` y en `REPORTE`);
 - los filtros: abren en el año y mes actuales, cada uno ofrece lo que existe con los demás, y «Año» en Operaciones y Dashboard es el del embarque (la campaña va aparte);
