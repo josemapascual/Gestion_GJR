@@ -392,7 +392,7 @@ function distribucion(cat1) {
   return { kg: kg, total: total, otros: total ? otros / total : 0, dist: dist, bandas: bandas, pred: pred };
 }
 
-/* Defectos de los reportes de clientes (módulo Defectos) */
+/* Defectos de los reportes de clientes (módulo Reclamos - Arribos) */
 var DEF_NOMBRES = {
   'daño por frio': 'Daño por frío', 'pudricion': 'Pudrición', 'daño lenticelar critico': 'Daño lenticelar crítico',
   'russet critico': 'Russet crítico', 'daño mecanico': 'Daño mecánico', 'insolacion': 'Insolación',
@@ -627,7 +627,7 @@ function prepararDatos() {
     if (!l.proveedor && l.informe) l.proveedor = l.informe.proveedor;   // un informe es de un solo proveedor
     l.provKey = claveProd(l.proveedor) || SIN_PROV;
   });
-  /* Defectos críticos. El dataset de Defectos trae una fila por pallet y FUC
+  /* Defectos críticos. El dataset de Reclamos - Arribos trae una fila por pallet y FUC
      (fuc + kg_neto de ese FUC en el pallet); fuc_details repite en cada fila
      todos los FUC del pallet, así que solo se usa si la fila no trae su FUC.
      El lote se busca por su guía, que no se repite, y si no por su código en la
@@ -671,7 +671,7 @@ function prepararDatos() {
         var cf = ST.conflictos[clave] || (ST.conflictos[clave] = { clave: clave, recepcion: lote.productor, defectos: nombre, origen: lote.origen, kg: 0 });
         cf.kg += num(d.kg_neto);
       }
-      /* El proveedor es el del lote; si el lote no está en la recepción, el de Costeo y, si tampoco, el que dice Defectos */
+      /* El proveedor es el del lote; si el lote no está en la recepción, el de Costeo y, si tampoco, el que dice Reclamos - Arribos */
       var suyo = d.proveedor && d.proveedor !== 'N/D' ? d.proveedor : '', prov = lote ? lote.proveedor : ST.provs ? proveedorDe(clave, d.guia, campanaDeOp(p.operacion)) || suyo : nombre;
       ST.defectos.push({
         clave: clave, fuc: d.fuc, lote: lote || null, provKey: claveProd(prov) || SIN_PROV, provNombre: prov,
@@ -1119,7 +1119,7 @@ function contarFuentes(A) {
   if (n.planta) p.push('Reportes de planta: ' + n.planta + ' lotes');
   if (n.liquidacion) p.push('Liquidaciones emitidas: ' + n.liquidacion + ' lotes');
   if (n.informe) p.push('Informes de evaluación: ' + n.informe + ' lotes');
-  p.push('Defectos críticos (módulo Defectos' + (ST.defectosAt ? ', ' + fechaHora(ST.defectosAt) : '') + '): ' + A.defs.length + ' registros');
+  p.push('Defectos críticos (módulo Reclamos - Arribos' + (ST.defectosAt ? ', ' + fechaHora(ST.defectosAt) : '') + '): ' + A.defs.length + ' registros');
   return p.join(' · ');
 }
 
@@ -1441,9 +1441,9 @@ function lecturaFicha(G, T, inf, lotes) {
     if (G.lotesCal < G.lotes.length) R.push('Calibres disponibles solo en ' + G.lotesCal + ' de ' + G.lotes.length + ' lotes: cargar el reporte de planta para completar la curva.');
   } else if (G.lotes.length) R.push('Sin detalle de calibres para estos lotes: cargar el reporte de planta.');
   if (G.def.filas.length) {
-    Db.push((G.def.kg ? '**' + kg0(G.def.kg) + ' kg** en pallets' : '**Pallets**') + ' con defecto crítico en destino (' + plural(G.def.nConts, 'contenedor', 'contenedores') + '); principal: ' + G.def.principal.toLowerCase() + (G.def.kg ? ' (' + kg0(G.def.porDef[G.def.principal]) + ' kg).' : '. Faltan sus kilos: complétalos en Defectos.'));
+    Db.push((G.def.kg ? '**' + kg0(G.def.kg) + ' kg** en pallets' : '**Pallets**') + ' con defecto crítico en destino (' + plural(G.def.nConts, 'contenedor', 'contenedores') + '); principal: ' + G.def.principal.toLowerCase() + (G.def.kg ? ' (' + kg0(G.def.porDef[G.def.principal]) + ' kg).' : '. Faltan sus kilos: complétalos en Reclamos - Arribos.'));
     R.push('Cruzar los defectos en destino con el manejo en campo y la cosecha de los lotes ' + Object.keys(G.def.fucs).slice(0, 6).join(', ') + '.');
-  } else if (ST.defSinLote) R.push(plural(ST.defSinLote, 'pallet', 'pallets') + ' con defecto crítico sin lote identificado en Defectos: podrían ser de este ' + Q.uno + '.');
+  } else if (ST.defSinLote) R.push(plural(ST.defSinLote, 'pallet', 'pallets') + ' con defecto crítico sin lote identificado en Reclamos - Arribos: podrían ser de este ' + Q.uno + '.');
   else if (G.lotes.length && ST.defectos.length) F.push('Sin pallets con defecto crítico en los reportes de clientes cargados.');
   if (!inf) R.push('Falta la evaluación de calidad en planta (muestreo de materia prima y de descarte) para explicar el descarte por tipo de daño.');
   return '<div class="card"><div class="card-title">Lectura automática a partir de los datos<span class="acc muted" style="font-size:11px">Sin informe del equipo de calidad</span></div><div class="lectura">'
@@ -1483,7 +1483,7 @@ function tablaDefectos(filas) {
   var h = '<table><thead><tr><th>OP</th><th>Contenedor</th><th>Cliente</th><th>Calificación del contenedor</th><th class="n">Pallet</th><th>FUC</th><th>Defecto crítico</th><th class="n">Kg del FUC</th></tr></thead><tbody>';
   f.forEach(function (d) {
     h += '<tr><td>' + esc(d.op) + '</td><td>' + esc(d.cont) + '</td><td>' + esc(d.cli) + '</td><td class="muted">' + esc(String(ST.calif[d.cont] || '').replace(/\s*\n\s*/g, ' · ')) + '</td>'
-      + '<td class="n">' + esc(d.pallet) + '</td><td class="nw">' + esc(d.clave) + (d.conflicto ? '<br><span class="neg" style="font-size:11px" title="El módulo Defectos asigna este FUC a otro productor">Defectos: ' + esc(nombreBonito(d.conflicto)) + '</span>' : '') + '</td>'
+      + '<td class="n">' + esc(d.pallet) + '</td><td class="nw">' + esc(d.clave) + (d.conflicto ? '<br><span class="neg" style="font-size:11px" title="El módulo Reclamos - Arribos asigna este FUC a otro productor">En Reclamos: ' + esc(nombreBonito(d.conflicto)) + '</span>' : '') + '</td>'
       + '<td>' + esc(d.defs.join(', ')) + '</td><td class="n">' + kg0(d.kg) + '</td></tr>';
   });
   return h + '</tbody></table>';
@@ -1910,8 +1910,8 @@ function pintarFuentes() {
     + Object.keys(ST.defectos.reduce(function (o, d) { o[d.clave] = 1; return o; }, {})).length + ' FUC' + (ST.defSinLote ? ' · ' + plural(ST.defSinLote, 'pallet', 'pallets') + ' sin lote' : '') + (ST.defectosAt ? ' · actualizado ' + esc(fechaHora(ST.defectosAt)) : '') + '</td></tr></tbody></table>';
   var cfs = Object.keys(ST.conflictos || {}).map(function (k) { return ST.conflictos[k]; });
   if (cfs.length) h += '<div class="sub-t" style="margin-top:14px">Coherencia entre fuentes</div>'
-    + '<p class="nota">FUC cuyo productor no es el mismo en Defectos y en la recepción. Los daños van con el lote; conviene corregir la fuente que esté mal.</p>'
-    + '<table><thead><tr><th>FUC</th><th>Productor en recepción</th><th>Productor en Defectos</th><th class="n">Kg con defecto</th><th>Fuente de recepción</th></tr></thead><tbody>'
+    + '<p class="nota">FUC cuyo productor no es el mismo en Reclamos - Arribos y en la recepción. Los daños van con el lote; conviene corregir la fuente que esté mal.</p>'
+    + '<table><thead><tr><th>FUC</th><th>Productor en recepción</th><th>Productor en Reclamos - Arribos</th><th class="n">Kg con defecto</th><th>Fuente de recepción</th></tr></thead><tbody>'
     + cfs.map(function (c) { return '<tr><td><b>' + esc(c.clave) + '</b></td><td>' + esc(nombreBonito(c.recepcion)) + '</td><td>' + esc(nombreBonito(c.defectos)) + '</td><td class="n">' + kg0(c.kg) + '</td><td class="muted">' + esc(c.origen) + '</td></tr>'; }).join('')
     + '</tbody></table>';
   var sp = ST.provs ? ST.lotes.filter(function (l) { return l.provKey === SIN_PROV; }) : [];
@@ -1952,7 +1952,7 @@ function cobertura(A) {
   var sp = ST.provs ? A.lotes.filter(function (l) { return l.provKey === SIN_PROV; }).length : 0;
   if (sp) t += '<br>' + plural(sp, 'lote', 'lotes') + ' sin proveedor en Costeo operativo (detalle en «Datos y carga»).';
   var nc = Object.keys(ST.conflictos || {}).length;
-  if (nc) t += '<br>' + plural(nc, 'FUC', 'FUC') + ' con productor distinto entre recepción y Defectos (detalle en «Datos y carga»).';
+  if (nc) t += '<br>' + plural(nc, 'FUC', 'FUC') + ' con productor distinto entre recepción y Reclamos - Arribos (detalle en «Datos y carga»).';
   return t;
 }
 function pintar() {
@@ -2050,7 +2050,7 @@ function arrancar() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();
 </script>
-<script src="nav.js?v=13"></script>
-<script src="marco.js?v=10"></script>
+<script src="nav.js?v=14"></script>
+<script src="marco.js?v=11"></script>
 </body>
 </html>

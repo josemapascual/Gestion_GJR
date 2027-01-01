@@ -28,8 +28,8 @@ Las piezas comunes se cargan con versión (`nav.js?v=9`). **Si cambias una, sube
 | Módulo | Archivo | Permiso | Dónde guarda |
 |---|---|---|---|
 | Resultados Laboratorio (hasta el 01/01/27, «Trazabilidad»; la de los reclamos es un apartado de Costeo operativo › Producción) | `sistema_trazabilidad_grupo_juan_ruiz.html`, `traza_lectores.js`, `traza_motor.js` | `traza` | tablas `gjr_lab_informe`, `gjr_lab_carga` y los PDF en Storage |
-| Defectos críticos | `dashboard_defectos_criticos.html` | `defectos` | `gjr_kv`: `gjr_defectos_dataset`, `gjr_defectos_calificacion`; al cargar lee Costeo operativo, sin costos |
-| Evaluación de Proveedores (hasta el 01/01/27, «Evaluación de productores») | `evaluacion_productores.html` | `evaluacion` | tablas `gjr_eval_lote`, `gjr_eval_informe`; lee Liquidaciones, Defectos y, de Costeo operativo, el proveedor de cada lote (quien no entra a Costeo, con la función `gjr_eval_proveedores`, que no devuelve costos) |
+| Reclamos - Arribos (hasta el 01/01/27, «Defectos críticos») | `dashboard_defectos_criticos.html` | `defectos` | `gjr_kv`: `gjr_defectos_dataset`, `gjr_defectos_calificacion`; al cargar lee Costeo operativo, sin costos |
+| Evaluación de Proveedores (hasta el 01/01/27, «Evaluación de productores») | `evaluacion_productores.html` | `evaluacion` | tablas `gjr_eval_lote`, `gjr_eval_informe`; lee Liquidaciones, Reclamos - Arribos y, de Costeo operativo, el proveedor de cada lote (quien no entra a Costeo, con la función `gjr_eval_proveedores`, que no devuelve costos) |
 | Liquidaciones | `liquidaciones_app_v6.html`, `lector_planta.js` | `liqui_gjr` | `gjr_kv`: `jr_liq_v5`, `jr_precios_v1`, `jr_analytics_v1`, `jr_cotizaciones_v1`, `jr_clientes_gjr_v1`; lee `gjr_reporte_planta`, que escribe Costeo |
 | Costeo operativo | `costeo_operativo.html` | `costeo`; por submódulo, ver «Accesos por submódulo» | tablas `gjr_costeo_lote`, `gjr_costeo_guia` y `gjr_costeo_config` (producción, operaciones, clientes, precios, tarifas, materiales y costeo: claves `completo_…`; base de agricultores: clave `agricultores`; facturas de venta y sus notas: clave `facturas_venta`); `gjr_kv`: `gjr_reporte_planta` |
 | Metas de abastecimiento | `metas.html` | `metas`; para modificar, además `metas_editar` | tablas `gjr_metas_config` y `gjr_metas_proyeccion` (solo crecen: vale la última fila); lee Costeo operativo con la función `gjr_metas_ingresos`, que no devuelve costos |
@@ -100,7 +100,7 @@ Verde `#1B5E20`, ámbar `#F9A825`, fondo `#EFF2ED`; DM Serif Display en títulos
 
 Costeo operativo lleva además, a petición de GJR, el diseño de su hoja «Producción Diaria»: el verde del logotipo, `#007852`, sobre crema, `#FFFCF5` (bloques `hoja` y `papel`). Solo dentro de su contenido: las pestañas, los menús y los mosaicos del inicio siguen con lo de arriba. No enseña la cabecera verde de los demás módulos, a petición de GJR: sigue en el HTML, oculta, porque `marco.js` toma de ella el logotipo del menú lateral y el nombre del pie. Cómo va lo guardado y el aviso de datos o versión nuevos están a la derecha de los apartados (`#avisa`) y, en los mosaicos, encima de ellos; en pantallas estrechas, el botón del menú lateral está al principio de la barra de módulos.
 
-## Defectos críticos
+## Reclamos - Arribos
 
 **Basta subir el reporte de clientes** (`handleFileUpload`): la hoja que tiene las columnas CONTENEDOR, DAÑOS SEVEROS y REPORTE, se llame como se llame. El lote, el productor, el proveedor y los kg de cada pallet salen de Costeo operativo (`deCosteo`: la producción despachada y los nombres de sus lotes). Lo que allí no esté, o si quien sube el archivo no entra a Costeo, se busca en las hojas PRODUCCIÓN e INGRESO MP del mismo archivo, como antes.
 

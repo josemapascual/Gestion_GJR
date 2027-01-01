@@ -483,7 +483,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--gris-bg);color:var(--gris
       </a>
       <a class="module-card calidad" id="card-defectos" href="dashboard_defectos_criticos.html">
         <div class="mod-icon dorado">⚠️</div>
-        <div class="mod-title">Defectos críticos</div>
+        <div class="mod-title">Reclamos - Arribos</div>
         <div class="mod-desc">Control de calidad y defectos por lote.</div>
         <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
       </a>
@@ -564,7 +564,7 @@ function mostrarDashboard(u){
     liquidaciones: 'Liquidaciones',
     facturacion:   'Facturación',
     trazabilidad:  'Resultados Laboratorio',
-    defectos:      'Defectos Críticos',
+    defectos:      'Reclamos - Arribos',
     evaluacion:    'Evaluación de Proveedores',
     costeo:        'Costeo operativo',
     metas:         'Metas de abastecimiento',
@@ -586,7 +586,7 @@ function cerrarSesion(){ GJRAcceso.salir(); }
 // ══ ENTRADA: con la sesión ya comprobada por acceso.js ══
 GJRAcceso.comprobado.then(function(p){ if(p) mostrarDashboard(usuarioDesdePerfil(p)); });
 </script>
-<script src="nav.js?v=13"></script>
-<script src="marco.js?v=10"></script>
+<script src="nav.js?v=14"></script>
+<script src="marco.js?v=11"></script>
 </body>
 </html>
