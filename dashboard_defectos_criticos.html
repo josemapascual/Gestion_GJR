@@ -97,6 +97,33 @@
   .fuc-table tr:hover td { background:#f0fdf4; }
   .fuc-chip { background:#dbeafe; color:#1e40af; font-weight:700; padding:3px 10px; border-radius:6px; font-size:.83rem; }
 
+  /* CARGA DEL REPORTE */
+  .modal.carga { display:flex; flex-direction:column; width:calc(100vw - 32px); max-width:1080px; min-width:0; max-height:calc(100vh - 100px); padding:0; border-radius:8px; overflow:hidden; }
+  .c-cab { padding:16px 22px 12px; border-bottom:1px solid #D9E1D6; }
+  .c-cab h3 { font-size:20px; margin:0; color:#1B5E20; }
+  .c-cab .modal-sub { margin:2px 0 0; font-size:12.5px; }
+  .c-cuerpo { flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:16px 22px; }
+  .c-pie { display:flex; align-items:center; justify-content:flex-end; gap:10px; padding:12px 22px; border-top:1px solid #D9E1D6; background:#F6F8F5; }
+  .c-pie span { margin-right:auto; color:#B3261E; font-size:12.5px; }
+  .c-pie button, .faltan button { cursor:pointer; font-family:inherit; } .c-pie button:disabled, .faltan button:disabled { opacity:.6; cursor:default; }
+  .c-espera { padding:26px 0; color:#5F6B62; text-align:center; } .c-espera.mal { color:#B3261E; }
+  .c-cifras { display:grid; grid-template-columns:repeat(4,1fr); border:1px solid #D9E1D6; border-radius:5px; margin-bottom:14px; }
+  .c-cifras div { padding:10px 14px; border-left:1px solid #D9E1D6; } .c-cifras div:first-child { border-left:0; }
+  .c-cifras b { display:block; font-size:19px; font-weight:600; color:#1B5E20; line-height:1.2; } .c-cifras span { font-size:11.5px; color:#5F6B62; }
+  .c-revisar { background:#FFF6DF; border-left:3px solid #F9A825; border-radius:4px; padding:10px 14px; margin-bottom:14px; font-size:12.5px; }
+  .c-revisar ul { margin-top:6px; padding-left:16px; max-height:132px; overflow-y:auto; } .c-revisar li { margin:3px 0; } .c-revisar p { margin-top:4px; }
+  .c-tabla { width:100%; } .c-tabla th { text-align:left; } .c-tabla td { vertical-align:top; } .c-tabla small { display:block; color:#5F6B62; font-size:11.5px; } .c-tabla .n { text-align:right; white-space:nowrap; } .c-tabla .chip { white-space:nowrap; }
+  .c-nota { margin-top:12px; font-size:12px; color:#5F6B62; }
+  .faltan { margin:14px 28px 0; display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; background:#FFF6DF; border-left:3px solid #F9A825; border-radius:4px; padding:9px 14px; }
+  #campoAnio { display:flex; align-items:center; gap:14px; } .filter-bar #filterAnio { min-width:110px; }
+  @media(max-width:700px){
+    .modal { min-width:0; width:calc(100vw - 24px); padding:20px 16px; }
+    .modal.carga { width:calc(100vw - 16px); } .c-cab, .c-cuerpo, .c-pie { padding-left:14px; padding-right:14px; }
+    .c-cifras { grid-template-columns:1fr 1fr; } .c-cifras div:nth-child(3) { border-left:0; } .c-cifras div:nth-child(n+3) { border-top:1px solid #D9E1D6; }
+    .c-tabla, .c-tabla tbody, .c-tabla tr, .c-tabla td { display:block; } .c-tabla thead { display:none; }
+    .c-tabla tr { border-bottom:1px solid #D9E1D6; padding:8px 0; } .c-tabla td { border:0 !important; padding:2px 0 !important; } .c-tabla .n { text-align:left !important; } .c-tabla .n:empty { display:none; } .c-tabla .n::before { content:attr(data-t) ': '; color:#5F6B62; }
+  }
+
   /* Upload toast */
   .toast { display:none; position:fixed; bottom:28px; right:28px; background:#1a5c2e; color:#fff; padding:12px 22px; border-radius:10px; font-weight:600; box-shadow:0 4px 20px rgba(0,0,0,.2); z-index:2000; }
 
@@ -255,7 +282,7 @@
     <span class="gjr-sub">Reporte de Clientes — Control de Calidad</span>
   </div>
   <a class="gjr-back-btn" href="index.html">← Inicio</a>
-  <label class="gjr-upload-btn2" for="fileInput">📂 Cargar Excel</label>
+  <label class="gjr-upload-btn2" for="fileInput">Cargar reporte</label>
   <input type="file" id="fileInput" accept=".xlsx,.xls" onchange="handleFileUpload(event)" style="display:none">
 </div>
 
@@ -281,6 +308,8 @@
 
 <!-- FILTER -->
 <div class="filter-bar">
+  <span id="campoAnio" style="display:none"><label for="filterAnio">Filtrar por Season:</label>
+  <select id="filterAnio" onchange="cambiaAnio()"></select></span>
   <label>Filtrar por Proveedor:</label>
   <select id="filterProveedor" onchange="applyFilter()">
     <option value="">— Todos los proveedores —</option>
@@ -295,6 +324,9 @@
   </select>
   <button class="clear-btn" onclick="clearFilter()">Limpiar filtros</button>
 </div>
+
+<!-- PALLETS SIN LOTE O SIN KILOS -->
+<div class="faltan" id="faltan" style="display:none"><span id="faltanTexto"></span><button class="btn-outline" id="faltanBoton" onclick="completar()">Completar con Costeo operativo</button></div>
 
 <!-- CALIFICACION BANNER -->
 <div class="cal-banner" id="calBanner">
@@ -364,7 +396,16 @@
   </div>
 </div>
 
-<div class="toast" id="toast">✅ Datos actualizados correctamente</div>
+<!-- CARGA: lo que trae el archivo, antes de guardarlo -->
+<div class="modal-overlay" id="cargaOverlay">
+  <div class="modal carga" role="dialog" aria-modal="true" aria-labelledby="cargaTitulo">
+    <div class="c-cab"><div><h3 id="cargaTitulo">Reporte de clientes</h3><div class="modal-sub" id="cargaSub"></div></div></div>
+    <div class="c-cuerpo" id="cargaCuerpo"></div>
+    <div class="c-pie"><span id="cargaAviso" role="alert"></span><button class="btn-outline" id="cargaCancelar" onclick="cerrarCarga()">Cancelar</button><button class="btn-primary" id="cargaGuardar" onclick="guardarCarga()">Guardar</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Datos actualizados correctamente</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
@@ -377,147 +418,288 @@ let chartInstance = null;
 
 let CALIFICACION_MAP = (function(){ try{ var d=JSON.parse(localStorage.getItem('gjr_defectos_calificacion')); if(d && typeof d==='object') return d; }catch(e){} return {}; })();
 
-// ======= PARSE FROM EXCEL UPLOAD =======
-function handleFileUpload(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const wb = XLSX.read(e.target.result, {type:'binary', cellDates:true});
-      const parsed = parseExcelData(wb);
-      if (parsed && parsed.length > 0) {
-        RAW_DATA = parsed;
-        try{ localStorage.setItem('gjr_defectos_dataset', JSON.stringify(parsed)); }catch(e){}
-        clearFilter();
-        showToast('✅ ' + parsed.length + ' registros cargados');
-      } else {
-        showToast('⚠️ No se encontraron datos válidos');
-      }
-    } catch(err) {
-      showToast('❌ Error al leer archivo: ' + err.message);
+// ======= CARGA DEL REPORTE DE CLIENTES =======
+/* Del archivo basta la hoja «REPORTE DE CLIENTES»: qué pallets llegaron con daños severos. El lote, el productor, el proveedor
+   y los kg de cada pallet se leen en Costeo operativo, que es donde se cargan. Lo que allí no esté, o si quien sube el archivo no
+   entra a Costeo, se busca en las hojas PRODUCCIÓN e INGRESO MP del mismo archivo, como antes.
+   Se guarda una fila por lote de cada pallet, con sus kg: es lo que lee Evaluación de productores. Cada contenedor del archivo
+   reemplaza a lo que había de él; los que no vienen se quedan como están. Antes de guardar se enseña lo que se entendió. */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const n0 = v => Math.round(v || 0).toLocaleString('en-US');
+const varios = (n, uno, mas) => n0(n) + ' ' + (n === 1 ? uno : mas);
+const enLista = L => L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1];
+/* Para comparar: en minúsculas, sin tildes (la ñ se queda) y sin espacios de más */
+const plano = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/n\u0303/g, 'ñ').replace(/[\u0300-\u036f]/g, '').replace(/[^\S\n]+/g, ' ').replace(/ ?([,;]) ?/g, '$1 ').trim();
+const renglones = s => String(s == null ? '' : s).replace(/\\n/g, '\n').replace(/\r\n?/g, '\n');
+const clCont = s => String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+const clOp = s => { const m = /^\s*(\d{2})\s*EXP\s*-?\s*0*(\d+)\s*$/i.exec(String(s == null ? '' : s)); return m ? m[1] + 'EXP-' + m[2].padStart(5, '0') : String(s == null ? '' : s).trim().toUpperCase(); };
+const final = c => { const m = /(\d+)\D*$/.exec(String(c)); return m ? Number(m[1]) : NaN; };
+const porNumero = (a, b) => (final(a) - final(b)) || (String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0);
+
+/* ── El texto del reporte ── */
+/* «n° 3, 5 y 7: …» → los pallets, y lo que dice después. Un número con unidad (12 %, 3 kg, 2 cajas) no es un pallet */
+const UN_PALLET = /^(?:[a-z]{1,5}\d{0,2}-(?:[a-z]{1,5}-)?)?\d+(?:-\d+)*(?![\d.,]*\s*(?:%|kg\b|kilos?\b|cajas?\b|cj\b|frut|unid|°|grados?\b|mm\b|cm\b|dias?\b))/;
+function numeros(t) {
+  const L = []; let r = t.replace(/^\s*(?:n(?:o|os|ro|ros|um|ums|umero|umeros)?\s*[°º.]*\s*|#\s*)?(?:del?\s+)?/, ''), m = UN_PALLET.exec(r);
+  const tramo = (a, b) => { for (let i = a; i <= b; i++) L.push(String(i)); };
+  while (m) {
+    const v = m[0], d = /^(\d{1,4})-(\d{1,4})$/.exec(v); r = r.slice(v.length);
+    if (d && +d[2] > +d[1] && d[2] - d[1] < 40) tramo(+d[1], +d[2]);   // «1-5»
+    else {
+      const a = /^\d+$/.test(v) ? /^\s*(?:al?|hasta)\s+(\d+)(?!\d)/.exec(r) : null;   // «1 al 5»
+      if (a && +a[1] > +v && a[1] - v < 40) { tramo(+v, +a[1]); r = r.slice(a[0].length); } else L.push(/^\d+$/.test(v) ? String(Number(v)) : v.toUpperCase());
     }
-  };
-  reader.readAsBinaryString(file);
-  event.target.value = '';
-}
-
-function getCellVal(sheet, r, c) {
-  const addr = XLSX.utils.encode_cell({r,c});
-  const cell = sheet[addr];
-  return cell ? (cell.v !== undefined ? cell.v : '') : '';
-}
-
-function parseExcelData(wb) {
-  // Read sheets
-  const sheetNames = wb.SheetNames;
-  const hasSheet = (n) => sheetNames.some(s => s.trim().toUpperCase() === n.toUpperCase());
-  const getSheet = (n) => {
-    const found = sheetNames.find(s => s.trim().toUpperCase() === n.toUpperCase());
-    return found ? wb.Sheets[found] : null;
-  };
-
-  const clientesSheet = getSheet('REPORTE DE CLIENTES');
-  const prodSheet = getSheet('PRODUCCIÓN') || getSheet('PRODUCCION');
-  const ingresoSheet = getSheet('INGRESO MP');
-
-  if (!clientesSheet || !prodSheet || !ingresoSheet) {
-    const faltan = [];
-    if (!clientesSheet) faltan.push('REPORTE DE CLIENTES');
-    if (!prodSheet)     faltan.push('PRODUCCIÓN');
-    if (!ingresoSheet)  faltan.push('INGRESO MP');
-    showToast('Falta en el archivo: ' + faltan.join(', ') +
-              '. El archivo trae: ' + sheetNames.join(', '));
-    return null;
+    const s = /^\s*(?:[,;\/&+]\s*(?:y\s+)?|y\s+|e\s+|\s)\s*(?:el\s+|#\s*)?/.exec(r), sig = s && UN_PALLET.exec(r.slice(s[0].length));
+    if (!sig) break;
+    r = r.slice(s[0].length); m = sig;
   }
-
-  const clientesArr = XLSX.utils.sheet_to_json(clientesSheet, {header:1, defval:''});
-  const prodArr = XLSX.utils.sheet_to_json(prodSheet, {header:1, defval:''});
-  const ingresoArr = XLSX.utils.sheet_to_json(ingresoSheet, {header:1, defval:''});
-
-  // Find header row for clientes (look for CONTENEDOR)
-  let clHdrIdx = clientesArr.findIndex(r => r.some(c => String(c).trim().toUpperCase() === 'CONTENEDOR'));
-  if (clHdrIdx < 0) clHdrIdx = 0;
-  const clHeaders = clientesArr[clHdrIdx].map(h => String(h).trim().toUpperCase());
-  const clRows = clientesArr.slice(clHdrIdx + 1).filter(r => r[clHeaders.indexOf('CONTENEDOR')]);
-
-  const prodHeaders = prodArr[0].map(h => String(h).trim().toUpperCase().replace('\n',' '));
-  const prodRows = prodArr.slice(1).filter(r => r[prodHeaders.indexOf('FUC')]);
-
-  const ingresoHeaders = ingresoArr[0].map(h => String(h).trim().toUpperCase());
-  const ingresoRows = ingresoArr.slice(1).filter(r => r[ingresoHeaders.indexOf('FUC')]);
-
-  const ci = (arr,name) => arr.findIndex(h => h.includes(name));
-
-  // Build lookup maps
-  const prodByOp = {};
-  const opIdx = prodHeaders.indexOf('OP');
-  const fucIdx = prodHeaders.indexOf('FUC');
-  const palletIdx = prodHeaders.indexOf('PALLET');
-  prodRows.forEach(row => {
-    const op = String(row[opIdx]||'').trim();
-    const fuc = String(row[fucIdx]||'').trim();
-    const pal = Number(row[palletIdx]);
-    if (!op || !fuc || isNaN(pal)) return;
-    if (!prodByOp[op]) prodByOp[op] = {};
-    if (!prodByOp[op][pal]) prodByOp[op][pal] = new Set();
-    prodByOp[op][pal].add(fuc);
+  return { L: L, r: L.length ? r : t };
+}
+/* ¿Nombra ese daño? Uno corto, solo como palabra entera («ser» no está en «observa»); y «sin pudricion» no es pudricion */
+function dice(k, t) {
+  for (let i = t.indexOf(k); i >= 0; i = t.indexOf(k, i + 1)) {
+    if (k.length <= 4 && (/[a-zñ0-9]/.test(t.charAt(i - 1)) || /[a-zñ0-9]/.test(t.charAt(i + k.length)))) continue;
+    if (!/(^|[^a-zñ])(sin|no (presentan?|hay|tienen?|traen?|se observan?))( signos de| presencia de)? $/.test(t.slice(0, i))) return true;
+  }
+  return false;
+}
+/* Lo que la celda «DAÑOS SEVEROS» da por severo: un daño por renglón, sin su porcentaje. Si entero no sale en el reporte, por partes */
+function severosDe(celda, t) {
+  const S = [];
+  plano(renglones(celda)).split('\n').forEach(l => {
+    const k = l.replace(/^[\s\-•*·]+/, '').replace(/[\s:.;,(\-]*\d+(?:[.,]\s?\d+)?\s*%.*$/, '').replace(/[\s.,;:]+$/, '');
+    if (!k || /^(nan|no|na|n\/[ad]|ningun[oa]?s?|sin daños?.*)$/.test(k)) return;
+    const partes = dice(k, t) ? [k] : k.split(/\s*[,;\/]\s*|\s+y\s+/).filter(Boolean);
+    (partes.some(p => dice(p, t)) ? partes : [k]).forEach(p => { if (S.indexOf(p) < 0) S.push(p); });
   });
-
-  const ingresoByFuc = {};
-  const iFuc = ingresoHeaders.indexOf('FUC');
-  const iRazon = ingresoHeaders.findIndex(h => h.includes('RAZ'));
-  const iProv = ingresoHeaders.findIndex(h => h.includes('PROVEEDOR') || h === 'PROVEEDOR');
-  ingresoRows.forEach(row => {
-    const fuc = String(row[iFuc]||'').trim();
-    if (fuc) ingresoByFuc[fuc] = {razon_social: String(row[iRazon]||'N/D'), proveedor: String(row[iProv]||'N/D')};
-  });
-
-  // Parse clientes
-  const contIdx = clHeaders.indexOf('CONTENEDOR');
-  const opCIdx = clHeaders.findIndex(h => h.includes('OPERACI'));
-  const cliIdx = clHeaders.indexOf('CLIENTE');
-  const danosIdx = clHeaders.findIndex(h => h.includes('DA') && h.includes('SEVEROS'));
-  const reportIdx = clHeaders.findIndex(h => h.includes('REPORTE'));
-
-  const records = [];
-  clRows.forEach(row => {
-    const contenedor = String(row[contIdx]||'').trim();
-    const operacion = String(row[opCIdx]||'').trim();
-    const cliente = String(row[cliIdx]||'').trim();
-    const daños = String(row[danosIdx]||'').trim();
-    const report = String(row[reportIdx]||'').trim();
-
-    if (!contenedor || daños === '-' || daños === '' || daños.toLowerCase() === 'nan') return;
-
-    const severeKws = daños.split('\n').map(k=>k.trim().toLowerCase()).filter(k=>k && k!=='-');
-    if (!severeKws.length) return;
-
-    const lines = report.replace(/\\n/g,'\n').split('\n');
-    lines.forEach(line => {
-      const pm = line.match(/[Pp]allet[s]?\s*([\d,\s]+(?:y\s+\d+)?)/);
-      if (!pm) return;
-      const pnums = pm[1].match(/\d+/g)||[];
-      const dpart = line.slice(pm.index + pm[0].length).replace(/^[:\s.-]+/,'').toLowerCase();
-      const matching = severeKws.filter(k => k && dpart.includes(k));
-      if (!matching.length) return;
-      pnums.forEach(pn => {
-        const pallet = parseInt(pn);
-        const fucs = prodByOp[operacion] && prodByOp[operacion][pallet] ? [...prodByOp[operacion][pallet]] : ['N/D'];
-        const fuc_details = fucs.map(f => {
-          const info = ingresoByFuc[f] || {razon_social:'N/D',proveedor:'N/D'};
-          return {fuc:f, razon_social:info.razon_social, proveedor:info.proveedor};
-        });
-        const firstInfo = fuc_details.find(fd=>fd.fuc!=='N/D') || {razon_social:'N/D',proveedor:'N/D'};
-        records.push({
-          contenedor, operacion, cliente, pallet, defecto_critico: matching.join(', '),
-          fucs, razon_social: firstInfo.razon_social, proveedor: firstInfo.proveedor,
-          fuc_details
-        });
-      });
+  return S;
+}
+/* A qué pallets corresponde cada daño severo. Lo que se dice de un pallet va en su renglón, hasta que se nombra otro; si el renglón
+   solo trae el pallet («Pallet 3:»), en los siguientes. El daño que no sale junto a ningún pallet queda en «sueltos» */
+function palletsDe(celda, reporte) {
+  const t = plano(renglones(reporte)), S = severosDe(celda, t), B = []; let b = null, sigue = false;
+  const vacio = s => !/[a-zñ]{3}/.test(s);
+  t.split('\n').forEach(l => {
+    const re = /\bpal(?:l?ets?|etas?)\b/g, M = []; let m;
+    while ((m = re.exec(l))) M.push([m.index, m.index + m[0].length]);
+    if (!M.length) { if (sigue && l.trim()) b.t += ' ' + l; else if (!l.trim()) sigue = false; return; }
+    let nuevo = false;
+    M.forEach((x, i) => {
+      const seg = l.slice(x[1], i + 1 < M.length ? M[i + 1][0] : l.length), n = numeros(seg);
+      if (!n.L.length) { if (nuevo) b.t += ' ' + seg; return; }   // «… en la base del pallet»
+      if (nuevo && vacio(b.t)) { b.L = b.L.concat(n.L); b.t = n.r; } else { b = { L: n.L, t: n.r }; B.push(b); nuevo = true; }   // «pallet 3 y pallet 5: …»
     });
+    if (nuevo) sigue = vacio(b.t);
   });
-  return records;
+  const P = {}, vistos = {};
+  const largos = S.slice().sort((a, c) => c.length - a.length);   // «manchas negras dispersas» no es además «manchas negras»
+  B.forEach(x => { let q = x.t; largos.forEach(k => { if (!dice(k, x.t)) return; vistos[k] = 1; if (!dice(k, q)) return; q = q.split(k).join('·'); x.L.forEach(n => { P[n] = P[n] || []; if (P[n].indexOf(k) < 0) P[n].push(k); }); }); });
+  Object.keys(P).forEach(n => P[n].sort((a, c) => S.indexOf(a) - S.indexOf(c)));
+  return { severos: S, pallets: P, sueltos: S.filter(k => !vistos[k]) };
+}
+
+/* ── El archivo: hojas y columnas se reconocen por su título ── */
+const filasDe = h => XLSX.utils.sheet_to_json(h, { header: 1, defval: '' });
+const titulo = s => plano(String(s).replace(/\s+/g, ' ')).toUpperCase();
+function cabecera(F, pide) {   // la primera fila, de las veinte de arriba, que trae todos los títulos
+  for (let i = 0; i < Math.min(F.length, 20); i++) { const H = F[i].map(titulo); if (pide.every(p => H.some(h => p.test(h)))) return { i: i, H: H }; }
+  return null;
+}
+const columna = (H, L) => { for (let i = 0; i < L.length; i++) { const k = H.findIndex(h => L[i].test(h)); if (k >= 0) return k; } return -1; };
+function leerClientes(wb) {
+  const hojas = wb.SheetNames.slice().sort((a, b) => /reporte de clientes/.test(plano(b)) - /reporte de clientes/.test(plano(a))); let F, c = null;
+  for (let i = 0; i < hojas.length && !c; i++) { F = filasDe(wb.Sheets[hojas[i]]); c = cabecera(F, [/CONTENEDOR/, /SEVER/]); }
+  if (!c) throw new Error('falta la hoja «REPORTE DE CLIENTES», con las columnas CONTENEDOR y DAÑOS SEVEROS. El archivo trae: ' + wb.SheetNames.join(', '));
+  const H = c.H, C = { cont: columna(H, [/^CONTENEDOR$/, /^(?!.*(CALIF|VALORAC)).*CONTENEDOR/]), op: columna(H, [/OPERACI/, /^(N\S* )?OP\b/]), cli: columna(H, [/^CLIENTE/, /^(?!.*REPORTE).*CLIENTE/]), sev: columna(H, [/DAÑ.*SEVER/, /SEVER/]), cal: columna(H, [/CALIFICA/, /VALORACI/]) };
+  const D = F.slice(c.i + 1), conPallet = k => D.filter(f => /pal(l?et|eta)/i.test(f[k])).length;
+  const R = H.map((h, k) => k).filter(k => k !== C.sev && /REPORTE|OBSERVACI|DETALLE|DESCRIPCI|COMENTARIO/.test(H[k])).sort((a, b) => (conPallet(b) - conPallet(a)) || (a - b)); C.rep = R.length ? R[0] : -1;
+  if (C.rep < 0) throw new Error('en la hoja de clientes falta la columna REPORTE, la que dice qué pallets llegaron con daño');
+  const por = {}, L = []; let ultimo = '';
+  D.forEach(f => {
+    const v = k => k < 0 ? '' : renglones(f[k]).trim(), cont = clCont(v(C.cont)) || (v(C.rep) || v(C.sev) ? ultimo : ''); if (!cont) return; ultimo = cont;   // celda combinada: sigue el mismo contenedor
+    let r = por[cont]; if (!r) { r = por[cont] = { cont: cont, op: '', cli: '', cal: '', severos: [], pallets: {}, sueltos: [] }; L.push(r); }
+    r.op = r.op || v(C.op); r.cli = r.cli || v(C.cli); r.cal = v(C.cal).replace(/^-+$/, '') || r.cal;
+    const x = palletsDe(v(C.sev), v(C.rep)); r.severos = r.severos.concat(x.severos); r.sueltos = r.sueltos.concat(x.sueltos);
+    Object.keys(x.pallets).forEach(n => { const P = r.pallets[n] = r.pallets[n] || []; x.pallets[n].forEach(k => { if (P.indexOf(k) < 0) P.push(k); }); });
+  });
+  if (!L.length) throw new Error('la hoja de clientes no trae ningún contenedor');
+  return { L: L, conCal: C.cal >= 0 };
+}
+
+/* ── De qué lotes es cada pallet ── */
+const indice = () => ({ ops: {}, conts: {} });
+function anota(ix, op, cont, cli, pal, fuc, kg, guia, prod, prov) {
+  const c = clCont(cont), k = /^\d{2}EXP-/.test(clOp(op)) || !c ? clOp(op) : 'SIN|' + c; if (!k || !pal || !fuc) return;   // sin número de operación todavía: por su contenedor
+  const o = ix.ops[k] || (ix.ops[k] = { op: k.indexOf('SIN|') ? k : '', cont: c, cli: cli || '', pal: {} }); if (c) { const L = ix.conts[c] = ix.conts[c] || []; if (L.indexOf(k) < 0) L.push(k); }
+  const P = o.pal[pal] = o.pal[pal] || {}, l = P[fuc] || (P[fuc] = { kg: null, guia: guia || '', prod: prod || '', prov: prov || '' }); if (kg != null && isFinite(kg)) l.kg = (l.kg || 0) + Number(kg);
+}
+/* Costeo operativo: la producción, con el productor y el proveedor de sus lotes. No se piden costos ni precios */
+async function deCosteo() {
+  await GJRAcceso.comprobado; if (!GJRAcceso.puede('costeo')) return null;
+  const sb = await GJRAcceso.listo; if (!sb) throw new Error('sin conexión');
+  const r = await sb.from('gjr_costeo_config').select('clave,datos').eq('clave', 'completo_produccion').maybeSingle(); if (r.error) throw r.error;
+  const T = r.data && r.data.datos; if (!T || !T.filas || !T.filas.length) return null;
+  const lotes = {};
+  for (let i = 0; ; i += 1000) {
+    const x = await sb.from('gjr_costeo_lote').select('fuc:datos->>fuc,guia:datos->>guia,productor:datos->>productor,proveedor:datos->>proveedor').order('clave').range(i, i + 999); if (x.error) throw x.error;
+    x.data.forEach(l => { if (l.fuc) lotes[l.fuc] = l; }); if (x.data.length < 1000) break;
+  }
+  const c = {}, ix = indice(); T.campos.forEach((n, i) => { c[n] = i; });
+  T.filas.forEach(f => {
+    if (f[c.situacion] && f[c.situacion] !== 'Despachado') return; const fuc = f[c.fuc], l = lotes[fuc] || {}, v = s => s && s !== '—' ? s : '';
+    anota(ix, f[c.operacion], f[c.contenedor], f[c.cliente], f[c.pallet], fuc, f[c.kg_producto_terminado], l.guia || f[c.guia], v(l.productor) || v(f[c.productor]), v(l.proveedor) || v(f[c.proveedor]));
+  });
+  return ix;
+}
+function deExcel(wb) {   // las hojas PRODUCCIÓN e INGRESO MP, si el archivo las trae
+  const hoja = re => { const n = wb.SheetNames.filter(s => re.test(plano(s)))[0]; return n ? filasDe(wb.Sheets[n]) : []; };
+  const P = hoja(/^produccion$/), p = cabecera(P, [/^FUC$/, /PALLET/]); if (!p) return null;
+  const I = hoja(/^ingreso mp$/), g = cabecera(I, [/^FUC$/]), info = {};
+  if (g) { const f = columna(g.H, [/^FUC$/]), r = columna(g.H, [/RAZ/, /PRODUCTOR/]), v = columna(g.H, [/PROVEEDOR/]), u = columna(g.H, [/GUIA/]); I.slice(g.i + 1).forEach(x => { const k = String(x[f]).trim(); if (k) info[k] = { prod: String(r < 0 ? '' : x[r]).trim(), prov: String(v < 0 ? '' : x[v]).trim(), guia: String(u < 0 ? '' : x[u]).trim() }; }); }
+  const H = p.H, c = { op: columna(H, [/^OP$/, /OPERACI/]), fuc: columna(H, [/^FUC$/]), pal: columna(H, [/^PALLET$/, /PALLET/]), cont: columna(H, [/CONTENEDOR/]), kg: columna(H, [/(KG|KILOS|PESO).*NETO|NETO.*(KG|KILOS)/, /^(TOTAL )?(DE )?(KG|KILOS)\b(?!.*(CAJA|SOBRE))/]) }, ix = indice();
+  P.slice(p.i + 1).forEach(x => {
+    const fuc = String(x[c.fuc]).trim(), i = info[fuc] || {}, kg = c.kg < 0 || x[c.kg] === '' ? null : Number(String(x[c.kg]).replace(/,/g, ''));
+    anota(ix, c.op < 0 ? '' : x[c.op], c.cont < 0 ? '' : x[c.cont], '', String(x[c.pal]).trim(), fuc, kg, i.guia, i.prod, i.prov);
+  });
+  return ix;
+}
+/* El contenedor manda; su operación, si ha viajado más de una vez o si no se encuentra */
+function operacionDe(ix, cont, op) { if (!ix) return null; const C = ix.conts[cont] || [], k = clOp(op); return ix.ops[C.indexOf(k) >= 0 ? k : C.length ? C[C.length - 1] : k] || null; }
+function palletEn(o, n) {   // por su código entero o, si es un número suelto, por el final del código: «643» es P-GJR-000643
+  const T = Object.keys(o.pal), e = T.filter(c => c.toUpperCase() === String(n).toUpperCase()); return e.length ? e : T.filter(c => final(c) === final(n));
+}
+function lotesDe(indices, cont, op, n) {
+  let duda = null;
+  for (let i = 0; i < indices.length; i++) { const o = operacionDe(indices[i], cont, op), T = o ? palletEn(o, n) : []; if (T.length === 1) return { o: o, cod: T[0], L: o.pal[T[0]] }; if (T.length && !duda) duda = T; }
+  return { duda: duda };
+}
+const N_D = 'N/D', vale = s => s || N_D;
+/* Una fila por lote del pallet. Sin lote encontrado, una sola, con «N/D»: se completa después */
+function filasPallet(base, x) {
+  const F = x.L ? Object.keys(x.L).sort(porNumero).map(f => { const l = x.L[f]; return { fuc: f, razon_social: vale(l.prod), proveedor: vale(l.prov), kg_neto: l.kg == null ? null : Math.round(l.kg * 100) / 100, guia: l.guia }; }) : [{ fuc: N_D, razon_social: N_D, proveedor: N_D, kg_neto: null, guia: '' }];
+  return F.map(d => Object.assign({}, base, { fucs: F.map(y => y.fuc), fuc: d.fuc, razon_social: d.razon_social, proveedor: d.proveedor, kg_neto: d.kg_neto, guia: d.guia, fuc_details: F }));
+}
+
+/* ── La ventana: lo que trae el archivo, antes de guardarlo ── */
+const $id = id => document.getElementById(id);
+const legible = e => { const m = (e && (e.message || e.details)) || String(e); return /failed to fetch|load failed|networkerror|network request/i.test(m) ? 'sin conexión' : m.replace(/\.$/, ''); };
+const bytes = file => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(new Uint8Array(r.result)); r.onerror = () => mal(new Error('no se pudo leer el archivo')); r.readAsArrayBuffer(file); });
+let CARGA = null, turno = 0;
+function abrirCarga(nombre, texto) {
+  CARGA = null; $id('cargaSub').textContent = nombre; $id('cargaCuerpo').innerHTML = '<p class="c-espera">' + esc(texto) + '</p>'; $id('cargaAviso').textContent = '';
+  $id('cargaGuardar').style.display = 'none'; $id('cargaCancelar').textContent = 'Cancelar'; $id('cargaOverlay').classList.add('active');
+}
+function cerrarCarga() { turno++; CARGA = null; $id('cargaOverlay').classList.remove('active'); }
+async function handleFileUpload(event) {
+  const file = event.target.files[0]; event.target.value = ''; if (!file) return;
+  const t = ++turno; abrirCarga(file.name, 'Leyendo el archivo…');
+  try {
+    if (!window.XLSX) throw new Error('no se pudo abrir el lector de Excel; revisa la conexión y recarga la página');
+    const wb = XLSX.read(await bytes(file), { type: 'array', cellDates: true }), R = leerClientes(wb); if (t !== turno) return;
+    $id('cargaCuerpo').innerHTML = '<p class="c-espera">Buscando el lote y los kilos de cada pallet…</p>';
+    const costeo = await deCosteo(); if (t !== turno) return;
+    CARGA = preparar(R, costeo, deExcel(wb)); pintarCarga();
+  } catch (e) { if (t !== turno) return; $id('cargaCuerpo').innerHTML = '<p class="c-espera mal">No se pudo leer: ' + esc(legible(e)) + '.</p>'; $id('cargaCancelar').textContent = 'Cerrar'; }
+}
+
+const firma = F => F.map(r => [r.operacion, r.pallet, r.fuc, String(r.defecto_critico).split(/\s*,\s*/).sort(), Math.round(r.kg_neto || 0)].join('|')).sort().join('\n');
+const ordenFilas = (a, b) => String(a.operacion).localeCompare(String(b.operacion)) || String(a.contenedor).localeCompare(String(b.contenedor)) || porNumero(a.pallet, b.pallet) || porNumero(a.fuc, b.fuc);
+function preparar(R, costeo, excel) {
+  const ix = [costeo, excel].filter(Boolean), revisar = [], A = R.L.map(r => {
+    const oc = operacionDe(costeo, r.cont, r.op), o = oc || operacionDe(excel, r.cont, r.op), op = (o && o.op) || clOp(r.op), P = {}, sin = []; let F = [];
+    Object.keys(r.pallets).forEach(n => { const q = /^\d+$/.test(n) || !o || palletEn(o, final(n)).length !== 1 ? n : String(final(n)); P[q] = (P[q] || []).concat(r.pallets[n].filter(k => !P[q] || P[q].indexOf(k) < 0)); });   // por su número, aunque venga con el código entero
+    const N = Object.keys(P).sort(porNumero);
+    N.forEach(n => {
+      const x = lotesDe(ix, r.cont, r.op, n); if (!x.L) { if (x.duda) revisar.push([r.cont, 'hay dos pallets con el número ' + n + ' (' + enLista(x.duda) + '): escribe el código entero en el Excel']); else sin.push(n); }
+      F = F.concat(filasPallet({ contenedor: r.cont, operacion: op, pallet: /^\d+$/.test(n) ? Number(n) : n, defecto_critico: P[n].join(', '), cliente: r.cli || (o && o.cli) || '' }, x));
+    });
+    if (sin.length && ix.length) revisar.push([r.cont, !o ? 'no está en ' + (costeo ? 'Costeo operativo' : 'la hoja PRODUCCIÓN') + '; ' + (sin.length === 1 ? 'queda sin lote el pallet ' : 'quedan sin lote los pallets ') + enLista(sin) : (sin.length === 1 ? 'el pallet ' + sin[0] + ' no está' : 'los pallets ' + enLista(sin) + ' no están') + ' entre los de ' + (op || 'ese contenedor')]);
+    if (o && o.op && r.op && clOp(r.op) !== o.op) revisar.push([r.cont, 'el Excel dice ' + clOp(r.op) + ' y en ' + (oc ? 'Costeo operativo' : 'la hoja PRODUCCIÓN') + ' es ' + o.op]);
+    const sueltos = r.sueltos.filter((k, i) => r.sueltos.indexOf(k) === i && !N.some(n => P[n].indexOf(k) >= 0)); if (sueltos.length) revisar.push([r.cont, (sueltos.length === 1 ? 'el daño ' : 'los daños ') + enLista(sueltos.map(k => '«' + k + '»')) + (sueltos.length === 1 ? ' no sale' : ' no salen') + ' junto a ningún pallet en el reporte']);
+    const antes = RAW_DATA.filter(x => clCont(x.contenedor) === r.cont);
+    return { cont: r.cont, op: op, cli: r.cli || (o && o.cli) || '', cal: r.cal, P: P, N: N, F: F, estado: F.length ? (!antes.length ? 'nuevo' : firma(antes) === firma(F) ? 'igual' : 'cambia') : r.severos.length ? 'texto' : antes.length ? 'limpio' : '' };
+  });
+  return { A: A, conCal: R.conCal, revisar: revisar, sinIndice: !ix.length };
+}
+/* Cada contenedor del archivo reemplaza a lo que había de él. Si trae daños severos y no se entendió de qué pallet son, se queda lo que había */
+function conCarga(c, antes) {
+  const de = {}; c.A.forEach(a => { if (a.estado !== 'texto') de[a.cont] = 1; }); let R = abrir(antes).filter(r => !de[clCont(r.contenedor)]); c.A.forEach(a => { R = R.concat(a.F); }); return R.sort(ordenFilas);
+}
+function conCalificacion(c, antes) { const K = Object.assign({}, antes); c.A.forEach(a => { if (a.cal) K[a.cont] = a.cal; else if (!K[a.cont]) K[a.cont] = 'Sin calificación'; }); return K; }
+const CHIP = { nuevo: ['chip-verde', 'Nuevo'], cambia: ['chip-ambar', 'Cambia'], igual: ['chip-gris', 'Igual'], limpio: ['chip-gris', 'Ya sin daños'], texto: ['chip-rojo', 'Por revisar'] };
+function pintarCarga() {
+  const c = CARGA, V = c.A.filter(a => a.estado), T = V.filter(a => a.F.length), filas = T.reduce((L, a) => L.concat(a.F), []), otros = {}; RAW_DATA.forEach(r => { const k = clCont(r.contenedor); if (!c.A.some(a => a.cont === k)) otros[k] = 1; });
+  const lotes = {}; filas.forEach(r => { if (r.fuc !== N_D) lotes[r.fuc] = 1; });
+  const cifra = (v, t) => '<div><b>' + v + '</b><span>' + t + '</span></div>', total = (a, k) => a.reduce((s, x) => s + (x[k] || 0), 0), fuera = Object.keys(otros).length, sanos = c.A.length - V.length, notas = [];
+  const porDaño = a => { const D = {}; a.N.forEach(n => a.P[n].forEach(k => { (D[k] = D[k] || []).push(n); })); return Object.keys(D).map(k => '<div>' + esc(k.charAt(0).toUpperCase() + k.slice(1)) + ': <b>' + esc(D[k].join(', ')) + '</b></div>').join(''); };
+  let h = '<div class="c-cifras">' + cifra(n0(T.length), 'Contenedores con daños severos') + cifra(n0(T.reduce((s, a) => s + a.N.length, 0)), 'Pallets') + cifra(n0(Object.keys(lotes).length), 'Lotes') + cifra(n0(total(filas, 'kg_neto')), 'Kg') + '</div>';
+  if (c.sinIndice) h += '<div class="c-revisar"><b>Sin lote ni kilos</b><p>Salen de Costeo operativo, y tu usuario no entra a ese módulo. Puedes guardar así: quien tenga acceso los completa aquí con un botón.</p></div>';
+  if (c.revisar.length) h += '<div class="c-revisar"><b>Por revisar (' + c.revisar.length + ')</b><ul>' + c.revisar.map(x => '<li><b>' + esc(x[0]) + '</b>: ' + esc(x[1]) + '.</li>').join('') + '</ul></div>';
+  if (V.length) h += '<table class="c-tabla"><thead><tr><th>Contenedor</th><th>Cliente</th><th>Daños severos y sus pallets</th><th class="n">Lotes</th><th class="n">Kg</th><th></th></tr></thead><tbody>' + V.map(a => {
+    const L = {}, cuanto = v => v ? n0(v) : '—', e = CHIP[a.estado]; a.F.forEach(r => { if (r.fuc !== N_D) L[r.fuc] = 1; });
+    return '<tr><td><b>' + esc(a.cont) + '</b><small>' + esc(a.op) + '</small></td><td>' + esc(a.cli) + (a.cal ? '<small>' + esc(a.cal.split(/\s*\n\s*/).join(' · ')) + '</small>' : '') + '</td><td>' + porDaño(a) + '</td><td class="n" data-t="Lotes">' + (a.F.length ? cuanto(Object.keys(L).length) : '') + '</td><td class="n" data-t="Kg">' + (a.F.length ? cuanto(total(a.F, 'kg_neto')) : '') + '</td><td><span class="chip ' + e[0] + '">' + e[1] + '</span></td></tr>';
+  }).join('') + '</tbody></table>';
+  if (sanos) notas.push(varios(sanos, 'contenedor más no trae', 'contenedores más no traen') + ' daños severos');
+  if (fuera) notas.push((fuera === 1 ? 'el contenedor ya guardado que no viene en el archivo se queda' : 'los ' + n0(fuera) + ' ya guardados que no vienen en el archivo se quedan') + ' como ' + (fuera === 1 ? 'está' : 'están'));
+  if (notas.length) { const t = notas.join('; '); h += '<p class="c-nota">' + esc(t.charAt(0).toUpperCase() + t.slice(1)) + '.</p>'; }
+  $id('cargaCuerpo').innerHTML = h; const b = $id('cargaGuardar'); b.style.display = ''; b.disabled = false; b.textContent = 'Guardar';
+}
+/* Se guarda sobre lo último que hay en la nube, y solo si nadie ha guardado entretanto; si no, se vuelve a leer y a juntar */
+async function guardarNube(id, cambia, aqui) {
+  const sb = await GJRAcceso.listo; if (!sb) throw new Error('sin conexión'); let previo = null, yo = ''; try { yo = sessionStorage.getItem('gjr_nombre') || ''; } catch (e) {}
+  for (let i = 0; i < 6; i++) {
+    const a = await sb.from('gjr_kv').select('datos,updated_at').eq('id', id).maybeSingle(); if (a.error) throw a.error;
+    if (i && a.data && a.data.updated_at === previo) throw new Error('tu usuario no tiene permiso para guardar en este módulo'); previo = a.data && a.data.updated_at;
+    let v = a.data && a.data.datos ? a.data.datos.value : null; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } }
+    const valor = cambia(v == null ? aqui : v), texto = JSON.stringify(valor), en = new Date().toISOString(), fila = { id: id, datos: { value: texto, by: yo || 'Equipo GJR', at: en }, updated_at: en };
+    const w = await (a.data ? sb.from('gjr_kv').update(fila).eq('id', id).eq('updated_at', previo) : sb.from('gjr_kv').insert(fila)).select('id,updated_at');
+    if (!w.error && w.data.length) {
+      const pon = (k, x) => { try { Storage.prototype.setItem.call(localStorage, k, x); } catch (e) {} }; pon(id, texto); pon('__kvat_' + id, w.data[0].updated_at || en);   // en este equipo, ya como guardado: la sincronización de abajo no lo vuelve a subir
+      return valor;
+    }
+    if (w.error && w.error.code !== '23505') throw w.error;   // 23505: la acaba de crear otra persona
+  }
+  throw new Error('otra persona está guardando a la vez');
+}
+async function guardarCarga() {
+  const c = CARGA, b = $id('cargaGuardar'); if (!c || b.disabled) return; b.disabled = true; b.textContent = 'Guardando…'; $id('cargaAviso').textContent = '';
+  try {
+    RAW_DATA = await guardarNube('gjr_defectos_dataset', antes => conCarga(c, antes), RAW_DATA);
+    if (c.conCal) CALIFICACION_MAP = await guardarNube('gjr_defectos_calificacion', antes => conCalificacion(c, antes), CALIFICACION_MAP);
+    const n = c.A.filter(a => a.F.length).length; if (CARGA === c) cerrarCarga(); clearFilter(); showToast('Guardado: ' + varios(n, 'contenedor', 'contenedores') + ' con daños severos');
+  } catch (e) { b.disabled = false; b.textContent = 'Guardar'; $id('cargaAviso').textContent = 'No se pudo guardar: ' + legible(e) + '. Lo leído sigue aquí.'; }
+}
+
+/* ── Lo guardado ── */
+/* Hasta el 01/01/27, al cargar un Excel la fila era del pallet y no decía su lote ni sus kg: se abre en una por lote, sin kilos */
+function abrir(L) {
+  let R = []; (Array.isArray(L) ? L : []).forEach(r => {
+    if (r.fuc !== undefined) { R.push(r); return; }
+    const D = r.fuc_details && r.fuc_details.length ? r.fuc_details : (r.fucs && r.fucs.length ? r.fucs : [N_D]).map(f => ({ fuc: f, razon_social: r.razon_social, proveedor: r.proveedor }));
+    R = R.concat(D.map(d => Object.assign({}, r, { fuc: vale(d.fuc), razon_social: vale(d.razon_social), proveedor: vale(d.proveedor), kg_neto: d.kg_neto == null ? null : d.kg_neto })));
+  }); return R;
+}
+const incompleta = r => !r.fuc || r.fuc === N_D || !(r.kg_neto > 0), delPallet = r => clCont(r.contenedor) + '|' + r.pallet;
+function pintarFaltan() {
+  const S = {}; RAW_DATA.forEach(r => { if (incompleta(r)) S[delPallet(r)] = 1; }); const n = Object.keys(S).length, d = $id('faltan'); d.style.display = n ? '' : 'none'; if (!n) return;
+  $id('faltanTexto').textContent = varios(n, 'pallet', 'pallets') + ' sin su lote o sin sus kilos.'; $id('faltanBoton').style.display = window.GJRAcceso && GJRAcceso.puede('costeo') ? '' : 'none';
+}
+function completado(L, ix) {   // los pallets incompletos que Costeo operativo ya tiene
+  const G = {}, O = []; L.forEach(r => { const k = delPallet(r); if (!G[k]) { G[k] = []; O.push(k); } G[k].push(r); }); let R = [], n = 0;
+  O.forEach(k => {
+    const g = G[k], r = g[0], x = g.some(incompleta) ? lotesDe([ix], clCont(r.contenedor), r.operacion, String(r.pallet)) : {}; if (!x.L) { R = R.concat(g); return; }
+    const D = []; g.forEach(y => String(y.defecto_critico || '').split(/\s*,\s*/).forEach(t => { if (t && D.indexOf(t) < 0) D.push(t); })); n++;
+    R = R.concat(filasPallet({ contenedor: r.contenedor, operacion: x.o.op || r.operacion, pallet: r.pallet, defecto_critico: D.join(', '), cliente: r.cliente || x.o.cli }, x));
+  }); return { R: R, n: n };
+}
+async function completar() {
+  const b = $id('faltanBoton'), t = b.textContent; b.disabled = true; b.textContent = 'Buscando…';
+  try {
+    const ix = await deCosteo(); if (!ix) throw new Error('tu usuario no entra a Costeo operativo');
+    let n = completado(RAW_DATA, ix).n; if (n) { RAW_DATA = await guardarNube('gjr_defectos_dataset', antes => { const x = completado(abrir(antes), ix); n = x.n; return x.R; }, RAW_DATA); clearFilter(); }
+    showToast(n ? varios(n, 'pallet completado', 'pallets completados') : 'Costeo operativo todavía no tiene esos pallets');
+  } catch (e) { showToast('No se pudo completar: ' + legible(e)); }
+  b.disabled = false; b.textContent = t;
 }
 
 // ======= DASHBOARD LOGIC =======
@@ -531,11 +713,21 @@ function getProveedorStats(data) {
   return Object.entries(map).map(([p,s])=>{return {proveedor:p, count:s.size}}).sort((a,b)=>b.count-a.count);
 }
 
+/* La season es la del número de operación («26EXP-…» es 2026). Su filtro sale cuando hay más de una, y abre en la última */
+const anioDe = r => { const m = /^(\d{2})EXP/i.exec(r.operacion || ''); return m ? '20' + m[1] : ''; };
+const delAnio = () => { const a = $id('filterAnio').value; return a ? RAW_DATA.filter(r => anioDe(r) === a) : RAW_DATA; };
+function populateAnios() {
+  const A = [...new Set(RAW_DATA.map(anioDe).filter(Boolean))].sort().reverse(), s = $id('filterAnio');
+  s.innerHTML = A.map(a => `<option>${a}</option>`).join('') + '<option value="">Todas</option>';
+  s.value = A.length > 1 ? A[0] : ''; $id('campoAnio').style.display = A.length > 1 ? '' : 'none';
+}
+function cambiaAnio() { populateFilter(); populateDefectoFilter(); populateContenedorFilter(); applyFilter(); }
+
 function applyFilter() {
   const selProv = document.getElementById('filterProveedor').value;
   const selDef = document.getElementById('filterDefecto').value;
   const selCont = document.getElementById('filterContenedor').value;
-  filteredData = RAW_DATA.filter(r => {
+  filteredData = delAnio().filter(r => {
     const matchProv = !selProv || r.proveedor === selProv;
     const matchDef = !selDef || r.defecto_critico.toLowerCase().includes(selDef.toLowerCase());
     const matchCont = !selCont || r.contenedor === selCont;
@@ -549,7 +741,8 @@ function clearFilter() {
   document.getElementById('filterProveedor').value = '';
   document.getElementById('filterDefecto').value = '';
   document.getElementById('filterContenedor').value = '';
-  filteredData = [...RAW_DATA];
+  populateAnios();
+  filteredData = [...delAnio()];
   populateFilter();
   populateDefectoFilter();
   populateContenedorFilter();
@@ -560,7 +753,7 @@ function clearFilter() {
 function populateFilter() {
   const sel = document.getElementById('filterProveedor');
   const current = sel.value;
-  const provs = [...new Set(RAW_DATA.map(r=>r.proveedor||'N/D'))].sort();
+  const provs = [...new Set(delAnio().map(r=>r.proveedor||'N/D'))].sort();
   sel.innerHTML = '<option value="">— Todos los proveedores —</option>';
   provs.forEach(p => {
     const opt = document.createElement('option');
@@ -574,7 +767,7 @@ function populateDefectoFilter() {
   const sel = document.getElementById('filterDefecto');
   const current = sel.value;
   const defectSet = new Set();
-  RAW_DATA.forEach(r => {
+  delAnio().forEach(r => {
     r.defecto_critico.split(',').forEach(d => {
       const t = d.trim();
       if (t) defectSet.add(t.charAt(0).toUpperCase() + t.slice(1));
@@ -593,7 +786,7 @@ function populateDefectoFilter() {
 function populateContenedorFilter() {
   const sel = document.getElementById('filterContenedor');
   const current = sel.value;
-  const conts = [...new Set(RAW_DATA.map(r=>r.contenedor))].sort();
+  const conts = [...new Set(delAnio().map(r=>r.contenedor))].sort();
   sel.innerHTML = '<option value="">— Todos los contenedores —</option>';
   conts.forEach(c => {
     const opt = document.createElement('option');
@@ -640,6 +833,7 @@ function renderCalificacionBanner(contenedor) {
 }
 
 function renderDashboard(data) {
+  pintarFaltan();
   // KPIs
   const defectSet = new Set(data.map(r=>r.defecto_critico));
   const fucSet = new Set(data.map(r=>r.fuc).filter(f=>f!=='N/D'));
@@ -656,7 +850,7 @@ function renderDashboard(data) {
   const tbody = document.getElementById('provTbody');
   tbody.innerHTML = stats.slice(0,20).map(s=>`
     <tr>
-      <td>${s.proveedor}</td>
+      <td>${esc(s.proveedor)}</td>
       <td><span class="badge">${s.count}</span></td>
     </tr>`).join('');
 
@@ -692,23 +886,23 @@ function renderDetailTable(data) {
     return;
   }
   tbody.innerHTML = data.map((r,i)=>{
-    const defects = r.defecto_critico.split(',').map(d=>`<span class="defect-tag">${d.trim()}</span>`).join(' ');
+    const defects = r.defecto_critico.split(',').map(d=>`<span class="defect-tag">${esc(d.trim())}</span>`).join(' ');
     const kg = r.kg_neto > 0
-      ? `<span style="font-weight:700;color:#1a5c2e">${r.kg_neto.toLocaleString()} kg</span>`
+      ? `<span style="font-weight:700;color:#1a5c2e">${r.kg_neto.toLocaleString('en-US')} kg</span>`
       : '<span style="color:#9ca3af">N/D</span>';
     const fucChip = r.fuc !== 'N/D'
-      ? `<span style="color:#1e40af;font-weight:700">${r.fuc}</span>`
+      ? `<span style="color:#1e40af;font-weight:700">${esc(r.fuc)}</span>`
       : '<span style="color:#9ca3af">N/D</span>';
     return `<tr>
-      <td><strong>${r.contenedor}</strong></td>
-      <td><button class="pallet-btn" onclick="showPalletModal(${i})">${r.pallet}</button></td>
+      <td><strong>${esc(r.contenedor)}</strong></td>
+      <td><button class="pallet-btn" onclick="showPalletModal(${i})">${esc(r.pallet)}</button></td>
       <td>${defects}</td>
       <td>${fucChip}</td>
-      <td>${r.razon_social}</td>
-      <td>${r.proveedor}</td>
-      <td style="color:#374151">${r.cliente||'N/D'}</td>
+      <td>${esc(r.razon_social)}</td>
+      <td>${esc(r.proveedor)}</td>
+      <td style="color:#374151">${esc(r.cliente||'N/D')}</td>
       <td style="text-align:right">${kg}</td>
-      <td style="color:#6b7280;font-size:.82rem">${r.operacion}</td>
+      <td style="color:#6b7280;font-size:.82rem">${esc(r.operacion)}</td>
     </tr>`;
   }).join('');
 }
@@ -719,7 +913,7 @@ function showPalletModal(idx) {
   document.getElementById('modalSub').textContent = `Contenedor: ${r.contenedor} | Operación: ${r.operacion} | Cliente: ${r.cliente||'N/D'}`;
   const fds = r.fuc_details||[];
   document.getElementById('modalBody').innerHTML = fds.length
-    ? fds.map(fd=>`<tr><td><span class="fuc-chip">${fd.fuc}</span></td><td>${fd.razon_social}</td><td>${fd.proveedor}</td></tr>`).join('')
+    ? fds.map(fd=>`<tr><td><span class="fuc-chip">${esc(fd.fuc)}</span></td><td>${esc(fd.razon_social)}</td><td>${esc(fd.proveedor)}</td></tr>`).join('')
     : '<tr><td colspan="3" style="text-align:center;color:#9ca3af">Sin FUC registrados</td></tr>';
   document.getElementById('modalOverlay').classList.add('active');
 }
@@ -727,6 +921,8 @@ function showPalletModal(idx) {
 function closeModal(e) { if(e.target === document.getElementById('modalOverlay')) closeModalBtn(); }
 function closeModalBtn() { document.getElementById('modalOverlay').classList.remove('active'); }
 
+/* dd/mm/aa hh:mm */
+function fechaHora(s) { const d = new Date(s), z = n => String(n).padStart(2, '0'); return isNaN(d) ? '' : z(d.getDate()) + '/' + z(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.style.display='block';
@@ -734,7 +930,10 @@ function showToast(msg) {
 }
 
 // INIT
+RAW_DATA = abrir(RAW_DATA);
 clearFilter();
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModalBtn(); if (!$id('cargaGuardar').disabled) cerrarCarga(); } });
+if (window.GJRAcceso && GJRAcceso.comprobado) GJRAcceso.comprobado.then(pintarFaltan);
 </script>
 
 <script>
@@ -756,10 +955,10 @@ clearFilter();
       try{
         var d=JSON.parse(localStorage.getItem('gjr_defectos_dataset'));
         if(Array.isArray(d)&&d.length){
-          RAW_DATA=d;
+          RAW_DATA=abrir(d);
           if(typeof clearFilter==='function') clearFilter();
           var m=meta['gjr_defectos_dataset'];
-          if(m&&typeof showToast==='function') showToast('\u2601 Datos de '+m.by+' \u00b7 '+new Date(m.at).toLocaleString('es-PE'));
+          if(m&&typeof showToast==='function') showToast('\u2601 Datos de '+m.by+' \u00b7 '+fechaHora(m.at));
         }
       }catch(e){}
     }

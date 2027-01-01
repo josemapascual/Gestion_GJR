@@ -28,7 +28,7 @@ Las piezas comunes se cargan con versión (`nav.js?v=9`). **Si cambias una, sube
 | Módulo | Archivo | Permiso | Dónde guarda |
 |---|---|---|---|
 | Resultados Laboratorio (hasta el 01/01/27, «Trazabilidad»; la de los reclamos es un apartado de Costeo operativo › Producción) | `sistema_trazabilidad_grupo_juan_ruiz.html`, `traza_lectores.js`, `traza_motor.js` | `traza` | tablas `gjr_lab_informe`, `gjr_lab_carga` y los PDF en Storage |
-| Defectos críticos | `dashboard_defectos_criticos.html` | `defectos` | `gjr_kv`: `gjr_defectos_dataset`, `gjr_defectos_calificacion` |
+| Defectos críticos | `dashboard_defectos_criticos.html` | `defectos` | `gjr_kv`: `gjr_defectos_dataset`, `gjr_defectos_calificacion`; al cargar lee Costeo operativo, sin costos |
 | Evaluación de Proveedores (hasta el 01/01/27, «Evaluación de productores») | `evaluacion_productores.html` | `evaluacion` | tablas `gjr_eval_lote`, `gjr_eval_informe`; lee Liquidaciones y Defectos |
 | Liquidaciones | `liquidaciones_app_v6.html`, `lector_planta.js` | `liqui_gjr` | `gjr_kv`: `jr_liq_v5`, `jr_precios_v1`, `jr_analytics_v1`, `jr_cotizaciones_v1`, `jr_clientes_gjr_v1`; lee `gjr_reporte_planta`, que escribe Costeo |
 | Costeo operativo | `costeo_operativo.html` | `costeo`; por submódulo, ver «Accesos por submódulo» | tablas `gjr_costeo_lote`, `gjr_costeo_guia` y `gjr_costeo_config` (producción, operaciones, clientes, precios, tarifas, materiales y costeo: claves `completo_…`; base de agricultores: clave `agricultores`; facturas de venta y sus notas: clave `facturas_venta`); `gjr_kv`: `gjr_reporte_planta` |
@@ -70,7 +70,7 @@ La base aplica los permisos de quien ha entrado: quien no tiene un módulo recib
 | `agricultores` (en `gjr_costeo_config`), `filas` [ ] | `clp` (`000-00000-00`, el mismo de las guías), `doc` (DNI o RUC), `nombre`, `certificado` | `lugar`, `distrito`, `provincia`, `departamento`, `cultivos[]` {`cultivo`, `variedad`, `area`, `cert`, `vol`}, `cert` (ha), `vol` (t), `emision`, `vence`, `telefono`, `direccion` |
 | `facturas_venta` (en `gjr_costeo_config`), `filas` [ ] | `op`, `t` (`F` factura, `NC` o `ND`), `n` (`E001-1`), `ref` (la factura que modifica la nota), `cont[]`, `gr[]` | `f`, `v` (USD), `cli`, `bl`, `kg`, `cj` (cajas), `tipo`, `mot` |
 | `gjr_reporte_planta` (se lee con `LectorPlanta.lotesDe`) | `planta`, `fuc`, `guia`, `productor`, `semana`, `fecha`, `fechaProceso` | `jabas`, `kgIngresados`, `kgExportableCat1`, `kgExportableCat2`, `kgMercadoNacional` (descarte), `sobrepeso`, `cat1` y `cat2` (kg por calibre) |
-| `gjr_defectos_dataset` [ ] | `fucs[]`, `fuc_details[]` {`fuc`, `razon_social`, `proveedor`}, `contenedor` | `cliente`, `operacion`, `pallet`, `kg_neto`, `defecto_critico` |
+| `gjr_defectos_dataset` [ ], una fila por lote de cada pallet | `fuc`, `guia`, `razon_social`, `proveedor`, `contenedor`, `operacion`, `pallet` | `kg_neto` (los del lote en ese pallet), `cliente`, `defecto_critico`, `fucs[]` y `fuc_details[]` (todos los lotes del pallet). Sin lote encontrado, `fuc` es «N/D» |
 | `gjr_eval_lote` | `lote`, `guia`, `productor`, `semana`, `campana`, `planta` | `kg_ingresados`, `kg_cat1`, `kg_cat2`, `kg_descarte`, `sobrepeso`, `calibres` |
 | `gjr_lab_informe.datos` | `cod_traza`, `codigo_informe`, `codigo_muestra`, `fecha_muestreo`, `origen` | `producto`, `laboratorio`, `cadmio`, `detecciones` |
 
@@ -85,7 +85,7 @@ La base aplica los permisos de quien ha entrado: quien no tiene un módulo recib
 
 Si tu sesión no tiene el conector de Supabase, trabaja con lo descrito arriba; no pidas claves. Para datos nuevos hay dos caminos.
 
-- **Sin cambiar la base:** una clave nueva en `gjr_kv` (`{id, datos: {value, by, at}}`), con el mismo bloque «GJR CLOUD SYNC» que usa `dashboard_defectos_criticos.html` y `sync.js` después. La leen todos los usuarios de la plataforma y se guarda entera cada vez: sirve para listas pequeñas y nada confidencial. Safari (iPhone, iPad y Mac) no deja sustituir `localStorage.setItem`, y ese bloque no se entera de lo que se guarda: llama después a `gjrKvPush(clave)`. Está pendiente en CRM, Divisas y Defectos. En Costeo, `db.doc('config/<nombre>')` guarda en `gjr_costeo_config`, solo para sus usuarios.
+- **Sin cambiar la base:** una clave nueva en `gjr_kv` (`{id, datos: {value, by, at}}`), con el mismo bloque «GJR CLOUD SYNC» que usa `dashboard_defectos_criticos.html` y `sync.js` después. La leen todos los usuarios de la plataforma y se guarda entera cada vez: sirve para listas pequeñas y nada confidencial. Safari (iPhone, iPad y Mac) no deja sustituir `localStorage.setItem`, y ese bloque no se entera de lo que se guarda: llama después a `gjrKvPush(clave)`. Está pendiente en CRM y Divisas. En Costeo, `db.doc('config/<nombre>')` guarda en `gjr_costeo_config`, solo para sus usuarios.
 - **Con tabla propia** (listas grandes, varias personas a la vez o acceso restringido): deja el SQL en `sql/AAAA-MM-DD_nombre.sql` y pide a Gerencia que lo aplique **antes** de publicar la página que lo usa. Siempre con RLS activado, permisos solo para `authenticated`, política por función (`gjr_costeo_puede()` es el modelo) y autor y fecha en cada fila. No borres ni renombres columnas en uso.
 
 ## Pantalla nueva
@@ -99,6 +99,16 @@ Si tu sesión no tiene el conector de Supabase, trabaja con lo descrito arriba; 
 Verde `#1B5E20`, ámbar `#F9A825`, fondo `#EFF2ED`; DM Serif Display en títulos y DM Sans en el resto. Cabecera verde con el logotipo, tarjetas blancas, botones sobrios y sin emojis. En GJR, miles con coma y decimales con punto (`1,234.50`). Tiene que verse bien en móvil y funcionar en un iPad antiguo (iOS 12: evita `?.`, `??` y `replaceAll`).
 
 Costeo operativo lleva además, a petición de GJR, el diseño de su hoja «Producción Diaria»: el verde del logotipo, `#007852`, sobre crema, `#FFFCF5` (bloques `hoja` y `papel`). Solo dentro de su contenido: las pestañas, los menús y los mosaicos del inicio siguen con lo de arriba. No enseña la cabecera verde de los demás módulos, a petición de GJR: sigue en el HTML, oculta, porque `marco.js` toma de ella el logotipo del menú lateral y el nombre del pie. Cómo va lo guardado y el aviso de datos o versión nuevos están a la derecha de los apartados (`#avisa`) y, en los mosaicos, encima de ellos; en pantallas estrechas, el botón del menú lateral está al principio de la barra de módulos.
+
+## Defectos críticos
+
+**Basta subir el reporte de clientes** (`handleFileUpload`): la hoja que tiene las columnas CONTENEDOR, DAÑOS SEVEROS y REPORTE, se llame como se llame. El lote, el productor, el proveedor y los kg de cada pallet salen de Costeo operativo (`deCosteo`: la producción despachada y los nombres de sus lotes). Lo que allí no esté, o si quien sube el archivo no entra a Costeo, se busca en las hojas PRODUCCIÓN e INGRESO MP del mismo archivo, como antes.
+
+- Un pallet se busca dentro de su contenedor, por el código entero o por el número del final («643» es `P-GJR-000643`). Si hay dos con ese número no se elige: se pide el código.
+- Qué daño trae cada pallet sale del texto del reporte (`palletsDe`): cuenta lo que DAÑOS SEVEROS da por severo y está en el renglón de ese pallet. Antes de guardar, la ventana enseña lo que se entendió y, en «Por revisar», lo que no.
+- Cada contenedor del archivo reemplaza a lo que había de él y los demás se quedan, así que el archivo de una campaña no borra la anterior; con más de una sale el filtro «Season». Para quitar los daños de un contenedor se sube con «-» en DAÑOS SEVEROS.
+- Se guarda directamente en `gjr_kv` (`guardarNube`), sobre lo último que haya y solo si nadie ha guardado entretanto: no depende de sustituir `localStorage.setItem`, y vale en Safari.
+- Lo que se cargó con un Excel hasta el 01/01/27 no decía el lote ni los kg de cada fila: `abrir` lo pasa a una fila por lote, y «Completar con Costeo operativo» le pone los kilos. El mismo aviso sale con los pallets que quedaron sin lote.
 
 ## Liquidaciones
 
