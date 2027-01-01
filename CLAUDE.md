@@ -27,6 +27,7 @@ Las piezas comunes se cargan con versión (`nav.js?v=9`). **Si cambias una, sube
 
 | Módulo | Archivo | Permiso | Dónde guarda |
 |---|---|---|---|
+| Producción | `produccion.html` | ninguno, mientras no tenga submódulos | nada: módulo creado el 01/01/27, a petición de GJR, todavía vacío. No es el submódulo Producción de Costeo operativo, que sigue allí |
 | **Aseguramiento de la Calidad** | `aseguramiento_calidad.html` | el de cualquiera de sus tres submódulos | nada: desde el 01/01/27, a petición de GJR, agrupa con mosaicos los tres siguientes, que siguen cada uno en su página. (`calidad.html` es la de Tropical Báez) |
 | › Resultados de Laboratorio (hasta el 01/01/27, «Trazabilidad»; la de los reclamos es un apartado de Costeo operativo › Producción) | `sistema_trazabilidad_grupo_juan_ruiz.html`, `traza_lectores.js`, `traza_motor.js` | `traza` | tablas `gjr_lab_informe`, `gjr_lab_carga` y los PDF en Storage |
 | › Reclamos - Arribos (hasta el 01/01/27, «Defectos críticos») | `dashboard_defectos_criticos.html` | `defectos` | `gjr_kv`: `gjr_defectos_dataset`, `gjr_defectos_calificacion`; al cargar lee Costeo operativo, sin costos |

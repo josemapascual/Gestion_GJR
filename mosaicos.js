@@ -2,7 +2,7 @@
    mosaicos.js · Inicio de un módulo que agrupa a otros
    Un mosaico por submódulo, con su ícono, como en Costeo operativo (de su
    bloque «mosaicos» salen este dibujo y este reparto). Lo usan
-   aseguramiento_calidad.html, al final del <body>:
+   aseguramiento_calidad.html y produccion.html, al final del <body>:
 
        <main class="ini" id="inicio"></main>
        <script src="nav.js?v=…"></script>

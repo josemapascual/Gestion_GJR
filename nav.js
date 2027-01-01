@@ -36,6 +36,7 @@
       etiqueta: 'Grupo Juan Ruiz',
       inicio: 'gjr.html',
       items: [
+        ['Producción',    'produccion.html'],
         /* Un módulo que agrupa a otros lleva detrás sus páginas: al abrir una sigue marcado, y tocarlo vuelve a sus mosaicos */
         ['Aseguramiento de la Calidad', 'aseguramiento_calidad.html',
           ['sistema_trazabilidad_grupo_juan_ruiz.html', 'dashboard_defectos_criticos.html', 'evaluacion_productores.html']],
