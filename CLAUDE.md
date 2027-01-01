@@ -29,7 +29,6 @@ Las piezas comunes se cargan con versión (`nav.js?v=9`). **Si cambias una, sube
 |---|---|---|---|
 | Trazabilidad y laboratorio | `sistema_trazabilidad_grupo_juan_ruiz.html`, `traza_lectores.js`, `traza_motor.js` | `traza` | tablas `gjr_lab_informe`, `gjr_lab_carga` y los PDF en Storage |
 | Defectos críticos | `dashboard_defectos_criticos.html` | `defectos` | `gjr_kv`: `gjr_defectos_dataset`, `gjr_defectos_calificacion` |
-| Descarte | `descarte.html` | `descarte` | `gjr_kv`: `gjr_descarte_dataset` |
 | Evaluación de productores | `evaluacion_productores.html` | `evaluacion` | tablas `gjr_eval_lote`, `gjr_eval_informe`; lee Liquidaciones y Defectos |
 | Liquidaciones | `liquidaciones_app_v6.html`, `lector_planta.js` | `liqui_gjr` | `gjr_kv`: `jr_liq_v5`, `jr_precios_v1`, `jr_analytics_v1`, `jr_cotizaciones_v1`, `jr_clientes_gjr_v1`; lee `gjr_reporte_planta`, que escribe Costeo |
 | Costeo operativo | `costeo_operativo.html` | `costeo`; por submódulo, ver «Accesos por submódulo» | tablas `gjr_costeo_lote`, `gjr_costeo_guia` y `gjr_costeo_config` (producción, operaciones, clientes, precios, tarifas, materiales y costeo: claves `completo_…`; base de agricultores: clave `agricultores`; facturas de venta y sus notas: clave `facturas_venta`); `gjr_kv`: `gjr_reporte_planta` |
@@ -37,6 +36,8 @@ Las piezas comunes se cargan con versión (`nav.js?v=9`). **Si cambias una, sube
 | CRM | `crm.html` | `crm` | `gjr_kv`: `jr_crm_v1` |
 | Divisas | `control_divisas.html` | `divisas` | `gjr_kv`: `jr_divisas_ops`, `gjr_tc_mercado_hist` |
 | Viáticos | `viaticos.html` | `viaticos` | tabla `viaticos` |
+
+El módulo Descarte se retiró el 01/01/27, a petición de GJR: lo reemplaza «Venta Nacional», en Costeo operativo › Producción, y `descarte.html` solo lleva allí. Lo que tenía guardado sigue en `gjr_kv` (`gjr_descarte_dataset` y `descarte_provider_names_v1`), sin uso.
 
 `gjr.html` es la portada de GJR; `index.html`, el acceso y el índice. Las pantallas de Tropical Báez usan las tablas `erp_*`.
 
@@ -69,15 +70,13 @@ La base aplica los permisos de quien ha entrado: quien no tiene un módulo recib
 | `agricultores` (en `gjr_costeo_config`), `filas` [ ] | `clp` (`000-00000-00`, el mismo de las guías), `doc` (DNI o RUC), `nombre`, `certificado` | `lugar`, `distrito`, `provincia`, `departamento`, `cultivos[]` {`cultivo`, `variedad`, `area`, `cert`, `vol`}, `cert` (ha), `vol` (t), `emision`, `vence`, `telefono`, `direccion` |
 | `facturas_venta` (en `gjr_costeo_config`), `filas` [ ] | `op`, `t` (`F` factura, `NC` o `ND`), `n` (`E001-1`), `ref` (la factura que modifica la nota), `cont[]`, `gr[]` | `f`, `v` (USD), `cli`, `bl`, `kg`, `cj` (cajas), `tipo`, `mot` |
 | `gjr_reporte_planta` (se lee con `LectorPlanta.lotesDe`) | `planta`, `fuc`, `guia`, `productor`, `semana`, `fecha`, `fechaProceso` | `jabas`, `kgIngresados`, `kgExportableCat1`, `kgExportableCat2`, `kgMercadoNacional` (descarte), `sobrepeso`, `cat1` y `cat2` (kg por calibre) |
-| `gjr_descarte_dataset.raw` [ ] | `opr`, `guia`, `proveedor`, `semana`, `fecha` | `kg_ingresados`, `kg_descarte`, `pct_descarte`, `precio`, `total_soles`, `comprador`, `responsable` |
-| `gjr_descarte_dataset.ingresos` [ ] | `opr`, `guia`, `proveedor`, `semana`, `fecha` | `kg_guia`, `kg_planta`, `diferencia_kg`, `precio_campo`, `total_campo`, `precio_flete`, `total_flete` |
 | `gjr_defectos_dataset` [ ] | `fucs[]`, `fuc_details[]` {`fuc`, `razon_social`, `proveedor`}, `contenedor` | `cliente`, `operacion`, `pallet`, `kg_neto`, `defecto_critico` |
 | `gjr_eval_lote` | `lote`, `guia`, `productor`, `semana`, `campana`, `planta` | `kg_ingresados`, `kg_cat1`, `kg_cat2`, `kg_descarte`, `sobrepeso`, `calibres` |
 | `gjr_lab_informe.datos` | `cod_traza`, `codigo_informe`, `codigo_muestra`, `fecha_muestreo`, `origen` | `producto`, `laboratorio`, `cadmio`, `detecciones` |
 
 **Cuidado al cruzar lotes:**
 
-- La **guía de remisión** es la clave más fiable: está en Costeo, Liquidaciones, Descarte y Evaluación. Compárala por serie y número (`EG07-00001407`); en algunos registros viene con «N°» delante o sin ceros.
+- La **guía de remisión** es la clave más fiable: está en Costeo, Liquidaciones y Evaluación. Compárala por serie y número (`EG07-00001407`); en algunos registros viene con «N°» delante o sin ceros.
 - El **FUC lo numera cada planta a su manera** (`6735`, `PHJ-000086`, `SF-0012`, `26TT-6735`). No enlaces por el número suelto: `SF-0086` y `PHJ-000086` son lotes distintos. Usa planta y número, o la guía. Safresco numera aparte cada variedad y vuelve a empezar cada campaña: `PHJ-000001` (Hass) y `PZJ-000001` (Zutano) no son el mismo. En Costeo, sus lotes llevan desde dic. de 2026 el código entero con el año delante (`26PZJ-000001`); los anteriores, solo el número (`SF-0001`).
 - Productor y proveedor: compara sin tildes, mayúsculas ni forma societaria. Si hay duda, enséñala; no los unas por tu cuenta.
 - Muestra siempre cuántos registros quedaron sin enlazar.
@@ -86,7 +85,7 @@ La base aplica los permisos de quien ha entrado: quien no tiene un módulo recib
 
 Si tu sesión no tiene el conector de Supabase, trabaja con lo descrito arriba; no pidas claves. Para datos nuevos hay dos caminos.
 
-- **Sin cambiar la base:** una clave nueva en `gjr_kv` (`{id, datos: {value, by, at}}`), con el mismo bloque «GJR CLOUD SYNC» que usa `descarte.html` y `sync.js` después. La leen todos los usuarios de la plataforma y se guarda entera cada vez: sirve para listas pequeñas y nada confidencial. Safari (iPhone, iPad y Mac) no deja sustituir `localStorage.setItem`, y ese bloque no se entera de lo que se guarda: llama después a `gjrKvPush(clave)`. Está pendiente en CRM, Divisas, Descarte y Defectos. En Costeo, `db.doc('config/<nombre>')` guarda en `gjr_costeo_config`, solo para sus usuarios.
+- **Sin cambiar la base:** una clave nueva en `gjr_kv` (`{id, datos: {value, by, at}}`), con el mismo bloque «GJR CLOUD SYNC» que usa `dashboard_defectos_criticos.html` y `sync.js` después. La leen todos los usuarios de la plataforma y se guarda entera cada vez: sirve para listas pequeñas y nada confidencial. Safari (iPhone, iPad y Mac) no deja sustituir `localStorage.setItem`, y ese bloque no se entera de lo que se guarda: llama después a `gjrKvPush(clave)`. Está pendiente en CRM, Divisas y Defectos. En Costeo, `db.doc('config/<nombre>')` guarda en `gjr_costeo_config`, solo para sus usuarios.
 - **Con tabla propia** (listas grandes, varias personas a la vez o acceso restringido): deja el SQL en `sql/AAAA-MM-DD_nombre.sql` y pide a Gerencia que lo aplique **antes** de publicar la página que lo usa. Siempre con RLS activado, permisos solo para `authenticated`, política por función (`gjr_costeo_puede()` es el modelo) y autor y fecha en cada fila. No borres ni renombres columnas en uso.
 
 ## Pantalla nueva

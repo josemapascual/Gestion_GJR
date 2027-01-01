@@ -31,7 +31,7 @@
     'fiscal.html': 'fiscal', 'facturas.html': 'facturas', 'analisis_liquidaciones_v1.html': 'liqui_tb', 'cuentas_venta.html': 'cventa',
     'gestion.html': 'gestion',
     'sistema_trazabilidad_grupo_juan_ruiz.html': 'traza', 'dashboard_defectos_criticos.html': 'defectos',
-    'descarte.html': 'descarte', 'liquidaciones_app_v6.html': 'liqui_gjr', 'crm.html': 'crm',
+    'liquidaciones_app_v6.html': 'liqui_gjr', 'crm.html': 'crm',
     'control_divisas.html': 'divisas', 'viaticos.html': 'viaticos',
     'reporte_gerencial.html': 'reporte', 'manual_reporte.html': 'manual_rep',
     'evaluacion_productores.html': 'evaluacion', 'costeo_operativo.html': 'costeo', 'metas.html': 'metas'
