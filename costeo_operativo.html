@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2027-01-01.1">
+<meta name="version" content="2027-01-01.2">
 <script src="acceso.js?v=4"></script>
 <script src="compat.js?v=1"></script>
 <script src="lector_planta.js?v=1"></script>
@@ -353,6 +353,18 @@ table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
 #calen .d button:disabled{color:#C3CAC4;cursor:default;background:none}#calen .d .hay{background:#E6F1EC;color:#00633F;font-weight:600}#calen .d .hay.on{background:#007852;color:#fff}
 @media(max-width:760px){.di2{grid-template-columns:minmax(0,1fr)}.dih header{flex-wrap:wrap;padding:14px 16px}.dih header img{height:32px}.dih header>div{order:3;flex:1 1 100%;margin:12px 0 0}.dih header .btn{margin-left:auto}.dih header h2{font-size:24px}.dic{padding:14px 12px 16px}.dip{padding:12px}.app .dip td,.app .dip th{padding:6px 6px !important;font-size:13px !important}.dim{left:6%;width:88%;top:420px}#diFiltros .did .dmy{flex:1 1 auto}}
 
+/* ── Producción › Venta Nacional (bloque «nacional») ── */
+.app:not([data-v=nacional]) .vn,.app[data-v=nacional] .vc,.app[data-v=nacional] .vr,.app[data-v=nacional] #body,.app[data-v=nacional] #emptyBox{display:none}
+#vnFiltros{gap:10px}#vnFiltros select{max-width:150px}@media(min-width:1100px) and (max-width:1439px){#vnFiltros select{max-width:120px}}
+#vnCuadros .hd{margin-bottom:8px}#vnCuadros .lg{margin:0 0 4px}.lg i.raya{width:16px;height:0;background:none;border-top:2px dashed}
+#vnCuadros{grid-template-columns:minmax(0,5fr) minmax(0,3fr)}#vnCuadros>.card{display:flex;flex-direction:column}.vnG{position:relative;flex:1 0 300px;min-height:300px}.vnG svg{position:absolute;top:0;left:0}.vnT{max-height:460px;overflow-y:auto;padding-bottom:0 !important}   /* la tabla larga se desliza por dentro, con sus títulos y su total a la vista */
+.app .vnT table{border-collapse:separate !important;border-spacing:0 !important}.app .vnT thead th{position:-webkit-sticky;position:sticky;top:0;z-index:2;background:#fff !important}.app .vnT tfoot td{position:-webkit-sticky;position:sticky;bottom:0;z-index:2;background:#fff !important;border-top:1px solid var(--axis) !important}
+.vnS{cursor:pointer}.app .vnS.on td{background:var(--accent-soft) !important;font-weight:600}.vnT .vnS button{padding:0 !important;border:0;background:none !important;color:inherit;font:inherit;font-size:inherit !important;cursor:pointer}.vnS i{display:inline-block;width:1.3em;color:var(--accent);font-style:normal}.vnS.on i{-webkit-transform:rotate(90deg) translateX(.1em);transform:rotate(90deg) translateX(.1em)}
+.vnP small span{white-space:nowrap}.vnT td small{display:block;font-size:.88em;line-height:1.25;color:var(--ink2);font-weight:400}.vnT th:first-child{min-width:15.5em}.app .vnT .vnP td:first-child{padding-left:1.7em !important;white-space:normal}#vnGuias th:nth-child(7),#vnGuias th:nth-child(9){min-width:6.2em}.app #vnGuias td:nth-child(2){white-space:normal;min-width:5.8em}
+.vnT .alto{color:var(--pierde);font-weight:600}.vnT .medio{color:var(--warn);font-weight:600}.vnT .bajo{color:var(--titulo);font-weight:600}
+@media(max-width:1300px){#vnCuadros>.card:nth-child(n+3){grid-column:1/-1}}@media(max-width:1180px){#vnCuadros{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.vnT{max-height:none}}@media(max-width:560px){#vnFiltros select{max-width:100%}.vnT th:first-child{min-width:5em}.app .vnT .vnP td:first-child{min-width:10em}}
+
 /* ── Producción › Cargar información: los lotes y el precio de su descarte (bloque «lotes») ── */
 #pcCard{margin-bottom:12px;padding-top:12px;padding-bottom:10px}#pcCard>.hd{margin-bottom:6px}#pcTbl{display:flex;flex-wrap:wrap}#pcTbl details{margin:6px 22px 0 0 !important}#pcTbl details[open]{flex:1 1 100%;margin-right:0 !important}#pcTbl .tw{margin-top:6px}
 #ltCard{padding:10px 8px 8px}#ltCard>.hd,#ltCard>.filters,#ltCard>.note{margin-left:8px;margin-right:8px}#ltCard>.hd{align-items:center;min-height:33px;margin-bottom:2px}#ltCard>.filters{margin-bottom:6px;gap:6px 8px}#ltCard>.note{margin-bottom:8px;background:var(--bad-soft)}
@@ -392,9 +404,9 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--verde)}
 .app tfoot td,.dlg tfoot td{background:none !important;font-weight:700 !important;border-top:0 !important;border-bottom:0 !important}
 .app tbody tr:hover,.dlg tbody tr:hover{background:#F3F8F5 !important}
 /* Las de Materia Prima y Producción entran enteras en su tarjeta: el bloque «extras» da la letra que cabe (--letra) */
-#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td,#tblAgObs th,#tblAgObs td,#pDet th,#pDet td,#clRepT th,#clRepT td,#fvTbl th,#fvTbl td,#tzOtros th,#tzOtros td,#tzDet th,#tzDet td,#trRepT th,#trRepT td,#trRepH th,#trRepH td,#trList th,#trList td,#clList th,#clList td,#opTbl th,#opTbl td,#mtList th,#mtList td,#mtRepT th,#mtRepT td,#mtRepH th,#mtRepH td,#ltTbl th,#ltTbl td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
-#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th,#tblAgObs th,#pDet th,#clRepT th,#fvTbl th,#tzOtros th,#tzDet th,#trRepT th,#trRepH th,#trList th,#clList th,#opTbl th,#mtList th,#mtRepT th,#mtRepH th,#ltTbl th{white-space:normal;vertical-align:bottom}
-#body .una th,.trm .una th,.clm .una th,.opm .una th,.mtm .una th{white-space:nowrap}
+#tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td,#tblAgObs th,#tblAgObs td,#pDet th,#pDet td,#clRepT th,#clRepT td,#fvTbl th,#fvTbl td,#tzOtros th,#tzOtros td,#tzDet th,#tzDet td,#trRepT th,#trRepT td,#trRepH th,#trRepH td,#trList th,#trList td,#clList th,#clList td,#opTbl th,#opTbl td,#mtList th,#mtList td,#mtRepT th,#mtRepT td,#mtRepH th,#mtRepH td,#ltTbl th,#ltTbl td,.vnT th,.vnT td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
+#tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th,#tblAgObs th,#pDet th,#clRepT th,#fvTbl th,#tzOtros th,#tzDet th,#trRepT th,#trRepH th,#trList th,#clList th,#opTbl th,#mtList th,#mtRepT th,#mtRepH th,#ltTbl th,.vnT th{white-space:normal;vertical-align:bottom}
+#body .una th,.trm .una th,.clm .una th,.opm .una th,.mtm .una th,.app .vnT.una th{white-space:nowrap}
 #fvTbl th,#fvTbl td{padding:.5em .6em !important}#fvTbl td.wrap{min-width:16.5em}#fvTbl .hint{margin:0;font-size:inherit}#fvBox td.wrap,#fvFicha td.wrap{overflow-wrap:break-word;min-width:10em}#fvBox .drop{margin-top:12px}
 #tblLots th,#tblLots td{padding:.45em .22em !important}#tblLots th:nth-child(19),#tblLots td:nth-child(19){padding-left:.6em !important}
 #tblLots td:nth-child(5),#tblLots td:nth-child(7),#tblLots td:nth-child(8),#tblLots td:nth-child(21),#tblLots td:nth-child(22){white-space:normal;max-width:none}
@@ -465,7 +477,7 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
 .hoja .grid{grid-gap:14px}.hoja .note{margin:0 0 12px}
 /* Indicadores: una fila baja, también en «Producción Diaria» (.di1). La tarjeta verde lleva la cifra principal, y las blancas, su borde de color */
 .hoja .tiles,.hoja .dstrip,.di1{grid-gap:8px;margin-bottom:12px}.hoja .dstrip{margin-bottom:0}
-#tiles{grid-template-columns:minmax(0,1.35fr) repeat(6,minmax(0,1fr))}#pTiles{grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr) repeat(2,minmax(0,1.2fr)) minmax(0,2.3fr)}#trTiles,#mtTiles{grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr))}
+#tiles{grid-template-columns:minmax(0,1.35fr) repeat(6,minmax(0,1fr))}#pTiles{grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr) repeat(2,minmax(0,1.2fr)) minmax(0,2.3fr)}#trTiles,#mtTiles{grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr))}#vnTiles{grid-template-columns:minmax(0,1.35fr) repeat(5,minmax(0,1fr))}
 .hoja .dstrip{grid-template-columns:minmax(0,1.35fr) minmax(0,1.5fr) minmax(0,.7fr) repeat(2,minmax(0,.85fr)) minmax(0,1.25fr) minmax(0,1.2fr)}.di1{grid-template-columns:minmax(0,1.35fr) repeat(5,minmax(0,1fr)) minmax(0,1.3fr) minmax(0,1.1fr)}.di1.vv{grid-template-columns:minmax(0,1.35fr) repeat(5,minmax(0,1fr)) minmax(0,1.3fr) minmax(0,1.7fr)}   /* vv: con varias variedades */
 .hoja .tile,.dik{padding:7px 8px 7px 10px;text-align:left;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px}
 .hoja .tile.rojo{border-left-color:var(--pierde)}.hoja .tile.ambar{border-left-color:var(--vigila)}
@@ -485,7 +497,7 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
 .hoja .dstat{padding:0}.hoja .dchip{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:6px 8px !important;border-radius:9px !important;font-size:13px !important;line-height:1.3;font-weight:700 !important;white-space:normal}
 @media(min-width:1600px){.hoja .tiles,.hoja .dstrip,.di1{grid-gap:10px}.hoja .tile,.dik{padding:9px 10px 9px 13px}.hoja .tile .l,.dik span{font-size:11px;line-height:14px}.hoja .tile .v,.dik b{font-size:20px;line-height:25px}.hoja .tile .v.sm{font-size:17px}.hoja .tile .v.wrap{font-size:15px;line-height:19px}.hoja .tile .s,.dik small,.hoja .tile.pri .s,.dit span{font-size:12px;line-height:15px}.hoja .tile.pri,.dit{padding:9px 16px}.hoja .tile.pri .v,.dit b{font-size:32px;line-height:33px}.hoja .tile.pri .l,.dit strong{font-size:14px;line-height:18px}}
 @media(max-width:1250px){.di1.di1{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:1180px){.hoja .tiles,.hoja .dstrip{grid-template-columns:repeat(4,minmax(0,1fr)) !important}#tiles .pri,#pTiles .pri,.hoja .dstrip .pri{grid-column:span 2}#pTiles .tile:last-child{grid-column:span 3}.hoja .dstat{grid-column:auto}}
+@media(max-width:1180px){.hoja .tiles,.hoja .dstrip{grid-template-columns:repeat(4,minmax(0,1fr)) !important}#tiles .pri,#pTiles .pri,#vnTiles .pri,.hoja .dstrip .pri,#vnTiles .tile:last-child{grid-column:span 2}#pTiles .tile:last-child{grid-column:span 3}.hoja .dstat{grid-column:auto}}
 @media(max-width:760px){.hoja .tiles,.hoja .dstrip,.di1.di1{grid-template-columns:repeat(2,minmax(0,1fr)) !important}#trTiles .pri,#mtTiles .pri{display:flex}#trTiles .pri .v,#mtTiles .pri .v{align-self:flex-start}#pTiles .pri,.hoja .dstrip .pri{grid-column:auto}#pTiles .tile:last-child,.hoja .dstat,.di1 .dik:last-child{grid-column:1/-1}.di1 .dit{grid-column:1/-1}.hoja .dic{padding:12px 8px}.him{background-size:88% auto}.hoja header .acts{order:2;flex:none;margin:0 0 0 auto}.hoja.mp header .acts{order:4;flex:1 1 100%;flex-wrap:wrap;margin:10px 0 -6px}.hoja.mp header .btn{margin:0 6px 6px 0;padding:6px 7px !important;font-size:11.5px !important}}
 /* «Cargar información» y «BD - Agricultores»: el mismo papel crema, las mismas tarjetas y tablas */
 .app.lista[data-v=carga]>.mpm,.app[data-v=carga]>.prm,.app[data-v=carga]>.clm,.app[data-v=carga]>.opm,.app[data-v=carga]>.pvm,.app[data-v=carga]>.trm,.app[data-v=carga]>.mtm,.app[data-v=carga]>.cdm,.app.lista[data-v=agricultores]>.mpm{padding:14px 12px 1px;background:#FFFCF5;border:1px solid var(--line);border-radius:14px}
@@ -656,6 +668,25 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
           <header><img id="diLogo" alt="Grupo Juan Ruiz"><div><small>Resumen</small><h2>Producción Diaria</h2><p id="diDe"></p></div><button type="button" class="btn" id="diPdf">Exportar a PDF</button></header>
           <div class="dic" id="diCuerpo"></div>
         </article>
+      </div>
+    </div>
+    <!-- plataforma: el apartado «Venta Nacional»; lo llena el bloque «nacional» -->
+    <div class="vn" id="vnCaja">
+      <section class="card empty" id="vnVacio" hidden>
+        <h2>Todavía no hay lotes cargados</h2>
+        <p>Cuando cargues el reporte del packing y pongas el precio del descarte en «Cargar información», aquí aparece su venta.</p>
+      </section>
+      <div id="vnTodo" hidden>
+        <div class="filters" id="vnFiltros"></div>
+        <p class="dix" id="vnNada" hidden></p>
+        <div class="tiles" id="vnTiles"></div>
+        <div class="grid" id="vnCuadros">
+          <section class="card"><div class="hd"><h2>Venta del descarte por semana</h2></div><div class="tw vnT" id="vnVenta"></div></section>
+          <section class="card"><div class="hd"><h2>Kg ingreso y kg descarte por proveedor</h2></div><div class="lg" id="vnProvL"></div><div class="vnG" id="vnProv"></div></section>
+          <section class="card"><div class="hd"><h2>Guías de ingreso: kg de guía y kg de planta</h2></div><div class="tw vnT" id="vnGuias"></div></section>
+          <section class="card"><div class="hd"><h2>Diferencia de kg y precio de compra por semana</h2></div><div class="lg" id="vnDifL"></div><div class="vnG" id="vnDif"></div></section>
+        </div>
+        <div class="din" id="vnNotas"></div>
       </div>
     </div>
   </div>
@@ -3502,7 +3533,7 @@ CosteoNube.extras = (function () {
   });
   /* Tablas sin barra horizontal: cada una toma la letra más grande con la que entra en su tarjeta, con los encabezados en una línea si se puede.
      Si ni con la mínima entra (celular), letra cómoda y se desliza. Letra mayor y mínima de cada tabla: */
-  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10], tblAgri: [13, 10], tblAgObs: [13, 10], pDet: [13, 10], clRepT: [13, 10], fvTbl: [13, 10], tzOtros: [12.5, 10], tzDet: [12, 9.5], trRepT: [13, 9.5], trRepH: [13, 9.5], trList: [13, 9.5], clList: [13, 10], opTbl: [13, 10], mtList: [13, 10], mtRepT: [13, 10], mtRepH: [13, 10], ltTbl: [12.5, 8] }, UNA_LINEA = 10.5, COMODA = 11;
+  const LETRA = { tblRes: [12, 8], tblGd: [12, 8], tblLots: [12, 8], tblGuias: [13, 10], trkTbl: [13, 10], tblAgri: [13, 10], tblAgObs: [13, 10], pDet: [13, 10], clRepT: [13, 10], fvTbl: [13, 10], tzOtros: [12.5, 10], tzDet: [12, 9.5], trRepT: [13, 9.5], trRepH: [13, 9.5], trList: [13, 9.5], clList: [13, 10], opTbl: [13, 10], mtList: [13, 10], mtRepT: [13, 10], mtRepH: [13, 10], ltTbl: [12.5, 8], vnVenta: [13, 10], vnGuias: [13, 9] }, UNA_LINEA = 10.5, COMODA = 11;
   function encajar(id) {
     const h = $(id); if (!h.clientWidth) return;
     const prueba = (una, min) => {   // baja desde la mayor hasta que entra
@@ -3522,7 +3553,7 @@ CosteoNube.extras = (function () {
   const alAncho = () => {
     const w = app.clientWidth, u = U(); if (!w || w === ancho || (w === previo && Date.now() - cuando < 1000)) return;   // lo último: que la barra vertical no vaya y venga
     previo = ancho; ancho = w; cuando = Date.now();
-    if (u && u.S.mode === 'ready' && ['reportes', 'trazabilidad', 'diaria'].indexOf(app.dataset.v) >= 0) u.pintarReporte();
+    if (u && u.S.mode === 'ready' && ['reportes', 'trazabilidad', 'diaria', 'nacional'].indexOf(app.dataset.v) >= 0) u.pintarReporte();
     encajarTodas();
   };
   const mide = () => { clearTimeout(espera); espera = setTimeout(alAncho, 100); };
@@ -4611,6 +4642,162 @@ CosteoNube.diaria = (function () {
   return { pintar: pintar, piezas: curva };
 })();
 </script>
+<script id="nacional">
+/* ══════════════════════════════════════════════════════════════
+   VENTA NACIONAL · Producción › Venta Nacional
+   La venta del descarte y la compra de su fruta, con los cuadros del
+   módulo Descarte, al que reemplaza a petición de GJR: venta por semana,
+   kg por proveedor, kg de guía frente a kg de planta y precio de compra.
+   No guarda nada: lee los lotes de Análisis de Materia Prima. El precio
+   del descarte se pone en Producción › Cargar información.
+   · La venta lleva los lotes con venta y los que esperan su precio. En
+     pasado faja el descarte no se vende: si uno tiene venta, entra y se
+     avisa, como en la tabla de lotes.
+   · Las guías de ingreso llevan los lotes con peso de guía. Su precio es
+     lo pagado entre los kg de guía: la fruta (MP), y la fruta con MO y
+     flete. En el módulo Descarte, «Campo+Flete» traía el C.U. por kg
+     exportable y, por los kg de guía, daba más de lo pagado.
+   · Todo precio y todo % de una semana o un proveedor sale de sus montos
+     y sus kg, no del promedio de sus lotes.
+   ══════════════════════════════════════════════════════════════ */
+CosteoNube.nacional = (function () {
+  'use strict';
+  const $ = id => document.getElementById(id), U = () => CosteoNube.ui, h = function () { return U().h.apply(null, arguments); }, sv = function () { return U().sv.apply(null, arguments); }, n0 = v => U().n0(v), n2 = v => U().n2(v), pc = v => U().pc(v), NAT = new Intl.Collator('es', { numeric: true }).compare;
+  const cuantos = (n, uno, varios) => n0(n) + ' ' + (n === 1 ? uno : varios), unicos = (R, f) => { const s = new Set(); R.forEach(r => { const v = f(r); if (v) s.add(v); }); return Array.from(s); }, suma = (R, f) => R.reduce((a, r) => a + (f(r) || 0), 0), enLista = (L, max) => L.length > max ? L.slice(0, max).join(', ') + ' y ' + n0(L.length - max) + ' más' : L.join(', ');
+  const signo = v => (v > 0 ? '+' : '') + n0(v), nombre = r => r.proveedor || '(sin proveedor)', soles = v => v ? n2(v) : '—';
+  const VENDE = 'var(--cr-pv)', CAMPO = 'var(--cr-cu)', PUESTO = '#7A3E06', ENTRA = 'var(--ingreso)', PIERDE = 'var(--pierde)', GANA = 'var(--bar)';   // la venta, en verde, y el costo, en ámbar, como en Clientes
+
+  /* ── Qué lotes entran ── */
+  const enFaja = r => r.modalidad === 'Pasado faja', porAsignar = r => r.valor_descarte == null && r.kg_descarte > 0 && !enFaja(r), deVenta = r => r.valor_descarte > 0 || porAsignar(r), conGuia = r => r.difG != null, entra = r => deVenta(r) || conGuia(r);
+
+  /* ── Filtros: abren en el año y mes actuales y cada uno ofrece lo que existe con los demás ── */
+  const F = { anio: '', mes: '', wk: '', packing: '', producto: '', variedad: '', modalidad: '', proveedor: '', fuc: '' }, TODOS = Object.keys(F), D = { anio: r => r.anio, mes: r => r.mm, wk: r => r.ww, packing: r => r.packing, producto: r => r.producto, variedad: r => r.variedad, modalidad: r => r.modalidad, proveedor: nombre, fuc: r => r.fuc };
+  const ROTULO = { anio: 'Año', mes: 'Mes', wk: 'Semana', packing: 'Packing', producto: 'Producto', variedad: 'Variedad', modalidad: 'Tipo de compra', proveedor: 'Proveedor', fuc: 'Fuc/Lote' }, SIN = { anio: ['anio', 'mes', 'wk', 'fuc'], mes: ['mes', 'wk', 'fuc'], wk: ['wk', 'fuc'] };
+  let abierto = false; const filas = () => U().S.D, pasa = (r, menos) => TODOS.every(k => !F[k] || (menos && menos.indexOf(k) >= 0) || D[k](r) === F[k]), pon = o => { TODOS.forEach(k => { F[k] = o[k] || ''; }); }, deEntrada = () => ({ anio: U().HOY.anio, mes: U().HOY.mes });
+  function elige(k, v) { F[k] = v; ['fuc', 'proveedor', 'modalidad', 'variedad', 'wk', 'producto', 'packing', 'mes', 'anio'].forEach(q => { if (q !== k && F[q] && !filas().some(r => entra(r) && pasa(r))) F[q] = ''; }); pintar(); }   // manda lo último que se toca
+  function filtros() {
+    const host = $('vnFiltros'), E = deEntrada(); if (!host.firstChild) { TODOS.forEach(k => host.append(h('label', { class: 'fl' }, h('span', { text: ROTULO[k] }), h('select', { id: 'vn_' + k, onchange: e => elige(k, e.target.value) })))); host.append(h('button', { class: 'btn', id: 'vnLimpiar', type: 'button', text: 'Limpiar filtros', onclick: () => { pon(deEntrada()); pintar(); } })); }
+    TODOS.forEach(k => {
+      const el = $('vn_' + k), R = filas().filter(r => entra(r) && pasa(r, SIN[k] || [k, 'fuc'])), orden = k === 'wk' && F.anio ? (a, b) => NAT(semana(R, a), semana(R, b)) : k === 'anio' || k === 'fuc' ? (a, b) => NAT(b, a) : NAT, L = unicos(R, D[k]).sort(orden); if (F[k] && L.indexOf(F[k]) < 0) { L.push(F[k]); L.sort(orden); }   // el mes actual, aunque todavía no tenga nada
+      const firma = L.join('|'); if (el.dataset.f !== firma) { el.textContent = ''; el.append(h('option', { value: '', text: k === 'wk' || k === 'variedad' ? 'Todas' : 'Todos' }), ...L.map(v => h('option', { value: v, text: k === 'mes' ? U().mesNom(v) : k === 'wk' ? String(+v) : v }))); el.dataset.f = firma; } el.value = F[k];
+    });
+    $('vnLimpiar').hidden = TODOS.every(k => F[k] === (E[k] || ''));
+  }
+  const semana = (R, w) => { const r = R.find(x => x.ww === w); return r ? r.wk : w; };   // en enero, la 53 va antes que la 1
+
+  /* ── Cifras de un grupo de lotes ── */
+  function venta(R) { const con = R.filter(r => r.valor_descarte > 0), kg = suma(con, r => r.kg_descarte), v = suma(con, r => r.valor_descarte), ki = suma(R, r => r.kg_ingreso), de = suma(R, r => r.kg_descarte); return { R: R, ki: ki, de: de, pct: ki ? de / ki : null, venta: v, precio: kg ? v / kg : null, falta: R.length - con.length }; }
+  function compra(R) { const con = R.filter(r => r.mp > 0), kc = suma(con, r => r.kgG); return { R: R, kg: suma(R, r => r.kgG), ki: suma(R, r => r.kg_ingreso), dif: suma(R, r => r.difG), campo: kc ? suma(con, r => r.mp) / kc : null, puesto: kc ? suma(con, r => r.pagado) / kc : null, mp: suma(R, r => r.mp), pagado: suma(R, r => r.pagado), tipo: R.every(r => r.modalidad === R[0].modalidad) ? R.length ? R[0].modalidad : '' : 'Varios' }; }
+  function agrupa(R, clave, cifras) { const m = new Map(); R.forEach(r => { const k = clave(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return Array.from(m, x => Object.assign(cifras(x[1]), { k: x[0] })); }
+  const semanas = (R, cifras) => agrupa(R, r => r.wk, cifras).sort((a, b) => NAT(a.k, b.k)), deAnios = R => unicos(R, r => r.anio).length > 1, num = (k, anios) => String(+k.slice(6)) + (anios ? ' · ' + k.slice(2, 4) : '');
+
+  /* ── Las tablas: una fila por semana y, al tocarla, sus proveedores con las mismas columnas ── */
+  const tono = p => p >= 0.2 ? 'alto' : p >= 0.1 ? 'medio' : 'bajo', con = (cls, t) => h('span', { class: cls, text: t });
+  const COLS = {
+    vnVenta: [['Kg ingreso', o => n0(o.ki)], ['Kg descarte', o => n0(o.de)], ['% descarte', o => o.pct == null ? '—' : con(tono(o.pct), pc(o.pct))], ['Precio S/\u00A0x\u00A0kg', o => n2(o.precio)], ['Venta S/', o => [soles(o.venta), o.falta ? h('small', { text: cuantos(o.falta, 'lote', 'lotes') + ' sin precio' }) : null]]],
+    vnGuias: [['Tipo de compra', o => o.tipo || '—', 'tl'], ['Kg guía', o => n0(o.kg)], ['Kg planta', o => n0(o.ki)], ['Dif. kg', o => con(o.dif < 0 ? 'alto' : o.dif > 0 ? 'bajo' : '', signo(o.dif))], ['Precio campo S/\u00A0x\u00A0kg', o => n2(o.campo)], ['Precio con MO y flete S/\u00A0x\u00A0kg', o => n2(o.puesto)], ['Total campo S/', o => soles(o.mp)], ['Total con MO y flete S/', o => soles(o.pagado)]] };
+  const ABRE = { vnVenta: new Map(), vnGuias: new Map() };   // lo que se abrió o cerró al tocar; lo demás abre solo si cabe entero
+  function tabla(id, R, cifras, orden) {
+    const host = $(id), y = host.scrollTop, W = semanas(R, cifras), anios = deAnios(R), cols = COLS[id], ab = ABRE[id], caben = window.innerWidth > 700 && (id === 'vnGuias' ? 92 : 62) + 31 * W.length + 46 * W.reduce((a, w) => a + unicos(w.R, nombre).length, 0) <= 400, celdas = o => cols.map(c => h('td', { class: c[2] }, c[1](o))); host.textContent = '';
+    if (!W.length) { host.append(h('p', { class: 'hint', text: id === 'vnVenta' ? 'No hay venta de descarte con estos filtros.' : 'Ningún lote de estos filtros tiene peso de guía.' })); return; }
+    const cuerpo = []; W.forEach(w => {
+      const si = ab.has(w.k) ? ab.get(w.k) : caben, cambia = ev => { ab.set(w.k, !si); tabla(id, R, cifras, orden); const b = ev.detail ? null : host.querySelector('[data-w="' + w.k + '"]'); if (b) b.focus({ preventScroll: true }); };   // con el teclado se sigue desde donde se estaba
+      cuerpo.push(h('tr', { class: 'vnS' + (si ? ' on' : ''), onclick: cambia }, h('td', { class: 'tl' }, h('button', { type: 'button', 'data-w': w.k, 'aria-expanded': String(si), title: si ? 'Ocultar sus proveedores' : 'Ver sus proveedores' }, h('i', { text: '▸', 'aria-hidden': 'true' }), num(w.k, anios))), ...celdas(w)));
+      if (si) agrupa(w.R, nombre, cifras).sort(orden).forEach(p => cuerpo.push(h('tr', { class: 'vnP' }, h('td', { class: 'tl' }, p.k, h('small', {}, ...p.R.map(r => r.fuc).sort(NAT).map((f, i) => [i ? ', ' : '', h('span', { text: f })]), unicos(p.R, r => r.zonal === 'Sin zonal' ? '' : r.zonal).map((z, i) => (i ? ', ' : ' · ') + z))), ...celdas(p))));
+    });
+    host.append(h('table', {}, h('thead', {}, h('tr', {}, h('th', { scope: 'col', class: 'tl', text: 'Semana' }), ...cols.map(c => h('th', { scope: 'col', class: c[2], text: c[0] })))), h('tbody', {}, ...cuerpo), h('tfoot', {}, h('tr', {}, h('td', { class: 'tl', text: 'Total' }), ...celdas(Object.assign(cifras(R), { tipo: '\u00A0' }))))));
+    host.scrollTop = y;
+  }
+
+  /* ── Los gráficos: arriba los precios, en línea punteada y con su cifra; abajo los kg, en barras. Cada franja lleva su escala: así no hacen falta dos ejes ──
+     xs: {l: renglones del rótulo, cab, tip} · barras y lineas: {v: valores, color} · barras.menos: el color de las que bajan de cero */
+  function grafico(host, o) {
+    host.textContent = ''; const n = o.xs.length, W = Math.max(250, host.clientWidth), H = Math.max(230, host.clientHeight), iz = 44, band = (W - iz - 6) / n, X = i => iz + band * (i + 0.5), pie = 10 + 12 * Math.max.apply(null, o.xs.map(x => x.l.length)), base = H - pie;
+    const svg = sv('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.aria }), P = [].concat.apply([], o.lineas.map(s => s.v)).filter(v => v != null), dos = o.lineas.length > 1, lo = Math.min.apply(null, P), hi = Math.max.apply(null, P), y0 = 20, al = P.length ? 42 : 0, Yp = v => hi - lo < 0.005 ? y0 + al / 2 : y0 + al - (v - lo) / (hi - lo) * al;
+    const B = [].concat.apply([], o.barras.map(s => s.v)), G = B.map(Math.abs).sort((a, b) => b - a), corte = o.barras[0].menos && G.length > 1 && G[1] > 0 && G[0] > 10 * G[1] ? 1.5 * G[1] : Infinity, t0 = Math.max(-corte, Math.min.apply(null, B.concat(0))), t1 = Math.min(corte, Math.max.apply(null, B.concat(0))) || (t0 ? 0 : 1), T = U().niceTicks(t0, t1, 4).filter(v => v >= t0 && v <= t1);   // corte: una diferencia fuera de toda escala (un peso de guía por corregir) se corta y lleva su cifra
+    const ya = (P.length ? y0 + al + (dos ? 38 : 24) : 14) + 4, yz = base - (t0 < 0 ? 14 : 0), Y = v => yz - (Math.max(t0, Math.min(t1, v)) - t0) / (t1 - t0) * (yz - ya), nb = o.barras.length, bw = Math.min(nb > 1 ? 44 : 52, band * (nb > 1 ? 0.37 : 0.6)), cabe = (s, sitio) => s.length * 5.6 <= sitio;
+    T.forEach(v => svg.append(sv('line', { class: v === 0 ? 'ax' : 'gr', x1: iz, x2: W - 6, y1: Y(v), y2: Y(v) }), sv('text', { class: 'tk', x: iz - 7, y: Y(v) + 4, 'text-anchor': 'end' }, U().cmp(v))));
+    const cadaX = Math.max(1, Math.ceil(18 / band)), cadaP = Math.max(1, Math.ceil(29 / band)), toca = (i, c) => (n - 1 - i) % c === 0, L = [];
+    o.xs.forEach((x, i) => {
+      const z = sv('rect', { class: 'hit', x: iz + band * i, y: 0, width: band, height: H, tabindex: 0, 'aria-label': x.cab + ': ' + x.tip.map(t => t.l + ' ' + t.v).join(', ') }), di = (px, py) => U().showTip(px, py, x.tip, x.cab); z.addEventListener('pointermove', e => di(e.clientX, e.clientY)); z.addEventListener('pointerdown', e => di(e.clientX, e.clientY)); z.addEventListener('pointerleave', () => U().hideTip()); z.addEventListener('blur', () => U().hideTip()); z.addEventListener('focus', () => { const b = z.getBoundingClientRect(); di(b.left + b.width / 2, b.top + 30); });
+      svg.append(z, sv('rect', { class: 'hl', x: iz + band * i, y: 0, width: band, height: base, 'pointer-events': 'none' }));
+      if (toca(i, cadaX)) x.l.forEach((s, j) => L.push(sv('text', { class: 'tk', x: X(i), y: base + 15 + 12 * j, 'text-anchor': 'middle', 'pointer-events': 'none' }, s)));
+      o.barras.forEach((s, j) => {
+        const v = s.v[i], x0 = X(i) + (nb > 1 ? (j ? 1 : -1 - bw) : -bw / 2), a = Y(0), b = Y(v), q = b < a ? 1 : -1, g = v ? Math.max(2, Math.abs(a - b)) : 0, r = Math.min(4, g / 2, bw / 2), fin = a - q * g, t = v ? (Math.abs(v) > corte ? signo(v) + (q > 0 ? ' ↑' : ' ↓') : s.menos ? signo(v) : U().cmp(v)) : ''; if (!g) return;
+        svg.append(sv('path', { class: 'bar', 'pointer-events': 'none', style: 'fill:' + (v < 0 ? s.menos : s.color), d: 'M' + x0 + ',' + a + 'V' + (fin + q * r) + 'Q' + x0 + ',' + fin + ' ' + (x0 + r) + ',' + fin + 'H' + (x0 + bw - r) + 'Q' + (x0 + bw) + ',' + fin + ' ' + (x0 + bw) + ',' + (fin + q * r) + 'V' + a + 'Z' }));
+        if (cabe(t, nb > 1 ? band / 2 : band) || Math.abs(v) > corte) L.push(sv('text', { class: 'vl sm', x: x0 + bw / 2, y: fin + (q > 0 ? -4 : 11), 'text-anchor': 'middle', 'pointer-events': 'none' }, t));
+      });
+    });
+    o.lineas.forEach((s, j) => {
+      let d = '', sigue = false; s.v.forEach((v, i) => { if (v == null) { sigue = false; return; } d += (sigue ? 'L' : 'M') + X(i).toFixed(1) + ',' + Yp(v).toFixed(1); sigue = true; }); if (!d) return;
+      svg.append(sv('path', { class: 'ln', 'pointer-events': 'none', d: d, style: 'stroke:' + s.color + ';stroke-dasharray:5 4' }));
+      s.v.forEach((v, i) => { if (v == null) return; const otro = dos ? o.lineas[1 - j].v[i] : null, abajo = otro != null && (v < otro || (v === otro && !j)); if (band >= 13) svg.append(sv('circle', { cx: X(i), cy: Yp(v), r: 4, 'pointer-events': 'none', style: 'fill:' + s.color + ';stroke:var(--surface);stroke-width:2' })); if (toca(i, cadaP)) L.push(sv('text', { class: 'vl halo', x: X(i), y: Yp(v) + (abajo ? 18 : -9), 'text-anchor': 'middle', 'pointer-events': 'none' }, n2(v))); });
+    });
+    svg.append(...L); host.append(svg);
+  }
+  const leyenda = (id, L) => { const e = $(id); e.textContent = ''; L.forEach(x => e.append(h('span', {}, h('i', x[2] ? { class: 'raya', style: 'border-color:' + x[1] } : { class: 'sq', style: 'background:' + x[1] }), x[0]))); };
+  function renglones(s, an) {   // un nombre largo, en tres renglones como mucho
+    const R = ['']; s.split(/\s+/).forEach(p => { const u = R[R.length - 1]; if (!u) R[R.length - 1] = p; else if (u.length + p.length < an) R[R.length - 1] = u + ' ' + p; else R.push(p); });
+    if (R.length > 3) { R.length = 3; R[2] += '…'; } return R.map(t => t.length > an + 1 ? t.slice(0, Math.max(3, an)).replace(/…$/, '') + '…' : t);
+  }
+  function porProveedor(R) {
+    const L = agrupa(R, nombre, venta).sort((a, b) => b.ki - a.ki), host = $('vnProv'), max = Math.max(4, Math.min(10, Math.floor((host.clientWidth - 50) / 44))), V = L.slice(0, max), an = Math.floor((host.clientWidth - 50) / V.length / 6.1);
+    leyenda('vnProvL', [['Kg ingreso', ENTRA], ['Kg descarte', PIERDE], ['Precio de venta S/ x kg', VENDE, 1]]); if (L.length > max) $('vnProvL').append(h('span', { text: 'Los ' + n0(max) + ' con más kg, de ' + n0(L.length) }));
+    grafico(host, { aria: 'Kg de ingreso, kg de descarte y precio de venta por proveedor', xs: V.map(p => ({ l: renglones(p.k, an), cab: p.k, tip: [{ color: ENTRA, l: 'Kg ingreso', v: n2(p.ki) }, { color: PIERDE, l: 'Kg descarte', v: n2(p.de) + ' · ' + pc(p.pct) }, { color: VENDE, l: 'Precio S/ x kg', v: n2(p.precio) }, { l: 'Venta S/', v: soles(p.venta) }] })), barras: [{ v: V.map(p => p.ki), color: ENTRA }, { v: V.map(p => p.de), color: PIERDE }], lineas: [{ v: V.map(p => p.precio), color: VENDE }] });
+  }
+  function porSemana(R) {
+    const W = semanas(R, compra), anios = deAnios(R);
+    leyenda('vnDifL', [['Kg planta − guía', 'linear-gradient(90deg,' + GANA + ' 50%,' + PIERDE + ' 50%)'], ['Precio campo S/ x kg', CAMPO, 1], ['Con MO y flete', PUESTO, 1]]);
+    grafico($('vnDif'), { aria: 'Diferencia de kg entre planta y guía, y precio de compra, por semana', xs: W.map((w, i) => ({ l: [String(+w.k.slice(6))].concat(anios ? [!i || W[i - 1].k.slice(0, 4) !== w.k.slice(0, 4) ? w.k.slice(0, 4) : ''] : []), cab: 'Semana ' + num(w.k, anios), tip: [{ l: 'Kg guía', v: n2(w.kg) }, { l: 'Kg planta', v: n2(w.ki) }, { color: w.dif < 0 ? PIERDE : GANA, l: 'Diferencia', v: signo(w.dif) + ' kg' }, { color: CAMPO, l: 'Precio campo S/ x kg', v: n2(w.campo) }, { color: PUESTO, l: 'Con MO y flete S/ x kg', v: n2(w.puesto) }] })), barras: [{ v: W.map(w => w.dif), color: GANA, menos: PIERDE }], lineas: [{ v: W.map(w => w.campo), color: CAMPO }, { v: W.map(w => w.puesto), color: PUESTO }] });
+  }
+
+  let PINTA = {}; const dibuja = id => { const e = $(id), f = PINTA[id]; if (!e.clientWidth) return; if (f) f(); else { e.textContent = ''; $(id + 'L').textContent = ''; e.append(h('p', { class: 'hint', text: 'Sin datos para graficar.' })); } e.dataset.m = e.clientWidth + 'x' + e.clientHeight; };
+  if (window.ResizeObserver) { const ro = new ResizeObserver(L => L.forEach(x => { const e = x.target; if (e.clientWidth && e.dataset.m !== e.clientWidth + 'x' + e.clientHeight) dibuja(e.id); })); ['vnProv', 'vnDif'].forEach(id => ro.observe($(id))); }   // al abrir o cerrar una semana, su gráfico crece o baja con ella
+
+  /* ── Lo que conviene saber de esas cifras ── */
+  function notas(T, V, G) {
+    const N = [], nom = L => enLista(L.map(r => r.fuc).sort(NAT), 4), no = T.filter(r => r.kg_descarte > 0 && !deVenta(r)), faja = no.filter(enFaja).length, sin = V.filter(porAsignar), rara = V.filter(enFaja), mp = G.filter(r => !(r.mp > 0)), lejos = G.filter(r => Math.abs(r.difG) > 0.2 * r.kgG), sg = T.length - G.length;
+    if (no.length) { const kg = ' (' + n0(suma(no, r => r.kg_descarte)) + ' kg de descarte)', uno = (n, t) => cuantos(n, 'lote ', 'lotes ') + t + (n === 1 ? ' no entra' : ' no entran') + ' en la venta' + kg; N.push(faja && faja < no.length ? uno(no.length, '').replace('  ', ' ') + ': ' + n0(faja) + ' en pasado faja, donde el descarte no se vende, y ' + n0(no.length - faja) + ' sin venta registrada.' : faja ? uno(faja, 'en pasado faja') + ': ahí el descarte no se vende.' : uno(no.length, 'sin venta de descarte registrada') + '.'); }
+    if (sin.length) N.push('Falta el precio del descarte de ' + nom(sin) + ': se pone en «Cargar información».');
+    if (rara.length) N.push((rara.length === 1 ? 'Un lote en pasado faja tiene' : n0(rara.length) + ' lotes en pasado faja tienen') + ' venta de descarte (S/ ' + n2(suma(rara, r => r.valor_descarte)) + '): ' + nom(rara) + '. Revisa su tipo de compra o su precio.');
+    if (lejos.length) N.push('El peso de guía está muy lejos del de planta en ' + lejos.slice(0, 3).map(r => r.fuc + ' (' + n0(r.kgG) + ' kg y ' + n0(r.kg_ingreso) + ' kg)').join(', ') + (lejos.length > 3 ? ' y ' + n0(lejos.length - 3) + ' más' : '') + ': conviene revisarlo.');
+    if (G.length && mp.length) N.push('Falta el costo de la fruta de ' + nom(mp) + ': no ' + (mp.length === 1 ? 'entra' : 'entran') + ' en los precios de compra.');
+    if (G.length && sg) N.push(cuantos(sg, 'lote sin peso de guía no entra', 'lotes sin peso de guía no entran') + ' en las guías de ingreso.');
+    return N;
+  }
+
+  /* ── La pantalla ── */
+  function pintar() {
+    const hay = filas().length > 0; $('vnVacio').hidden = hay; $('vnTodo').hidden = !hay; if (!hay) return; if (!abierto) { abierto = true; pon(deEntrada()); }
+    U().hideTip(); filtros(); const T = filas().filter(r => pasa(r)), V = T.filter(deVenta), G = T.filter(conGuia), nada = !V.length && !G.length, no = $('vnNada'); no.textContent = ''; no.hidden = !nada; $('vnTiles').hidden = $('vnCuadros').hidden = $('vnNotas').hidden = nada;
+    if (nada) {
+      const u = filas().filter(entra).map(r => r.fecha).sort().pop(), del = F.mes ? U().mesNom(F.mes).toLowerCase() + (F.anio ? ' de ' + F.anio : '') : F.anio;
+      no.append('No hay ventas de descarte ni guías de ingreso ' + (del ? 'de ' + del : 'con estos filtros') + '. ', u ? h('button', { type: 'button', class: 'btn', id: 'vnUltimo', text: 'Ver ' + U().mesNom(u.slice(5, 7)).toLowerCase() + ' de ' + u.slice(0, 4), onclick: () => { pon({ anio: u.slice(0, 4), mes: u.slice(5, 7) }); pintar(); } }) : ''); return;
+    }
+    const t = venta(V), ficha = (l, v, s, c) => h('div', { class: 'tile' + (c ? ' ' + c : '') }, h('div', { class: 'l', text: l }), h('div', { class: 'v', text: v }), h('div', { class: 's', text: s || '' })), tl = $('vnTiles'); tl.textContent = '';
+    tl.append(ficha('Total ventas', V.length ? 'S/ ' + n2(t.venta) : '—', t.falta ? cuantos(t.falta, 'lote', 'lotes') + ' sin precio' : ''), ficha('Kg ingreso', V.length ? n2(t.ki) : '—', cuantos(V.length, 'lote', 'lotes')), ficha('Kg descarte', V.length ? n2(t.de) : '—', 'de esos lotes', 'rojo'), ficha('% descarte', pc(t.pct), 'del ingreso', 'rojo'), ficha('Precio promedio', n2(t.precio), 'S/ por kg de descarte', 'ambar'), ficha('Semanas / Guías', n0(unicos(V, r => r.wk).length) + ' / ' + n0(unicos([].concat.apply([], V.map(r => Guia.keys(r.guia))), x => x).length), cuantos(unicos(V, nombre).length, 'proveedor', 'proveedores')));
+    tabla('vnVenta', V, venta, (a, b) => b.ki - a.ki); tabla('vnGuias', G, compra, (a, b) => Math.abs(b.dif) - Math.abs(a.dif));
+    PINTA = { vnProv: V.length ? () => porProveedor(V) : null, vnDif: G.length ? () => porSemana(G) : null }; dibuja('vnProv'); dibuja('vnDif');
+    const N = $('vnNotas'); N.textContent = ''; notas(T, V, G).forEach(x => N.append(h('p', { text: x })));
+  }
+
+  /* ── Excel: las dos listas, lote a lote, y las semanas ── */
+  async function excel() {
+    const u = U(); if (typeof XLSX === 'undefined') { u.toast('No se pudo cargar el generador de Excel en esta vista.'); return; }
+    const T = filas().filter(r => pasa(r)).sort((a, b) => NAT(a.fecha, b.fecha) || NAT(a.fuc, b.fuc)), V = T.filter(deVenta), G = T.filter(conGuia), wb = XLSX.utils.book_new(), K = '#,##0.00', v = x => x == null ? '' : x, r2 = x => x == null ? '' : Math.round(x * 100) / 100;
+    const hoja = (n, C, R) => { const s = XLSX.utils.aoa_to_sheet([C.map(c => c[0])].concat(R.map(r => C.map(c => v(c[1](r)))))), fin = XLSX.utils.decode_range(s['!ref']); for (let i = 1; i <= fin.e.r; i++) C.forEach((c, j) => { const x = s[XLSX.utils.encode_cell({ r: i, c: j })]; if (x && c[3] && typeof x.v === 'number') x.z = c[3]; }); s['!cols'] = C.map(c => ({ wch: c[2] })); s['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: fin.e }) }; XLSX.utils.book_append_sheet(wb, s, n); };
+    const LOTE = [['Semana', r => r.w, 8], ['Fecha', r => u.fechaDMY(r.fecha), 10], ['Fuc/Lote', r => r.fuc, 15], ['G. Remisión', r => r.guia, 16], ['Packing', r => r.packing, 16], ['Producto', r => r.producto, 10], ['Variedad', r => r.variedad, 10], ['Proveedor', r => r.proveedor, 32], ['Productor', r => r.productor, 34], ['Zonal', r => r.zonal === 'Sin zonal' ? '' : r.zonal, 18], ['Tipo de compra', r => r.modalidad, 16]];
+    hoja('Venta del descarte', LOTE.concat([['Kg ingreso', r => r.kg_ingreso, 12, K], ['Kg descarte', r => r.kg_descarte, 12, K], ['% descarte', r => r.pct, 11, '0.00%'], ['Precio S/ x kg', r => r.valor_descarte > 0 ? r2(r.valor_descarte / r.kg_descarte) : '', 13, K], ['Venta S/', r => r.valor_descarte, 13, K]]), V);
+    hoja('Guías de ingreso', LOTE.concat([['Kg guía', r => r.kgG, 12, K], ['Kg planta', r => r.kg_ingreso, 12, K], ['Diferencia kg', r => r2(r.difG), 13, K], ['Campo S/ x kg', r => r.mp > 0 ? r2(r.mp / r.kgG) : '', 13, K], ['Con MO y flete S/ x kg', r => r.mp > 0 ? r2(r.pagado / r.kgG) : '', 20, K], ['Total campo S/', r => r.mp, 15, K], ['MO S/', r => r.mo, 12, K], ['Flete S/', r => r.flete, 12, K], ['Total con MO y flete S/', r => r.pagado, 21, K]]), G);
+    const Wv = new Map(semanas(V, venta).map(w => [w.k, w])), Wg = new Map(semanas(G, compra).map(w => [w.k, w])), de = (M, f) => k => M.has(k) ? r2(f(M.get(k))) : '';
+    hoja('Por semana', [['Año', k => +k.slice(0, 4), 7], ['Semana', k => +k.slice(6), 8], ['Kg ingreso', de(Wv, w => w.ki), 12, K], ['Kg descarte', de(Wv, w => w.de), 12, K], ['% descarte', k => Wv.has(k) ? Wv.get(k).pct : '', 11, '0.00%'], ['Precio S/ x kg', de(Wv, w => w.precio), 13, K], ['Venta S/', de(Wv, w => w.venta), 13, K], ['Kg guía', de(Wg, w => w.kg), 12, K], ['Kg planta', de(Wg, w => w.ki), 12, K], ['Diferencia kg', de(Wg, w => w.dif), 13, K], ['Campo S/ x kg', de(Wg, w => w.campo), 13, K], ['Con MO y flete S/ x kg', de(Wg, w => w.puesto), 20, K], ['Total campo S/', de(Wg, w => w.mp), 15, K], ['Total con MO y flete S/', de(Wg, w => w.pagado), 21, K]], unicos(V.concat(G), r => r.wk).sort(NAT));
+    const nom = [F.anio, F.mes, F.wk ? 'sem-' + +F.wk : ''].filter(Boolean).join('-');
+    try { await u.S.dl.save({ filename: 'Venta_Nacional_GJR' + (nom ? '_' + nom : '') + '.xlsx', data: new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }) }); }
+    catch (e) { if (!e || e.code !== 'declined') u.toast('No se pudo descargar el archivo.'); }
+  }
+  return { pintar: pintar, excel: excel };
+})();
+</script>
 <script id="lotes">
 /* ══════════════════════════════════════════════════════════════
    LOTES · Producción › Cargar información
@@ -4882,7 +5069,7 @@ CosteoNube.hoja = (function () {
   const $ = id => document.getElementById(id), nuevo = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto) e.textContent = texto; return e; };
   /* desde: lo primero que entra en la hoja, hasta el final de su caja (los filtros quedan encima) · mayor: el indicador de la tarjeta verde */
   const HOJAS = [
-    { m: 'mp', filtros: 'filters', desde: 'tiles', mayor: 'Kg ingreso' }, { m: 'prod', filtros: 'pFilters', desde: 'pTiles', mayor: 'Total de Cajas' }, { m: 'prod', v: 'trazabilidad', t: 'Trazabilidad', filtros: 'tzFiltros', desde: 'tzCadena' },
+    { m: 'mp', filtros: 'filters', desde: 'tiles', mayor: 'Kg ingreso' }, { m: 'prod', filtros: 'pFilters', desde: 'pTiles', mayor: 'Total de Cajas' }, { m: 'prod', v: 'vt', t: 'Trazabilidad', filtros: 'tzFiltros', desde: 'tzCadena' }, { m: 'prod', v: 'vn', t: 'Venta Nacional', filtros: 'vnFiltros', desde: 'vnNada', mayor: 'Total ventas' },
     { m: 'cli', filtros: 'crFiltros', desde: 'clRep', clase: 'vr' }, { m: 'ops', filtros: 'opFilters', desde: 'opRepCard' }, { m: 'pv', filtros: 'pvFilters', desde: 'pvRepCard' },
     { m: 'tar', filtros: 'trFilters', desde: 'trTiles', mayor: 'Combinaciones' }, { m: 'mte', filtros: 'mtFilters', desde: 'mtTiles', mayor: 'Combinaciones' }, { m: 'dash', filtros: 'cdFilters', desde: 'cdBoard', mayor: 'Total Kg.Neto Exportado', botones: 'cdActs' }];
   const TONO = { '% descarte': 'rojo', '% sobre peso': 'ambar', '$ C.U. Prom': 'ambar' };   // los mismos sentidos que en «Producción Diaria»: rojo, lo que se pierde; ámbar, lo que hay que vigilar
@@ -4929,7 +5116,7 @@ CosteoNube.hoja = (function () {
   /* Los botones de exportar, que el programa pone junto al estado, van en la cabecera de su hoja */
   function botones(estado) {
     const u = CosteoNube.ui, app = document.querySelector('.app'), m = app.dataset.m; if (!u) return; logotipo(); app.classList.toggle('lista', u.S.mode !== 'loading' && u.S.mode !== 'error');
-    HOJAS.forEach(x => { if (x.m !== m || x.botones) return; const a = estado.querySelector(x.v ? '.acts.vt' : '.acts.vr'); x.acts.textContent = ''; if (!a) return; while (a.firstChild) x.acts.append(a.firstChild); a.remove(); });
+    HOJAS.forEach(x => { if (x.m !== m || x.botones) return; const a = estado.querySelector('.acts.' + (x.v || 'vr')); x.acts.textContent = ''; if (!a) return; while (a.firstChild) x.acts.append(a.firstChild); a.remove(); });
   }
   return { botones: botones, entra: entra };
 })();
@@ -5264,7 +5451,8 @@ function renderStatus0() {
     const ap = h('div', {class: 'acts vr'});
     if (S.dl && S.prod.rows.length) ap.append(h('button', {class: 'btn', id: 'btnPXls', type: 'button', text: 'Exportar a Excel', onclick: exportProd}));
     const at = h('div', {class: 'acts vt'}); if (S.dl && S.prod.rows.length) at.append(h('button', {class: 'btn', id: 'btnTzXls', type: 'button', text: 'Exportar a Excel', onclick: () => CosteoNube.trazabilidad.excel()}));   // plataforma
-    el.append(lp, ap, at); return;
+    const an = h('div', {class: 'acts vn'}); if (S.dl && S.raw.length) an.append(h('button', {class: 'btn', id: 'btnVnXls', type: 'button', text: 'Exportar a Excel', onclick: () => CosteoNube.nacional.excel()}));   // plataforma
+    el.append(lp, ap, at, an); return;
   }
   const d = updatedDate();
   const left = h('span', {text: VIEW === 'agricultores' ? CosteoNube.agricultores.resumen() : S.raw.length ? 'Actualizado al ' + fechaDMY(d) : 'Aún no hay lotes cargados'});
@@ -6520,10 +6708,10 @@ function drawDM() {
 }
 
 // ---- Apartados del módulo: «Cargar información» y «Reportes» (el mismo esquema irá en cada módulo) ----
-const VIEWS = {carga: 'Cargar información', reportes: 'Reportes', agricultores: 'BD - Agricultores', trazabilidad: 'Trazabilidad', diaria: 'Producción Diaria'};
-const SOLO = {agricultores: 'mp', trazabilidad: 'prod', diaria: 'prod'}, LEE = {reportes: 1, trazabilidad: 1, diaria: 1};   // plataforma: SOLO, los apartados de un único submódulo; LEE, los que ve también quien no carga
+const VIEWS = {carga: 'Cargar información', reportes: 'Reportes', agricultores: 'BD - Agricultores', trazabilidad: 'Trazabilidad', diaria: 'Producción Diaria', nacional: 'Venta Nacional'};
+const SOLO = {agricultores: 'mp', trazabilidad: 'prod', diaria: 'prod', nacional: 'prod'}, LEE = {reportes: 1, trazabilidad: 1, diaria: 1, nacional: 1};   // plataforma: SOLO, los apartados de un único submódulo; LEE, los que ve también quien no carga
 const ACC = CosteoNube.accesos;   // plataforma: qué submódulos ve cada usuario y en cuáles carga (bloque «mosaicos»)
-// plataforma: cada submódulo y cada apartado tienen su dirección: #inicio (los mosaicos, también sin nada), #reportes, #carga y #agricultores (Materia Prima), #produccion, #produccion/carga, #produccion/trazabilidad, #produccion/diaria…
+// plataforma: cada submódulo y cada apartado tienen su dirección: #inicio (los mosaicos, también sin nada), #reportes, #carga y #agricultores (Materia Prima), #produccion, #produccion/carga, #produccion/trazabilidad, #produccion/diaria, #produccion/nacional…
 const RUTAS = {inicio: 'inicio', mp: '', prod: 'produccion', cli: 'clientes', ops: 'operaciones', pv: 'precios', tar: 'tarifas', mte: 'materiales', dash: 'dashboard'};
 const rutaDe = (m, v) => { if (SOLO[v] && SOLO[v] !== m) v = 'reportes'; return m === 'mp' ? v : RUTAS[m] + (v === 'reportes' ? '' : '/' + v); };
 function leerRuta() { const p = (location.hash || '').replace('#', '').split('/'), m = Object.keys(RUTAS).find(k => RUTAS[k] && RUTAS[k] === p[0]) || SOLO[p[0]] || (VIEWS[p[0]] ? 'mp' : 'inicio'), a = m === 'mp' || SOLO[p[0]] ? p[0] : p[1]; return {m, v: a === 'carga' || (SOLO[a] && SOLO[a] === m) ? a : 'reportes'}; }
@@ -7183,7 +7371,7 @@ function renderProd(keepFocus) {
   $('pBody').hidden = !has; $('pEmpty').hidden = has;
   if (!$('pf_anio')) buildPFilters();
   syncPFilters(); renderPCarga();
-  if (VIEW === 'trazabilidad' || VIEW === 'diaria') { CosteoNube[VIEW].pintar(); return; }   // plataforma: los reportes, ocultos, se dibujan al volver a ellos
+  if (SOLO[VIEW] === 'prod') { CosteoNube[VIEW].pintar(); return; }   // plataforma: los reportes, ocultos, se dibujan al volver a ellos
   if (!has) return;
   renderPTiles(); renderPCal(); renderPSal(); renderPChart(); renderPDet();   // plataforma: la curva, después de las tablas: toma su alto
 }
@@ -8905,7 +9093,7 @@ const PONER = {   // cada documento del programa, en su sitio
   precios: o => { S.pv = {rows: o.rows.map(a => ({a: String(a[0]), s: +a[1], c: a[2], p: a[3], v: a[4] || '', k: String(a[5]), pr: +a[6]})), updated: o.updated, chunks: 1, err: ''}; },
   tarifas: o => { S.tar = {rows: o.rows, updated: o.updated, err: ''}; }, materiales: o => { S.mte = {rows: o.rows, updated: o.updated, err: ''}; }, costeo: o => { S.cst = {params: o.params, ops: o.ops, updated: o.updated, err: ''}; }
 };
-CosteoNube.ui = {S, PS, OS, PVS, DBF, PFK, LOGO: LOGO_PDF, dateField, dmyIso, drawCurva, renderDashRep, pintarReporte, C, h, sv, seg, mkTable, sortRows, showTip, hideTip, toast, openModal, closeModal, n0, n2, pc, fechaDMY, mesNom, HOY, loadPdf, renderStatus, opRows, cstAll, cstMan, cstCon, cstPuesto, cliFind, persist, ir, rutaDe, alCambiarAccesos: () => { const d = desvio(leerRuta()); if (d) location.replace('#' + d); else { applyView(); setMod(PS.mod); } }, uniq, comparar, poner: (quien, o) => () => PONER[quien](o), leerPrecios: pvfParse};
+CosteoNube.ui = {S, PS, OS, PVS, DBF, PFK, LOGO: LOGO_PDF, dateField, dmyIso, drawCurva, renderDashRep, pintarReporte, C, h, sv, seg, niceTicks, cmp, mkTable, sortRows, showTip, hideTip, toast, openModal, closeModal, n0, n2, pc, fechaDMY, mesNom, HOY, loadPdf, renderStatus, opRows, cstAll, cstMan, cstCon, cstPuesto, cliFind, persist, ir, rutaDe, alCambiarAccesos: () => { const d = desvio(leerRuta()); if (d) location.replace('#' + d); else { applyView(); setMod(PS.mod); } }, uniq, comparar, poner: (quien, o) => () => PONER[quien](o), leerPrecios: pvfParse};
 PS.mod = leerRuta().m; document.querySelector('.app').dataset.m = PS.mod; applyView();
 boot();
 })();
