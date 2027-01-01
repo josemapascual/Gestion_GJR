@@ -354,6 +354,10 @@ function normClave(codigo, planta, anio) {
   if ((m = s.match(/^0*(\d+)$/)) && esTyT(planta)) return String(anio || '2026').slice(-2) + 'TT-' + m[1].padStart(4, '0');
   return s;
 }
+/* La guía, por serie y número: «N° EG07-00001407» y «EG07-1407» son la misma */
+function claveGuia(g) { var m = String(g || '').toUpperCase().match(/([A-Z]*\d+)\s*-\s*0*(\d+)\s*$/); return m ? m[1] + '-' + m[2] : ''; }
+/* La campaña de una operación: «26EXP-00186» es de 2026 */
+function campanaDeOp(op) { var m = String(op || '').match(/^(\d{2})EXP/i); return m ? '20' + m[1] : ''; }
 function plantaDeClave(c) {
   if (/^SF-/.test(c)) return 'Safresco';
   if (/^\d{2}TT-/.test(c)) return 'T&T Fruits';
@@ -508,12 +512,12 @@ function lotesDesdeLiquidaciones(arr) {
     var fecha = aISO(x.fecha), anio = fecha ? fecha.slice(0, 4) : '';
     var plantaInf = /^\d+$/.test(String(x.fuc || '').trim()) ? 'T&T Fruits' : '';
     var clave = normClave(x.fuc, plantaInf, anio);
-    var prev = porClave[clave];
+    var unico = anio + '|' + clave, prev = porClave[unico];   // Safresco vuelve a numerar desde el 1 cada campaña
     if (prev && num(prev._id) > num(x.id)) return;   // se queda la liquidación más reciente
     var cat1 = {}, cat2 = {};
     (x.filasCat1 || []).forEach(function (f) { var v = num(f.kgExp); if (v > 0) cat1[String(f.cal)] = (cat1[String(f.cal)] || 0) + v; });
     (x.filasCat2 || []).forEach(function (f) { var v = num(f.kgExp); if (v > 0) cat2[String(f.cal)] = (cat2[String(f.cal)] || 0) + v; });
-    porClave[clave] = {
+    porClave[unico] = {
       _id: x.id, clave: clave, lote: String(x.fuc || ''), campana: anio, planta: plantaInf || plantaDeClave(clave),
       productor: x.productor, semana: num(x.semana) || semanaISO(fecha), fecha: fecha,
       guia: String(x.guia || '').replace(/^N[°º]\s*/, ''), jabas: num(x.jabas), kg: num(x.kgIngresados),
@@ -563,15 +567,27 @@ function prepararDatos() {
   });
   /* Defectos críticos. El dataset de Defectos trae una fila por pallet y FUC
      (fuc + kg_neto de ese FUC en el pallet); fuc_details repite en cada fila
-     todos los FUC del pallet, así que solo se usa si la fila no trae su FUC. */
-  var porClave = {};
+     todos los FUC del pallet, así que solo se usa si la fila no trae su FUC.
+     El lote se busca por su guía, que no se repite, y si no por su código en la
+     campaña de la operación: Safresco vuelve a numerar desde el 1 cada año. */
+  var porClave = {}, porGuia = {};
   ST.lotes.slice().sort(function (a, b) { return String(a.campana).localeCompare(String(b.campana)); })
-    .forEach(function (l) { porClave[l.clave] = l; });
-  ST.defectos = []; ST.conflictos = {};
+    .forEach(function (l) {
+      (porClave[l.clave] = porClave[l.clave] || []).push(l);
+      var g = claveGuia(l.guia); if (g) porGuia[g] = porGuia[g] === undefined ? l : null;   // una guía con varios lotes no dice cuál es
+    });
+  function loteDe(clave, guia, op) {
+    var c = porClave[clave] || [], a = campanaDeOp(op), g = porGuia[claveGuia(guia)];
+    if (g) return g;
+    var antes = c.filter(function (l) { return !a || l.campana <= a; });   // un lote de diciembre puede salir en una operación de enero, no al revés
+    return antes[antes.length - 1] || c[c.length - 1] || null;
+  }
+  ST.defectos = []; ST.conflictos = {}; ST.defSinLote = 0;
+  var sinLote = {};
   (ST.defectosRaw || []).forEach(function (p) {
     var defs = partirDefectos(p.defecto_critico);
     var det;
-    if (p.fuc && p.fuc !== 'N/D') det = [{ fuc: p.fuc, razon_social: p.razon_social, kg_neto: p.kg_neto }];
+    if (p.fuc && p.fuc !== 'N/D') det = [{ fuc: p.fuc, razon_social: p.razon_social, kg_neto: p.kg_neto, guia: p.guia }];
     else {
       var lista = (p.fucs && p.fucs.length ? p.fucs : (p.fuc_details || []).map(function (x) { return x.fuc; }))
         .filter(function (f) { return f && f !== 'N/D'; });
@@ -580,9 +596,11 @@ function prepararDatos() {
         return { fuc: f, razon_social: info.razon_social || p.razon_social, kg_neto: num(p.kg_neto) / lista.length };
       });
     }
+    if (!det.length) sinLote[(p.contenedor || '') + '|' + p.pallet] = 1;
     det.forEach(function (d) {
       if (!d || !d.fuc) return;
-      var clave = normClave(d.fuc, '', ''), lote = porClave[clave];
+      var clave = normClave(d.fuc, '', ''), lote = loteDe(clave, d.guia, p.operacion);
+      if (lote) clave = lote.clave;
       var nombre = d.razon_social || p.razon_social || '';
       /* Si el productor del FUC no coincide entre fuentes, manda la recepción
          (reporte de planta o liquidación) y la diferencia queda anotada. */
@@ -599,6 +617,7 @@ function prepararDatos() {
       });
     });
   });
+  ST.defSinLote = Object.keys(sinLote).length;
   /* Campañas con datos */
   var c = {};
   ST.lotes.forEach(function (l) { if (l.campana) c[l.campana] = 1; });
@@ -653,7 +672,7 @@ function pasaDefecto(d, F) {
   /* FUC sin datos de recepción: solo se puede filtrar por planta (por el código) */
   if (F.desde != null || F.hasta != null) return false;
   if (F.planta && plantaDeClave(d.clave) !== F.planta) return false;
-  return F.campana === ST.campanas[ST.campanas.length - 1];   // el dataset de Defectos es de la campaña en curso
+  return F.campana === (campanaDeOp(d.op) || ST.campanas[ST.campanas.length - 1]);
 }
 
 function nuevoGrupo(key) {
@@ -702,7 +721,7 @@ function agregar(F) {
     var gr = g(i.prodKey); gr.informe = i; gr.nombres.push(i.productor);
   });
   var lista = Object.keys(G).map(function (k) { return cerrarGrupo(G[k]); })
-    .filter(function (x) { return x.lotes.length || x.def.kg || x.informe; });
+    .filter(function (x) { return x.lotes.length || x.def.filas.length || x.informe; });
   lista.sort(function (a, b) { return (b.kg - a.kg) || (b.def.kg - a.def.kg) || a.nombre.localeCompare(b.nombre); });
   /* Totales de la selección */
   var T = nuevoGrupo('TOTAL');
@@ -710,7 +729,7 @@ function agregar(F) {
   defs.forEach(function (d) { sumarDefecto(T, d); });
   cerrarGrupo(T);
   T.nProd = lista.filter(function (x) { return x.lotes.length; }).length;
-  T.nSoloDef = lista.filter(function (x) { return !x.lotes.length && x.def.kg; }).length;
+  T.nSoloDef = lista.filter(function (x) { return !x.lotes.length && x.def.filas.length; }).length;
   /* Curva por planta y kilos por semana */
   var porPlanta = {}, semanas = {};
   lotes.forEach(function (l) {
@@ -1254,7 +1273,7 @@ function pintarFicha(A) {
   if (D && (D.mpt || D.mps || D.dt || D.ds)) h += '<div class="card"><div class="bloque"><div class="card-title">Daños en planta · diagrama de Pareto</div>'
     + '<p class="nota">Barras: % del total evaluado (muestra en T&amp;T; % ponderado por kg en Safresco). Línea: % acumulado.</p>'
     + '<div class="tabs-int" id="tabsPareto"></div><div class="graf" id="fPar" style="height:300px"></div></div><div class="tw" id="fParT" style="margin-top:8px"></div></div>';
-  if (G.def.kg) h += '<div class="card"><div class="bloque"><div class="card-title">Daños en destino · pallets con defecto crítico en reportes de clientes</div>'
+  if (G.def.filas.length) h += '<div class="card"><div class="bloque"><div class="card-title">Daños en destino · pallets con defecto crítico en reportes de clientes</div>'
     + '<div class="dos"><div><div class="sub-t">Kg por defecto</div><div class="graf" id="fDan"></div></div><div><div class="sub-t">Kg por contenedor</div><div class="graf" id="fDanC"></div></div></div></div>'
     + '<div class="tw" style="margin-top:10px">' + tablaDefectos(G.def.filas) + '</div></div>';
   if (D && D.ms) h += '<div class="card"><div class="bloque"><div class="card-title">Materia seca por calibre</div><p class="nota">Línea discontinua: primer remuestreo, cuando existe.</p><div id="fMsL"></div><div class="graf" id="fMs" style="height:250px"></div></div></div>';
@@ -1263,7 +1282,7 @@ function pintarFicha(A) {
   if (D && D.obs && D.obs.length) h += '<div class="card"><div class="card-title">Reportes de clientes · valoración y kg implicados</div>'
     + '<p class="nota">Valoración = color de la decisión del reporte. Kg del libro de producción: pallet citado = kg de ese pallet; «resto» = kg del FUC en el OP menos los pallets ya citados.</p>'
     + '<div class="sub-t">Kg atribuibles por valoración</div><div id="fSeg"></div><div class="bloque"><div class="sub-t">Kg por OP y valoración</div><div id="fRepL"></div><div class="graf" id="fRepB" style="height:220px"></div></div><div class="tw" id="fRepT" style="margin-top:10px"></div></div>';
-  if (!G.lotes.length && !G.def.kg && !D) h += '<div class="card vacio">Sin datos para los lotes elegidos.</div>';
+  if (!G.lotes.length && !G.def.filas.length && !D) h += '<div class="card vacio">Sin datos para los lotes elegidos.</div>';
   cont.innerHTML = h;
   /* Gráficos de la ficha */
   if (G.lotes.length) barrasH($('fRec'), {
@@ -1276,7 +1295,7 @@ function pintarFicha(A) {
     series: [{ nombre: G.nombre, color: 'var(--c-exp)', valores: CAL_CURVA.map(function (c) { return G.curva.dist[c] * 100; }) },
              { nombre: 'Media de la selección', color: 'var(--c-media)', valores: CAL_CURVA.map(function (c) { return T.curva.dist[c] * 100; }) }],
     fmtEje: function (v) { return Math.round(v) + '%'; }, fmtTip: function (v) { return v.toFixed(1) + '%'; }, titulo: 'Curva de calibres' });
-  if (G.def.kg) {
+  if (G.def.filas.length) {
     var dd = G.def.orden.slice(0, 10);
     barrasH($('fDan'), { etiquetas: dd, fila: 22, grosorMax: 14, anchoEtiquetas: 150, series: [{ nombre: 'Kg', color: 'var(--c-des)', valores: dd.map(function (d) { return G.def.porDef[d]; }) }], valorFinal: function (v) { return kg0(v) + ' kg'; } });
     var conts = {}; G.def.filas.forEach(function (d) { var k = d.op + ' · ' + d.cont; conts[k] = (conts[k] || 0) + d.kg; });
@@ -1309,7 +1328,7 @@ function kpisFicha(G, T, inf, activo) {
   }
   if (G.curva.total) k.push(['Calibre predominante', G.curva.pred || '—', (G.lotesCal < G.lotes.length ? 'Con calibres: ' + G.lotesCal + ' de ' + G.lotes.length + ' lotes · ' : '')
     + '12–18: ' + pct(G.curva.bandas[0], 0) + ' · 20–24: ' + pct(G.curva.bandas[1], 0) + ' · 26–30: ' + pct(G.curva.bandas[2], 0)]);
-  k.push(['Daños en destino', G.def.kg ? kg0(G.def.kg) + ' kg' : '—', G.def.kg ? plural(G.def.nConts, 'contenedor', 'contenedores') + ' · ' + G.def.principal : 'Sin pallets con defecto crítico en los reportes cargados']);
+  k.push(['Daños en destino', G.def.kg ? kg0(G.def.kg) + ' kg' : G.def.filas.length ? 'Sin kilos' : '—', G.def.filas.length ? plural(G.def.nConts, 'contenedor', 'contenedores') + ' · ' + G.def.principal : 'Sin pallets con defecto crítico en los reportes cargados']);
   if (inf && inf.D) {
     var D = inf.D, fs = (D.rec || []).map(function (r) { return r.fuc; }).filter(function (f) { return activo(normClave(f, '', inf.campana)) || activo(f); });
     var ob = (D.obs || []).filter(function (o) { return Object.keys(o.k).some(function (f) { return fs.indexOf(f) >= 0; }); });
@@ -1356,10 +1375,11 @@ function lecturaFicha(G, T, inf, lotes) {
     (b0 >= m0 ? F : Db).push(frase);
     if (G.lotesCal < G.lotes.length) R.push('Calibres disponibles solo en ' + G.lotesCal + ' de ' + G.lotes.length + ' lotes: cargar el reporte de planta para completar la curva.');
   } else if (G.lotes.length) R.push('Sin detalle de calibres para estos lotes: cargar el reporte de planta.');
-  if (G.def.kg) {
-    Db.push('**' + kg0(G.def.kg) + ' kg** en pallets con defecto crítico en destino (' + plural(G.def.nConts, 'contenedor', 'contenedores') + '); principal: ' + G.def.principal.toLowerCase() + ' (' + kg0(G.def.porDef[G.def.principal]) + ' kg).');
+  if (G.def.filas.length) {
+    Db.push((G.def.kg ? '**' + kg0(G.def.kg) + ' kg** en pallets' : '**Pallets**') + ' con defecto crítico en destino (' + plural(G.def.nConts, 'contenedor', 'contenedores') + '); principal: ' + G.def.principal.toLowerCase() + (G.def.kg ? ' (' + kg0(G.def.porDef[G.def.principal]) + ' kg).' : '. Faltan sus kilos: complétalos en Defectos.'));
     R.push('Cruzar los defectos en destino con el manejo en campo y la cosecha de los lotes ' + Object.keys(G.def.fucs).slice(0, 6).join(', ') + '.');
-  } else if (G.lotes.length) F.push('Sin pallets con defecto crítico en los reportes de clientes cargados.');
+  } else if (ST.defSinLote) R.push(plural(ST.defSinLote, 'pallet', 'pallets') + ' con defecto crítico sin lote identificado en Defectos: podrían ser de este productor.');
+  else if (G.lotes.length && ST.defectos.length) F.push('Sin pallets con defecto crítico en los reportes de clientes cargados.');
   if (!inf) R.push('Falta la evaluación de calidad en planta (muestreo de materia prima y de descarte) para explicar el descarte por tipo de daño.');
   return '<div class="card"><div class="card-title">Lectura automática a partir de los datos<span class="acc muted" style="font-size:11px">Sin informe del equipo de calidad</span></div><div class="lectura">'
     + caja('fuerte', 'Puntos fuertes', F) + caja('debil', 'Puntos débiles', Db) + caja('revisar', 'Qué revisar primero', R) + '</div></div>';
@@ -1820,7 +1840,7 @@ function pintarFuentes() {
     + '<tr><th style="width:240px">Liquidaciones emitidas</th><td>' + nLiq + ' lotes con recepción y calibres (las anuladas no cuentan)' + (ST.liqAt ? ' · actualizado ' + esc(fechaHora(ST.liqAt)) : '') + '</td></tr>'
     + '<tr><th>Defectos críticos (reportes de clientes)</th><td>' + (ST.defectosRaw || []).length + ' registros pallet-FUC · '
     + Object.keys((ST.defectosRaw || []).reduce(function (o, d) { o[(d.contenedor || '') + '|' + d.pallet] = 1; return o; }, {})).length + ' pallets · ' + Object.keys(ST.defectos.reduce(function (o, d) { o[d.cont] = 1; return o; }, {})).length + ' contenedores · '
-    + Object.keys(ST.defectos.reduce(function (o, d) { o[d.clave] = 1; return o; }, {})).length + ' FUC' + (ST.defectosAt ? ' · actualizado ' + esc(fechaHora(ST.defectosAt)) : '') + '</td></tr></tbody></table>';
+    + Object.keys(ST.defectos.reduce(function (o, d) { o[d.clave] = 1; return o; }, {})).length + ' FUC' + (ST.defSinLote ? ' · ' + plural(ST.defSinLote, 'pallet', 'pallets') + ' sin lote' : '') + (ST.defectosAt ? ' · actualizado ' + esc(fechaHora(ST.defectosAt)) : '') + '</td></tr></tbody></table>';
   var cfs = Object.keys(ST.conflictos || {}).map(function (k) { return ST.conflictos[k]; });
   if (cfs.length) h += '<div class="sub-t" style="margin-top:14px">Coherencia entre fuentes</div>'
     + '<p class="nota">FUC que el módulo Defectos asigna a un productor distinto del que figura en recepción. Los daños se imputan al productor de recepción; conviene corregir la fuente que esté mal.</p>'
