@@ -27,9 +27,10 @@ Las piezas comunes se cargan con versión (`nav.js?v=9`). **Si cambias una, sube
 
 | Módulo | Archivo | Permiso | Dónde guarda |
 |---|---|---|---|
-| Resultados Laboratorio (hasta el 01/01/27, «Trazabilidad»; la de los reclamos es un apartado de Costeo operativo › Producción) | `sistema_trazabilidad_grupo_juan_ruiz.html`, `traza_lectores.js`, `traza_motor.js` | `traza` | tablas `gjr_lab_informe`, `gjr_lab_carga` y los PDF en Storage |
-| Reclamos - Arribos (hasta el 01/01/27, «Defectos críticos») | `dashboard_defectos_criticos.html` | `defectos` | `gjr_kv`: `gjr_defectos_dataset`, `gjr_defectos_calificacion`; al cargar lee Costeo operativo, sin costos |
-| Evaluación de Proveedores (hasta el 01/01/27, «Evaluación de productores») | `evaluacion_productores.html` | `evaluacion` | tablas `gjr_eval_lote`, `gjr_eval_informe`; lee Liquidaciones, Reclamos - Arribos y, de Costeo operativo, el proveedor de cada lote (quien no entra a Costeo, con la función `gjr_eval_proveedores`, que no devuelve costos) |
+| **Aseguramiento de la Calidad** | `aseguramiento_calidad.html` | el de cualquiera de sus tres submódulos | nada: desde el 01/01/27, a petición de GJR, agrupa con mosaicos los tres siguientes, que siguen cada uno en su página. (`calidad.html` es la de Tropical Báez) |
+| › Resultados de Laboratorio (hasta el 01/01/27, «Trazabilidad»; la de los reclamos es un apartado de Costeo operativo › Producción) | `sistema_trazabilidad_grupo_juan_ruiz.html`, `traza_lectores.js`, `traza_motor.js` | `traza` | tablas `gjr_lab_informe`, `gjr_lab_carga` y los PDF en Storage |
+| › Reclamos - Arribos (hasta el 01/01/27, «Defectos críticos») | `dashboard_defectos_criticos.html` | `defectos` | `gjr_kv`: `gjr_defectos_dataset`, `gjr_defectos_calificacion`; al cargar lee Costeo operativo, sin costos |
+| › Evaluación de Proveedores (hasta el 01/01/27, «Evaluación de productores») | `evaluacion_productores.html` | `evaluacion` | tablas `gjr_eval_lote`, `gjr_eval_informe`; lee Liquidaciones, Reclamos - Arribos y, de Costeo operativo, el proveedor de cada lote (quien no entra a Costeo, con la función `gjr_eval_proveedores`, que no devuelve costos) |
 | Liquidaciones | `liquidaciones_app_v6.html`, `lector_planta.js` | `liqui_gjr` | `gjr_kv`: `jr_liq_v5`, `jr_precios_v1`, `jr_analytics_v1`, `jr_cotizaciones_v1`, `jr_clientes_gjr_v1`; lee `gjr_reporte_planta`, que escribe Costeo |
 | Costeo operativo | `costeo_operativo.html` | `costeo`; por submódulo, ver «Accesos por submódulo» | tablas `gjr_costeo_lote`, `gjr_costeo_guia` y `gjr_costeo_config` (producción, operaciones, clientes, precios, tarifas, materiales y costeo: claves `completo_…`; base de agricultores: clave `agricultores`; facturas de venta y sus notas: clave `facturas_venta`); `gjr_kv`: `gjr_reporte_planta` |
 | Metas de abastecimiento | `metas.html` | `metas`; para modificar, además `metas_editar` | tablas `gjr_metas_config` y `gjr_metas_proyeccion` (solo crecen: vale la última fila); lee Costeo operativo con la función `gjr_metas_ingresos`, que no devuelve costos |
@@ -41,7 +42,7 @@ El módulo Descarte se retiró el 01/01/27, a petición de GJR: lo reemplaza «V
 
 `gjr.html` es la portada de GJR; `index.html`, el acceso y el índice. Las pantallas de Tropical Báez usan las tablas `erp_*`.
 
-**Piezas comunes:** `acceso.js` (sesión y permisos, el primero del `<head>`), `compat.js` (navegadores antiguos), `estilo-gjr.css` y `carga.css` (después del `<style>` propio), `sync.js` (refuerzo del guardado en `gjr_kv`), `lector_planta.js` (lee el Excel de cada planta; lo usan Liquidaciones y Costeo), `nav.js` y `marco.js` (menús, al final del `<body>`). Cada una explica su uso en la cabecera.
+**Piezas comunes:** `acceso.js` (sesión y permisos, el primero del `<head>`), `compat.js` (navegadores antiguos), `estilo-gjr.css` y `carga.css` (después del `<style>` propio), `sync.js` (refuerzo del guardado en `gjr_kv`), `lector_planta.js` (lee el Excel de cada planta; lo usan Liquidaciones y Costeo), `nav.js` y `marco.js` (menús, al final del `<body>`), `mosaicos.js` (el inicio de un módulo que agrupa a otros, después de los menús). Cada una explica su uso en la cabecera.
 
 ## Enlazar módulos
 
@@ -92,6 +93,7 @@ Si tu sesión no tiene el conector de Supabase, trabaja con lo descrito arriba; 
 
 1. Parte de un módulo parecido. `<head>`: `acceso.js`, `compat.js`, librerías, estilo propio, `estilo-gjr.css`, `carga.css`. Final del `<body>`: `nav.js`, `marco.js`.
 2. Añádela a `nav.js`, `marco.js` (menú y `PROPIAS`), la tarjeta de `gjr.html` y el índice de `index.html`.
+   Si es un submódulo no va suelta: su mosaico se añade en la página de su módulo (`Mosaicos.poner`); su archivo, en la lista que lleva detrás ese módulo en `nav.js` y `marco.js`, para que siga marcado al abrirla, y su permiso, entre los de ese módulo en `index.html` y en `MODULO_CARD` de `gjr.html`. Solo salen los mosaicos que puede abrir el usuario y, si es uno, entra directo.
 3. Su permiso va en `MODULO` (y `ROL_MODULO` si es restringida) de `acceso.js`: necesita visto bueno. Ocultar un botón no protege un dato; lo protege la política de la base.
 
 ## Aspecto

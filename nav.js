@@ -36,9 +36,9 @@
       etiqueta: 'Grupo Juan Ruiz',
       inicio: 'gjr.html',
       items: [
-        ['Resultados Laboratorio', 'sistema_trazabilidad_grupo_juan_ruiz.html'],
-        ['Reclamos - Arribos', 'dashboard_defectos_criticos.html'],
-        ['Evaluación de Proveedores', 'evaluacion_productores.html'],
+        /* Un módulo que agrupa a otros lleva detrás sus páginas: al abrir una sigue marcado, y tocarlo vuelve a sus mosaicos */
+        ['Aseguramiento de la Calidad', 'aseguramiento_calidad.html',
+          ['sistema_trazabilidad_grupo_juan_ruiz.html', 'dashboard_defectos_criticos.html', 'evaluacion_productores.html']],
         ['Liquidaciones', 'liquidaciones_app_v6.html'],
         ['Costeo',        'costeo_operativo.html'],
         ['Metas',         'metas.html'],
@@ -60,9 +60,10 @@
   var ALTO = 34;
   var actual = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
 
+  function esta(i) { return i[1].toLowerCase() === actual || (i[2] || []).indexOf(actual) >= 0; }
   var empresa = null;
   for (var k in MODULOS) {
-    if (MODULOS[k].items.some(function (i) { return i[1].toLowerCase() === actual; })
+    if (MODULOS[k].items.some(esta)
         || MODULOS[k].inicio.toLowerCase() === actual) { empresa = k; }
   }
   if (actual === 'index.html' || actual === '') empresa = null;
@@ -107,7 +108,7 @@
     var m = MODULOS[empresa];
     html += '<span class="nvg-emp">' + esc(m.etiqueta) + '</span>';
     html += m.items.map(function (i) {
-      var on = i[1].toLowerCase() === actual ? ' nvg-on' : '';
+      var on = esta(i) ? ' nvg-on' : '';
       return '<a class="nvg-i' + on + '" href="' + i[1] + '">' + esc(i[0]) + '</a>';
     }).join('');
     var otras = empresa === 'tb' ? ['gjr'] : empresa === 'gjr' ? ['tb'] : ['tb', 'gjr'];

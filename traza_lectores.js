@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════════════════════
    traza_lectores.js · Lectores de Excel y de certificados PDF (GJR)
-   Se carga solo al subir un archivo desde la pantalla «Resultados Laboratorio».
+   Se carga solo al subir un archivo desde la pantalla «Resultados de Laboratorio».
 
    EXCEL   La matriz de Reynaldo (hojas «Muestras», «Detecciones LMR» y
            «Límites referencia») y el formato anterior de trazabilidad.

@@ -475,22 +475,10 @@ body{font-family:'DM Sans',sans-serif;background:var(--gris-bg);color:var(--gris
     <!-- MÓDULOS DE CALIDAD -->
     <div class="section-label">Calidad y Trazabilidad</div>
     <div class="modules-grid" id="grid-calidad">
-      <a class="module-card calidad" id="card-traza" href="sistema_trazabilidad_grupo_juan_ruiz.html">
-        <div class="mod-icon dorado">🔍</div>
-        <div class="mod-title">Resultados Laboratorio</div>
-        <div class="mod-desc">Cadmio y LMR por proveedor y mercado de destino.</div>
-        <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
-      </a>
-      <a class="module-card calidad" id="card-defectos" href="dashboard_defectos_criticos.html">
-        <div class="mod-icon dorado">⚠️</div>
-        <div class="mod-title">Reclamos - Arribos</div>
-        <div class="mod-desc">Control de calidad y defectos por lote.</div>
-        <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
-      </a>
-      <a class="module-card calidad" id="card-evaluacion" href="evaluacion_productores.html">
-        <div class="mod-icon dorado"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B5E20" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
-        <div class="mod-title">Evaluación de Proveedores</div>
-        <div class="mod-desc">Kilos, curva de calibres, descarte y daños por proveedor, con resumen de una hoja.</div>
+      <a class="module-card calidad" id="card-aseguramiento" href="aseguramiento_calidad.html">
+        <div class="mod-icon dorado"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B5E20" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l8 3v6c0 4.7-3.2 7.9-8 9.5-4.8-1.6-8-4.8-8-9.5v-6ZM8.6 12l2.4 2.4 4.6-4.8"/></svg></div>
+        <div class="mod-title">Aseguramiento de la Calidad</div>
+        <div class="mod-desc">Resultados de Laboratorio, Reclamos - Arribos y Evaluación de Proveedores.</div>
         <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
       </a>
 
@@ -526,9 +514,9 @@ function usuarioDesdePerfil(p){
 // (facturación y almacén son de Tropical Báez: ya no tienen tarjeta aquí)
 const MODULO_CARD = {
   liquidaciones: 'card-liquid',
-  trazabilidad:  'card-traza',
-  defectos:      'card-defectos',
-  evaluacion:    'card-evaluacion',
+  trazabilidad:  'card-aseguramiento',   // los tres submódulos de Aseguramiento de la Calidad: la tarjeta se abre con cualquiera
+  defectos:      'card-aseguramiento',
+  evaluacion:    'card-aseguramiento',
   costeo:        'card-costeo',
   metas:         'card-metas',
   divisas:       'card-divisas',
@@ -545,12 +533,13 @@ function mostrarDashboard(u){
   document.getElementById('dash-welcome').textContent = 'Bienvenido, ' + u.nombre;
 
   // Aplicar bloqueo de módulos
-  const todosModulos = Object.keys(MODULO_CARD);
-  todosModulos.forEach(mod => {
-    const card = document.getElementById(MODULO_CARD[mod]);
+  const abre = {};
+  Object.keys(MODULO_CARD).forEach(mod => { abre[MODULO_CARD[mod]] = abre[MODULO_CARD[mod]] || u.acceso.includes(mod); });
+  Object.keys(abre).forEach(id => {
+    const card = document.getElementById(id);
     if(!card) return;
     if(card.dataset.href === undefined) card.dataset.href = card.getAttribute('href') || '';
-    if(!u.acceso.includes(mod)){
+    if(!abre[id]){
       card.classList.add('locked');
       card.removeAttribute('href');
     } else {
@@ -563,7 +552,7 @@ function mostrarDashboard(u){
   const nombres = {
     liquidaciones: 'Liquidaciones',
     facturacion:   'Facturación',
-    trazabilidad:  'Resultados Laboratorio',
+    trazabilidad:  'Resultados de Laboratorio',
     defectos:      'Reclamos - Arribos',
     evaluacion:    'Evaluación de Proveedores',
     costeo:        'Costeo operativo',
@@ -586,7 +575,7 @@ function cerrarSesion(){ GJRAcceso.salir(); }
 // ══ ENTRADA: con la sesión ya comprobada por acceso.js ══
 GJRAcceso.comprobado.then(function(p){ if(p) mostrarDashboard(usuarioDesdePerfil(p)); });
 </script>
-<script src="nav.js?v=14"></script>
-<script src="marco.js?v=11"></script>
+<script src="nav.js?v=15"></script>
+<script src="marco.js?v=12"></script>
 </body>
 </html>

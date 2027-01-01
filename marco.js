@@ -15,9 +15,8 @@
 
   var MENU = [
     ['Grupo Juan Ruiz', [
-      ['Resultados Laboratorio', 'sistema_trazabilidad_grupo_juan_ruiz.html'],
-      ['Reclamos - Arribos', 'dashboard_defectos_criticos.html'],
-      ['Evaluación de Proveedores', 'evaluacion_productores.html'],
+      ['Aseguramiento de la Calidad', 'aseguramiento_calidad.html',   // detrás, las páginas de sus submódulos: al abrir una sigue marcado
+        ['sistema_trazabilidad_grupo_juan_ruiz.html', 'dashboard_defectos_criticos.html', 'evaluacion_productores.html']],
       ['Liquidaciones', 'liquidaciones_app_v6.html'],
       ['Costeo operativo', 'costeo_operativo.html'],
       ['Metas',         'metas.html']
@@ -38,7 +37,7 @@
   var actual = (location.pathname.split('/').pop() || '').toLowerCase();
   var PROPIAS = ['sistema_trazabilidad_grupo_juan_ruiz.html','dashboard_defectos_criticos.html',
                  'evaluacion_productores.html','liquidaciones_app_v6.html','costeo_operativo.html','metas.html','crm.html',
-                 'control_divisas.html','viaticos.html','gjr.html'];
+                 'control_divisas.html','viaticos.html','gjr.html','aseguramiento_calidad.html'];
   if (PROPIAS.indexOf(actual) === -1) return;   // fuera de GJR no se toca nada
 
   var esc = function (s) {
@@ -127,7 +126,7 @@
     + MENU.map(function (g) {
         return '<div class="g">' + esc(g[0]) + '</div>'
           + g[1].map(function (i) {
-              var on = i[1].toLowerCase() === actual ? ' class="on"' : '';
+              var on = i[1].toLowerCase() === actual || (i[2] || []).indexOf(actual) >= 0 ? ' class="on"' : '';
               return '<a href="' + i[1] + '"' + on + '>' + esc(i[0]) + '</a>';
             }).join('');
       }).join('');

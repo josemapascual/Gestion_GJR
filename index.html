@@ -208,10 +208,9 @@ const TB = [
   ['cventa',    'Cuentas de venta', 'Liquidación al proveedor de contenedores en consignación o con PMG', 'cuentas_venta.html'],
   ['gestion',   'Gestión',          'Resultado por contenedor, libros de IVA, cierre y alertas','gestion.html']
 ];
+/* Un módulo que agrupa a otros lleva al final los permisos de sus submódulos: se abre con cualquiera de ellos, o siempre si aún no tiene */
 const GJR = [
-  ['traza',     'Resultados Laboratorio', 'Cadmio y LMR por proveedor y mercado', 'sistema_trazabilidad_grupo_juan_ruiz.html'],
-  ['defectos',  'Reclamos - Arribos', 'Panel de defectos críticos de calidad',           'dashboard_defectos_criticos.html'],
-  ['evaluacion','Evaluación de Proveedores', 'Kilos, curva de calibres, descarte y daños por proveedor', 'evaluacion_productores.html'],
+  ['aseguramiento','Aseguramiento de la Calidad', 'Resultados de Laboratorio, Reclamos - Arribos y Evaluación de Proveedores', 'aseguramiento_calidad.html', ['traza', 'defectos', 'evaluacion']],
   ['liqui_gjr', 'Liquidaciones', 'Liquidaciones de campaña',                        'liquidaciones_app_v6.html'],
   ['costeo',    'Costeo operativo', 'Costo de la materia prima por lote, semana, zonal y proveedor', 'costeo_operativo.html'],
   ['metas',     'Metas de abastecimiento', 'Kilos reales, proyectados y meta por ingeniero, con su reporte semanal', 'metas.html'],
@@ -341,19 +340,21 @@ function puede(c){
   return !perfil || !perfil.modulos || perfil.modulos.includes(c);
 }
 
+const entra = m => m[4] ? !m[4].length || m[4].some(puede) : puede(m[0]);
+
 function abrir(){
   $('acceso').style.display = 'none';
   const nombre = perfil.nombre || perfil.email;
   $('quien').textContent = nombre + ' · ' + (ROLES[perfil.rol] || perfil.rol || '');
   $('saludo').textContent = 'Buenas, ' + nombre.split(' ')[0];
 
-  $('lista-tb').innerHTML  = TB.map(m => fila(m, puede(m[0]))).join('');
-  $('lista-gjr').innerHTML = GJR.map(m => fila(m, puede(m[0]))).join('');
-  $('lista-grupo').innerHTML = GRUPO.map(m => fila(m, puede(m[0]))).join('');
+  $('lista-tb').innerHTML  = TB.map(m => fila(m, entra(m))).join('');
+  $('lista-gjr').innerHTML = GJR.map(m => fila(m, entra(m))).join('');
+  $('lista-grupo').innerHTML = GRUPO.map(m => fila(m, entra(m))).join('');
 
-  const nTb  = TB.filter(m => puede(m[0])).length;
-  const nGjr = GJR.filter(m => puede(m[0])).length;
-  const nGrupo = GRUPO.filter(m => puede(m[0])).length;
+  const nTb  = TB.filter(entra).length;
+  const nGjr = GJR.filter(entra).length;
+  const nGrupo = GRUPO.filter(entra).length;
   $('c-tb').textContent  = nTb  + ' de ' + TB.length;
   $('c-gjr').textContent = nGjr + ' de ' + GJR.length;
   $('c-grupo').textContent = nGrupo + ' de ' + GRUPO.length;
@@ -420,6 +421,6 @@ async function cargarPerfil(recienEntrado){
 $('p').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
 $('c2').addEventListener('keydown', e => { if (e.key === 'Enter') guardarClave(); });
 </script>
-<script src="nav.js?v=14"></script>
+<script src="nav.js?v=15"></script>
 </body>
 </html>

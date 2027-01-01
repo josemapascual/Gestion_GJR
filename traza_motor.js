@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════════════════════
    traza_motor.js · Cálculo de los resultados de laboratorio (GJR)
-   Lo usa la pantalla «Resultados Laboratorio». No dibuja nada ni guarda nada:
+   Lo usa la pantalla «Resultados de Laboratorio». No dibuja nada ni guarda nada:
    recibe el Excel de muestras y los certificados PDF ya leídos y
    devuelve cada análisis con su estado y su veredicto por mercado.
 
