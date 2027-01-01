@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="acceso.js?v=4"></script>
+<script src="acceso.js?v=5"></script>
 <script src="compat.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Metas · Grupo Juan Ruiz</title>
@@ -414,7 +414,7 @@ let giro; window.addEventListener('resize', () => { clearTimeout(giro); giro = s
 GJRAcceso.comprobado.then(p => { if (!p) return; return GJRAcceso.listo.then(c => { if (!c) throw new Error('No se pudo conectar con la base.'); ST.sb = c; return refrescar(); }); }).catch(fallo);
 })();
 </script>
-<script src="nav.js?v=10"></script>
-<script src="marco.js?v=7"></script>
+<script src="nav.js?v=11"></script>
+<script src="marco.js?v=8"></script>
 </body>
 </html>

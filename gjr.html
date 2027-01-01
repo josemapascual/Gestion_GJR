@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="acceso.js?v=4"></script>
+<script src="acceso.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Grupo Juan Ruiz</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -487,12 +487,6 @@ body{font-family:'DM Sans',sans-serif;background:var(--gris-bg);color:var(--gris
         <div class="mod-desc">Control de calidad y defectos por lote.</div>
         <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
       </a>
-      <a class="module-card calidad" id="card-descarte" href="descarte.html">
-        <div class="mod-icon dorado">♻️</div>
-        <div class="mod-title">Descarte</div>
-        <div class="mod-desc">Fruta no exportable y canales de salida.</div>
-        <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
-      </a>
       <a class="module-card calidad" id="card-evaluacion" href="evaluacion_productores.html">
         <div class="mod-icon dorado"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B5E20" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
         <div class="mod-title">Evaluación de productores</div>
@@ -516,7 +510,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--gris-bg);color:var(--gris
 //  USUARIO: viene del acceso único (Supabase), sin contraseñas aquí.
 //  Permisos: columna "modulos" de erp_usuario (vacía = todos).
 // ══════════════════════════════════════════════
-const MOD_GJR = {traza:'trazabilidad', defectos:'defectos', descarte:'descarte',
+const MOD_GJR = {traza:'trazabilidad', defectos:'defectos',
                  evaluacion:'evaluacion', liqui_gjr:'liquidaciones', costeo:'costeo', metas:'metas', crm:'crm', divisas:'divisas'};
 const ROLES = {GERENCIA:'Gerencia', CONTROLLER:'Controller', OPERACIONES:'Operaciones',
                COMERCIAL:'Comercial', ADMIN:'Administración'};
@@ -534,7 +528,6 @@ const MODULO_CARD = {
   liquidaciones: 'card-liquid',
   trazabilidad:  'card-traza',
   defectos:      'card-defectos',
-  descarte:      'card-descarte',
   evaluacion:    'card-evaluacion',
   costeo:        'card-costeo',
   metas:         'card-metas',
@@ -572,7 +565,6 @@ function mostrarDashboard(u){
     facturacion:   'Facturación',
     trazabilidad:  'Trazabilidad',
     defectos:      'Defectos Críticos',
-    descarte:      'Descarte',
     evaluacion:    'Evaluación de productores',
     costeo:        'Costeo operativo',
     metas:         'Metas de abastecimiento',
@@ -594,7 +586,7 @@ function cerrarSesion(){ GJRAcceso.salir(); }
 // ══ ENTRADA: con la sesión ya comprobada por acceso.js ══
 GJRAcceso.comprobado.then(function(p){ if(p) mostrarDashboard(usuarioDesdePerfil(p)); });
 </script>
-<script src="nav.js?v=10"></script>
-<script src="marco.js?v=7"></script>
+<script src="nav.js?v=11"></script>
+<script src="marco.js?v=8"></script>
 </body>
 </html>
