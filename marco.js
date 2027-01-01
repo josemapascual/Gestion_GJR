@@ -15,7 +15,7 @@
 
   var MENU = [
     ['Grupo Juan Ruiz', [
-      ['Trazabilidad',  'sistema_trazabilidad_grupo_juan_ruiz.html'],
+      ['Resultados Laboratorio', 'sistema_trazabilidad_grupo_juan_ruiz.html'],
       ['Defectos',      'dashboard_defectos_criticos.html'],
       ['Evaluación',    'evaluacion_productores.html'],
       ['Liquidaciones', 'liquidaciones_app_v6.html'],

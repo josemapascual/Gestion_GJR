@@ -414,7 +414,7 @@ let giro; window.addEventListener('resize', () => { clearTimeout(giro); giro = s
 GJRAcceso.comprobado.then(p => { if (!p) return; return GJRAcceso.listo.then(c => { if (!c) throw new Error('No se pudo conectar con la base.'); ST.sb = c; return refrescar(); }); }).catch(fallo);
 })();
 </script>
-<script src="nav.js?v=11"></script>
-<script src="marco.js?v=8"></script>
+<script src="nav.js?v=12"></script>
+<script src="marco.js?v=9"></script>
 </body>
 </html>
