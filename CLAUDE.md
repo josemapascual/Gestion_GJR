@@ -29,7 +29,7 @@ Las piezas comunes se cargan con versión (`nav.js?v=9`). **Si cambias una, sube
 |---|---|---|---|
 | Resultados Laboratorio (hasta el 01/01/27, «Trazabilidad»; la de los reclamos es un apartado de Costeo operativo › Producción) | `sistema_trazabilidad_grupo_juan_ruiz.html`, `traza_lectores.js`, `traza_motor.js` | `traza` | tablas `gjr_lab_informe`, `gjr_lab_carga` y los PDF en Storage |
 | Defectos críticos | `dashboard_defectos_criticos.html` | `defectos` | `gjr_kv`: `gjr_defectos_dataset`, `gjr_defectos_calificacion`; al cargar lee Costeo operativo, sin costos |
-| Evaluación de Proveedores (hasta el 01/01/27, «Evaluación de productores») | `evaluacion_productores.html` | `evaluacion` | tablas `gjr_eval_lote`, `gjr_eval_informe`; lee Liquidaciones y Defectos |
+| Evaluación de Proveedores (hasta el 01/01/27, «Evaluación de productores») | `evaluacion_productores.html` | `evaluacion` | tablas `gjr_eval_lote`, `gjr_eval_informe`; lee Liquidaciones, Defectos y, de Costeo operativo, el proveedor de cada lote (quien no entra a Costeo, con la función `gjr_eval_proveedores`, que no devuelve costos) |
 | Liquidaciones | `liquidaciones_app_v6.html`, `lector_planta.js` | `liqui_gjr` | `gjr_kv`: `jr_liq_v5`, `jr_precios_v1`, `jr_analytics_v1`, `jr_cotizaciones_v1`, `jr_clientes_gjr_v1`; lee `gjr_reporte_planta`, que escribe Costeo |
 | Costeo operativo | `costeo_operativo.html` | `costeo`; por submódulo, ver «Accesos por submódulo» | tablas `gjr_costeo_lote`, `gjr_costeo_guia` y `gjr_costeo_config` (producción, operaciones, clientes, precios, tarifas, materiales y costeo: claves `completo_…`; base de agricultores: clave `agricultores`; facturas de venta y sus notas: clave `facturas_venta`); `gjr_kv`: `gjr_reporte_planta` |
 | Metas de abastecimiento | `metas.html` | `metas`; para modificar, además `metas_editar` | tablas `gjr_metas_config` y `gjr_metas_proyeccion` (solo crecen: vale la última fila); lee Costeo operativo con la función `gjr_metas_ingresos`, que no devuelve costos |
@@ -109,6 +109,15 @@ Costeo operativo lleva además, a petición de GJR, el diseño de su hoja «Prod
 - Cada contenedor del archivo reemplaza a lo que había de él y los demás se quedan, así que el archivo de una campaña no borra la anterior; con más de una sale el filtro «Season». Para quitar los daños de un contenedor se sube con «-» en DAÑOS SEVEROS.
 - Se guarda directamente en `gjr_kv` (`guardarNube`), sobre lo último que haya y solo si nadie ha guardado entretanto: no depende de sustituir `localStorage.setItem`, y vale en Safari.
 - Lo que se cargó con un Excel hasta el 01/01/27 no decía el lote ni los kg de cada fila: `abrir` lo pasa a una fila por lote, y «Completar con Costeo operativo» le pone los kilos. El mismo aviso sale con los pallets que quedaron sin lote.
+
+## Evaluación de Proveedores
+
+**Agrupa solo por proveedor**, a petición de GJR (01/01/27); antes lo hacía por productor. Ni la liquidación ni el reporte de planta dicen el proveedor: sale de Materia Prima, en Costeo operativo, por la guía del lote y, si no, por su FUC en esa campaña (`proveedorDe`).
+
+- De Costeo se leen el lote, la guía, la fecha, el packing, el productor y el proveedor, nunca los costos (`leerProveedores`). Quien no entra a Costeo los recibe de `gjr_eval_proveedores` (`sql/2027-01-01_evaluacion_proveedores.sql`); mientras esa función no esté en la base, ve la evaluación por productor y un aviso lo dice (`Q` lleva el nombre de a quién se evalúa).
+- El lote sin proveedor va a la última fila, «Sin proveedor», y «Datos y carga» dice cuáles son. No se deduce del productor: uno puede entregar a través de varios proveedores.
+- Un reclamo va al proveedor de su lote (`loteDe`: por la guía y, si no, por el código en la campaña de la operación, porque Safresco vuelve a numerar cada año). Cuenta aunque falten sus kilos.
+- `gjr_eval_informe.productor` guarda desde entonces el nombre del proveedor. En los informes anteriores es el de un productor: al leerlos pasan al proveedor de sus lotes (`proveedorInforme`).
 
 ## Liquidaciones
 
