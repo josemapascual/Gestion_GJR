@@ -17,7 +17,7 @@
     ['Grupo Juan Ruiz', [
       ['Resultados Laboratorio', 'sistema_trazabilidad_grupo_juan_ruiz.html'],
       ['Defectos',      'dashboard_defectos_criticos.html'],
-      ['Evaluación',    'evaluacion_productores.html'],
+      ['Evaluación de Proveedores', 'evaluacion_productores.html'],
       ['Liquidaciones', 'liquidaciones_app_v6.html'],
       ['Costeo operativo', 'costeo_operativo.html'],
       ['Metas',         'metas.html']
