@@ -11,7 +11,7 @@
 /* ══════════════════════════════════════════════════════════════
    Metas de abastecimiento · Grupo Juan Ruiz
    Kilos reales, proyectados y meta de cada ingeniero, con su reporte
-   semanal en PDF. Los ingresos se leen de Costeo operativo; las metas y
+   semanal en PDF. Los ingresos se leen de Materia Prima; las metas y
    las proyecciones se guardan en gjr_metas_config y gjr_metas_proyeccion.
    Los nombres salen de la base: este código es público.
    ══════════════════════════════════════════════════════════════ */
@@ -256,7 +256,7 @@ function pintaResumen() {
   if (sinIng.length) av.push(sinIng.length + ' lotes sin ingeniero (' + kg(suma(sinIng, 'kg')) + '): suman en el total, pero no en ninguna persona.');
   if (sinMod.length) av.push(sinMod.length + ' lotes sin modalidad (' + kg(suma(sinMod, 'kg')) + '): no suman en pasado faja ni en compra en campo.');
   if (ST.guias.length) av.push('Guías sin lote, que aún no suman: ' + ST.guias.map(g => g.guia + ' (' + kg(g.kg) + ', ' + (g.ingeniero || 'sin ingeniero') + ')').join('; ') + '.');
-  if (av.length) h += '<div class="mt-aviso">' + av.map(x => '<div>' + esc(x) + '</div>').join('') + 'Se corrige en Costeo operativo.</div>';
+  if (av.length) h += '<div class="mt-aviso">' + av.map(x => '<div>' + esc(x) + '</div>').join('') + 'Se corrige en Materia Prima.</div>';
   $('v-resumen').innerHTML = h;
   if (todas.length) { const S = []; for (let x = aUTC(lunesDe(todas[0])); x <= aUTC(lunesDe(todas[todas.length - 1])); x += 7 * DIA) S.push(semanaDe(iso(x)));
     const caja = $('gSem'), se = []; metas().forEach(m => { const q = m.ingeniero, L = lotesMeta(q), F = filasProy(q); se.push({ c: color(q)[1], luz: true, v: S.map(s => suma(F.filter(f => f.semana === s), expo)) }); se.push({ c: color(q)[0], v: S.map(s => suma(L.filter(l => l.semana === s), 'exportable')) }); });
@@ -414,7 +414,7 @@ let giro; window.addEventListener('resize', () => { clearTimeout(giro); giro = s
 GJRAcceso.comprobado.then(p => { if (!p) return; return GJRAcceso.listo.then(c => { if (!c) throw new Error('No se pudo conectar con la base.'); ST.sb = c; return refrescar(); }); }).catch(fallo);
 })();
 </script>
-<script src="nav.js?v=18"></script>
-<script src="marco.js?v=15"></script>
+<script src="nav.js?v=19"></script>
+<script src="marco.js?v=16"></script>
 </body>
 </html>

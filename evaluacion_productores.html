@@ -477,7 +477,7 @@ function leerKV(clave) {
   });
 }
 
-/* El proveedor de cada lote. Ni la liquidación ni el reporte de planta lo dicen: está en Materia Prima, en Costeo operativo.
+/* El proveedor de cada lote. Ni la liquidación ni el reporte de planta lo dicen: está en Materia Prima, en Abastecimiento y Campo.
    Se leen solo el lote, la guía, la fecha, el productor, el proveedor y el packing. Quien no entra a Costeo lo recibe de la función
    gjr_eval_proveedores (sql/2027-01-01_evaluacion_proveedores.sql), que tampoco da costos; mientras no esté aplicada, ve la
    evaluación por productor, como era hasta el 01/01/27, y un aviso lo dice */
@@ -530,7 +530,7 @@ function cargarTodo() {
       ST.provs = indiceProveedores(r[5]); rotulos();
       prepararDatos();
       estado('Nube ✓');
-      if (!ST.provs) aviso('El proveedor sale de Costeo operativo y tu usuario no entra a ese módulo: la evaluación se muestra por productor.', 'warn');
+      if (!ST.provs) aviso('El proveedor sale de Materia Prima y tu usuario no entra a ese submódulo: la evaluación se muestra por productor.', 'warn');
       if (ST.sinTablas) aviso('La base de datos todavía no tiene las tablas de este módulo. Se muestran las liquidaciones y los defectos ya guardados; la carga de reportes de planta se activa al crearlas.', 'warn');
     })
     .catch(function (e) {
@@ -1916,7 +1916,7 @@ function pintarFuentes() {
     + '</tbody></table>';
   var sp = ST.provs ? ST.lotes.filter(function (l) { return l.provKey === SIN_PROV; }) : [];
   if (sp.length) h += '<div class="sub-t" style="margin-top:14px">Lotes sin proveedor (' + sp.length + ')</div>'
-    + '<p class="nota">No están en Materia Prima, en Costeo operativo, o allí no tienen proveedor. Al completarlo, aquí sale solo.</p>'
+    + '<p class="nota">No están en Materia Prima, en Abastecimiento y Campo, o allí no tienen proveedor. Al completarlo, aquí sale solo.</p>'
     + '<div class="tw"><table><thead><tr><th>FUC</th><th>Guía</th><th>Fecha</th><th>Productor</th><th class="n">Kg recibidos</th><th>Fuente</th></tr></thead><tbody>'
     + sp.sort(function (a, b) { return (b.fecha || '').localeCompare(a.fecha || ''); }).map(function (l) { return '<tr><td><b>' + esc(l.clave) + '</b></td><td>' + esc(l.guia || '—') + '</td><td>' + fechaLarga(l.fecha) + '</td><td>' + esc(nombreBonito(l.productor)) + '</td><td class="n">' + kg0(l.kg) + '</td><td class="muted">' + esc(l.origen) + '</td></tr>'; }).join('')
     + '</tbody></table></div>';
@@ -1950,7 +1950,7 @@ function cobertura(A) {
   var t = '<b>' + A.lotes.length + '</b> lotes con recepción (' + conCal + ' con calibres) · <b>' + A.defs.length + '</b> registros de daños en destino';
   if (!n.planta) t += '<br>Base parcial: aún no hay reportes de planta cargados; se usan las liquidaciones emitidas y los informes de evaluación.';
   var sp = ST.provs ? A.lotes.filter(function (l) { return l.provKey === SIN_PROV; }).length : 0;
-  if (sp) t += '<br>' + plural(sp, 'lote', 'lotes') + ' sin proveedor en Costeo operativo (detalle en «Datos y carga»).';
+  if (sp) t += '<br>' + plural(sp, 'lote', 'lotes') + ' sin proveedor en Materia Prima (detalle en «Datos y carga»).';
   var nc = Object.keys(ST.conflictos || {}).length;
   if (nc) t += '<br>' + plural(nc, 'FUC', 'FUC') + ' con productor distinto entre recepción y Reclamos - Arribos (detalle en «Datos y carga»).';
   return t;
@@ -2050,7 +2050,7 @@ function arrancar() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();
 </script>
-<script src="nav.js?v=18"></script>
-<script src="marco.js?v=15"></script>
+<script src="nav.js?v=19"></script>
+<script src="marco.js?v=16"></script>
 </body>
 </html>

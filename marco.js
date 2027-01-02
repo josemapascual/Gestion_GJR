@@ -41,6 +41,10 @@
                  'control_divisas.html','viaticos.html','gjr.html','abastecimiento_campo.html','produccion.html','aseguramiento_calidad.html'];
   if (PROPIAS.indexOf(actual) === -1) return;   // fuera de GJR no se toca nada
 
+  /* costeo_operativo.html dice en window.GJRModulo de qué módulo es el submódulo que enseña, y avisa con «gjr:modulo» si cambia */
+  function esta(i) { var p = window.GJRModulo || actual; return i[1].toLowerCase() === p || (i[2] || []).indexOf(p) >= 0; }
+  function titulo() { return ((document.querySelector('.gjr-header h1') || {}).textContent || '').trim(); }
+
   var esc = function (s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   };
@@ -127,18 +131,23 @@
     + MENU.map(function (g) {
         return '<div class="g">' + esc(g[0]) + '</div>'
           + g[1].map(function (i) {
-              var on = i[1].toLowerCase() === actual || (i[2] || []).indexOf(actual) >= 0 ? ' class="on"' : '';
+              var on = esta(i) ? ' class="on"' : '';
               return '<a href="' + i[1] + '"' + on + '>' + esc(i[0]) + '</a>';
             }).join('');
       }).join('');
 
   /* ── Barra de estado ── */
-  var titulo = (document.querySelector('.gjr-header h1') || {}).textContent || '';
   var pie = document.createElement('footer');
   pie.id = 'mrc-pie';
   pie.innerHTML = '<span><span class="pt"></span> Conectado</span>'
-    + '<span>' + esc(titulo.trim()) + '</span>'
+    + '<span>' + esc(titulo()) + '</span>'
     + '<span class="der">Grupo Juan Ruiz S.A.C.</span>';
+
+  document.addEventListener('gjr:modulo', function () {
+    var L = lat.querySelectorAll('a'), n = 0;
+    MENU.forEach(function (g) { g[1].forEach(function (i) { L[n++].className = esta(i) ? 'on' : ''; }); });
+    pie.children[1].textContent = titulo();
+  });
 
   /* ── Botón del menú en pantallas estrechas ── */
   var bot = document.createElement('button');

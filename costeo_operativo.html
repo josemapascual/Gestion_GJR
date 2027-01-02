@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2027-01-02.3">
+<meta name="version" content="2027-01-02.4">
 <script src="acceso.js?v=5"></script>
 <script src="compat.js?v=1"></script>
 <script src="lector_planta.js?v=1"></script>
@@ -202,7 +202,7 @@ img{max-width:100%}
 /* ── Pestañas ── */
 .gjr-header[hidden]{display:none !important}
 @media screen{html body{padding-top:34px !important}}   /* sin cabecera, la página empieza justo debajo de la barra de módulos */
-/* La tira blanca: el nombre del submódulo abierto y sus apartados. Para ir a otro se vuelve a los mosaicos, desde «Costeo operativo» en los menús */
+/* La tira blanca: el nombre del submódulo abierto y sus apartados. Para ir a otro se vuelve a los mosaicos de su módulo, desde los menús */
 nav.tabs{top:34px !important;flex-wrap:nowrap;align-items:center}
 nav.tabs h2{flex:none;margin:0 20px 0 2px;font-size:20px;line-height:1.2;color:var(--texto)}
 nav.tabs .subtabs{flex:1 1 auto;min-width:0;margin:0;border:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}nav.tabs .subtabs::-webkit-scrollbar{display:none}
@@ -1063,11 +1063,11 @@ var CosteoNube = (function () {
   function recargar() {
     if (dejaria()) location.reload();
   }
-  function dejaria() {   // pregunta si hay algo escrito y sin guardar
+  function dejaria(que) {   // pregunta si hay algo escrito y sin guardar
     var b = $('manSave'), L = [];
     if (b && !b.disabled) L.push('en el Paso 3 de Materia Prima');
     if (CosteoNube.lotes.sinGuardar()) L.push('en los precios del descarte');
-    return !L.length || confirm('Tienes cambios sin guardar ' + L.join(' y ') + '. ¿Actualizar de todos modos?');
+    return !L.length || confirm('Tienes cambios sin guardar ' + L.join(' y ') + '. ¿' + (que || 'Actualizar') + ' de todos modos?');
   }
 
   return { base: base, ajustes: ajustes, zonales: zonales, cliente: cliente, legible: legible, firma: firma, enviar: enviar, recargar: recargar, dejaria: dejaria,
@@ -3565,7 +3565,7 @@ CosteoNube.extras = (function () {
 </script>
 <script id="agricultores">
 /* ══════════════════════════════════════════════════════════════
-   BD - AGRICULTORES · Apartado de Análisis de Materia Prima
+   BD - AGRICULTORES · Apartado de Materia Prima
    Base de datos de agricultores a partir de su Certificado de Lugar
    de Producción del SENASA (PDF). Se guarda todo lo que trae cada
    certificado, en gjr_costeo_config, clave «agricultores»: {filas: […]},
@@ -4034,7 +4034,7 @@ CosteoNube.facturas = (function () {
     const P = paginas[0] || [], T = Guia.toLines(paginas).map(l => l.t), all = T.join('\n'), cab = T.slice(0, 8).join('\n'), E = [], W = [], d = {}, fin = () => ({ rec: d, E: E, W: W, texto: T });
     d.t = /NOTA DE CR[EÉ]DITO/i.test(cab) ? 'NC' : /NOTA DE D[EÉ]BITO/i.test(cab) ? 'ND' : /FACTURA ELECTR/i.test(cab) ? 'F' : '';
     if (!d.t) { E.push(T.length ? 'No es una factura ni una nota de crédito o débito electrónica de SUNAT.' : 'No tiene texto que leer: parece una foto o un escaneo.'); return fin(); }
-    if ((/R\.?U\.?C\.?\s*:?\s*(\d{11})/i.exec(all) || [])[1] !== GJR) { E.push('No la emitió Grupo Juan Ruiz. Las facturas de cosecha y transporte se suben en Análisis de Materia Prima › Cargar información, Paso 2.'); return fin(); }
+    if ((/R\.?U\.?C\.?\s*:?\s*(\d{11})/i.exec(all) || [])[1] !== GJR) { E.push('No la emitió Grupo Juan Ruiz. Las facturas de cosecha y transporte se suben en Materia Prima › Cargar información, Paso 2.'); return fin(); }
     const i0 = all.search(/Fecha de Emisi/i);
     d.n = numero(new RegExp('\\b' + SERIE).exec(i0 < 0 ? cab : all.slice(0, i0))); d.f = dia((/Fecha de Emisi[oó]n\s*:?\s*([\d/]+)/i.exec(all) || [])[1]); d.cli = campo(P, /^Se[ñn]or/i);
     const mon = campo(P, /^Tipo de Moneda/i) || (/\b(D[OÓ]LAR(?:ES)?(?: AMERICANOS?)?|EUROS?|SOL(?:ES)?)\b/i.exec(all) || [''])[0], tot = /Importe Total\s*:?\s*[^\d\n-]*(-?[\d,]+\.\d{2})/i.exec(all); if (tot) d.v = Math.abs(cifra(tot[1]));
@@ -4450,7 +4450,7 @@ CosteoNube.trazabilidad = (function () {
   function detalle(R) {
     const host = $('tzDet'), G = enOrden(R), L = [].concat.apply([], Array.from(G.values())), POR = new Set(R.map(x => x.o.id)).size > 1 ? 50 : 1e4, hojas = Math.max(1, Math.ceil(L.length / POR)); pag = Math.min(pag, hojas - 1); host.textContent = '';
     const sin = R.filter(x => !x.lote), pie = $('tzPg'); pie.textContent = '';
-    $('tzDetH').textContent = cuantos(distintos(R, 'pal').length, 'pallet', 'pallets') + ' · ' + n0(suma(R, 'cajas')) + ' cajas · ' + n0(suma(R, 'kg')) + ' kg' + (sin.length ? '. ' + n0(suma(sin, 'cajas')) + ' cajas sin enlazar: su lote (' + enLista(distintos(sin, 'fuc'), 4) + ') no está en Análisis de Materia Prima y no se sabe su proveedor' : '');
+    $('tzDetH').textContent = cuantos(distintos(R, 'pal').length, 'pallet', 'pallets') + ' · ' + n0(suma(R, 'cajas')) + ' cajas · ' + n0(suma(R, 'kg')) + ' kg' + (sin.length ? '. ' + n0(suma(sin, 'cajas')) + ' cajas sin enlazar: su lote (' + enLista(distintos(sin, 'fuc'), 4) + ') no está en Materia Prima y no se sabe su proveedor' : '');
     if (!L.length) { host.append(h('p', { class: 'hint', text: 'No hay cajas que coincidan.' })); return; }
     const hoja = L.slice(pag * POR, pag * POR + POR), t = U().mkTable(D_COLS, hoja, { sort: orDet, onSort: k => { orDet = { k: k, d: orDet && orDet.k === k ? -orDet.d : (k === 'cajas' || k === 'kg' ? -1 : 1) }; pag = 0; detalle(R); } });
     let previo = null; Array.from(t.querySelectorAll('tbody tr')).forEach((tr, i) => {
@@ -4505,7 +4505,7 @@ CosteoNube.trazabilidad = (function () {
    de la pantalla.
    No guarda nada ni enseña precios. Las cajas son las de Producción
    (PS.rows), por fecha de empaque; los kg de ingreso, descarte,
-   exportable y sobrepeso, los de su lote en Análisis de Materia Prima.
+   exportable y sobrepeso, los de su lote en Materia Prima.
    Un lote empacado en varios días los reparte según los kg de cada día.
    Kg liquidación es ingreso − descarte: exportable, contramuestra,
    sobrepeso y deshidratado, como «Total KG a Pagar» en Liquidaciones.
@@ -4582,9 +4582,9 @@ CosteoNube.diaria = (function () {
   const queEs = t => [periodo(), t.packing.length <= 3 ? t.packing.join(', ') : t.packing.length + ' packing', t.fucs.length <= 4 ? 'FUC (lote): ' + t.fucs.join(', ') : cuantos(t.fucs.length, 'lote', 'lotes')].join('  ·  ');
   function notas(t) {
     const N = []; if (t.varios.length) N.push((t.varios.length === 1 ? 'El lote ' + t.varios[0] + ' se empacó' : 'Los lotes ' + enLista(t.varios, 6) + ' se empacaron') + ' en varios días: aquí va solo la parte de sus kg que corresponde a lo elegido.');
-    if (t.sin.length) N.push(n0(suma(t.sin, a => a.cajas)) + ' cajas son de ' + (t.sin.length === 1 ? 'un lote que no está' : 'lotes que no están') + ' en Análisis de Materia Prima (' + enLista(t.sin.map(a => a.fuc), 4) + '): no entran en ingreso, descarte ni liquidación.');
-    if (t.falta.length) N.push('Falta el exportable o el descarte de ' + enLista(t.falta, 4) + ' en Análisis de Materia Prima.');
-    const x = t.kg - suma(t.sin, a => a.kg); if (t.lotes && !t.falta.length && Math.abs(x - t.ex) > Math.max(20, t.ex * 0.01)) N.push('Las cajas suman ' + n0(x) + ' kg y el exportable registrado en Análisis de Materia Prima es ' + n0(t.ex) + ' kg.');
+    if (t.sin.length) N.push(n0(suma(t.sin, a => a.cajas)) + ' cajas son de ' + (t.sin.length === 1 ? 'un lote que no está' : 'lotes que no están') + ' en Materia Prima (' + enLista(t.sin.map(a => a.fuc), 4) + '): no entran en ingreso, descarte ni liquidación.');
+    if (t.falta.length) N.push('Falta el exportable o el descarte de ' + enLista(t.falta, 4) + ' en Materia Prima.');
+    const x = t.kg - suma(t.sin, a => a.kg); if (t.lotes && !t.falta.length && Math.abs(x - t.ex) > Math.max(20, t.ex * 0.01)) N.push('Las cajas suman ' + n0(x) + ' kg y el exportable registrado en Materia Prima es ' + n0(t.ex) + ' kg.');
     return N;
   }
 
@@ -4648,7 +4648,7 @@ CosteoNube.diaria = (function () {
    La venta del descarte y la compra de su fruta, con los cuadros del
    módulo Descarte, al que reemplaza a petición de GJR: venta por semana,
    kg por proveedor, kg de guía frente a kg de planta y precio de compra.
-   No guarda nada: lee los lotes de Análisis de Materia Prima. El precio
+   No guarda nada: lee los lotes de Materia Prima. El precio
    del descarte se pone en Producción › Cargar información.
    · La venta lleva los lotes con venta y los que esperan su precio. En
      pasado faja el descarte no se vende: si uno tiene venta, entra y se
@@ -4805,7 +4805,7 @@ CosteoNube.nacional = (function () {
    jabas, los kg de guía y de ingreso y en qué se repartió ese ingreso
    (exportable, C/M, descarte, sobrepeso, merma y deshidratación, en kg
    y en %). Los kg son los del reporte del packing; lo demás sale de su
-   guía y de Análisis de Materia Prima. Aquí solo se escribe una cosa:
+   guía y de Materia Prima. Aquí solo se escribe una cosa:
    el precio de venta del descarte. Es su único sitio, a petición de
    GJR: antes se ponía en el Paso 3 de Materia Prima.
    · Se guarda el valor (precio × kg de descarte) en «valor_descarte»,
@@ -4977,6 +4977,11 @@ CosteoNube.planta = (function () {
    sus apartados: para ir a otro se vuelve a los mosaicos con «Costeo
    operativo», en los menús, o con el botón de atrás.
 
+   DE OTRO MÓDULO. En CASA están los submódulos que, a petición de GJR, se
+   abren desde otro módulo: su mosaico va en la página de ese módulo, que
+   es también el que queda marcado en los menús. Siguen en este programa
+   porque comparten los datos y los cálculos con los demás.
+
    ACCESOS. Con «costeo» en su lista de módulos (erp_usuario.modulos), o
    sin lista, se ven los ocho y se carga en todos, como siempre. Si la
    lista trae además claves de submódulo, solo valen esas:
@@ -4990,17 +4995,20 @@ CosteoNube.planta = (function () {
 CosteoNube.accesos = (function () {
   'use strict';
   const CLAVE = { mp: 'materia_prima', prod: 'produccion', cli: 'clientes', ops: 'operaciones', pv: 'precios', tar: 'tarifas', mte: 'materiales', dash: 'dashboard' }, TODOS = Object.keys(CLAVE);
+  const CASA = { mp: 'abastecimiento_campo.html' };   // los que se abren desde otro módulo, y la página de ese módulo
   const claves = () => { const p = window.GJRAcceso && GJRAcceso.perfil && GJRAcceso.perfil(), L = ((p && p.modulos) || []).filter(x => /^costeo_/.test(x)); return L.length ? L : null; };   // null: los ocho
   const carga = m => { const L = claves(); return !L || L.indexOf('costeo_' + CLAVE[m] + '_editar') >= 0; };
   const ve = m => { const L = claves(); return !L || L.indexOf('costeo_' + CLAVE[m]) >= 0 || carga(m); };
-  return { ve: ve, carga: carga, mios: () => TODOS.filter(ve), todo: () => TODOS.every(carga), porClave: () => !!claves() };
+  const propios = TODOS.filter(m => !CASA[m]);   // los de Costeo operativo
+  return { ve: ve, carga: carga, casa: m => CASA[m], propios: propios, mios: () => propios.filter(ve), todo: () => TODOS.every(carga), porClave: () => !!claves() };
 })();
 CosteoNube.mosaicos = (function () {
   'use strict';
   const $ = id => document.getElementById(id), A = CosteoNube.accesos, NS = 'http://www.w3.org/2000/svg';
-  /* n: nombre · d: lo que hay dentro · f: color, del verde claro de la fruta al ámbar del resultado · p: trazos del ícono · a: su parte de color · x: trazos sobre ella */
+  /* n: nombre · d: lo que hay dentro · f: color, del verde claro de la fruta al ámbar del resultado · p: trazos del ícono · a: su parte de color · x: trazos sobre ella.
+     De los que se abren desde otro módulo, solo el nombre: su mosaico está allí */
   const M = {
-    mp: { n: 'Análisis de Materia Prima', d: 'Guías, liquidaciones y costos', f: '#2E7D32', p: 'M24 4.5c-5.2 0-7.3 4.6-8.8 9.8C13.2 21 8 24.6 8 32c0 7 6.9 11.5 16 11.5S40 39 40 32c0-7.4-5.2-11-7.2-17.7C31.3 9.1 29.2 4.5 24 4.5Z', a: 'M17.5 31a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0' },
+    mp: { n: 'Materia Prima' },
     prod: { n: 'Producción', d: 'Cajas, calibres y saldos en cámara', f: '#2E7D32', p: 'M9.5 31h29a5.5 5.5 0 0 1 0 11h-29a5.5 5.5 0 0 1 0-11ZM10.5 36.5h.01M24 36.5h.01M37.5 36.5h.01M8 12h16v15.5H8ZM16 12v5.5', a: 'M28 21.7a5.8 5.8 0 1 0 11.6 0a5.8 5.8 0 1 0-11.6 0' },
     cli: { n: 'Clientes', d: 'Rentabilidad y despachos', f: '#1B5E20', p: 'M11 15.5a7 7 0 1 0 14 0a7 7 0 1 0-14 0M5 41c0-8.5 5.5-13.5 13-13.5S31 32.5 31 41M35.5 28.6C40.3 30 43 34.3 43 41', a: 'M29.5 17.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0' },
     ops: { n: 'Operaciones', d: 'Contenedores y embarques', f: '#1B5E20', p: 'M4.5 28.5h39L38 38.5H11ZM12 17.5h11.5v11H12ZM23.5 17.5H35v11H23.5ZM17.5 6.5H29v11H17.5ZM4 44.2c2.5 0 2.5-1.8 5-1.8s2.5 1.8 5 1.8 2.5-1.8 5-1.8 2.5 1.8 5 1.8 2.5-1.8 5-1.8 2.5 1.8 5 1.8 2.5-1.8 5-1.8 2.5 1.8 5 1.8', a: 'M23.5 17.5H35v11H23.5Z' },
@@ -5014,7 +5022,7 @@ CosteoNube.mosaicos = (function () {
     const d = M[m], a = document.createElement('a'), s = document.createElementNS(NS, 'svg'), t = document.createElement('span'), b = document.createElement('b'), i = document.createElement('small'), linea = { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
     a.href = '#' + CosteoNube.ui.rutaDe(m, 'reportes'); a.style.background = d.f; if (d.claro) a.className = 'claro'; a.setAttribute('data-m', m);
     s.setAttribute('viewBox', '0 0 48 48'); s.setAttribute('aria-hidden', 'true'); s.appendChild(trazo(d.a, { fill: d.claro ? '#1B5E20' : '#F9A825' })); s.appendChild(trazo(d.p, Object.assign({ stroke: 'currentColor', 'stroke-width': 2.2 }, linea))); if (d.x) s.appendChild(trazo(d.x, Object.assign({ stroke: d.f, 'stroke-width': 1.7 }, linea)));
-    b.textContent = d.n.replace('Materia Prima', 'Materia\u00A0Prima'); i.textContent = d.d; t.appendChild(b); t.appendChild(i); a.appendChild(s); a.appendChild(t); return a;
+    b.textContent = d.n; i.textContent = d.d; t.appendChild(b); t.appendChild(i); a.appendChild(s); a.appendChild(t); return a;
   }
   /* Los mosaicos llenan la pantalla sin tener que deslizar: cuántos por fila, su alto y el tamaño de ícono y nombre salen del espacio que hay */
   function medir() {
@@ -5035,15 +5043,21 @@ CosteoNube.mosaicos = (function () {
   function pintar() {   // solo se rehacen si cambian: así no se pierde un toque mientras llegan los datos
     const L = A.mios(), g = $('mosaicos'), f = $('iniFalta');
     if (puestos !== L.join()) { puestos = L.join(); g.textContent = ''; L.forEach(m => g.appendChild(mosaico(m))); }
-    f.hidden = L.length === Object.keys(M).length; f.textContent = L.length ? '¿Te falta un submódulo? Pídeselo a quien administra los accesos.' : 'Todavía no tienes submódulos asignados. Pídeselos a quien administra los accesos.';
+    f.hidden = L.length === A.propios.length; f.textContent = L.length ? '¿Te falta un submódulo? Pídeselo a quien administra los accesos.' : 'Todavía no tienes submódulos asignados. Pídeselos a quien administra los accesos.';
     medir();
+  }
+  /* De qué módulo es lo que se ve, para los menús (nav.js y marco.js), y su nombre, para la pestaña del navegador y el pie */
+  function situar(m) {
+    const de = A.casa(m) || 'costeo_operativo.html', n = A.casa(m) ? M[m].n : 'Costeo operativo'; if (window.GJRModulo === de) return;
+    window.GJRModulo = de; document.title = n + ' · Grupo Juan Ruiz'; document.querySelector('.gjr-header h1').textContent = n; document.dispatchEvent(new CustomEvent('gjr:modulo'));
   }
   function aplicar() {   // con el usuario ya comprobado
     if (A.porClave()) CosteoNube.ui.alCambiarAccesos();
   }
-  /* «Costeo operativo», en el menú lateral o en la barra de arriba, vuelve a los mosaicos sin leer otra vez los datos ni perder lo escrito */
+  /* «Costeo operativo», en el menú lateral o en la barra de arriba, vuelve a los mosaicos sin leer otra vez los datos ni perder lo escrito. Los demás salen de esta página: si hay algo sin guardar, se pregunta */
   document.addEventListener('click', e => {
-    const a = e.target.closest && e.target.closest('#mrc-lat a.on,#nvg-barra a.nvg-on'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const a = e.target.closest && e.target.closest('#mrc-lat a,#nvg-barra a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (a.getAttribute('href') !== 'costeo_operativo.html') { if (!CosteoNube.dejaria('Salir')) e.preventDefault(); return; }
     e.preventDefault(); const L = $('mrc-lat'); if (L) L.classList.remove('abierto'); CosteoNube.ui.ir('inicio');   // en el celular, el menú se cierra
   });
   const v = /^(\d\d)(\d\d)-(\d\d)-(\d\d)/.exec(document.querySelector('meta[name="version"]').content);   // al pie, el día de la última versión publicada
@@ -5051,7 +5065,7 @@ CosteoNube.mosaicos = (function () {
   new MutationObserver(medir).observe($('avisa'), { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });   // al salir un aviso encima, vuelven a repartirse el sitio
   window.addEventListener('resize', medir); window.addEventListener('load', medir); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', medir);   // la letra de los nombres llega después
   document.addEventListener('DOMContentLoaded', () => { if (window.GJRAcceso && GJRAcceso.comprobado) GJRAcceso.comprobado.then(aplicar, () => {}); });
-  return { pintar: pintar, nombre: m => M[m].n };
+  return { pintar: pintar, situar: situar, nombre: m => M[m].n };
 })();
 </script>
 <script id="hoja">
@@ -6734,6 +6748,7 @@ const REPORTE = {mp: () => S.D.length && render(), prod: () => renderProd(), cli
 function pintarReporte() { if (S.mode === 'ready' && REPORTE[PS.mod]) REPORTE[PS.mod](); }
 function applyView() { const a = document.querySelector('.app'); if (a) a.dataset.v = VIEW; renderView(); if (VIEW === 'agricultores') CosteoNube.agricultores.abrir(); }
 function renderView() {
+  CosteoNube.mosaicos.situar(PS.mod);   // plataforma: de qué módulo es
   const nav = $('subtabs'), ini = PS.mod === 'inicio'; nav.textContent = ''; $('pestanas').hidden = ini; if (ini) $('mosaicos').before($('avisa')); else $('pestanas').append($('avisa')); if (ini) return;
   $('subNombre').textContent = CosteoNube.mosaicos.nombre(PS.mod);   // plataforma: arriba, el nombre del submódulo y sus apartados
   const np = S.raw.filter(pendMan).length;
@@ -6774,7 +6789,7 @@ function exportData() {
 const AGG_HEAD = ['Lotes', 'Kg ingreso', 'Kg exportable', 'Kg descarte', '% descarte', 'Inversión (S/)', 'Costo Unit Exportable (S/)'];
 const LOT_HEAD_X = ['Kg sobrepeso', '% sobrepeso', 'Zonal'];
 const LOT_HEAD = ['Lote - FUC', 'Fecha', 'Packing', 'Producto', 'Variedad', 'Proveedor', 'Guía', 'Kg ingreso', 'Kg exportable', 'Kg descarte', '% descarte', 'MP (S/)', 'MO (S/)', 'Flete (S/)', 'Inversión (S/)', 'Costo Unit Exportable (S/)'];
-const fileStamp = () => 'Analisis_Materia_Prima_GJR_' + todayStr();
+const fileStamp = () => 'Materia_Prima_GJR_' + todayStr();
 
 async function exportExcel() {
   if (typeof XLSX === 'undefined') { toast('No se pudo cargar el generador de Excel en esta vista.'); return; }
@@ -6788,7 +6803,7 @@ async function exportExcel() {
     if (headRow >= 0 && range.e.r > headRow) { ws['!autofilter'] = {ref: XLSX.utils.encode_range({s: {r: headRow, c: 0}, e: range.e})}; ws['!freeze'] = {xSplit: 0, ySplit: headRow + 1}; }
     XLSX.utils.book_append_sheet(wb, ws, name);
   };
-  add('Resumen', [['Grupo Juan Ruiz - Análisis de Materia Prima'], ['Actualizado al ' + fechaDMY(updatedDate())], ['Filtros: ' + filtrosTxt()], [], ['Indicador', 'Valor', 'Detalle']].concat(tl.map(t => [t.l, t.raw, t.s.replace(/ /g, '')])),
+  add('Resumen', [['Grupo Juan Ruiz - Materia Prima'], ['Actualizado al ' + fechaDMY(updatedDate())], ['Filtros: ' + filtrosTxt()], [], ['Indicador', 'Valor', 'Detalle']].concat(tl.map(t => [t.l, t.raw, t.s.replace(/ /g, '')])),
     [], [44, 20, 34], -1);
   const wsR = wb.Sheets['Resumen']; for (let i = 0; i < tl.length; i++) { const c = wsR[XLSX.utils.encode_cell({r: 5 + i, c: 1})]; if (c) c.z = tl[i].z; }
   const aggFmt = [null, '#,##0', '#,##0.00', '#,##0.00', '#,##0.00', '0.00%', '#,##0.00', '#,##0.00'];
@@ -6808,7 +6823,7 @@ async function exportExcel() {
 async function exportPdf() {   // plataforma: con el diseño de la hoja (bloque «papel»)
   const P = await CosteoNube.papel.nuevo(); if (!P) return;
   const d = exportData(), tl = tilesData(), W = P.W, X = P.X, y1 = 98, ah = 62, g = 10, wh = 236, xk = X + wh + 14, wk = (W - X - xk - 2 * g) / 3, num = {halign: 'right'}, borde = {'% descarte': P.C.rojo, '% sobre peso': P.C.ambar};
-  P.cabecera('Análisis de Materia Prima', filtrosTxt() + ' · Actualizado al ' + fechaDMY(updatedDate()));
+  P.cabecera('Materia Prima', filtrosTxt() + ' · Actualizado al ' + fechaDMY(updatedDate()));
   P.principal(X, y1, wh, 2 * ah + g, tl[0].v, tl[0].l, '');
   tl.slice(1).forEach((k, i) => P.indicador(xk + (i % 3) * (wk + g), y1 + Math.floor(i / 3) * (ah + g), wk, ah, {l: k.l, v: k.v, s: k.s, c: borde[k.l]}));
   let y = y1 + 2 * ah + g + 26;
@@ -6819,7 +6834,7 @@ async function exportPdf() {   // plataforma: con el diseño de la hoja (bloque 
   if (P.doc.internal.getNumberOfPages() === 1 || y > 330) { P.doc.addPage(); y = 58; } const cl = {5: {cellWidth: 104}}; for (let i = 7; i < 16; i++) cl[i] = num; cl[15] = {halign: 'right', cellWidth: 58};
   parte('Detalle de lotes (' + n0(d.lotes.length) + ')', LOT_HEAD, d.lotes.map(r => r.slice(0, 7).concat([n2(r[7]), n2(r[8]), n2(r[9]), pc(r[10]), n2(r[11]), n2(r[12]), n2(r[13]), n2(r[14]), n2(r[15])])), {fs: 6.8, aire: {top: 2.4, bottom: 2.4, left: 2.6, right: 2.6}, columnStyles: cl});
   for (let i = P.doc.internal.getNumberOfPages(); i > 0; i--) { P.doc.setPage(i); P.marca(i > 1 ? 210 : 270); }
-  P.pie('Grupo Juan Ruiz · Análisis de Materia Prima · Actualizado al ' + fechaDMY(updatedDate()));
+  P.pie('Grupo Juan Ruiz · Materia Prima · Actualizado al ' + fechaDMY(updatedDate()));
   await P.guardar(fileStamp() + '.pdf');
 }
 
@@ -7191,7 +7206,7 @@ function renderPCarga() {
     const g = pAgg(rows.filter(r => sin.includes(r.fuc)), r => r.fuc), cs = [{k: 'k', l: 'FUC esperado', get: r => r.k, cls: 'tl'}, {k: 'lote', l: 'Lote/OPR', get: r => r.rows[0].lote, cls: 'tl'}, {k: 'guia', l: 'Guía de ingreso', get: r => r.rows[0].guia, cls: 'tl'},
       {k: 'prod', l: 'Productor', get: r => r.rows[0].productor, cls: 'tl wrap'}, {k: 'cajas', l: 'Cajas', get: r => r.cajas, f: n0}, {k: 'kg', l: 'Kg PT', get: r => r.kg, f: n0}];
     tb.append(h('details', {id: 'pcSin', style: 'margin-top:10px'}, h('summary', {text: sin.length === 1 ? 'Ver el lote que todavía no está en el costeo' : 'Ver los ' + n0(sin.length) + ' lotes que todavía no están en el costeo'}),
-      h('p', {class: 'hint', text: 'Sus cajas están guardadas y se vinculan solas cuando el lote exista (por su guía o su FUC) en Análisis de Materia Prima.'}), h('div', {class: 'tw'}, mkTable(cs, [...g.values()].slice(0, 60)))));
+      h('p', {class: 'hint', text: 'Sus cajas están guardadas y se vinculan solas cuando el lote exista (por su guía o su FUC) en Materia Prima.'}), h('div', {class: 'tw'}, mkTable(cs, [...g.values()].slice(0, 60)))));
   }
   // plataforma: qué cajas no se cuentan en cámara porque ya salieron en un pallet conformado, de qué pallet eran y en cuál salieron
   if (PS.rep.quitadas.length) {
@@ -7237,7 +7252,7 @@ function recomputePU(first) {
   Object.assign(PU, {rd: null, pv: null, lp: null, cr: null, liq: null, L: []});
   const hl = PU.hl, lotes = hl && !Pk.missing(hl.map).length; if (PU.sheet ? PRD.missing(PU.map).length : !lotes) return;
   if (PU.sheet) PU.rd = PRD.readRows(PU.aoa, PU.hdr, PU.map, PU.off);
-  const rows = PU.rd ? PU.rd.rows : [];   // plataforma: el packing sale de sus lotes, de sus guías o del archivo; los lotes que trae el reporte van a Análisis de Materia Prima con la misma regla del FUC
+  const rows = PU.rd ? PU.rd.rows : [];   // plataforma: el packing sale de sus lotes, de sus guías o del archivo; los lotes que trae el reporte van a Materia Prima con la misma regla del FUC
   if (lotes) { const L = Pk.readRows(hl.aoa, hl.hdr, hl.map, hl.off).rows; PU.L = Pk.unir(L, PRD.kgDe(rows)); if (hl.liq === undefined) hl.liq = CosteoNube.planta.leer(PU.sheets, L); PU.liq = hl.liq; }
   const cod = PU.cod = PU.rd ? rows.map(r => ({guia: r.guia, fuc: r.lote})) : PU.L;
   if (!PU.lista) {
@@ -7280,9 +7295,9 @@ function columnas(o, campos, miss, id, nombre, al, ...antes) {
 }
 const filaEnc = (o, al) => h('label', {class: 'fl'}, h('span', {text: 'Fila de encabezados'}), h('input', {type: 'number', min: '1', value: String(o.hdr + 1 + o.off), style: 'width:90px', onchange: e => { o.hdr = Math.max(1, parseInt(e.target.value, 10) || 1) - 1 - o.off; al(); }}));
 const hojaDe = (id, texto, vacia, elegida, al) => h('label', {class: 'fl'}, h('span', {text: texto}), h('select', {id, onchange: e => al(e.target.value)}, vacia ? h('option', {value: '', selected: !elegida, text: vacia}) : null, ...PU.sheets.map(s => h('option', {value: s.name, selected: s.name === elegida, text: s.name + (s.hidden ? ' (oculta)' : '')}))));
-// plataforma: los kg de cada lote que trae el mismo reporte, para Análisis de Materia Prima
+// plataforma: los kg de cada lote que trae el mismo reporte, para Materia Prima
 function lotesPU() {
-  const hl = PU.hl, pl = PU.lp, out = [h('p', {class: 'ttl', text: 'Lotes · Análisis de Materia Prima'})], cambia = () => { hl.mano = true; hl.prof = null; delete hl.liq; recomputePU(false); drawPU(); };
+  const hl = PU.hl, pl = PU.lp, out = [h('p', {class: 'ttl', text: 'Lotes · Materia Prima'})], cambia = () => { hl.mano = true; hl.prof = null; delete hl.liq; recomputePU(false); drawPU(); };
   const elige = hojaDe('puHojaL', 'Hoja con los kg de cada lote', '— no los trae —', hl && hl.name, v => { pickHL(v); drawPU(); });
   if (!hl) return out.concat(h('div', {class: 'note', id: 'puSinLotes', text: 'Este archivo no trae los kg de cada lote (ingreso, exportable y descarte): sus lotes no entran en Materia Prima. Si están en otra hoja, elígela.'}), h('div', {class: 'row'}, elige));
   const cols = columnas(hl, Pk.PF, Pk.missing(hl.map), 'puL', 'Columnas de «' + hl.name + '»', cambia, h('div', {class: 'row'}, elige, filaEnc(hl, () => { hl.map = Pk.autoMap(hl.aoa[hl.hdr] || []); cambia(); }))); if (!pl) return out.concat(cols);
@@ -7290,13 +7305,13 @@ function lotesPU() {
   out.push(h('div', {class: 'sum', id: 'puLotes'}, chip('Hoja «' + hl.name + '»: ' + uno(PU.L.length, 'lote', 'lotes')), ...(pl.news.length ? [chip(uno(pl.news.length, 'nuevo', 'nuevos'))] : []), ...(pl.updates.length ? [chip(uno(pl.updates.length, 'con cambios', 'con cambios'))] : []), ...(pl.nSame ? [chip(uno(pl.nSame, 'sin cambios', 'sin cambios'))] : []),
     ...(sinG.length ? [chip(uno(sinG.length, 'espera su guía', 'esperan su guía'), 'w')] : []), ...(pl.conflicts.length ? [chip(n0(pl.conflicts.length) + ' por revisar (no se cargan)', 'w')] : []), ...(pl.bad.length ? [chip(n0(pl.bad.length) + ' con error (se omiten)', 'e')] : []), ...(pl.dups.length ? [chip(uno(pl.dups.length, 'FUC repetido', 'FUC repetidos') + ' en el archivo', 'w')] : []), ...(pl.warns.length ? [chip(n0(pl.warns.length) + ' con avisos', 'w')] : [])));
   if (ya >= 5 && pl.conflicts.length / ya > 0.5) out.push(h('div', {class: 'note', id: 'puPrefijo', text: 'Casi todos los FUC del archivo no coinciden con los de tus lotes: revisa el prefijo y los dígitos de arriba.'}));
-  if (G.length && G.length <= 6) out.push(h('div', {class: 'note', id: 'puSinGuia', text: (G.length === 1 ? 'Falta cargar la guía ' : 'Falta cargar las guías ') + G.join(', ') + ' (Análisis de Materia Prima, Paso 1). ' + (PU.rd ? 'Sus cajas se guardan ya; ' + (G.length === 1 ? 'el lote entra' : 'los lotes entran') : G.length === 1 ? 'El lote entra' : 'Los lotes entran') + (G.length === 1 ? ' solo al cargarla' : ' solos al cargarlas') + ', sin volver a subir este archivo.'}));
+  if (G.length && G.length <= 6) out.push(h('div', {class: 'note', id: 'puSinGuia', text: (G.length === 1 ? 'Falta cargar la guía ' : 'Falta cargar las guías ') + G.join(', ') + ' (Materia Prima, Paso 1). ' + (PU.rd ? 'Sus cajas se guardan ya; ' + (G.length === 1 ? 'el lote entra' : 'los lotes entran') : G.length === 1 ? 'El lote entra' : 'Los lotes entran') + (G.length === 1 ? ' solo al cargarla' : ' solos al cargarlas') + ', sin volver a subir este archivo.'}));
   if (pl.news.length) { out.push(h('div', {class: 'tw', id: 'puNews'}, mkTable(LOTE_COLS.filter(c => c.k !== 'packing' || packsPU().length > 1), pl.news.slice(0, 15)))); if (pl.news.length > 15) out.push(h('p', {class: 'hint', text: '… y ' + n0(pl.news.length - 15) + ' más'})); }
   return out.concat(detalleLotes(G.length <= 6 ? Object.assign({}, pl, {ignored: []}) : pl, 'pu'), cols);   // con pocas guías ya lo dice el aviso
 }
 function drawPU() {
   const box = $('puBox'); if (!box) return; box.textContent = '';
-  box.append(h('h2', {text: 'Cargar cajas empacadas'}), h('p', {class: 'hint', text: 'Sube el Excel que envía el packing, tal como lo recibes. De cada lote que traiga se actualizan sus cajas aquí, sus kg en Análisis de Materia Prima y su reporte en Liquidaciones; los demás no se tocan.'}));
+  box.append(h('h2', {text: 'Cargar cajas empacadas'}), h('p', {class: 'hint', text: 'Sube el Excel que envía el packing, tal como lo recibes. De cada lote que traiga se actualizan sus cajas aquí, sus kg en Materia Prima y su reporte en Liquidaciones; los demás no se tocan.'}));
   if (PU.err) box.append(h('div', {class: 'note', style: 'background:var(--bad-soft)', text: PU.err}));
   const close = h('button', {class: 'btn', type: 'button', text: 'Cerrar', onclick: closeModal});
   if (PU.busy) { box.append(h('p', {class: 'hint', style: 'margin:14px 0', text: 'Leyendo el archivo…'}), h('div', {class: 'row'}, close)); return; }
@@ -9129,7 +9144,7 @@ boot();
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') mirar(); });
 })();
 </script>
-<script src="nav.js?v=18"></script>
-<script src="marco.js?v=15"></script>
+<script src="nav.js?v=19"></script>
+<script src="marco.js?v=16"></script>
 </body>
 </html>

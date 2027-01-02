@@ -210,10 +210,10 @@ const TB = [
 ];
 /* Un módulo que agrupa a otros lleva al final los permisos de sus submódulos: se abre con cualquiera de ellos, o siempre si aún no tiene */
 const GJR = [
-  ['abastecimiento','Abastecimiento y Campo', 'Metas de abastecimiento: kilos reales, proyectados y meta por ingeniero', 'abastecimiento_campo.html', ['metas']],
+  ['abastecimiento','Abastecimiento y Campo', 'Materia Prima y Metas de abastecimiento', 'abastecimiento_campo.html', ['costeo', 'metas']],
   ['produccion','Producción',    'Módulo nuevo, todavía sin submódulos',            'produccion.html', []],
   ['aseguramiento','Aseguramiento de la Calidad', 'Resultados de Laboratorio, Reclamos - Arribos y Evaluación de Proveedores', 'aseguramiento_calidad.html', ['traza', 'defectos', 'evaluacion']],
-  ['costeo',    'Costeo operativo', 'Costo de la materia prima por lote, semana, zonal y proveedor', 'costeo_operativo.html'],
+  ['costeo',    'Costeo operativo', 'Producción, clientes, operaciones, precios de venta, tarifas, materiales y rentabilidad', 'costeo_operativo.html'],
   ['crm',       'CRM',           'Clientes, contactos y seguimiento comercial',     'crm.html'],
   ['divisas',   'Divisas',       'Control de tipo de cambio y operaciones',         'control_divisas.html'],
   ['liqui_gjr', 'Liquidaciones', 'Liquidaciones de campaña',                        'liquidaciones_app_v6.html'],
@@ -422,6 +422,6 @@ async function cargarPerfil(recienEntrado){
 $('p').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
 $('c2').addEventListener('keydown', e => { if (e.key === 'Enter') guardarClave(); });
 </script>
-<script src="nav.js?v=18"></script>
+<script src="nav.js?v=19"></script>
 </body>
 </html>

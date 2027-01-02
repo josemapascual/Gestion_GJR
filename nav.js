@@ -61,7 +61,9 @@
   var ALTO = 34;
   var actual = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
 
-  function esta(i) { return i[1].toLowerCase() === actual || (i[2] || []).indexOf(actual) >= 0; }
+  /* costeo_operativo.html lleva dentro submódulos de otros módulos: dice en window.GJRModulo de cuál es lo que enseña y,
+     si cambia sin salir de la página, avisa con «gjr:modulo» */
+  function esta(i) { var p = window.GJRModulo || actual; return i[1].toLowerCase() === p || (i[2] || []).indexOf(p) >= 0; }
   var empresa = null;
   for (var k in MODULOS) {
     if (MODULOS[k].items.some(esta)
@@ -113,7 +115,7 @@
     html += '<span class="nvg-emp">' + esc(m.etiqueta) + '</span>';
     html += m.items.map(function (i) {
       var on = esta(i) ? ' nvg-on' : '';
-      return '<a class="nvg-i' + on + '" href="' + i[1] + '">' + esc(i[0]) + '</a>';
+      return '<a class="nvg-i nvg-m' + on + '" href="' + i[1] + '">' + esc(i[0]) + '</a>';
     }).join('');
     var otras = empresa === 'tb' ? ['gjr'] : empresa === 'gjr' ? ['tb'] : ['tb', 'gjr'];
     html += otras.map(function (o, n) {
@@ -201,12 +203,20 @@
   var bs = barra.querySelector('.nvg-salir');
   if (bs) bs.addEventListener('click', salir);
 
-  function montar() {
-    if (document.getElementById('nvg-barra')) return;
-    document.body.insertBefore(barra, document.body.firstChild);
+  function alaVista() {
     var act = barra.querySelector('.nvg-on');
     if (act && act.scrollIntoView) act.scrollIntoView({block: 'nearest', inline: 'center'});
   }
+  function montar() {
+    if (document.getElementById('nvg-barra')) return;
+    document.body.insertBefore(barra, document.body.firstChild);
+    alaVista();
+  }
+  document.addEventListener('gjr:modulo', function () {
+    var L = barra.querySelectorAll('.nvg-m');
+    for (var n = 0; n < L.length; n++) L[n].classList[esta(MODULOS[empresa].items[n]) ? 'add' : 'remove']('nvg-on');
+    alaVista();
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar);
   else montar();
 
