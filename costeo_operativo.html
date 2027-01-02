@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2027-01-02.5">
+<meta name="version" content="2027-01-02.6">
 <script src="acceso.js?v=5"></script>
 <script src="compat.js?v=1"></script>
 <script src="lector_planta.js?v=1"></script>
@@ -121,6 +121,8 @@ details{margin:6px 0;font-size:13px}summary{cursor:pointer;color:var(--ink2)}det
 .empty{padding:36px 16px;text-align:center;color:var(--ink2)}.empty h2{color:var(--ink);margin-bottom:6px}
 #guiasCard{margin-bottom:14px}#guiasCard .sum{margin-bottom:10px}#guiasCard .empty{padding:18px 8px}
 .dlg.wide{max-width:1180px}
+.dlg .row.fija{position:-webkit-sticky;position:sticky;bottom:-24px;z-index:2;margin:12px -20px -20px;padding:12px 20px;background:var(--surface);border-top:1px solid var(--line);border-radius:0 0 16px 16px}   /* plataforma: con muchos archivos, los botones no se van al final */
+#plYaT td{vertical-align:middle}#plYaT small{display:block;color:var(--ink2)}#plYaT .op td{background:#F3F8F5}#plYaT .op small{display:inline;margin-left:8px}.dlg .btn.plOtro{min-height:0;line-height:inherit;padding:0;border:0;background:none;box-shadow:none;color:var(--ink2);font-size:12px;font-weight:400;text-decoration:underline}#plYaT .plOtro{float:right}#emRes{margin:12px 0}
 .mk{display:inline-block;min-width:1.2em;text-align:center;font-weight:700}.mk.ok{color:var(--ok)}.mk.wr{color:var(--warn)}.mk.er{color:var(--bad)}
 .muted{color:var(--ink3)}td.sm{white-space:normal;min-width:150px;font-size:12px}td.sm small{display:block;color:var(--ink2)}
 .gf{border-top:1px solid var(--line);padding:6px 0}.gf summary{color:var(--ink)}
@@ -442,7 +444,7 @@ input.dmy{text-align:left !important;padding-right:30px !important;cursor:pointe
   .filters .fl{flex:1 1 calc(50% - 10px);min-width:0}
   .filters select{width:100%}
   .ov{padding-left:8px;padding-right:8px}
-  .dlg{padding:14px}
+  .dlg{padding:14px}.dlg .row.fija{margin:12px -14px -14px;padding:10px 14px}#plYaT td,#plYaT th{white-space:normal;padding:7px 5px !important}#plYaT .op small{display:block;margin-left:0}
 }
 /* ── Tablero del Dashboard, con la letra y los colores del sistema ── */
 .dboard{max-width:none;margin:0}
@@ -719,7 +721,7 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div class="acts" id="opActs"></div><div class="acts" id="emActs"></div></div></div>
     </section>
     <section class="card vc" id="opLoadCard" style="margin-top:14px">
-      <div class="hd"><div><h2>Operaciones registradas</h2><p class="hint">Sube el packing list que envía la planta: contenedor, booking, fechas, nave y puertos se leen del archivo. Solo asignas la operación (por ejemplo 26EXP-00001) y el cliente; si el archivo trae varios contenedores, se crea una operación por cada uno. Sus pallets pasan a «Despachado» en Packing.</p></div></div>
+      <div class="hd"><div><h2>Operaciones registradas</h2><p class="hint">Sube uno o varios packing list de la planta: los datos del embarque se leen del archivo y solo asignas la operación (por ejemplo 26EXP-00001) y el cliente, una por contenedor. Sus pallets pasan a «Despachado» en Packing. Si ya estaba cargado, se completa lo que le falta.</p></div></div>
       <div class="sum" id="opSum"></div>
       <div class="tw" id="opTbl" style="margin-top:10px"></div>
     </section>
@@ -2637,7 +2639,7 @@ function parseBooking(T, lines) {
 
 function parseGr(T) {
   const d = {}, W = [], all = T.join('\n'), flat = all.replace(/\s+/g, ' ');
-  let m = /N\s*°?\s*(EG\d{2})\s*-?\s*(\d{1,8})/i.exec(all.split('\n').slice(-3).join(' ')) || /\b(EG\d{2})\s*-\s*(\d{4,8})\b/i.exec(all); if (m) d.gr = Guia.key(m[1].toUpperCase(), m[2]);
+  let m = /N\s*°?\s*(EG\d{2}|T[A-Z\d]{2}\d)\s*-?\s*(\d{1,8})/i.exec(all.split('\n').slice(-3).join(' ')) || /\b(EG\d{2}|T[A-Z\d]{2}\d)\s*-\s*(\d{4,8})\b/i.exec(all); if (m) d.gr = Guia.key(m[1].toUpperCase(), m[2]);
   m = /Fecha y hora de emisi[oó]n\s*:\s*(\d{2}\/\d{2}\/\d{4})/i.exec(flat); if (m) d.f_gr = parseDate(m[1]);
   m = /\(DAM\)\s*N\s*°?\s*(\d{3}-\d{4}-\d{2}-\d+)/i.exec(flat); if (m) d.dam = m[1];
   const it = T.find(t => /KILOGRAMO|KGM/i.test(t) && /[\d,]+\.\d{2}\s*$/.test(t)); if (it) d.kg_gr = num(/([\d,]+\.\d{2})\s*$/.exec(it)[1]);
@@ -7006,8 +7008,9 @@ function despIndex(lists) {
 }
 const despOf = (ix, r) => { if (!r.pallet) return null; const L = ix.d.get(PRD.canon(r.pallet)); if (L || !ix.n.size) return L || null; const q = (ix.n.get(PRD.trailInt(r.pallet)) || []).find(x => x.vale(r)); return q ? q.L : null; };
 const repDesde = () => S.P.revDesde || '2026-12-01';   // plataforma: las cajas repetidas se miran desde la fecha de corte, como las demás revisiones
-// plataforma: el packing list con el que salió una fila. La operación que trae la fila (histórico importado) manda sobre los pallets del packing list
-const salidas = () => { const dx = despIndex(), byOp = new Map(); S.desp.lists.forEach(l => { if (l.op) byOp.set(C.nm(l.op), l); }); return r => (r.op && byOp.get(C.nm(r.op))) || despOf(dx, r); };
+// plataforma: el packing list con el que salió una fila. La operación que trae la fila (histórico importado, o lo ya guardado) manda sobre los pallets del packing list,
+// menos en los que una versión nueva de él ya no trae («salen»)
+const salidas = () => { const dx = despIndex(), byOp = new Map(); S.desp.lists.forEach(l => { if (l.op) byOp.set(C.nm(l.op), l); }); return r => { const L = r.op && byOp.get(C.nm(r.op)); return L && !(L.salen && r.pallet && L.salen.some(t => mismoPal(t, r.pallet))) ? L : despOf(dx, r); }; };
 // plataforma: con una campaña entera (miles de pallets) estos cálculos se pedían decenas de veces; se guardan mientras no cambie nada de lo que usan
 const guarda = (f, usa) => { let k = null, v; return () => { const q = usa(); if (!k || q.some((x, i) => x !== k[i])) { v = f(); k = q; } return v.slice(); }; };
 const DL = {rows: null, m: null}, deDl = id => { if (DL.rows !== PS.rows) { DL.rows = PS.rows; DL.m = new Map(); PS.rows.forEach(r => { if (r.dl) (DL.m.get(r.dl) || DL.m.set(r.dl, []).get(r.dl)).push(r); }); } return DL.m.get(id) || []; };   // las cajas de un packing list
@@ -7430,14 +7433,16 @@ function renderPDesp() {
   if (S.canEdit) acts.append(h('button', {class: 'btn pri', id: 'opLoad', type: 'button', text: 'Cargar packing list', onclick: () => openPL()}), h('button', {class: 'btn', id: 'opImp', type: 'button', text: 'Importar base (Excel)', onclick: openImpBase}));
   const ls = S.desp.lists, palAll = new Set(PS.rows.map(r => r.pallet).filter(Boolean)), palD = new Set(PS.rows.filter(r => r.L && r.pallet).map(r => r.pallet));
   if (!ls.length) { sum.append(h('span', {text: 'Todavía no hay operaciones registradas'}), ...(palAll.size ? [h('span', {text: n0(palAll.size) + ' pallets sin despachar'})] : [])); return; }
-  sum.append(h('span', {text: n0(ls.length) + ' packing list'}), h('span', {text: n0(palD.size) + ' pallets despachados'}), h('span', {text: n0(palAll.size - palD.size) + ' sin despachar'}),
+  const de = new Map(); (OS.rows || []).forEach(r => r.ids.forEach(i => de.set(i, r)));   // plataforma: los termógrafos vienen en el packing list y la DAM en la guía de exportación
+  const SIN = [['Termógrafos', r => !r.termo], ['DAM', r => !r.dam]], falta = l => SIN.filter(x => de.has(l.id) && x[1](de.get(l.id))).map(x => x[0]).join(' · ');
+  sum.append(h('span', {text: n0(ls.length) + ' packing list'}), ...SIN.map(x => [x[0], (OS.rows || []).filter(x[1]).length]).filter(x => x[1]).map(x => h('span', {class: 'w', text: n0(x[1]) + ' sin ' + (x[0] === 'DAM' ? 'DAM' : 'termógrafos')})), h('span', {text: n0(palD.size) + ' pallets despachados'}), h('span', {text: n0(palAll.size - palD.size) + ' sin despachar'}),
     ...(ls.some(l => !l.op) ? [h('span', {class: 'w', text: n0(ls.filter(l => !l.op).length) + ' sin operación'})] : []), ...(ls.some(l => !l.cliente) ? [h('span', {class: 'w', text: n0(ls.filter(l => !l.cliente).length) + ' sin cliente'})] : []));
   const st = l => { const rs = deDl(l.id), pal = new Set(rs.map(r => r.pallet)); return {pal: pal.size, tot: Math.max(pal.size, (l.pallets || []).length), cajas: rs.reduce((a, r) => a + (r.cajas || 0), 0), kg: rs.reduce((a, r) => a + (r.peso_pt || 0), 0)}; };
   const rows = ls.map((l, i) => ({l, i})).sort((a, b) => (b.l.f_carga || '').localeCompare(a.l.f_carga || '') || b.i - a.i).map(x => Object.assign({l: x.l}, st(x.l))), nowrap = 'display:inline-flex;gap:6px;flex-wrap:nowrap;white-space:nowrap';
   const cols = [{k: 'op', l: 'Operación', get: r => r.l.op || '', f: (v, r) => r.l.op || '— sin operación —', cls: 'tl'}, {k: 'cli', l: 'Cliente', get: r => r.l.cliente || '', f: (v, r) => r.l.cliente || '— sin cliente —', cls: 'tl'},
     {k: 'via', l: 'Factura a', get: r => r.l.via || 'Directo', cls: 'tl'}, {k: 'cont', l: 'Contenedor', get: r => r.l.contenedor || '', cls: 'tl'}, {k: 'fd', l: 'Fecha despacho', get: r => r.l.f_desp || '', f: fechaDMY, cls: 'tl'}, {k: 'book', l: 'Booking', get: r => r.l.booking || '', cls: 'tl'}, {k: 'pod', l: 'Puerto descarga', get: r => r.l.pod || '', cls: 'tl'},
     {k: 'n', l: 'Pallets', get: r => r.tot, f: (v, r) => r.pal < v ? n0(r.pal) + ' de ' + n0(v) : n0(v)},   // plataforma: «20 de 22», como en Reportes, si de alguno todavía no hay cajas en Packing
-    {k: 'cajas', l: 'Cajas', get: r => r.cajas, f: n0}, {k: 'kg', l: 'Kg PT', get: r => r.kg, f: n0},
+    {k: 'cajas', l: 'Cajas', get: r => r.cajas, f: n0}, {k: 'kg', l: 'Kg PT', get: r => r.kg, f: n0}, {k: 'falta', l: 'Falta', get: r => falta(r.l), cls: 'tl'},   // plataforma
     {k: 'ac', l: '', get: r => '', cls: 'tl', el: r => !S.canEdit ? '' : (PDEL === r.l.id
       ? h('span', {class: 'acts', style: nowrap}, h('button', {class: 'btn', type: 'button', text: 'Sí, eliminar', onclick: async () => { PDEL = ''; try { await persistDesp(S.desp.lists.filter(x => x.id !== r.l.id)); toast('Packing list eliminado'); } catch (e) { toast('No se pudo eliminar: ' + (e && e.message ? e.message : e)); } }}), h('button', {class: 'btn', type: 'button', text: 'No', onclick: () => { PDEL = ''; renderPDesp(); }}))
       : h('span', {class: 'acts', style: nowrap}, h('button', {class: 'btn pdEd', type: 'button', text: 'Editar', onclick: () => openPL(r.l.id)}), h('button', {class: 'btn pdDel', type: 'button', text: 'Eliminar', onclick: () => { PDEL = r.l.id; renderPDesp(); }})))}];
@@ -7451,7 +7456,7 @@ const PLM = {};
 const PL_EMB = [['contenedor', 'Contenedor'], ['booking', 'Booking'], ['f_desp', 'Fecha de despacho', 'date'], ['etd', 'ETD', 'date'], ['eta', 'ETA en destino', 'date'], ['nave', 'Nave'], ['viaje', 'Viaje'], ['naviera', 'Naviera'], ['terminal', 'Terminal'], ['pol', 'Puerto de embarque'], ['pod', 'Puerto de descarga'], ['precL', 'Precinto de línea'], ['precA', 'Precinto de aduana'], ['termo', 'Termógrafos'], ['gr', 'Guía de remisión (GR)'], ['dam', 'DAM']];
 const PL_EXTRA = ['cont_tipo', 'kg_gr', 'bruto_gr', 'f_gr', 'traz'];   // datos que llegan de los documentos del embarque y se conservan al editar
 const newG = (o) => Object.assign({tokens: [], op: '', cliente: '', via: '', viaSet: false, contenedor: '', booking: '', f_desp: '', etd: '', eta: '', nave: '', viaje: '', naviera: '', terminal: '', dam: '', pol: '', pod: '', precL: '', precA: '', termo: '', gr: '', f_carga: '', notes: []}, o || {});
-function resetPLM() { Object.assign(PLM, {editId: '', name: '', groups: null, text: '', busy: false, saving: false, err: '', notes: []}); }
+function resetPLM() { Object.assign(PLM, {editId: '', name: '', groups: null, text: '', busy: false, saving: false, err: '', notes: [], rep: {}, prog: ''}); }
 function openPL(editId) {
   resetPLM();
   if (editId) { const l = S.desp.lists.find(x => x.id === editId); if (l) { PLM.editId = editId; PLM.name = l.archivo || ''; PLM.groups = [newG(Object.assign({}, l, {tokens: (l.pallets || []).slice(), viaSet: true}))]; } }
@@ -7464,48 +7469,120 @@ function groupFromParse(g, hasCol) {
   ['booking', 'fecha', 'op', 'etd', 'nave', 'pol', 'pod', 'gr'].forEach(k => { if (m['multi_' + k]) o.notes.push('Dentro de este contenedor el archivo trae ' + m['multi_' + k] + ' valores distintos de «' + k + '»: revisa que corresponda a una sola operación.'); });
   return o;
 }
-async function readPL(f) {
-  if (!f) return;
-  PLM.busy = true; PLM.err = ''; drawPL();
-  try {
-    if (f.size > 25e6) throw new Error('pesa más de 25 MB');
-    const sheets = await loadSheets(f), best = PRD.plParse(sheets, plKnown());
-    if (!best) throw new Error('No encontré pallets en este archivo. Revisa que tenga una columna «Pallet» o pega los códigos a mano.');
-    PLM.name = f.name; PLM.notes = [];
-    PLM.groups = (best.groups && best.groups.length ? best.groups : [{key: '', tokens: best.tokens, meta: best.meta}]).map(g => groupFromParse(g, best.hasCol));
-    // hoja «TRAZABILIDAD» del packing de la planta: de qué lote y calibre sale cada pallet
-    const tz = Traz.parse(sheets);
-    if (tz) {
-      const only = PLM.groups.length === 1;
-      PLM.groups.forEach(g => { const set = new Set(g.tokens.map(Traz.canon)); const rs = tz.rows.filter(r => set.has(Traz.canon(r.pallet))); if (rs.length) g.traz = Traz.pack(rs); });
-      if (!PLM.groups.some(g => g.traz)) PLM.notes.push('El archivo trae la hoja «' + tz.name + '», pero sus pallets no coinciden con los del packing list: no la usé.');
-      else if (only && tz.rows.some(r => !new Set(PLM.groups[0].tokens.map(Traz.canon)).has(Traz.canon(r.pallet)))) PLM.notes.push('La hoja «' + tz.name + '» trae pallets que no están en el packing list: los ignoré.');
-    }
-    if (PLM.groups.length > 1) PLM.notes.push('El archivo trae ' + PLM.groups.length + ' contenedores: los separé en un packing list por contenedor. Asigna a cada uno su operación.');
-    if (!best.hasCol) PLM.notes.push('No vi una columna «Pallet»: tomé los códigos que ya existen en tu producción.');
-  } catch (e) { PLM.err = e && e.message ? e.message : String(e); }
-  PLM.busy = false; drawPL();
+// plataforma: uno o varios archivos a la vez. De cada uno salen sus contenedores, y se mira cuáles ya están cargados
+async function leerPL(f, known, nota) {
+  if (/\.pdf$/i.test(f.name)) throw new Error('es un PDF. La guía y el booking se suben en «Documentos del embarque»');
+  if (f.size > 25e6) throw new Error('pesa más de 25 MB');
+  const sheets = await loadSheets(f), best = PRD.plParse(sheets, known);
+  if (!best) throw new Error('No encontré pallets en este archivo. Revisa que tenga una columna «Pallet» o pega los códigos a mano.');
+  const gs = (best.groups && best.groups.length ? best.groups : [{key: '', tokens: best.tokens, meta: best.meta}]).map(g => Object.assign(groupFromParse(g, best.hasCol), {archivo: f.name, mod: f.lastModified || 0}));
+  // hoja «TRAZABILIDAD» del packing de la planta: de qué lote y calibre sale cada pallet
+  const tz = Traz.parse(sheets);
+  if (tz) {
+    gs.forEach(g => { const set = new Set(g.tokens.map(Traz.canon)); const rs = tz.rows.filter(r => set.has(Traz.canon(r.pallet))); if (rs.length) g.traz = Traz.pack(rs); });
+    if (!gs.some(g => g.traz)) nota('El archivo trae la hoja «' + tz.name + '», pero sus pallets no coinciden con los del packing list: no la usé.');
+    else if (gs.length === 1 && tz.rows.some(r => !new Set(gs[0].tokens.map(Traz.canon)).has(Traz.canon(r.pallet)))) nota('La hoja «' + tz.name + '» trae pallets que no están en el packing list: los ignoré.');
+  }
+  if (!best.hasCol) nota('No vi una columna «Pallet»: tomé los códigos que ya existen en tu producción.');
+  return gs;
+}
+async function readPL(files) {
+  const F = [...(files || [])], varios = F.length > 1; if (!F.length) return;
+  let G0 = []; const mal = [], known = plKnown();
+  PLM.busy = true; PLM.err = ''; PLM.notes = [];
+  for (let i = 0; i < F.length; i++) {
+    PLM.prog = varios ? 'Leyendo ' + (i + 1) + ' de ' + F.length + ': ' + F[i].name : ''; drawPL();
+    try { G0 = G0.concat(await leerPL(F[i], known, t => PLM.notes.push((varios ? F[i].name + ': ' : '') + t))); } catch (e) { mal.push((varios ? F[i].name + ': ' : '') + (e && e.message ? e.message : e)); }
+  }
+  // el mismo contenedor en dos archivos: vale el más reciente
+  const M = []; G0.forEach(g => {
+    const i = M.findIndex(x => x.contenedor && x.contenedor === g.contenedor && !otroViaje(x, g)); if (i < 0) { M.push(g); return; }
+    const x = M[i], [vale, no] = g.mod >= x.mod ? [g, x] : [x, g]; M[i] = vale; PLM.notes.push(no.archivo + ': trae el mismo contenedor que ' + vale.archivo + ' (' + g.contenedor + '). Vale el más reciente.');
+  });
+  PLM.busy = false; PLM.prog = ''; PLM.name = varios ? F.length + ' archivos' : F[0].name;
+  if (M.length) { M.forEach(g => { g.ya = (plYa(g) || {}).id || ''; }); PLM.groups = M; PLM.notes = mal.map(t => 'No se pudo leer ' + t).concat(PLM.notes); }
+  else PLM.err = mal.map(t => varios ? t : t[0].toUpperCase() + t.slice(1)).join(' · ');
+  drawPL();
+}
+// ---- plataforma: un packing list que ya está cargado. Se reconoce por el contenedor de ese mismo viaje (uno vuelve a salir meses después); si no, por su número
+// de operación o porque otra lista ya tiene casi todos sus pallets. Solo se completa lo que le falta, y lo que sea distinto se decide ----
+const mismoTxt = (a, b) => !!a && !!b && C.nm(a) === C.nm(b), sinMarca = t => String(t).replace(/-PARCIAL$/i, ''), sinCodigo = t => /^SIN-CODIGO-\d+$/i.test(String(t));   // así nombra el «puente» los pallets de los que solo salió una parte o aún no se sabe el código
+const otroViaje = (a, b) => !mismoTxt(a.booking, b.booking) && !!a.f_desp && !!b.f_desp && Math.abs(Date.parse(a.f_desp) - Date.parse(b.f_desp)) > 20 * 864e5;
+const mismoPal = (a, b) => PRD.canon(sinMarca(a)) === PRD.canon(sinMarca(b)) || ((suelto(a) != null || suelto(b) != null) && PRD.trailInt(sinMarca(a)) === PRD.trailInt(sinMarca(b)));
+function plYa(g) {
+  const L = S.desp.lists.filter(l => !otroViaje(l, g)), cnt = Emb.normCnt(g.contenedor);
+  let c = L.filter(l => cnt && Emb.normCnt(l.contenedor) === cnt);
+  if (!c.length) c = L.filter(l => mismoTxt(l.op, g.op) && !(cnt && l.contenedor));
+  if (!c.length) {   // el número suelto de un pallet se repite en cada packing: aquí solo valen los códigos enteros
+    const de = new Map(), n = new Map(), T = g.tokens.filter(t => suelto(t) == null).map(PRD.canon); L.forEach(l => (l.pallets || []).forEach(t => de.set(PRD.canon(sinMarca(t)), l)));
+    T.forEach(k => { const l = de.get(k); if (l) n.set(l, (n.get(l) || 0) + 1); }); c = [...n.keys()].filter(l => n.get(l) >= Math.max(T.length, l.pallets.length) * 0.8);
+  }
+  return c.find(l => l.op) || c[0] || null;
+}
+function plDif(g, l) {   // → {k, l, doc, hoy, va, st}: «nuevo» se completa, «distinto» se decide, «igual» ya coincide
+  const out = [], igual = (k, a, b) => k === 'contenedor' ? Emb.normCnt(a) === Emb.normCnt(b) : k === 'pol' || k === 'pod' ? portEq(a, b) : k === 'gr' && G.keys(a).length && G.keys(b).length ? G.keys(a).join() === G.keys(b).join() : Emb.same(k, a, b);
+  [['op', 'N° de operación']].concat(PL_EMB).forEach(([k, t]) => {
+    const doc = String(g[k] || '').trim(), hoy = l[k] || (k === 'pod' && (cliFind(l.cliente) || {}).puerto) || ''; if (!doc) return;   // sin puerto propio, la operación enseña el de la ficha del cliente
+    out.push({k, l: t, doc, hoy, va: doc, st: !hoy ? 'nuevo' : igual(k, hoy, doc) ? 'igual' : 'distinto'});
+  });
+  if ((l.f_desp || g.f_desp || '') < repDesde()) return out;   // las anteriores a la fecha de corte están cerradas: sus pallets se quedan como estaban
+  const P = l.pallets || [], hay = P.filter(t => !sinCodigo(t)), de = L => t => L.some(x => mismoPal(x, t)), entran = g.tokens.filter(t => !de(hay)(t)), salen = hay.filter(t => !de(g.tokens)(t)), cod = L => L.slice(0, 6).join(', ') + (L.length > 6 ? ' y ' + (L.length - 6) + ' más' : '');
+  const ajenos = S.desp.lists.filter(x => x.id !== l.id && entran.some(de((x.pallets || []).filter(t => !sinCodigo(t)))));
+  if (entran.length || salen.length) out.push({k: 'pallets', l: 'Pallets', entran, salen, ajenos: ajenos.map(x => x.id), doc: n0(g.tokens.length), hoy: P.length ? n0(P.length) : '', st: salen.length || ajenos.length ? 'distinto' : 'nuevo',
+    va: salen.length || ajenos.length ? g.tokens.map(t => hay.find(x => mismoPal(x, t)) || t) : hay.concat(entran, P.filter(sinCodigo).slice(entran.length)),
+    dice: [entran.length ? 'Entran ' + cod(entran) : '', salen.length ? 'Salen ' + cod(salen) : '', ajenos.length ? 'Alguno está hoy en ' + ajenos.map(x => x.op || x.contenedor || 'otra lista').join(', ') + ' y saldría de ahí' : ''].filter(Boolean).join('. ')});
+  if (g.traz) {
+    const f = x => JSON.stringify(Traz.unpack(x).map(r => [Traz.canon(r.pallet), Traz.canon(r.traz), String(r.calibre), r.cajas].join()).sort()), st = !l.traz ? 'nuevo' : f(l.traz) === f(g.traz) ? 'igual' : 'distinto', txt = x => { const R = Traz.unpack(x); return n0(new Set(R.map(r => r.pallet)).size) + ' pallets · ' + n0(R.reduce((a, r) => a + r.cajas, 0)) + ' cajas'; };
+    out.push({k: 'traz', l: 'Hoja de trazabilidad', doc: txt(g.traz), hoy: l.traz ? txt(l.traz) : '', va: g.traz, st});
+  }
+  return out;
+}
+const plVa = (x, l) => x.st === 'nuevo' || (x.st === 'distinto' && !!PLM.rep[l.id + '|' + x.k]);
+const salida = (l, van, vuelven) => { const L = (l.salen || []).filter(t => !(vuelven || []).some(x => mismoPal(x, t))).concat(van), o = Object.assign({}, l, {pallets: l.pallets.filter(t => !van.some(x => mismoPal(x, t))), salen: L}); if (!L.length) delete o.salen; return o; };
+function plCompleta(l, g) {
+  let o = Object.assign({}, l); plDif(g, l).forEach(x => { if (!plVa(x, l)) return; o[x.k] = x.va; if (x.k === 'pallets') o = salida(o, x.salen, x.entran); });
+  return linkDest((S.desp.docs || []).reduce((acc, d) => eIs(d, acc) ? eApply(acc, d, null) : acc, o));   // y lo que ya traían los documentos del embarque
+}
+// las listas con lo que se completa. El pallet que entra en una sale de la otra
+const plListas = ya => ya.reduce((L, {g, l, D}) => {
+  const p = D.find(x => x.k === 'pallets' && plVa(x, l)), sale = o => p && p.ajenos.indexOf(o.id) >= 0;
+  return L.map(o => o.id === l.id ? plCompleta(o, g) : sale(o) ? salida(o, o.pallets.filter(t => p.entran.some(x => mismoPal(x, t)))) : o);
+}, S.desp.lists);
+const plYas = () => PLM.groups.map(g => ({g, l: g.ya && S.desp.lists.find(x => x.id === g.ya)})).filter(x => x.l).map(x => Object.assign(x, {D: plDif(x.g, x.l).filter(y => y.st !== 'igual')}));
+function drawYa(box, L, varios, info) {
+  const con = L.filter(x => x.D.length), sin = L.filter(x => !x.D.length), nom = l => l.op || l.contenedor || '(sin operación)', f = (k, v) => !v ? '—' : k === 'f_desp' || k === 'etd' || k === 'eta' ? fechaDMY(v) : v;
+  const sinNombre = l => !l.op || !l.cliente ? 'sin ' + [l.op ? '' : 'operación', l.cliente ? '' : 'cliente'].filter(Boolean).join(' ni ') + ' (se pone en «Editar»)' : '';
+  const otro = g => h('button', {class: 'btn plOtro', type: 'button', text: 'Es otro embarque', title: 'Cargarlo como una operación nueva', onclick: () => { g.ya = ''; drawPL(); }});
+  box.append(h('p', {class: 'ttl', id: 'plYa', text: L.length === 1 ? 'Ya está cargado en ' + nom(L[0].l) : n0(L.length) + ' ya están cargados'}));
+  if (con.length) box.append(h('div', {class: 'tw'}, h('table', {id: 'plYaT'}, h('thead', {}, h('tr', {}, ...['Dato', 'En el packing list', 'Hoy en la operación', 'Qué pasa'].map(t => h('th', {class: 'tl', text: t})))),
+    h('tbody', {}, ...[].concat(...con.map(({g, l, D}) => [h('tr', {class: 'op'}, h('td', {class: 'tl', colspan: '4'}, otro(g), h('b', {text: nom(l)}), h('small', {text: [l.op ? l.contenedor : '', l.cliente, varios ? g.archivo : '', sinNombre(l)].filter(Boolean).join(' · ')})))].concat(D.map(x =>
+      h('tr', {}, h('td', {class: 'tl', text: x.l}), h('td', {class: 'tl', text: f(x.k, x.doc)}), h('td', {class: 'tl', text: f(x.k, x.hoy)}), h('td', {class: 'tl'}, x.st === 'nuevo' ? h('span', {class: 'tk ok', text: 'Se completa'})
+        : h('label', {}, h('input', {type: 'checkbox', class: 'plRep', checked: !!PLM.rep[l.id + '|' + x.k], onchange: e => { PLM.rep[l.id + '|' + x.k] = e.target.checked; drawPL(); }}), ' Distinto: reemplazar'), x.dice ? h('small', {text: x.dice}) : null))))))))));
+  // la hoja de trazabilidad puede pasar cajas de un pallet a otro: se dice antes de guardar, como al cargarlo por primera vez
+  con.forEach(({g, l, D}) => { const zi = (info.find(x => x.id === l.id) || {}).pallets || []; if (D.some(x => x.k === 'traz' && plVa(x, l)) && zi.some(p => p.mov.length || p.falta.length || p.sobra > 0)) box.append(...(L.length > 1 ? [h('p', {class: 'hint', text: nom(l)})] : []), ...trazNotes(g, zi)); });
+  if (sin.length) box.append(h('p', {class: 'hint', id: 'plCompletos'}, (L.length === 1 ? 'Todo lo que trae el archivo ya coincide: no hay nada que actualizar. ' + (sinNombre(sin[0].l) ? 'Está ' + sinNombre(sin[0].l) + '. ' : '') : 'Sin nada que actualizar: ' + sin.map(x => nom(x.l)).join(', ') + '. '), L.length === 1 ? otro(sin[0].g) : null));
 }
 function usePasted() {
   const seen = new Set(), t = String(PLM.text || '').split(/[\s,;]+/).map(x => x.trim()).filter(x => { const c = PRD.canon(x); if (!c || seen.has(c)) return false; seen.add(c); return true; });
   if (!t.length) { PLM.err = 'Pega al menos un código de pallet.'; drawPL(); return; }
-  PLM.err = ''; PLM.name = 'Pegado a mano'; PLM.notes = []; PLM.groups = [newG({tokens: t})]; drawPL();
+  PLM.err = ''; PLM.name = 'Pegado a mano'; PLM.notes = []; PLM.groups = [newG({tokens: t})]; PLM.groups.forEach(g => { g.ya = (plYa(g) || {}).id || ''; }); drawPL();
 }
 async function doSavePL() {
   const mala = document.querySelector('#plBox input.dmy.bad'); if (mala) { toast('Esa fecha no es válida. Elígela en el calendario o escríbela como dd/mm/aa.'); mala.focus(); return; }   // plataforma
   PLM.saving = true; PLM.err = ''; drawPL();
   try {
-    const stamp = Date.now().toString(36), carga = todayStr();
-    const made = PLM.groups.map((g, i) => {
-      const L = {id: PLM.editId || 'D' + stamp + (PLM.groups.length > 1 ? String(i) : ''), archivo: PLM.name, f_carga: g.f_carga || carga, op: g.op.trim().toUpperCase(), cliente: g.cliente.trim(), via: g.via, pallets: g.tokens};
+    const stamp = Date.now().toString(36), carga = todayStr(), nuevos = PLM.groups.filter(g => !g.ya), ya = plYas().filter(x => x.D.some(d => plVa(d, x.l)));   // plataforma
+    const made = nuevos.map((g, i) => {
+      const L = {id: PLM.editId || 'D' + stamp + (nuevos.length > 1 ? String(i) : ''), archivo: g.archivo || PLM.name, f_carga: g.f_carga || carga, op: g.op.trim().toUpperCase(), cliente: g.cliente.trim(), via: g.via, pallets: g.tokens};
       PL_EMB.forEach(([k]) => { L[k] = String(g[k] || '').trim(); }); PL_EXTRA.forEach(k => { if (g[k] != null && g[k] !== '') L[k] = g[k]; });
       Object.keys(L).forEach(k => { if (L[k] === '') delete L[k]; });
       // si ya hay documentos del embarque (booking, guía) de este contenedor, completan lo que falta
       return linkDest((S.desp.docs || []).reduce((acc, d) => eIs(d, acc) ? eApply(acc, d, null) : acc, L));
     });
-    const lists = PLM.editId ? S.desp.lists.map(x => x.id === PLM.editId ? made[0] : x) : S.desp.lists.concat(made);
+    const lists = PLM.editId ? S.desp.lists.map(x => x.id === PLM.editId ? made[0] : x) : plListas(ya).concat(made);
     await persistDesp(lists); closeModal();
-    toast(made.length > 1 ? 'Listo: ' + made.length + ' packing list guardados (uno por contenedor)' + (S.mode === 'nodb' ? ' · sin guardar' : '') : 'Listo: packing list' + (made[0].op ? ' de la operación ' + made[0].op : '') + ' guardado' + (S.mode === 'nodb' ? ' · sin guardar' : ''));
+    if (ya.length) toast('Listo: ' + (made.length ? n0(made.length) + (made.length === 1 ? ' packing list guardado y ' : ' packing list guardados y ') : '') + (ya.length === 1 ? (ya[0].l.op || ya[0].l.contenedor || 'una operación') + ' actualizada' : n0(ya.length) + ' operaciones actualizadas') + (S.mode === 'nodb' ? ' · sin guardar' : ''));
+    else toast(made.length > 1 ? 'Listo: ' + made.length + ' packing list guardados (uno por contenedor)' + (S.mode === 'nodb' ? ' · sin guardar' : '') : 'Listo: packing list' + (made[0].op ? ' de la operación ' + made[0].op : '') + ' guardado' + (S.mode === 'nodb' ? ' · sin guardar' : ''));
   } catch (e) { PLM.saving = false; PLM.err = 'No se pudo guardar: ' + (e && e.message ? e.message : e); drawPL(); }
 }
 // Resumen de la hoja de trazabilidad de un contenedor frente a la producción
@@ -7521,57 +7598,64 @@ function trazNotes(g, zi) {
 function drawPL() {
   const box = $('plBox'); if (!box) return; box.textContent = '';
   box.append(h('h2', {text: PLM.editId ? 'Editar packing list' : 'Cargar packing list'}),
-    h('p', {class: 'hint', text: 'Los pallets que figuren en el packing list pasan a «Despachado». Contenedor, booking y fechas se leen del propio archivo; solo asigna la operación y el cliente.'}));
+    h('p', {class: 'hint', text: 'Los pallets que figuren en el packing list pasan a «Despachado». Contenedor, booking y fechas se leen del propio archivo; solo asigna la operación y el cliente.' + (PLM.editId ? '' : ' Si ya estaba cargado, se completa lo que le falta.')}));
   if (PLM.err) box.append(h('div', {class: 'note', style: 'background:var(--bad-soft)', text: PLM.err}));
   const close = h('button', {class: 'btn', type: 'button', text: 'Cerrar', onclick: closeModal});
-  if (PLM.busy) { box.append(h('p', {class: 'hint', style: 'margin:14px 0', text: 'Leyendo el archivo…'}), h('div', {class: 'row'}, close)); return; }
+  if (PLM.busy) { box.append(h('p', {class: 'hint', style: 'margin:14px 0', text: PLM.prog || 'Leyendo el archivo…'}), h('div', {class: 'row'}, close)); return; }
   if (!PLM.groups) {
-    const fi = h('input', {type: 'file', accept: '.xlsx,.xlsm,.xls,.csv,.txt', hidden: true, id: 'plFile', onchange: e => readPL(e.target.files[0])});
-    const dz = h('div', {class: 'drop'}, h('p', {text: 'Arrastra aquí el packing list que envía la planta'}), h('label', {class: 'btn pri'}, 'Elegir archivo', fi));
+    const fi = h('input', {type: 'file', accept: '.xlsx,.xlsm,.xls,.csv,.txt', multiple: true, hidden: true, id: 'plFile', onchange: e => readPL(e.target.files)});
+    const dz = h('div', {class: 'drop'}, h('p', {text: 'Arrastra aquí uno o varios packing list de la planta'}), h('label', {class: 'btn pri'}, 'Elegir archivos', fi));
     dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); }); dz.addEventListener('dragleave', () => dz.classList.remove('over'));
-    dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); readPL(e.dataTransfer.files[0]); });
+    dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); readPL(e.dataTransfer.files); });
     box.append(dz, h('p', {class: 'ttl', text: 'O pega los códigos de pallet'}),
       h('textarea', {id: 'plText', rows: '5', style: 'width:100%;font:inherit', placeholder: 'P-GJR-000001\nP-GJR-000002\n…', oninput: e => { PLM.text = e.target.value; }}, PLM.text),
       h('div', {class: 'row'}, h('button', {class: 'btn', id: 'plUse', type: 'button', text: 'Usar estos pallets', onclick: usePasted}), close));
     return;
   }
   const chip = (t, c) => h('span', {class: c || null, text: t});
-  const all = PLM.groups.reduce((a, g) => a.concat(g.tokens), []), multi = PLM.groups.length > 1;
+  const GS = PLM.groups.filter(g => !g.ya), ya = plYas(), all = GS.reduce((a, g) => a.concat(g.tokens), []), multi = GS.length > 1;   // plataforma: GS, los que aún no están cargados
+  box.append(h('div', {class: 'row'}, h('b', {text: PLM.name || 'Packing list'})), ...PLM.notes.map(t => h('div', {class: 'note', text: t})));
   // producción con la trazabilidad de lo que se está cargando (y de los packing list ya guardados)
-  const hyp = S.desp.lists.filter(l => l.id !== PLM.editId).concat(PLM.groups.map((g, i) => ({id: '__g' + i, op: g.op, contenedor: g.contenedor, pallets: g.tokens, traz: g.traz}))), hz = (prodDerive(), Traz.apply(PS.rep.rows, hyp));
-  const stAll = plStats(all, PLM.editId, hz.rows, PLM.groups[0]), miss = stAll.miss;
+  const hyp = plListas(ya).filter(l => l.id !== PLM.editId).concat(GS.map((g, i) => ({id: '__g' + i, op: g.op, contenedor: g.contenedor, pallets: g.tokens, traz: g.traz}))), hz = (prodDerive(), Traz.apply(PS.rep.rows, hyp));
+  const stAll = plStats(all, PLM.editId, hz.rows, GS[0]), miss = stAll.miss;
+  if (ya.length) drawYa(box, ya, PLM.groups.length > 1, hz.info);
+  if (ya.length && GS.length) box.append(h('p', {class: 'ttl', id: 'plNuevos', text: GS.length === 1 ? 'Uno es nuevo' : n0(GS.length) + ' son nuevos'}));
+  if (multi && new Set(GS.map(g => g.archivo)).size < GS.length) box.append(h('div', {class: 'note', text: 'Hay archivos con varios contenedores: los separé en un packing list por contenedor. Asigna a cada uno su operación.'}));
   const sum = h('div', {class: 'sum', id: 'plSum'}, chip(n0(stAll.tokens) + ' pallets en la lista'), chip(n0(stAll.found) + ' con producción cargada'), chip(n0(stAll.cajas) + ' cajas · ' + n0(stAll.kg) + ' kg PT'));
-  if (multi) sum.append(chip(n0(PLM.groups.length) + ' contenedores'));
+  if (multi) sum.append(chip(n0(GS.length) + ' contenedores'));
   if (miss.length) sum.append(chip(n0(miss.length) + ' sin producción todavía (se guardan igual)', 'w'));
   if (stAll.ya) sum.append(chip(n0(stAll.ya) + ' ya figuraban en otro packing list: pasan a este', 'w'));
-  box.append(h('div', {class: 'row'}, h('b', {text: PLM.name || 'Packing list'})), sum, ...PLM.notes.map(t => h('div', {class: 'note', text: t})));
+  if (GS.length) box.append(sum);
   if (miss.length) box.append(h('details', {id: 'plMiss'}, h('summary', {text: 'Ver los pallets que no encuentro en la producción'}), h('p', {class: 'hint', text: miss.slice(0, 60).join(' · ') + (miss.length > 60 ? ' … y ' + (miss.length - 60) + ' más' : '')})));
   const dl = h('datalist', {id: 'plClis'}, ...clientNames().map(n => h('option', {value: n})));
   box.append(dl);
-  PLM.groups.forEach((g, i) => {
+  GS.forEach((g, i) => {
     const sx = i ? String(i) : '', st = plStats(g.tokens, PLM.editId, hz.rows, g), dudan = g.tokens.some(t => suelto(t) != null) ? deNumeros({id: PLM.editId, pallets: g.tokens, op: g.op, f_desp: g.f_desp}).entre : [], zi = (hz.info.find(x => x.id === '__g' + i) || {}).pallets || [];
     const inp = (id, label, key, o) => h('label', {class: 'fl'}, h('span', {text: label}), h('input', Object.assign({type: 'text', id: id + sx, value: g[key], style: 'min-width:170px', onchange: e => { g[key] = e.target.value; if (key === 'op') g.op = e.target.value.toUpperCase(); if (key === 'cliente') { const c = cliFind(e.target.value); if (c) { if (!g.viaSet) g.via = viaOf(c); if (c.puerto && (!g.pod || g.podAuto)) { g.pod = c.puerto; g.podAuto = true; } } } drawPL(); }}, o || {})));
     const det = [g.contenedor ? 'Contenedor ' + g.contenedor : '', g.booking ? 'Booking ' + g.booking : '', g.f_desp ? 'Despacho ' + fechaDMY(g.f_desp) : ''].filter(Boolean);
     const lost = [!g.contenedor ? 'contenedor' : '', !g.booking ? 'booking' : '', !g.f_desp ? 'fecha de despacho' : ''].filter(Boolean);
     const blk = h('div', {class: 'plg', id: 'plG' + sx, style: multi ? 'border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0' : 'margin:10px 0'});
-    blk.append(h('p', {class: 'ttl', id: 'plT' + sx, text: (multi ? (i + 1) + '. ' : '') + (det.length ? det.join(' · ') : 'Operación y cliente')}),
+    blk.append(h('p', {class: 'ttl', id: 'plT' + sx, text: (multi ? (i + 1) + '. ' : '') + (det.length ? det.join(' · ') : 'Operación y cliente')}), ...(multi && g.archivo ? [h('p', {class: 'hint', text: g.archivo})] : []),
       ...(multi ? [h('div', {class: 'sum'}, chip(n0(g.tokens.length) + ' pallets'), chip(n0(st.cajas) + ' cajas · ' + n0(st.kg) + ' kg PT'))] : []),
       ...g.notes.map(t => h('div', {class: 'note', text: t})),
       ...(dudan.length ? [h('div', {class: 'note', id: 'plDuda' + sx, text: 'Los pallets vienen solo con su número, y esos números existen en ' + dudan.join(' y en ') + ': no sé de cuál son. Pega los códigos completos.'})] : []),   // plataforma
       ...trazNotes(g, zi),
       h('div', {class: 'row'}, inp('plOp', 'N° de operación', 'op', {placeholder: '26EXP-00001'}), inp('plCli', 'Cliente', 'cliente', {list: 'plClis', placeholder: S.cli.rows.length ? 'Elige o escribe' : 'Escribe el cliente'}),
         h('label', {class: 'fl'}, h('span', {text: 'Se factura a través de'}), h('select', {id: 'plVia' + sx, onchange: e => { g.via = e.target.value; g.viaSet = true; }}, h('option', {value: '', selected: !g.via, text: 'Directo al cliente'}), ...interNames().map(n => h('option', {value: n, selected: n === g.via, text: n}))))));
+    const esa = !PLM.editId && S.desp.lists.find(l => mismoTxt(l.op, g.op));   // plataforma: el contenedor no es el mismo, pero la operación sí
+    if (esa) blk.append(h('div', {class: 'note', id: 'plEsa' + sx}, esa.op + ' ya está cargada' + (esa.contenedor ? ' con el contenedor ' + esa.contenedor : '') + '. ', h('button', {class: 'btn', type: 'button', text: 'Completarla con este archivo', onclick: () => { g.ya = esa.id; drawPL(); }})));
     if (g.op && !opOk(g.op)) blk.append(h('p', {class: 'hint', id: 'plOpHint' + sx, text: 'El formato habitual es 26EXP-00001 (año, EXP y 5 dígitos). Si es otra numeración, puedes guardarla igual.'}));
     if (g.cliente && S.cli.rows.length && !cliFind(g.cliente)) blk.append(h('p', {class: 'hint', id: 'plCliHint' + sx, text: 'Ese cliente todavía no está en el módulo Clientes: puedes guardarlo igual y registrarlo después.'}));
     const d = h('details', Object.assign({id: 'plEmb' + sx}, lost.length || g.emb ? {open: true} : {}), h('summary', {text: lost.length ? 'Datos del embarque · el archivo no trae: ' + lost.join(', ') : 'Datos del embarque (leídos del archivo)'}),
       h('div', {class: 'row'}, ...PL_EMB.map(([k, l, t]) => h('label', {class: 'fl'}, h('span', {text: l}), t ? dateField('plE_' + k + sx, g[k], v => { g[k] = v; }) : h('input', {type: 'text', id: 'plE_' + k + sx, value: g[k], style: 'min-width:150px', onchange: e => { g[k] = e.target.value; if (k === 'pod') g.podAuto = false; drawPL(); }})))));
     d.addEventListener('toggle', () => { g.emb = d.open; });
     blk.append(d);
-    if (multi && i === 0) blk.append(h('div', {class: 'row'}, h('button', {class: 'btn', id: 'plCopy', type: 'button', text: 'Usar este cliente en todos los contenedores', onclick: () => { PLM.groups.forEach((x, j) => { if (j) { x.cliente = g.cliente; x.via = g.via; x.viaSet = g.viaSet; const c = cliFind(g.cliente); if (c && c.puerto && (!x.pod || x.podAuto)) { x.pod = c.puerto; x.podAuto = true; } } }); drawPL(); }})));
+    if (multi && i === 0) blk.append(h('div', {class: 'row'}, h('button', {class: 'btn', id: 'plCopy', type: 'button', text: 'Usar este cliente en todos los contenedores', onclick: () => { GS.forEach((x, j) => { if (j) { x.cliente = g.cliente; x.via = g.via; x.viaSet = g.viaSet; const c = cliFind(g.cliente); if (c && c.puerto && (!x.pod || x.podAuto)) { x.pod = c.puerto; x.podAuto = true; } } }); drawPL(); }})));
     box.append(blk);
   });
-  box.append(h('div', {class: 'row'}, h('button', {class: 'btn pri', id: 'plSave', type: 'button', disabled: PLM.saving, text: PLM.saving ? 'Guardando…' : (PLM.editId ? 'Guardar cambios' : (multi ? 'Guardar ' + PLM.groups.length + ' packing list' : 'Guardar packing list')), onclick: doSavePL}),
-    !PLM.editId ? h('button', {class: 'btn', type: 'button', disabled: PLM.saving, text: 'Elegir otro archivo', onclick: () => { resetPLM(); drawPL(); }}) : null, close));
+  const act = ya.filter(x => x.D.some(d => plVa(d, x.l))).length, guarda = (multi ? 'Guardar ' + GS.length + ' packing list' : 'Guardar packing list') + (act ? ' y actualizar ' + act : ''), actualiza = act === 1 ? 'Actualizar la operación' : 'Actualizar ' + act + ' operaciones';
+  box.append(h('div', {class: 'row fija'}, h('button', {class: 'btn pri', id: 'plSave', type: 'button', disabled: PLM.saving || (!GS.length && !act), text: PLM.saving ? 'Guardando…' : PLM.editId ? 'Guardar cambios' : GS.length ? guarda : act ? actualiza : 'Nada que actualizar', onclick: doSavePL}),
+    !PLM.editId ? h('button', {class: 'btn', type: 'button', disabled: PLM.saving, text: 'Elegir otros archivos', onclick: () => { resetPLM(); drawPL(); }}) : null, close));
 }
 
 // plataforma: dónde queda lo que se carga aquí
@@ -7917,7 +8001,12 @@ function drawEM() {
     dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); readEmbs(e.dataTransfer.files); });
     box.append(dz, h('div', {class: 'row'}, close)); return;
   }
-  let good = 0;
+  let good = 0; const muchos = EM.res.length > 3;
+  if (muchos) {   // plataforma: el resumen primero, y de cada documento solo lo que hace
+    const leidos = EM.res.filter(r => r.tipo && !r.E.length), con = leidos.filter(r => eMatch(r).length), de = st => con.filter(r => eMatch(r).some(l => eStatus(r, l).some(x => x.st === st))).length, chip = (n, t, c) => n ? [h('span', {class: c || null, text: n0(n) + ' ' + t})] : [];
+    box.append(h('div', {class: 'sum', id: 'emRes'}, chip(EM.res.length, 'documentos'), chip(de('nuevo'), 'completan datos'), chip(con.filter(r => eMatch(r).every(l => eStatus(r, l).every(x => x.st === 'igual'))).length, 'ya coinciden'), chip(de('distinto'), 'con datos distintos: se quedan como están si no los marcas', 'w'),
+      chip(leidos.length - con.length, 'sin su packing list todavía', 'w'), chip(EM.res.length - leidos.length, 'no se pudieron leer', 'e')));
+  }
   EM.res.forEach((r, ri) => {
     const blk = h('div', {class: 'emd', style: 'border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0'});
     blk.append(h('p', {class: 'ttl', text: r.name + (r.tipo ? ' · ' + EDOC[r.tipo] : '')}));
@@ -7938,9 +8027,10 @@ function drawEM() {
         h('td', {class: 'tl'}, act != null ? act : h('label', {}, h('input', {type: 'checkbox', class: 'emRep', checked: !!EM.rep[l.id + '|' + x.k], onchange: e => { EM.rep[l.id + '|' + x.k] = e.target.checked; }}), ' Distinto: reemplazar')));
     })));
     ms.forEach(l => { const x = eStatus(r, l).find(y => y.k === 'termo' && y.st === 'distinto'); if (x) blk.append(h('div', {class: 'note', style: 'background:var(--bad-soft)', text: 'Los termógrafos de la guía (' + x.doc + ') no coinciden con los del packing list de ' + eListTxt(l) + ' (' + x.cur + '). Revisa cuál es el correcto antes de guardar.'})); });
-    blk.append(h('div', {class: 'tw'}, tb)); box.append(blk);
+    const van = uniq(rows.filter(y => y.x.st === 'nuevo').map(y => Emb.LABEL[y.x.k])), otros = rows.filter(y => y.x.st === 'distinto').length;
+    blk.append(muchos ? h('details', {}, h('summary', {text: !ms.length ? 'Ver lo que trae' : (van.length ? 'Se completa: ' + van.join(', ') : otros ? 'Nada nuevo' : 'Todo coincide') + (otros ? ' · ' + n0(otros) + (otros === 1 ? ' dato distinto' : ' datos distintos') : '')}), h('div', {class: 'tw'}, tb)) : h('div', {class: 'tw'}, tb)); box.append(blk);
   });
-  box.append(h('div', {class: 'row'}, h('button', {class: 'btn pri', id: 'emSave', type: 'button', disabled: EM.saving || !good, text: EM.saving ? 'Guardando…' : 'Guardar', onclick: doSaveEm}),
+  box.append(h('div', {class: 'row fija'}, h('button', {class: 'btn pri', id: 'emSave', type: 'button', disabled: EM.saving || !good, text: EM.saving ? 'Guardando…' : 'Guardar', onclick: doSaveEm}),
     h('button', {class: 'btn', type: 'button', disabled: EM.saving, text: 'Elegir otros archivos', onclick: () => { resetEM(); drawEM(); }}), close));
 }
 // ---- Tarjeta en Operaciones: documentos cargados ----

@@ -194,6 +194,12 @@ Cada submódulo tiene «Cargar información» y «Reportes», con su propia dire
 - El packing list de la planta se carga solo en Operaciones › Cargar información, a petición de GJR; los pallets que figuran en él pasan a «Despachado» en Packing.
 - Un pallet se busca por su código entero, también si es de solo números (`26-45-00001`). Hay packing list que traen nada más el número, y cada planta numera desde el 1: son del packing que tiene más de ellos en cámara, y si dos empatan se avisa (`deNumeros`).
 
+**Un packing list que ya está cargado se reconoce**, a petición de GJR (02/01/27), y no se duplica (`plYa`): por el contenedor de ese mismo viaje, que vuelve a salir meses después; si no, por el número de operación o porque otra lista ya tiene casi todos sus pallets.
+
+- Se completa lo que le falta, y lo que es distinto solo se reemplaza si se marca (`plDif`, `plCompleta`). En las operaciones anteriores a `revDesde` no se miran ni los pallets ni la hoja de trazabilidad: sus cajas se quedan como estaban.
+- Se suben uno o varios a la vez, igual que los documentos del embarque. Los termógrafos vienen en el packing list y la DAM, en la guía de exportación; «Falta», en «Operaciones registradas», dice cuál le falta a cada una.
+- El pallet que una versión nueva del packing list ya no trae queda en `salen` de su lista, porque la fila guardada dice su operación y mandaría (`salidas`). El que entra sale de la otra (`plListas`).
+
 **Los datos se cargan en la web**, en «Cargar información» de cada submódulo. Todo lo que había en el programa de costeo entró con su XML completo en diciembre de 2026; desde el 30/12/26 ya no se sube ni se exporta, a petición de GJR. Quien lo necesite tiene ese código en el historial (bloque `copia` y `exportXml`).
 
 **Las secciones `completo_…`:**
@@ -210,6 +216,7 @@ Cada submódulo tiene «Cargar información» y «Reportes», con su propia dire
 - lo del reporte del packing que se explica arriba: sin el paso ni la ventana que el programa trae para él en Materia Prima; los títulos y los datos nuevos en `PF` y `FIELDS` (con `MAS`), `cod`, `unir`, `cruce`, `lotFor` y `link` (nunca unen por el número solo si las guías son distintas), `hojaLotes`, `packingDe`, `detalleLotes`, la ventana `PU` entera, `espera` y `deNumeros`;
 - en el Paso 3 (el 4 del programa), sin el precio del descarte, que se pone en Packing (bloque `lotes`), y guardar ahí otro dato de un lote no toca su venta;
 - en el Paso 2 (el 3 del programa), los recibos y facturas que unen sus guías con guiones, «EG07-0001-0002» (`LISTA_GUION`); el reparto guía por guía, con los kg enteros si así el precio por kg sale exacto y sin esperar a la guía que aún no tiene lote (`splitMulti`); la tabla que enseña esa cuenta (`dmRep`), y el aviso cuando la MO por kg no es la de los dos meses anteriores (`avisaMo`);
+- en Operaciones, lo del packing list que ya está cargado: `leerPL` y `readPL` (varios archivos), `plYa`, `plDif`, `plCompleta`, `plListas`, `drawYa`, lo suyo en `drawPL` y `doSavePL`, `salen` en `salidas`, la columna «Falta» y, en los documentos del embarque, el resumen cuando son muchos y las guías de la serie T;
 - los submódulos que se abren desde otro módulo (`CASA` y `situar`) y su nombre, también en los textos, el PDF y el Excel: «Materia Prima» es «Análisis de Materia Prima» en el programa, y «Packing», «Producción»;
 - en Clientes, la llamada al reporte por cliente (en `renderCli` y en `REPORTE`);
 - los filtros: abren en el año y mes actuales, cada uno ofrece lo que existe con los demás, y «Año» en Operaciones y Dashboard es el del embarque (la campaña va aparte);
