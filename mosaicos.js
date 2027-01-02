@@ -84,7 +84,7 @@ window.Mosaicos = (function () {
       var filas = Math.ceil(n / col), ancho = (w - hueco * (col - 1)) / col, alto = Math.max(108, Math.min(cel ? 200 : 300, Math.floor((libre - hueco * (filas - 1)) / filas)));
       return { col: col, ancho: ancho, alto: alto, vale: Math.min(ancho, alto * 1.3, 340) };
     }
-    var T = (n < 4 ? [cel ? 1 : n] : n === 5 || n === 6 ? [3, 2] : [4, 2]).map(reparte).reduce(function (a, b) { return b.vale > a.vale ? b : a; });   // el reparto con los mosaicos más holgados
+    var T = (n < 4 ? [cel ? 1 : n === 1 ? 3 : n] : n === 5 || n === 6 ? [3, 2] : [4, 2]).map(reparte).reduce(function (a, b) { return b.vale > a.vale ? b : a; });   // el reparto con los mosaicos más holgados
     g.style.gridGap = hueco + 'px'; g.style.gridTemplateColumns = 'repeat(' + T.col + ',minmax(0,1fr))'; g.style.gridAutoRows = T.alto + 'px'; g.classList.toggle('sin', T.alto < (T.ancho < 215 ? 210 : 150));
     pon('--aire', (T.ancho < 215 ? 13 : T.alto < 200 ? 17 : 21) + 'px'); pon('--dice', (T.ancho > 340 ? 15 : 13.5) + 'px');
     for (i = 0; i < n; i++) g.children[i].style.gridColumn = i === n - 1 && T.col === 2 && n % 2 ? 'span 2' : '';   // el que queda solo en su fila la ocupa entera

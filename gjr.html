@@ -436,7 +436,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--gris-bg);color:var(--gris
       <a class="module-card comercial" id="card-abastecimiento" href="abastecimiento_campo.html">
         <div class="mod-icon dorado"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B5E20" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V11M12 14.6c-4.2 0-6.8-2.3-6.8-6.8 4.2 0 6.8 2.3 6.8 6.8ZM12 11c0-4.2 2.4-6.8 6.9-6.8 0 4.5-2.7 6.8-6.9 6.8ZM4 21h16"/></svg></div>
         <div class="mod-title">Abastecimiento y Campo</div>
-        <div class="mod-desc">Módulo nuevo, todavía sin submódulos.</div>
+        <div class="mod-desc">Metas de abastecimiento: kilos reales, proyectados y meta por ingeniero.</div>
         <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
       </a>
       <a class="module-card comercial" id="card-produccion" href="produccion.html">
@@ -455,12 +455,6 @@ body{font-family:'DM Sans',sans-serif;background:var(--gris-bg);color:var(--gris
         <div class="mod-icon dorado"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B5E20" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M17 7.5C17 5.6 15 4.5 12 4.5S7 5.7 7 8s2 3.2 5 3.8 5 1.6 5 4-2.2 3.7-5 3.7-5-1.2-5-3.2"/></svg></div>
         <div class="mod-title">Costeo operativo</div>
         <div class="mod-desc">Costo por lote y resultado por contenedor: materia prima, producción, ventas y tarifas.</div>
-        <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
-      </a>
-      <a class="module-card comercial" id="card-metas" href="metas.html">
-        <div class="mod-icon dorado"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B5E20" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h13l-3 4 3 4H5"/></svg></div>
-        <div class="mod-title">Metas de abastecimiento</div>
-        <div class="mod-desc">Kilos reales, proyectados y meta por ingeniero, con su reporte semanal en PDF.</div>
         <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
       </a>
       <a class="module-card comercial" id="card-divisas" href="control_divisas.html">
@@ -530,7 +524,7 @@ const MODULO_CARD = {
   defectos:      'card-aseguramiento',
   evaluacion:    'card-aseguramiento',
   costeo:        'card-costeo',
-  metas:         'card-metas',
+  metas:         'card-abastecimiento',   // submódulo de Abastecimiento y Campo
   divisas:       'card-divisas',
   crm:           'card-crm'
 };
@@ -587,7 +581,7 @@ function cerrarSesion(){ GJRAcceso.salir(); }
 // ══ ENTRADA: con la sesión ya comprobada por acceso.js ══
 GJRAcceso.comprobado.then(function(p){ if(p) mostrarDashboard(usuarioDesdePerfil(p)); });
 </script>
-<script src="nav.js?v=16"></script>
-<script src="marco.js?v=13"></script>
+<script src="nav.js?v=17"></script>
+<script src="marco.js?v=14"></script>
 </body>
 </html>

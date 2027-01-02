@@ -36,14 +36,13 @@
       etiqueta: 'Grupo Juan Ruiz',
       inicio: 'gjr.html',
       items: [
-        ['Abastecimiento y Campo', 'abastecimiento_campo.html'],
-        ['Producción',    'produccion.html'],
         /* Un módulo que agrupa a otros lleva detrás sus páginas: al abrir una sigue marcado, y tocarlo vuelve a sus mosaicos */
+        ['Abastecimiento y Campo', 'abastecimiento_campo.html', ['metas.html']],
+        ['Producción',    'produccion.html'],
         ['Aseguramiento de la Calidad', 'aseguramiento_calidad.html',
           ['sistema_trazabilidad_grupo_juan_ruiz.html', 'dashboard_defectos_criticos.html', 'evaluacion_productores.html']],
         ['Liquidaciones', 'liquidaciones_app_v6.html'],
         ['Costeo',        'costeo_operativo.html'],
-        ['Metas',         'metas.html'],
         ['CRM',           'crm.html'],
         ['Divisas',       'control_divisas.html'],
         ['Viáticos',      'viaticos.html']

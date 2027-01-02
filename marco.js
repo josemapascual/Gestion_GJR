@@ -15,13 +15,12 @@
 
   var MENU = [
     ['Grupo Juan Ruiz', [
-      ['Abastecimiento y Campo', 'abastecimiento_campo.html'],
+      ['Abastecimiento y Campo', 'abastecimiento_campo.html', ['metas.html']],   // detrás, las páginas de sus submódulos: al abrir una sigue marcado
       ['Producción',    'produccion.html'],
-      ['Aseguramiento de la Calidad', 'aseguramiento_calidad.html',   // detrás, las páginas de sus submódulos: al abrir una sigue marcado
+      ['Aseguramiento de la Calidad', 'aseguramiento_calidad.html',
         ['sistema_trazabilidad_grupo_juan_ruiz.html', 'dashboard_defectos_criticos.html', 'evaluacion_productores.html']],
       ['Liquidaciones', 'liquidaciones_app_v6.html'],
-      ['Costeo operativo', 'costeo_operativo.html'],
-      ['Metas',         'metas.html']
+      ['Costeo operativo', 'costeo_operativo.html']
     ]],
     ['Comercial', [
       ['CRM',      'crm.html'],
