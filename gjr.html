@@ -445,12 +445,6 @@ body{font-family:'DM Sans',sans-serif;background:var(--gris-bg);color:var(--gris
         <div class="mod-desc">Módulo nuevo, todavía sin submódulos.</div>
         <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
       </a>
-      <a class="module-card comercial" id="card-liquid" href="liquidaciones_app_v6.html">
-        <div class="mod-icon dorado">🧮</div>
-        <div class="mod-title">Liquidaciones</div>
-        <div class="mod-desc">Liquidaciones a productores por lote y campaña.</div>
-        <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
-      </a>
       <a class="module-card comercial" id="card-costeo" href="costeo_operativo.html">
         <div class="mod-icon dorado"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B5E20" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M17 7.5C17 5.6 15 4.5 12 4.5S7 5.7 7 8s2 3.2 5 3.8 5 1.6 5 4-2.2 3.7-5 3.7-5-1.2-5-3.2"/></svg></div>
         <div class="mod-title">Costeo operativo</div>
@@ -461,12 +455,6 @@ body{font-family:'DM Sans',sans-serif;background:var(--gris-bg);color:var(--gris
         <div class="mod-icon dorado">💱</div>
         <div class="mod-title">Divisas</div>
         <div class="mod-desc">Tipos de cambio y tesorería de las dos empresas.</div>
-        <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
-      </a>
-      <a class="module-card comercial" id="card-viaticos" href="viaticos.html">
-        <div class="mod-icon dorado">🧳</div>
-        <div class="mod-title">Viáticos</div>
-        <div class="mod-desc">Gastos de viaje del personal de campo.</div>
         <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
       </a>
       <a class="module-card comercial" id="card-crm" href="crm.html">
@@ -488,6 +476,23 @@ body{font-family:'DM Sans',sans-serif;background:var(--gris-bg);color:var(--gris
         <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
       </a>
 
+    </div>
+
+    <!-- MÓDULOS DE ADMINISTRACIÓN: el mismo grupo que en los menús -->
+    <div class="section-label">Administración</div>
+    <div class="modules-grid" id="grid-administracion">
+      <a class="module-card comercial" id="card-liquid" href="liquidaciones_app_v6.html">
+        <div class="mod-icon dorado">🧮</div>
+        <div class="mod-title">Liquidaciones</div>
+        <div class="mod-desc">Liquidaciones a productores por lote y campaña.</div>
+        <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
+      </a>
+      <a class="module-card comercial" id="card-viaticos" href="viaticos.html">
+        <div class="mod-icon dorado">🧳</div>
+        <div class="mod-title">Viáticos</div>
+        <div class="mod-desc">Gastos de viaje del personal de campo.</div>
+        <div class="mod-link">Abrir módulo <span class="mod-arrow">→</span></div>
+      </a>
     </div>
 
     <!-- Info de acceso -->
@@ -581,7 +586,7 @@ function cerrarSesion(){ GJRAcceso.salir(); }
 // ══ ENTRADA: con la sesión ya comprobada por acceso.js ══
 GJRAcceso.comprobado.then(function(p){ if(p) mostrarDashboard(usuarioDesdePerfil(p)); });
 </script>
-<script src="nav.js?v=17"></script>
-<script src="marco.js?v=14"></script>
+<script src="nav.js?v=18"></script>
+<script src="marco.js?v=15"></script>
 </body>
 </html>

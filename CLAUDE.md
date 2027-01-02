@@ -34,13 +34,15 @@ Las piezas comunes se cargan con versión (`nav.js?v=9`). **Si cambias una, sube
 | › Resultados de Laboratorio (hasta el 01/01/27, «Trazabilidad»; la de los reclamos es un apartado de Costeo operativo › Producción) | `sistema_trazabilidad_grupo_juan_ruiz.html`, `traza_lectores.js`, `traza_motor.js` | `traza` | tablas `gjr_lab_informe`, `gjr_lab_carga` y los PDF en Storage |
 | › Reclamos - Arribos (hasta el 01/01/27, «Defectos críticos») | `dashboard_defectos_criticos.html` | `defectos` | `gjr_kv`: `gjr_defectos_dataset`, `gjr_defectos_calificacion`; al cargar lee Costeo operativo, sin costos |
 | › Evaluación de Proveedores (hasta el 01/01/27, «Evaluación de productores») | `evaluacion_productores.html` | `evaluacion` | tablas `gjr_eval_lote`, `gjr_eval_informe`; lee Liquidaciones, Reclamos - Arribos y, de Costeo operativo, el proveedor de cada lote (quien no entra a Costeo, con la función `gjr_eval_proveedores`, que no devuelve costos) |
-| Liquidaciones | `liquidaciones_app_v6.html`, `lector_planta.js` | `liqui_gjr` | `gjr_kv`: `jr_liq_v5`, `jr_precios_v1`, `jr_analytics_v1`, `jr_cotizaciones_v1`, `jr_clientes_gjr_v1`; lee `gjr_reporte_planta`, que escribe Costeo |
 | Costeo operativo | `costeo_operativo.html` | `costeo`; por submódulo, ver «Accesos por submódulo» | tablas `gjr_costeo_lote`, `gjr_costeo_guia` y `gjr_costeo_config` (producción, operaciones, clientes, precios, tarifas, materiales y costeo: claves `completo_…`; base de agricultores: clave `agricultores`; facturas de venta y sus notas: clave `facturas_venta`); `gjr_kv`: `gjr_reporte_planta` |
 | CRM | `crm.html` | `crm` | `gjr_kv`: `jr_crm_v1` |
 | Divisas | `control_divisas.html` | `divisas` | `gjr_kv`: `jr_divisas_ops`, `gjr_tc_mercado_hist` |
+| Liquidaciones | `liquidaciones_app_v6.html`, `lector_planta.js` | `liqui_gjr` | `gjr_kv`: `jr_liq_v5`, `jr_precios_v1`, `jr_analytics_v1`, `jr_cotizaciones_v1`, `jr_clientes_gjr_v1`; lee `gjr_reporte_planta`, que escribe Costeo |
 | Viáticos | `viaticos.html` | `viaticos` | tabla `viaticos` |
 
 El módulo Descarte se retiró el 01/01/27, a petición de GJR: lo reemplaza «Venta Nacional», en Costeo operativo › Producción, y `descarte.html` solo lleva allí. Lo que tenía guardado sigue en `gjr_kv` (`gjr_descarte_dataset` y `descarte_provider_names_v1`), sin uso.
+
+En los menús y en la portada, los módulos van por grupos: Liquidaciones y Viáticos, en Administración (Liquidaciones, desde el 02/01/27, a petición de GJR).
 
 `gjr.html` es la portada de GJR; `index.html`, el acceso y el índice. Las pantallas de Tropical Báez usan las tablas `erp_*`.
 

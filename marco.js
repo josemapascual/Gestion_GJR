@@ -19,7 +19,6 @@
       ['Producción',    'produccion.html'],
       ['Aseguramiento de la Calidad', 'aseguramiento_calidad.html',
         ['sistema_trazabilidad_grupo_juan_ruiz.html', 'dashboard_defectos_criticos.html', 'evaluacion_productores.html']],
-      ['Liquidaciones', 'liquidaciones_app_v6.html'],
       ['Costeo operativo', 'costeo_operativo.html']
     ]],
     ['Comercial', [
@@ -27,7 +26,8 @@
       ['Divisas',  'control_divisas.html']
     ]],
     ['Administración', [
-      ['Viáticos', 'viaticos.html']
+      ['Liquidaciones', 'liquidaciones_app_v6.html'],
+      ['Viáticos',      'viaticos.html']
     ]],
     ['Ir a', [
       ['Tropical Báez', 'tb.html'],
