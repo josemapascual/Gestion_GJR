@@ -210,6 +210,7 @@ const TB = [
 ];
 /* Un módulo que agrupa a otros lleva al final los permisos de sus submódulos: se abre con cualquiera de ellos, o siempre si aún no tiene */
 const GJR = [
+  ['abastecimiento','Abastecimiento y Campo', 'Módulo nuevo, todavía sin submódulos',   'abastecimiento_campo.html', []],
   ['produccion','Producción',    'Módulo nuevo, todavía sin submódulos',            'produccion.html', []],
   ['aseguramiento','Aseguramiento de la Calidad', 'Resultados de Laboratorio, Reclamos - Arribos y Evaluación de Proveedores', 'aseguramiento_calidad.html', ['traza', 'defectos', 'evaluacion']],
   ['liqui_gjr', 'Liquidaciones', 'Liquidaciones de campaña',                        'liquidaciones_app_v6.html'],
@@ -422,6 +423,6 @@ async function cargarPerfil(recienEntrado){
 $('p').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
 $('c2').addEventListener('keydown', e => { if (e.key === 'Enter') guardarClave(); });
 </script>
-<script src="nav.js?v=15"></script>
+<script src="nav.js?v=16"></script>
 </body>
 </html>

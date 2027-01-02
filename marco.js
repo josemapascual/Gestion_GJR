@@ -15,6 +15,7 @@
 
   var MENU = [
     ['Grupo Juan Ruiz', [
+      ['Abastecimiento y Campo', 'abastecimiento_campo.html'],
       ['Producción',    'produccion.html'],
       ['Aseguramiento de la Calidad', 'aseguramiento_calidad.html',   // detrás, las páginas de sus submódulos: al abrir una sigue marcado
         ['sistema_trazabilidad_grupo_juan_ruiz.html', 'dashboard_defectos_criticos.html', 'evaluacion_productores.html']],
@@ -38,7 +39,7 @@
   var actual = (location.pathname.split('/').pop() || '').toLowerCase();
   var PROPIAS = ['sistema_trazabilidad_grupo_juan_ruiz.html','dashboard_defectos_criticos.html',
                  'evaluacion_productores.html','liquidaciones_app_v6.html','costeo_operativo.html','metas.html','crm.html',
-                 'control_divisas.html','viaticos.html','gjr.html','produccion.html','aseguramiento_calidad.html'];
+                 'control_divisas.html','viaticos.html','gjr.html','abastecimiento_campo.html','produccion.html','aseguramiento_calidad.html'];
   if (PROPIAS.indexOf(actual) === -1) return;   // fuera de GJR no se toca nada
 
   var esc = function (s) {

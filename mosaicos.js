@@ -1,13 +1,13 @@
 /* ══════════════════════════════════════════════════════════════
    mosaicos.js · Inicio de un módulo que agrupa a otros
    Un mosaico por submódulo, con su ícono, como en Costeo operativo (de su
-   bloque «mosaicos» salen este dibujo y este reparto). Lo usan
-   aseguramiento_calidad.html y produccion.html, al final del <body>:
+   bloque «mosaicos» salen este dibujo y este reparto). Va al final del
+   <body> de cada uno de esos módulos, como en aseguramiento_calidad.html:
 
        <main class="ini" id="inicio"></main>
        <script src="nav.js?v=…"></script>
        <script src="marco.js?v=…"></script>
-       <script src="mosaicos.js?v=1"></script>
+       <script src="mosaicos.js?v=…"></script>
        <script>Mosaicos.poner({ n: 'Nombre del módulo', p: '…', a: '…' }, [submódulos]);</script>
 
    De cada submódulo:

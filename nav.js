@@ -36,6 +36,7 @@
       etiqueta: 'Grupo Juan Ruiz',
       inicio: 'gjr.html',
       items: [
+        ['Abastecimiento y Campo', 'abastecimiento_campo.html'],
         ['Producción',    'produccion.html'],
         /* Un módulo que agrupa a otros lleva detrás sus páginas: al abrir una sigue marcado, y tocarlo vuelve a sus mosaicos */
         ['Aseguramiento de la Calidad', 'aseguramiento_calidad.html',
@@ -95,6 +96,9 @@
     '  flex:none;margin:0 8px}',
     '#nvg-barra .nvg-yo{color:rgba(255,255,255,.62);white-space:nowrap;padding:6px 2px}',
     '#nvg-barra .nvg-salir{color:rgba(255,255,255,.78)}',
+    /* Los nombres de GJR son largos: en un portátil van más juntos y, si no basta, cede el correo, para que «Salir» siga a la vista */
+    '@media(min-width:1240px) and (max-width:1500px){#nvg-barra.nvg-gjr .nvg-i{padding:6px 7px}}',
+    '@media(min-width:1240px){#nvg-barra.nvg-gjr .nvg-yo{min-width:0;overflow:hidden;text-overflow:ellipsis}}',
     'body{padding-top:' + ALTO + 'px !important}',
     '.topbar{top:' + ALTO + 'px !important}',
     '.tabs{top:' + (ALTO + 50) + 'px !important}',
@@ -177,11 +181,12 @@
   }
 
   var correo = correoSesion();
-  html += '<span class="nvg-yo">' + (correo ? esc(correo) : 'Sin sesión') + '</span>';
+  html += '<span class="nvg-yo"' + (correo ? ' title="' + esc(correo) + '">' + esc(correo) : '>Sin sesión') + '</span>';
   if (correo) html += '<button class="nvg-i nvg-salir" type="button">Salir</button>';
 
   var barra = document.createElement('div');
   barra.id = 'nvg-barra';
+  if (empresa) barra.className = 'nvg-' + empresa;
   barra.innerHTML = html;
 
   function salir(){
@@ -215,7 +220,7 @@
       if (c){
         clearInterval(t);
         var yo = barra.querySelector('.nvg-yo');
-        if (yo) yo.textContent = c;
+        if (yo) yo.textContent = yo.title = c;
         if (!barra.querySelector('.nvg-salir')){
           var b = document.createElement('button');
           b.className = 'nvg-i nvg-salir'; b.type = 'button'; b.textContent = 'Salir';
