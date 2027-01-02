@@ -160,7 +160,7 @@
   .upload-zone { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .upload-zone:not(.loaded) .upload-ok { display: none !important; }   /* el estilo común lo enseñaba siempre: «✓ Cargado» sin haber subido nada */
 
-  /* ── REPORTE YA SUBIDO EN COSTEO OPERATIVO ── */
+  /* ── REPORTE YA SUBIDO EN PACKING ── */
   #avisoPlanta { margin: 12px 0 0; line-height: 1.5; }
   #avisoPlanta p { margin-top: 3px; }
   #avisoPlanta a { color: inherit; font-weight: 600; }
@@ -2333,7 +2333,7 @@
 const state = {
   operaciones: null,  // { productores, clp, terceros, preciosBase, preciosExcep }
   bdReporte: null,    // array de FUCs
-  subidos: null,      // reportes que ya se subieron en Costeo operativo: { firma, reportes, lotes }
+  subidos: null,      // reportes que ya se subieron en Packing: { firma, reportes, lotes }
   deArchivo: null,    // lotes del archivo subido aquí a mano
   fucsFiltrados: null,  // null = sin filtros
   fucSeleccionado: null,
@@ -2509,8 +2509,8 @@ function marcarReporte(planta, n, sub) {
   document.getElementById('zoneBD').classList.add('loaded');
 }
 
-// ─── REPORTE YA SUBIDO EN COSTEO OPERATIVO ───
-// El Excel de la planta se sube una sola vez, en Costeo operativo, que deja aquí sus lotes ya leídos con la misma
+// ─── REPORTE YA SUBIDO EN PACKING ───
+// El Excel de la planta se sube una sola vez, en Producción › Packing, que deja aquí sus lotes ya leídos con la misma
 // pieza (lector_planta.js). Llegan con cada sincronización: si hay alguno, salen cargados y un aviso lo dice.
 function reportesSubidos(valor) {
   const firma = JSON.stringify(valor), dia = l => parseFechaES(l.fechaProceso || l.fecha);
@@ -2524,7 +2524,7 @@ function usarSubidos() {
   const ids = ['selSemana','selProductor','selFecha','buscarFUC'], valor = ids.map(id => document.getElementById(id).value);
   state.bdReporte = state.subidos.lotes;
   state.deArchivo = null;
-  marcarReporte([...new Set(state.bdReporte.map(l => l.planta))].join(' y '), state.bdReporte.length, 'Ya subido en Costeo operativo');
+  marcarReporte([...new Set(state.bdReporte.map(l => l.planta))].join(' y '), state.bdReporte.length, 'Ya subido en Packing');
   poblarFiltros();
   ids.forEach((id, i) => { document.getElementById(id).value = valor[i]; if (document.getElementById(id).selectedIndex < 0) document.getElementById(id).value = ''; });
   filtrarFUCs();
@@ -2536,22 +2536,22 @@ function avisarSubidos() {
   if (!s) return;
   const linea = (partes, etiqueta) => { const e = document.createElement(etiqueta || 'p'); partes.forEach(x => e.append(x)); caja.append(e); return e; };
   const dos = x => String(x).padStart(2, '0'), corta = d => fechaTexto(d).replace(/\/\d\d(?=\d\d$)/, '/'), cuantos = n => n + (n === 1 ? ' lote' : ' lotes');
-  const enlace = () => { const a = document.createElement('a'); a.href = 'costeo_operativo.html#produccion/carga'; a.textContent = 'Costeo operativo › Producción'; return a; };
+  const enlace = () => { const a = document.createElement('a'); a.href = 'costeo_operativo.html#produccion/carga'; a.textContent = 'Producción › Packing'; return a; };
   caja.textContent = '';
   if (state.deArchivo) {
     const igual = l => s.lotes.some(o => mismoLote(o, l) && Math.abs((o.kgIngresados || 0) - (l.kgIngresados || 0)) < 0.01 && Math.abs((o.kgExportableTotal || 0) - (l.kgExportableTotal || 0)) < 0.01);
     const faltan = state.deArchivo.filter(l => !igual(l));
-    linea([faltan.length ? 'Estás trabajando con el archivo que has subido aquí.' : 'Este reporte ya estaba subido en Costeo operativo: no hacía falta volver a subirlo.'], 'strong');
+    linea([faltan.length ? 'Estás trabajando con el archivo que has subido aquí.' : 'Este reporte ya estaba subido en Packing: no hacía falta volver a subirlo.'], 'strong');
     if (faltan.length) {
-      linea([cuantos(faltan.length) + (faltan.length === 1 ? ' no está' : ' no están') + ' en Costeo operativo, o allí tiene' + (faltan.length === 1 ? '' : 'n') + ' otros kilos: ' + faltan.slice(0, 8).map(l => l.fuc).join(', ') + (faltan.length > 8 ? '…' : '') + '.']);
+      linea([cuantos(faltan.length) + (faltan.length === 1 ? ' no está' : ' no están') + ' en Packing, o allí tiene' + (faltan.length === 1 ? '' : 'n') + ' otros kilos: ' + faltan.slice(0, 8).map(l => l.fuc).join(', ') + (faltan.length > 8 ? '…' : '') + '.']);
       if (GJRAcceso.puede('costeo')) linea(['Si lo subes en ', enlace(), ', vale para los dos.']);
     }
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'btn btn-outline btn-sm'; b.textContent = 'Usar los de Costeo operativo'; b.onclick = usarSubidos;
+    b.type = 'button'; b.className = 'btn btn-outline btn-sm'; b.textContent = 'Usar los de Packing'; b.onclick = usarSubidos;
     caja.append(b);
     return;
   }
-  linea(['El reporte de planta ya está subido en Costeo operativo: no hace falta subirlo aquí.'], 'strong');
+  linea(['El reporte de planta ya está subido en Packing: no hace falta subirlo aquí.'], 'strong');
   Object.keys(s.reportes).forEach(p => {
     const suyos = s.lotes.filter(l => l.planta === p), r = s.reportes[p], ultimo = suyos.map(l => fechaDeCelda(l.fechaProceso || l.fecha)).filter(Boolean).sort((a, b) => b - a)[0], en = new Date(r.en);
     if (suyos.length) linea([p + ' · ' + cuantos(suyos.length) + (ultimo ? (suyos.length === 1 ? ', procesado el ' : ', procesados hasta el ') + corta(ultimo) : '')
@@ -10792,7 +10792,7 @@ function gjrAutoCloudSave() {
         var changed=[], meta={}, cloudKeys={};
         rows.forEach(function(row){
           var k=row.id; cloudKeys[k]=1;
-          if(k===LectorPlanta.CLAVE){ try{ reportesSubidos((row.datos||{}).value); }catch(e){ console.warn('Reporte de planta de Costeo operativo:',e); } return; }
+          if(k===LectorPlanta.CLAVE){ try{ reportesSubidos((row.datos||{}).value); }catch(e){ console.warn('Reporte de planta de Packing:',e); } return; }
           if(!syncable(k)) return;
           var cloudVal=(row.datos && row.datos.value!==undefined)? row.datos.value : null;
           if(cloudVal===null) return;

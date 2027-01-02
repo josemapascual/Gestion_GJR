@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="version" content="2027-01-02.4">
+<meta name="version" content="2027-01-02.5">
 <script src="acceso.js?v=5"></script>
 <script src="compat.js?v=1"></script>
 <script src="lector_planta.js?v=1"></script>
@@ -294,7 +294,7 @@ table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
 @media(max-width:1180px){.crg{grid-template-columns:minmax(0,1fr)}.crr .crv{min-height:250px}}
 @media(max-width:620px){.crt{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.crt>.card:first-child{grid-column:1/-1}#crCaja .hd{flex-wrap:wrap}}
 
-/* ── Producción › Trazabilidad (bloque «trazabilidad») ── */
+/* ── Packing › Trazabilidad (bloque «trazabilidad») ── */
 .app:not([data-v=trazabilidad]) .vt,.app[data-v=trazabilidad] .vc,.app[data-v=trazabilidad] .vr,.app[data-v=trazabilidad] #body,.app[data-v=trazabilidad] #emptyBox{display:none}
 #tzCaja .card{padding:12px 14px !important}
 #tzFiltros .tzb{flex:1 1 260px}#tzFiltros .tzb input{width:100%}#tz_f_op,#tz_f_cont{min-width:138px}
@@ -335,7 +335,7 @@ table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
 @media(max-width:700px){.tzg{grid-template-columns:minmax(0,1fr)}.tzk.c{flex-direction:column;order:-2}.tzk.b{order:-1}.tzk.c>.card,.tzk.c>.card:last-child{flex:none;margin:0 0 14px}.tzk.c>.card:last-child{margin-bottom:0}#tz_pal .tzr{max-height:240px}
   .tzc{grid-template-columns:repeat(2,minmax(0,1fr))}.tzc li,.tzc li:first-child,.tzc li:nth-child(4){padding:9px 10px 9px 14px}.tzc li::after{display:none}.tzc li:nth-child(n+3){border-top:1px solid var(--line)}.tzc li:nth-child(even){border-left:1px solid var(--line)}}
 
-/* ── Producción › Producción Diaria (bloque «diaria»): el modelo de las demás hojas ── */
+/* ── Packing › Producción Diaria (bloque «diaria»): el modelo de las demás hojas ── */
 .app:not([data-v=diaria]) .vd,.app[data-v=diaria] .vc,.app[data-v=diaria] .vr,.app[data-v=diaria] #body,.app[data-v=diaria] #emptyBox{display:none}
 .did{display:flex}.did .btn{flex:none;min-width:30px;padding:0 8px !important;font-size:19px !important;line-height:1;color:var(--accent)}.did .btn:first-child{margin-right:4px}.did .btn:last-child{margin-left:4px}
 .dih{position:relative;overflow:hidden;background:#FFFCF5;border:1px solid #E6E1D3;border-radius:14px;color:#272822}
@@ -353,7 +353,7 @@ table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
 #calen .d button:disabled{color:#C3CAC4;cursor:default;background:none}#calen .d .hay{background:#E6F1EC;color:#00633F;font-weight:600}#calen .d .hay.on{background:#007852;color:#fff}
 @media(max-width:760px){.di2{grid-template-columns:minmax(0,1fr)}.dih header{flex-wrap:wrap;padding:14px 16px}.dih header img{height:32px}.dih header>div{order:3;flex:1 1 100%;margin:12px 0 0}.dih header .btn{margin-left:auto}.dih header h2{font-size:24px}.dic{padding:14px 12px 16px}.dip{padding:12px}.app .dip td,.app .dip th{padding:6px 6px !important;font-size:13px !important}.dim{left:6%;width:88%;top:420px}#diFiltros .did .dmy{flex:1 1 auto}}
 
-/* ── Producción › Venta Nacional (bloque «nacional») ── */
+/* ── Packing › Venta Nacional (bloque «nacional») ── */
 .app:not([data-v=nacional]) .vn,.app[data-v=nacional] .vc,.app[data-v=nacional] .vr,.app[data-v=nacional] #body,.app[data-v=nacional] #emptyBox{display:none}
 #vnFiltros{gap:10px}#vnFiltros select{max-width:150px}@media(min-width:1100px) and (max-width:1439px){#vnFiltros select{max-width:120px}}
 #vnCuadros .hd{margin-bottom:8px}#vnCuadros .lg{margin:0 0 4px}.lg i.raya{width:16px;height:0;background:none;border-top:2px dashed}
@@ -365,7 +365,7 @@ table.pyg tr.tot td{border-top:2px solid var(--verde) !important}
 @media(max-width:1300px){#vnCuadros>.card:nth-child(n+3){grid-column:1/-1}}@media(max-width:1180px){#vnCuadros{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.vnT{max-height:none}}@media(max-width:560px){#vnFiltros select{max-width:100%}.vnT th:first-child{min-width:5em}.app .vnT .vnP td:first-child{min-width:10em}}
 
-/* ── Producción › Cargar información: los lotes y el precio de su descarte (bloque «lotes») ── */
+/* ── Packing › Cargar información: los lotes y el precio de su descarte (bloque «lotes») ── */
 #pcCard{margin-bottom:12px;padding-top:12px;padding-bottom:10px}#pcCard>.hd{margin-bottom:6px}#pcTbl{display:flex;flex-wrap:wrap}#pcTbl details{margin:6px 22px 0 0 !important}#pcTbl details[open]{flex:1 1 100%;margin-right:0 !important}#pcTbl .tw{margin-top:6px}
 #ltCard{padding:10px 8px 8px}#ltCard>.hd,#ltCard>.filters,#ltCard>.note{margin-left:8px;margin-right:8px}#ltCard>.hd{align-items:center;min-height:33px;margin-bottom:2px}#ltCard>.filters{margin-bottom:6px;gap:6px 8px}#ltCard>.note{margin-bottom:8px;background:var(--bad-soft)}
 #ltSum{flex:1 1 auto;align-items:center}#ltSum .ltAviso{min-height:0;line-height:1.5;padding:4px 10px;border:0;border-radius:7px;background:var(--warn-soft);color:var(--ink);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
@@ -403,7 +403,7 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--verde)}
 .app td{padding:7px 9px !important}.app td,.dlg td{border-bottom:1px solid var(--raya) !important}
 .app tfoot td,.dlg tfoot td{background:none !important;font-weight:700 !important;border-top:0 !important;border-bottom:0 !important}
 .app tbody tr:hover,.dlg tbody tr:hover{background:#F3F8F5 !important}
-/* Las de Materia Prima y Producción entran enteras en su tarjeta: el bloque «extras» da la letra que cabe (--letra) */
+/* Las de Materia Prima y Packing entran enteras en su tarjeta: el bloque «extras» da la letra que cabe (--letra) */
 #tblRes th,#tblRes td,#tblGd th,#tblGd td,#tblLots th,#tblLots td,#tblGuias th,#tblGuias td,#trkTbl th,#trkTbl td,#tblAgri th,#tblAgri td,#tblAgObs th,#tblAgObs td,#pDet th,#pDet td,#clRepT th,#clRepT td,#fvTbl th,#fvTbl td,#tzOtros th,#tzOtros td,#tzDet th,#tzDet td,#trRepT th,#trRepT td,#trRepH th,#trRepH td,#trList th,#trList td,#clList th,#clList td,#opTbl th,#opTbl td,#mtList th,#mtList td,#mtRepT th,#mtRepT td,#mtRepH th,#mtRepH td,#ltTbl th,#ltTbl td,.vnT th,.vnT td{font-size:11px !important;font-size:var(--letra,11px) !important;line-height:1.25;padding:.5em .32em !important}
 #tblRes th,#tblGd th,#tblLots th,#tblGuias th,#trkTbl th,#tblAgri th,#tblAgObs th,#pDet th,#clRepT th,#fvTbl th,#tzOtros th,#tzDet th,#trRepT th,#trRepH th,#trList th,#clList th,#opTbl th,#mtList th,#mtRepT th,#mtRepH th,#ltTbl th,.vnT th{white-space:normal;vertical-align:bottom}
 #body .una th,.trm .una th,.clm .una th,.opm .una th,.mtm .una th,.app .vnT.una th{white-space:nowrap}
@@ -451,7 +451,7 @@ input.dmy{text-align:left !important;padding-right:30px !important;cursor:pointe
 .dfalta{max-width:86vw}
 .dchip{font-family:inherit}
 .cmp th,.cmp td{padding:6px 5px !important;font-size:12px !important}.cmp th{white-space:normal !important;letter-spacing:0 !important}
-/* Producción: la curva y las dos tablas de cámara, en una fila. En una tableta, con el menú lateral, no caben: la curva va encima */
+/* Packing: la curva y las dos tablas de cámara, en una fila. En una tableta, con el menú lateral, no caben: la curva va encima */
 @media(min-width:900px) and (max-width:1269px){.prm main.grid>.cs4{grid-column:span 6}.prm main.grid>.cs4:first-child{grid-column:span 12}}
 @media(min-width:1270px){.prm main.grid{grid-template-columns:minmax(0,11fr) minmax(0,10fr) minmax(0,9fr)}.prm main.grid>.cs4{grid-column:auto}.prm main.grid>.c12{grid-column:1/-1}.prm .cmp th{height:43px}}   /* 43px: encabezado de dos líneas en las dos tablas, para que sus filas queden a la par */
 /* ── Tablas y formularios de «Cargar información» ── */
@@ -610,7 +610,7 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
   </div>
   <div class="prm" id="prodApp">
     <section class="card vc" id="pcCard">
-      <div class="hd"><div><h2>Cajas empacadas del packing</h2><p class="hint">Se sube una sola vez: sus cajas quedan en Producción y los kg de cada lote pasan a Materia Prima y a Liquidaciones.</p></div>
+      <div class="hd"><div><h2>Cajas empacadas del packing</h2><p class="hint">Se sube una sola vez: sus cajas quedan en Packing y los kg de cada lote pasan a Materia Prima y a Liquidaciones.</p></div>
         <div class="acts" id="pcActs"></div></div>
       <div class="sum" id="pcSum"></div>
       <div id="pcTbl"></div>
@@ -719,7 +719,7 @@ td .btn{padding:4px 9px !important;font-size:12px !important;white-space:nowrap}
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div class="acts" id="opActs"></div><div class="acts" id="emActs"></div></div></div>
     </section>
     <section class="card vc" id="opLoadCard" style="margin-top:14px">
-      <div class="hd"><div><h2>Operaciones registradas</h2><p class="hint">Sube el packing list que envía la planta: contenedor, booking, fechas, nave y puertos se leen del archivo. Solo asignas la operación (por ejemplo 26EXP-00001) y el cliente; si el archivo trae varios contenedores, se crea una operación por cada uno. Sus pallets pasan a «Despachado» en Producción.</p></div></div>
+      <div class="hd"><div><h2>Operaciones registradas</h2><p class="hint">Sube el packing list que envía la planta: contenedor, booking, fechas, nave y puertos se leen del archivo. Solo asignas la operación (por ejemplo 26EXP-00001) y el cliente; si el archivo trae varios contenedores, se crea una operación por cada uno. Sus pallets pasan a «Despachado» en Packing.</p></div></div>
       <div class="sum" id="opSum"></div>
       <div class="tw" id="opTbl" style="margin-top:10px"></div>
     </section>
@@ -1649,7 +1649,7 @@ const PF = [
   {k: 'kg_exportable', label: 'Kg exportable', al: ['Kg Exportable', 'Kilos Exportables', 'Exportable', 'CAT 1', 'TOTAL EXP.', 'Total exportable', 'Peso exportable', 'Kg Export']},
   {k: 'kg_descarte', label: 'Descarte (mercado nacional)', al: ['Kg Descarte', 'Kilos de Descarte', 'Descarte', 'M.L KG.', 'M.L. KG', 'Mercado Nacional', 'Mercado local', 'Kg ML']},
   {k: 'kg_sobrepeso', label: 'Sobrepeso (kg)', late: 1, al: ['Sobre Peso', 'Sobrepeso', 'Kilos de Sobrepeso', 'Kg Sobrepeso', 'SOBREPESO KG', 'Sobrepeso Total', 'Kilos Sobrepeso']},
-  // plataforma: lo demás que enseña la tabla de lotes de Producción (bloque «lotes»)
+  // plataforma: lo demás que enseña la tabla de lotes de Packing (bloque «lotes»)
   {k: 'jabas', label: 'N° de jabas', late: 1, al: ['Jabas', 'Jabas Ingreso', 'Jabas Ingresadas', 'N° Jabas', 'Nro Jabas', 'Cantidad de Jabas', 'Total Jabas']},
   {k: 'kg_contramuestra', label: 'Contramuestra (kg)', late: 1, al: ['Contra Muestra', 'Contramuestra', 'C/M', 'Kg Contra Muestra', 'Kg Contramuestra', 'Contramuestra KG', 'Peso Contramuestra', 'Kilos Contramuestra']},
   {k: 'kg_deshidratado', label: 'Deshidratación (kg)', late: 1, al: ['Peso Deshidrt', 'Deshidratado', 'Deshidratación', 'Deshidrt', 'Kg Deshidratado', 'Kg Deshidratación', 'Deshidratado KG', 'Peso Deshidratado', 'Kilos Deshidratado']},
@@ -1893,7 +1893,7 @@ function mapNames(map, hdr) {
 
 return {PF, PFBY, scoreRow, detectHeader, autoMap, missing, guiaKeys, guiaText, fucFrom, fucAlts, withYear, inferRule, guessRule, exFuc, readRows, plan, assignViaje, matchProfile, mapNames, pnm, conLetras, unir};
 })();
-// ---- Producción: lectura de la pestaña «Cajas empacadas» del reporte de cada packing ----
+// ---- Packing: lectura de la pestaña «Cajas empacadas» del reporte de cada packing ----
 const Prod = (() => {
   const nm = s => Core.nm(s);
   // k = nombre interno · req = obligatorio · al = nombres con los que cada packing suele titular la columna
@@ -2906,7 +2906,7 @@ function splitMulti(c, byKey, gmap) {
   });
   if (miss.length) return {msg: (miss.length === 1 ? 'falta cargar la guía ' : 'falta cargar las guías ') + miss.join(', ') + ' (Paso 1). Sin su peso no se puede repartir el monto: cárgala' + (miss.length === 1 ? '' : 's') + ' y vuelve a subir el documento.', sinLote: true};
   if (nokg.length) return {msg: 'no tengo el peso de las guías ' + nokg.join(', ') + ' para repartir: carga esas guías (Paso 1).'};
-  if (!det.some(x => x.lot)) return {msg: 'sus guías (' + c.guias.join(', ') + ') todavía no tienen lote: llega con el reporte del packing, en Producción. Después vuelve a subir el documento.', sinLote: true};
+  if (!det.some(x => x.lot)) return {msg: 'sus guías (' + c.guias.join(', ') + ') todavía no tienen lote: llega con el reporte del packing, que se sube en Producción › Packing. Después vuelve a subir el documento.', sinLote: true};
   const cents = Math.round(c.valor * 100); let used = 0;
   // plataforma: el recibo suele salir de un precio por kg por los kg enteros de cada guía. Si con ellos el precio sale exacto, se reparte con los kg enteros y cada guía lleva justo su precio × kg
   [Math.round, Math.floor].some(f => {
@@ -3052,7 +3052,7 @@ if (!Core.title) Core.title = function (s) {
     return d;
   };
 })(Doc.parse);
-/* 3. Producción: una caja no puede estar despachada y en cámara a la vez.
+/* 3. Packing: una caja no puede estar despachada y en cámara a la vez.
       Para llenar un contenedor, el packing junta saldos de varios pallets en uno nuevo (pallet conformado), pero en su reporte
       esas cajas siguen en el pallet de origen. El programa las reubica con la hoja de trazabilidad del packing list, y esa hoja
       no viaja en el XML: con el reporte del packing encima, las mismas cajas contaban dos veces, despachadas en el pallet
@@ -4252,17 +4252,17 @@ CosteoNube.facturas = (function () {
 </script>
 <script id="trazabilidad">
 /* ══════════════════════════════════════════════════════════════
-   TRAZABILIDAD · Producción › Trazabilidad
+   TRAZABILIDAD · Packing › Trazabilidad
    Para un reclamo en destino: del contenedor, el pallet o el código de
    la caja se llega al proveedor y a su campo, y de ahí a los demás
    contenedores en los que salió la misma fruta. Es el tablero que GJR
    llevaba en Power BI, con cada cosa en su sitio: al tocar un mosaico,
    una fila o una barra se filtra todo lo demás, y al volver a tocarlo
    se suelta. De un mismo cuadro se pueden elegir varios.
-   No guarda nada. Cada fila es una de Producción (PS.rows), ya unida a
+   No guarda nada. Cada fila es una de Packing (PS.rows), ya unida a
    su lote de ingreso y a su operación. Como en el Power BI, la fecha de
    cosecha es la de ingreso del lote, y la semana, la del embarque (ETD).
-   No enseña precios ni costos: lo ve también quien solo tiene Producción.
+   No enseña precios ni costos: lo ve también quien solo tiene Packing.
    ══════════════════════════════════════════════════════════════ */
 CosteoNube.trazabilidad = (function () {
   'use strict';
@@ -4270,7 +4270,7 @@ CosteoNube.trazabilidad = (function () {
   const cuantos = (n, uno, varios) => n0(n) + ' ' + (n === 1 ? uno : varios), distintos = (T, k) => { const s = new Set(); T.forEach(x => { if (x[k]) s.add(x[k]); }); return Array.from(s); }, suma = (T, k) => T.reduce((a, x) => a + x[k], 0);
   const NAT = new Intl.Collator('es', { numeric: true }), orden = (a, b) => a === b ? 0 : NAT.compare(a, b), porCalibre = (a, b) => (isNaN(+a) - isNaN(+b)) || (+a - +b) || orden(a, b);
 
-  /* ── Las filas: lo que cada lote puso en cada pallet, con su origen y su destino. Solo se rehacen si cambia lo que hay en Producción o en los embarques ── */
+  /* ── Las filas: lo que cada lote puso en cada pallet, con su origen y su destino. Solo se rehacen si cambia lo que hay en Packing o en los embarques ── */
   let de = null, FILAS = [];
   function filas() {
     const u = U(), R = u.PS.rows; if (de && de[0] === R && de[1] === u.S.desp.lists && de[2] === u.S.cli.rows) return FILAS;
@@ -4497,13 +4497,13 @@ CosteoNube.trazabilidad = (function () {
 </script>
 <script id="diaria">
 /* ══════════════════════════════════════════════════════════════
-   PRODUCCIÓN DIARIA · Producción › Producción Diaria
+   PRODUCCIÓN DIARIA · Packing › Producción Diaria
    La hoja de lo empacado en un día, un lote o el periodo que se elija,
    con el diseño que GJR ya usaba: cajas, kg de ingreso, descarte,
    exportable y liquidación, sobrepeso, presentación, variedad y
    calibres. Se exporta a PDF en una sola página, con los mismos cuadros
    de la pantalla.
-   No guarda nada ni enseña precios. Las cajas son las de Producción
+   No guarda nada ni enseña precios. Las cajas son las de Packing
    (PS.rows), por fecha de empaque; los kg de ingreso, descarte,
    exportable y sobrepeso, los de su lote en Materia Prima.
    Un lote empacado en varios días los reparte según los kg de cada día.
@@ -4644,12 +4644,12 @@ CosteoNube.diaria = (function () {
 </script>
 <script id="nacional">
 /* ══════════════════════════════════════════════════════════════
-   VENTA NACIONAL · Producción › Venta Nacional
+   VENTA NACIONAL · Packing › Venta Nacional
    La venta del descarte y la compra de su fruta, con los cuadros del
    módulo Descarte, al que reemplaza a petición de GJR: venta por semana,
    kg por proveedor, kg de guía frente a kg de planta y precio de compra.
    No guarda nada: lee los lotes de Materia Prima. El precio
-   del descarte se pone en Producción › Cargar información.
+   del descarte se pone en Packing › Cargar información.
    · La venta lleva los lotes con venta y los que esperan su precio. En
      pasado faja el descarte no se vende: si uno tiene venta, entra y se
      avisa, como en la tabla de lotes.
@@ -4800,7 +4800,7 @@ CosteoNube.nacional = (function () {
 </script>
 <script id="lotes">
 /* ══════════════════════════════════════════════════════════════
-   LOTES · Producción › Cargar información
+   LOTES · Packing › Cargar información
    Una fila por lote con todo lo que se sabe de él: sus datos, las
    jabas, los kg de guía y de ingreso y en qué se repartió ese ingreso
    (exportable, C/M, descarte, sobrepeso, merma y deshidratación, en kg
@@ -4931,7 +4931,7 @@ CosteoNube.lotes = (function () {
 <script id="planta">
 /* ══════════════════════════════════════════════════════════════
    PLANTA · El reporte del packing se sube una sola vez
-   Al guardarlo en Producción, sus lotes pasan a Materia Prima y
+   Al guardarlo en Packing, sus lotes pasan a Materia Prima y
    también a Liquidaciones: se leen con lector_planta.js, la pieza con
    la que allí se lee el archivo, y quedan en gjr_kv, en la clave
    «gjr_reporte_planta». Salen ya cargados, con un aviso de que no hace
@@ -4995,7 +4995,7 @@ CosteoNube.planta = (function () {
 CosteoNube.accesos = (function () {
   'use strict';
   const CLAVE = { mp: 'materia_prima', prod: 'produccion', cli: 'clientes', ops: 'operaciones', pv: 'precios', tar: 'tarifas', mte: 'materiales', dash: 'dashboard' }, TODOS = Object.keys(CLAVE);
-  const CASA = { mp: 'abastecimiento_campo.html' };   // los que se abren desde otro módulo, y la página de ese módulo
+  const CASA = { mp: 'abastecimiento_campo.html', prod: 'produccion.html' };   // los que se abren desde otro módulo, y la página de ese módulo
   const claves = () => { const p = window.GJRAcceso && GJRAcceso.perfil && GJRAcceso.perfil(), L = ((p && p.modulos) || []).filter(x => /^costeo_/.test(x)); return L.length ? L : null; };   // null: los ocho
   const carga = m => { const L = claves(); return !L || L.indexOf('costeo_' + CLAVE[m] + '_editar') >= 0; };
   const ve = m => { const L = claves(); return !L || L.indexOf('costeo_' + CLAVE[m]) >= 0 || carga(m); };
@@ -5009,7 +5009,7 @@ CosteoNube.mosaicos = (function () {
      De los que se abren desde otro módulo, solo el nombre: su mosaico está allí */
   const M = {
     mp: { n: 'Materia Prima' },
-    prod: { n: 'Producción', d: 'Cajas, calibres y saldos en cámara', f: '#2E7D32', p: 'M9.5 31h29a5.5 5.5 0 0 1 0 11h-29a5.5 5.5 0 0 1 0-11ZM10.5 36.5h.01M24 36.5h.01M37.5 36.5h.01M8 12h16v15.5H8ZM16 12v5.5', a: 'M28 21.7a5.8 5.8 0 1 0 11.6 0a5.8 5.8 0 1 0-11.6 0' },
+    prod: { n: 'Packing' },
     cli: { n: 'Clientes', d: 'Rentabilidad y despachos', f: '#1B5E20', p: 'M11 15.5a7 7 0 1 0 14 0a7 7 0 1 0-14 0M5 41c0-8.5 5.5-13.5 13-13.5S31 32.5 31 41M35.5 28.6C40.3 30 43 34.3 43 41', a: 'M29.5 17.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0' },
     ops: { n: 'Operaciones', d: 'Contenedores y embarques', f: '#1B5E20', p: 'M4.5 28.5h39L38 38.5H11ZM12 17.5h11.5v11H12ZM23.5 17.5H35v11H23.5ZM17.5 6.5H29v11H17.5ZM4 44.2c2.5 0 2.5-1.8 5-1.8s2.5 1.8 5 1.8 2.5-1.8 5-1.8 2.5 1.8 5 1.8 2.5-1.8 5-1.8 2.5 1.8 5 1.8 2.5-1.8 5-1.8 2.5 1.8 5 1.8', a: 'M23.5 17.5H35v11H23.5Z' },
     pv: { n: 'Precios de Venta', d: 'Precio por operación y calibre', f: '#1D4423', p: 'M26 5.5h13.5a3 3 0 0 1 3 3V22L24.1 40.4a3.4 3.4 0 0 1-4.8 0L7.6 28.7a3.4 3.4 0 0 1 0-4.8ZM26.3 23c-.9-1.2-2.3-1.8-3.9-1.8-2.2 0-3.8 1.1-3.8 2.7 0 3.7 7.8 1.6 7.8 5.3 0 1.7-1.7 2.9-4 2.9-1.8 0-3.3-.7-4.2-2M22.4 18.8v2.4M22.4 32.1v2.4', a: 'M31.1 13.7a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0' },
@@ -5987,7 +5987,7 @@ function renderGuias() {
   if (all.length > GPAGE) acts.append(h('input', {type: 'search', id: 'gq', placeholder: 'Buscar guía, productor, CLP…', 'aria-label': 'Buscar guías', value: S.gq, style: 'min-width:200px', oninput: e => { S.gq = e.target.value; S.gpage = 0; clearTimeout(gT); gT = setTimeout(() => { renderGuias(); const el = $('gq'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 200); }}));
   if (S.canEdit) acts.append(h('button', {class: 'btn pri', type: 'button', text: 'Cargar guías (PDF)', onclick: openGuias}));
   if (S.dl && all.length) acts.append(h('button', {class: 'btn', type: 'button', text: 'Exportar guías (CSV)', onclick: exportGuias}));
-  $('hGuias').textContent = 'De cada PDF se lee: fecha de traslado, destinatario, N° de guía, jabas, kg de «Cantidad», CLP y productor. Su lote (FUC, kg de ingreso, exportable y descarte) llega con el reporte del packing que se sube en Producción.';
+  $('hGuias').textContent = 'De cada PDF se lee: fecha de traslado, destinatario, N° de guía, jabas, kg de «Cantidad», CLP y productor. Su lote (FUC, kg de ingreso, exportable y descarte) llega con el reporte del packing que se sube en Producción › Packing.';
   const sum = $('gSum'), tb = $('tblGuias'), pg = $('pgGuias'), pe = $('gPend'); [sum, tb, pg, pe].forEach(x => { x.textContent = ''; });
   if (S.gerr) sum.append(h('div', {class: 'note', style: 'flex-basis:100%', text: S.gerr}));
   const faltan = S.esp.length ? h('span', {class: 'w', id: 'gEsp', title: S.esp.map(x => x.f + ' · ' + x.guia).slice(0, 30).join('\n'), text: (S.esp.length === 1 ? 'Falta la guía ' + S.esp[0].guia : S.esp.length < 4 ? 'Faltan las guías ' + S.esp.map(x => x.guia).join(', ') : 'Faltan ' + n0(S.esp.length) + ' guías') + ' de un reporte ya subido: al cargarla' + (S.esp.length === 1 ? ' entra su lote' : 's entran sus lotes')}) : null;   // plataforma
@@ -6219,7 +6219,7 @@ function drawGM() {
     nada ? h('span', {class: 'hint', text: p.pend.length ? 'Confirma lo pendiente para poder guardar.' : p.bad.length ? 'No hay guías válidas para guardar.' : 'Todas estas guías ya estaban cargadas con los mismos datos.'}) : null));
 }
 
-// ---- El reporte del packing: de quién es, los kg de sus lotes y los que esperan su guía. Se sube en Producción (ventana PU), y de ahí llegan los lotes a Materia Prima ----
+// ---- El reporte del packing: de quién es, los kg de sus lotes y los que esperan su guía. Se sube en Packing (ventana PU), y de ahí llegan los lotes a Materia Prima ----
 const pkNames = txt => String(txt || '').split(/[,;\n]/).map(s => Core.clean(s)).filter(Boolean);
 const knownPackings = () => [...new Set(S.raw.map(r => r.packing).filter(Boolean))];
 const placaOf = l => { const g = S.guias.find(x => G.keys(l.guia).includes(x.guia)); return g && g.placa ? String(g.placa).replace(/[\s-]/g, '').toUpperCase() : null; };
@@ -6351,7 +6351,7 @@ const elegirCodigo = (id, R, raws, al, pack) => !raws.some(Pk.conLetras) ? null 
 
 // ---- Paso 3: completar a mano lo que no viene ni de la guía ni del packing ----
 // Proveedor y modalidad de compra (de ella dependen MO y flete). MP llegará con la liquidación.
-// plataforma: el precio de venta del descarte se pone en Producción › Cargar información (bloque «lotes»)
+// plataforma: el precio de venta del descarte se pone en Packing › Cargar información (bloque «lotes»)
 const MODS = ['Compra en campo', 'Pasado faja'];
 // En «Pasado faja» MO y flete valen 0, salvo lo que haya llegado en facturas (Paso 2) por temas operativos
 const sumD = (r, f) => Array.isArray(r[f + '_docs']) && r[f + '_docs'].length ? Math.round(r[f + '_docs'].reduce((a, d) => a + d.v, 0) * 100) / 100 : 0;
@@ -6669,7 +6669,7 @@ function drawDM() {
     const pkg = v => (Math.abs(v * 100 - Math.round(v * 100)) < 0.05 ? F2 : NF(3)).format(v), esp = [];
     const tb = h('tbody', {}, ...p.prorr.map(x => {
       const c = x.r.rec, u = pkg(c.valor / x.kgTot), doc = (c.rhe ? 'Recibo ' : 'Factura ') + c.n;
-      x.det.forEach(d => { if (!d.fuc) esp.push('La guía ' + d.guia + ' todavía no tiene lote: sus S/ ' + n2(d.v) + ' se cargan cuando venga en el reporte del packing (Producción) y vuelvas a subir ' + (c.rhe ? 'el recibo ' : 'la factura ') + c.n + '.'); });
+      x.det.forEach(d => { if (!d.fuc) esp.push('La guía ' + d.guia + ' todavía no tiene lote: sus S/ ' + n2(d.v) + ' se cargan cuando venga en el reporte del packing (Producción › Packing) y vuelvas a subir ' + (c.rhe ? 'el recibo ' : 'la factura ') + c.n + '.'); });
       return [h('tr', {class: 'doc'}, h('td', {class: 'tl', colspan: '5', text: doc + (c.emisor ? ' · ' + c.emisor : '') + ' · ' + DOCNAME[c.concepto]}))].concat(
         x.det.map(d => h('tr', {}, td(d.guia, 'tl'), td(d.fuc || 'Sin lote aún', 'tl'), td(n0(d.kg)), td(u), td(n2(d.v)))),
         [h('tr', {class: 'tot'}, h('td', {class: 'tl', colspan: '2', text: 'Total'}), td(n0(x.kgTot)), td(u), td(n2(c.valor)))]);
@@ -6711,7 +6711,7 @@ function drawDM() {
   // lo que no se carga
   const msgs = [];
   p.conflicts.forEach(x => msgs.push(['✕', x.r.name, x.msg])); p.pend.forEach(x => msgs.push(['?', x.r.name, x.msg]));
-  p.sinLote.forEach(x => msgs.push(['!', x.r.name, x.multi ? x.what : x.what + ': todavía no hay un lote con esa guía. Cárgalo cuando esté subido el reporte del packing (Producción).']));
+  p.sinLote.forEach(x => msgs.push(['!', x.r.name, x.multi ? x.what : x.what + ': todavía no hay un lote con esa guía. Cárgalo cuando esté subido el reporte del packing (Producción › Packing).']));
   res.forEach(r => { r.E.forEach(m => msgs.push(['✕', r.name, m])); if (!r.E.length) r.W.forEach(m => msgs.push(['!', r.name, m])); });
   if (msgs.length) box.append(h('p', {class: 'ttl', text: 'Avisos y lo que no se carga'}), h('div', {id: 'dmMsgs'}, ...msgs.map(m => h('div', {class: 'ad'}, h('span', {class: 'ic w', style: m[0] === '✕' ? 'color:var(--bad)' : null, text: m[0]}), h('div', {class: 'tx'}, h('div', {text: m[2]}), h('small', {text: m[1]}))))));
   box.append(h('details', {style: 'margin-top:12px'}, h('summary', {text: 'Ver el texto que se leyó de cada PDF'}),
@@ -6907,7 +6907,7 @@ function datosSecciones() {
     precios_venta: S.pv.rows.slice().sort((a, b) => a.a < b.a ? -1 : a.a > b.a ? 1 : a.s - b.s || String(a.c).localeCompare(String(b.c)) || String(a.k).localeCompare(String(b.k), 'es', {numeric: true})),
     tarifas: flat(S.tar.rows), materiales_empaque: flat(S.mte.rows)};
 }
-// ---- Módulo Producción: cajas empacadas de cada packing, vinculadas a su lote (FUC) ----
+// ---- Packing: cajas empacadas de cada packing, vinculadas a su lote (FUC) ----
 const PRD = Prod;
 const PS = {
   mod: 'mp', F: {anio: '', mes: '', wk: '', producto: '', packing: '', proveedor: '', cliente: '', variedad: '', calibre: '', cat: '', estado: '', despacho: '', op: '', contenedor: '', lote: ''}, last: '',
@@ -7347,7 +7347,7 @@ function drawPU() {
     if (pv.noCuadra.length) sum.append(chip(n0(pv.noCuadra.length) + ' lotes no cuadran con su exportable', 'w'));
     if (PU.rd.skipped.length) sum.append(chip(n0(PU.rd.skipped.length) + ' filas omitidas', 'w'));
     if (cr && !cr.mal.length && !cr.sinCajas.length && !cr.sinLote.length) sum.append(chip('Los kg cuadran con «' + PU.hl.name + '»'));   // plataforma: lo que dicen los lotes y lo que suman sus cajas
-    box.append(h('p', {class: 'ttl', text: 'Cajas · Producción'}), sum);
+    box.append(h('p', {class: 'ttl', text: 'Cajas · Packing'}), sum);
     if (cr && cr.mal.length + cr.sinCajas.length + cr.sinLote.length) box.append(h('details', {id: 'puCruce', open: ''}, h('summary', {text: 'Las cajas y la hoja «' + PU.hl.name + '» no dicen lo mismo'}),
       h('ul', {}, ...cr.mal.slice(0, 30).map(x => h('li', {text: x.cod + ': sus cajas suman ' + n2(x.kg) + ' kg y su exportable es ' + n2(x.exp) + ' kg'})), ...(cr.sinCajas.length ? [h('li', {text: 'Sin cajas: ' + cr.sinCajas.slice(0, 20).join(', ') + (cr.sinCajas.length > 20 ? '…' : '')})] : []), ...(cr.sinLote.length ? [h('li', {text: 'Con cajas, pero no están en «' + PU.hl.name + '»: ' + cr.sinLote.slice(0, 20).join(', ') + (cr.sinLote.length > 20 ? '…' : '')})] : []))));
     if (pv.noCuadra.length) box.append(h('details', {id: 'puNo'}, h('summary', {text: 'Lotes cuyos kg PT no coinciden con el exportable del costeo'}),
@@ -7368,12 +7368,12 @@ async function exportProd() {
     const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = widths.map(w => ({wch: w})); ws['!autofilter'] = {ref: XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: aoa.length - 1, c: cols.length - 1}})};
     XLSX.utils.book_append_sheet(wb, ws, name);
   };
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Grupo Juan Ruiz - Producción (cajas empacadas)'], ['Actualizado al ' + fechaDMY(S.prod.cfg && S.prod.cfg.updated)], ['Filtros: ' + fl], ['Filas: ' + PS.view.length]]), 'Resumen');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Grupo Juan Ruiz - Packing (cajas empacadas)'], ['Actualizado al ' + fechaDMY(S.prod.cfg && S.prod.cfg.updated)], ['Filtros: ' + fl], ['Filas: ' + PS.view.length]]), 'Resumen');
   sheet('Por lote', LOT_COLS().map(c => ({l: c.l, get: c.k === 'cal' ? r => r.cal : c.get, x: c.k === 'fecha' ? r => fechaDMY(r.fecha) : null})), sortRows(pLots(), LOT_COLS(), PS.sort.lot), [14, 22, 12, 30, 15, 10, 12, 12, 9, 10, 14, 14, 10]);
   sheet('Detalle', DET_ALL.map(c => ({l: c.l, get: c.k === 'calibre' ? r => r.calibre : c.get, x: c.k === 'fecha' ? r => fechaDMY(r.fecha) : null})), sortRows(PS.view, DET_ALL, DET_ALL.some(c => c.k === PS.sort.det.k) ? PS.sort.det : {k: 'fecha', d: -1}), [14, 12, 12, 9, 15, 30, 36, 8, 9, 8, 8, 10, 10, 11, 20, 14, 22, 14, 18, 10]);
   try {
     const buf = XLSX.write(wb, {bookType: 'xlsx', type: 'array'});
-    await S.dl.save({filename: 'Produccion_cajas_GJR_' + todayStr() + '.xlsx', data: new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});
+    await S.dl.save({filename: 'Packing_cajas_GJR_' + todayStr() + '.xlsx', data: new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});
   } catch (e) { if (!e || e.code !== 'declined') toast('No se pudo descargar el archivo.'); }
 }
 
@@ -7423,7 +7423,7 @@ function plStats(tokens, editId, prow, g) {   // plataforma: g, el contenedor (s
   return {tokens: tokens.length, found: tokens.filter(isK).length, miss: tokens.filter(t => !isK(t)), pallets: pal.size, cajas: rows.reduce((a, r) => a + (r.cajas || 0), 0), kg: rows.reduce((a, r) => a + (r.peso_pt || 0), 0), ya: ya.size};
 }
 
-// ---- Packing list cargados, uno por operación (Operaciones › Cargar información). Los pallets que figuran en ellos pasan a «Despachado» en Producción ----
+// ---- Packing list cargados, uno por operación (Operaciones › Cargar información). Los pallets que figuran en ellos pasan a «Despachado» en Packing ----
 let PDEL = '';
 function renderPDesp() {
   const acts = $('opActs'), sum = $('opSum'), tb = $('opTbl'); acts.textContent = ''; sum.textContent = ''; tb.textContent = '';
@@ -7436,7 +7436,7 @@ function renderPDesp() {
   const rows = ls.map((l, i) => ({l, i})).sort((a, b) => (b.l.f_carga || '').localeCompare(a.l.f_carga || '') || b.i - a.i).map(x => Object.assign({l: x.l}, st(x.l))), nowrap = 'display:inline-flex;gap:6px;flex-wrap:nowrap;white-space:nowrap';
   const cols = [{k: 'op', l: 'Operación', get: r => r.l.op || '', f: (v, r) => r.l.op || '— sin operación —', cls: 'tl'}, {k: 'cli', l: 'Cliente', get: r => r.l.cliente || '', f: (v, r) => r.l.cliente || '— sin cliente —', cls: 'tl'},
     {k: 'via', l: 'Factura a', get: r => r.l.via || 'Directo', cls: 'tl'}, {k: 'cont', l: 'Contenedor', get: r => r.l.contenedor || '', cls: 'tl'}, {k: 'fd', l: 'Fecha despacho', get: r => r.l.f_desp || '', f: fechaDMY, cls: 'tl'}, {k: 'book', l: 'Booking', get: r => r.l.booking || '', cls: 'tl'}, {k: 'pod', l: 'Puerto descarga', get: r => r.l.pod || '', cls: 'tl'},
-    {k: 'n', l: 'Pallets', get: r => r.tot, f: (v, r) => r.pal < v ? n0(r.pal) + ' de ' + n0(v) : n0(v)},   // plataforma: «20 de 22», como en Reportes, si de alguno todavía no hay cajas en Producción
+    {k: 'n', l: 'Pallets', get: r => r.tot, f: (v, r) => r.pal < v ? n0(r.pal) + ' de ' + n0(v) : n0(v)},   // plataforma: «20 de 22», como en Reportes, si de alguno todavía no hay cajas en Packing
     {k: 'cajas', l: 'Cajas', get: r => r.cajas, f: n0}, {k: 'kg', l: 'Kg PT', get: r => r.kg, f: n0},
     {k: 'ac', l: '', get: r => '', cls: 'tl', el: r => !S.canEdit ? '' : (PDEL === r.l.id
       ? h('span', {class: 'acts', style: nowrap}, h('button', {class: 'btn', type: 'button', text: 'Sí, eliminar', onclick: async () => { PDEL = ''; try { await persistDesp(S.desp.lists.filter(x => x.id !== r.l.id)); toast('Packing list eliminado'); } catch (e) { toast('No se pudo eliminar: ' + (e && e.message ? e.message : e)); } }}), h('button', {class: 'btn', type: 'button', text: 'No', onclick: () => { PDEL = ''; renderPDesp(); }}))

@@ -326,7 +326,7 @@
 </div>
 
 <!-- PALLETS SIN LOTE O SIN KILOS -->
-<div class="faltan" id="faltan" style="display:none"><span id="faltanTexto"></span><button class="btn-outline" id="faltanBoton" onclick="completar()">Completar con Costeo operativo</button></div>
+<div class="faltan" id="faltan" style="display:none"><span id="faltanTexto"></span><button class="btn-outline" id="faltanBoton" onclick="completar()">Completar con Packing</button></div>
 
 <!-- CALIFICACION BANNER -->
 <div class="cal-banner" id="calBanner">
@@ -420,8 +420,8 @@ let CALIFICACION_MAP = (function(){ try{ var d=JSON.parse(localStorage.getItem('
 
 // ======= CARGA DEL REPORTE DE CLIENTES =======
 /* Del archivo basta la hoja «REPORTE DE CLIENTES»: qué pallets llegaron con daños severos. El lote, el productor, el proveedor
-   y los kg de cada pallet se leen en Costeo operativo, que es donde se cargan. Lo que allí no esté, o si quien sube el archivo no
-   entra a Costeo, se busca en las hojas PRODUCCIÓN e INGRESO MP del mismo archivo, como antes.
+   y los kg de cada pallet se leen en Packing, que es donde se cargan. Lo que allí no esté, o si quien sube el archivo no
+   entra a Packing, se busca en las hojas PRODUCCIÓN e INGRESO MP del mismo archivo, como antes.
    Se guarda una fila por lote de cada pallet, con sus kg: es lo que lee Evaluación de productores. Cada contenedor del archivo
    reemplaza a lo que había de él; los que no vienen se quedan como están. Antes de guardar se enseña lo que se entendió. */
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -533,7 +533,7 @@ function anota(ix, op, cont, cli, pal, fuc, kg, guia, prod, prov) {
   const o = ix.ops[k] || (ix.ops[k] = { op: k.indexOf('SIN|') ? k : '', cont: c, cli: cli || '', pal: {} }); if (c) { const L = ix.conts[c] = ix.conts[c] || []; if (L.indexOf(k) < 0) L.push(k); }
   const P = o.pal[pal] = o.pal[pal] || {}, l = P[fuc] || (P[fuc] = { kg: null, guia: guia || '', prod: prod || '', prov: prov || '' }); if (kg != null && isFinite(kg)) l.kg = (l.kg || 0) + Number(kg);
 }
-/* Costeo operativo: la producción, con el productor y el proveedor de sus lotes. No se piden costos ni precios */
+/* Packing: las cajas empacadas, con el productor y el proveedor de sus lotes. No se piden costos ni precios */
 async function deCosteo() {
   await GJRAcceso.comprobado; if (!GJRAcceso.puede('costeo')) return null;
   const sb = await GJRAcceso.listo; if (!sb) throw new Error('sin conexión');
@@ -613,8 +613,8 @@ function preparar(R, costeo, excel) {
       const x = lotesDe(ix, r.cont, r.op, n); if (!x.L) { if (x.duda) revisar.push([r.cont, 'hay dos pallets con el número ' + n + ' (' + enLista(x.duda) + '): escribe el código entero en el Excel']); else sin.push(n); }
       F = F.concat(filasPallet({ contenedor: r.cont, operacion: op, pallet: /^\d+$/.test(n) ? Number(n) : n, defecto_critico: P[n].join(', '), cliente: r.cli || (o && o.cli) || '' }, x));
     });
-    if (sin.length && ix.length) revisar.push([r.cont, !o ? 'no está en ' + (costeo ? 'Costeo operativo' : 'la hoja PRODUCCIÓN') + '; ' + (sin.length === 1 ? 'queda sin lote el pallet ' : 'quedan sin lote los pallets ') + enLista(sin) : (sin.length === 1 ? 'el pallet ' + sin[0] + ' no está' : 'los pallets ' + enLista(sin) + ' no están') + ' entre los de ' + (op || 'ese contenedor')]);
-    if (o && o.op && r.op && clOp(r.op) !== o.op) revisar.push([r.cont, 'el Excel dice ' + clOp(r.op) + ' y en ' + (oc ? 'Costeo operativo' : 'la hoja PRODUCCIÓN') + ' es ' + o.op]);
+    if (sin.length && ix.length) revisar.push([r.cont, !o ? 'no está en ' + (costeo ? 'Packing' : 'la hoja PRODUCCIÓN') + '; ' + (sin.length === 1 ? 'queda sin lote el pallet ' : 'quedan sin lote los pallets ') + enLista(sin) : (sin.length === 1 ? 'el pallet ' + sin[0] + ' no está' : 'los pallets ' + enLista(sin) + ' no están') + ' entre los de ' + (op || 'ese contenedor')]);
+    if (o && o.op && r.op && clOp(r.op) !== o.op) revisar.push([r.cont, 'el Excel dice ' + clOp(r.op) + ' y en ' + (oc ? 'Packing' : 'la hoja PRODUCCIÓN') + ' es ' + o.op]);
     const sueltos = r.sueltos.filter((k, i) => r.sueltos.indexOf(k) === i && !N.some(n => P[n].indexOf(k) >= 0)); if (sueltos.length) revisar.push([r.cont, (sueltos.length === 1 ? 'el daño ' : 'los daños ') + enLista(sueltos.map(k => '«' + k + '»')) + (sueltos.length === 1 ? ' no sale' : ' no salen') + ' junto a ningún pallet en el reporte']);
     const antes = RAW_DATA.filter(x => clCont(x.contenedor) === r.cont);
     return { cont: r.cont, op: op, cli: r.cli || (o && o.cli) || '', cal: r.cal, P: P, N: N, F: F, estado: F.length ? (!antes.length ? 'nuevo' : firma(antes) === firma(F) ? 'igual' : 'cambia') : r.severos.length ? 'texto' : antes.length ? 'limpio' : '' };
@@ -633,7 +633,7 @@ function pintarCarga() {
   const cifra = (v, t) => '<div><b>' + v + '</b><span>' + t + '</span></div>', total = (a, k) => a.reduce((s, x) => s + (x[k] || 0), 0), fuera = Object.keys(otros).length, sanos = c.A.length - V.length, notas = [];
   const porDaño = a => { const D = {}; a.N.forEach(n => a.P[n].forEach(k => { (D[k] = D[k] || []).push(n); })); return Object.keys(D).map(k => '<div>' + esc(k.charAt(0).toUpperCase() + k.slice(1)) + ': <b>' + esc(D[k].join(', ')) + '</b></div>').join(''); };
   let h = '<div class="c-cifras">' + cifra(n0(T.length), 'Contenedores con daños severos') + cifra(n0(T.reduce((s, a) => s + a.N.length, 0)), 'Pallets') + cifra(n0(Object.keys(lotes).length), 'Lotes') + cifra(n0(total(filas, 'kg_neto')), 'Kg') + '</div>';
-  if (c.sinIndice) h += '<div class="c-revisar"><b>Sin lote ni kilos</b><p>Salen de Costeo operativo, y tu usuario no entra a ese módulo. Puedes guardar así: quien tenga acceso los completa aquí con un botón.</p></div>';
+  if (c.sinIndice) h += '<div class="c-revisar"><b>Sin lote ni kilos</b><p>Salen de Packing, y tu usuario no entra a ese submódulo. Puedes guardar así: quien tenga acceso los completa aquí con un botón.</p></div>';
   if (c.revisar.length) h += '<div class="c-revisar"><b>Por revisar (' + c.revisar.length + ')</b><ul>' + c.revisar.map(x => '<li><b>' + esc(x[0]) + '</b>: ' + esc(x[1]) + '.</li>').join('') + '</ul></div>';
   if (V.length) h += '<table class="c-tabla"><thead><tr><th>Contenedor</th><th>Cliente</th><th>Daños severos y sus pallets</th><th class="n">Lotes</th><th class="n">Kg</th><th></th></tr></thead><tbody>' + V.map(a => {
     const L = {}, cuanto = v => v ? n0(v) : '—', e = CHIP[a.estado]; a.F.forEach(r => { if (r.fuc !== N_D) L[r.fuc] = 1; });
@@ -684,7 +684,7 @@ function pintarFaltan() {
   const S = {}; RAW_DATA.forEach(r => { if (incompleta(r)) S[delPallet(r)] = 1; }); const n = Object.keys(S).length, d = $id('faltan'); d.style.display = n ? '' : 'none'; if (!n) return;
   $id('faltanTexto').textContent = varios(n, 'pallet', 'pallets') + ' sin su lote o sin sus kilos.'; $id('faltanBoton').style.display = window.GJRAcceso && GJRAcceso.puede('costeo') ? '' : 'none';
 }
-function completado(L, ix) {   // los pallets incompletos que Costeo operativo ya tiene
+function completado(L, ix) {   // los pallets incompletos que Packing ya tiene
   const G = {}, O = []; L.forEach(r => { const k = delPallet(r); if (!G[k]) { G[k] = []; O.push(k); } G[k].push(r); }); let R = [], n = 0;
   O.forEach(k => {
     const g = G[k], r = g[0], x = g.some(incompleta) ? lotesDe([ix], clCont(r.contenedor), r.operacion, String(r.pallet)) : {}; if (!x.L) { R = R.concat(g); return; }
@@ -695,9 +695,9 @@ function completado(L, ix) {   // los pallets incompletos que Costeo operativo y
 async function completar() {
   const b = $id('faltanBoton'), t = b.textContent; b.disabled = true; b.textContent = 'Buscando…';
   try {
-    const ix = await deCosteo(); if (!ix) throw new Error('tu usuario no entra a Costeo operativo');
+    const ix = await deCosteo(); if (!ix) throw new Error('tu usuario no entra a Packing');
     let n = completado(RAW_DATA, ix).n; if (n) { RAW_DATA = await guardarNube('gjr_defectos_dataset', antes => { const x = completado(abrir(antes), ix); n = x.n; return x.R; }, RAW_DATA); clearFilter(); }
-    showToast(n ? varios(n, 'pallet completado', 'pallets completados') : 'Costeo operativo todavía no tiene esos pallets');
+    showToast(n ? varios(n, 'pallet completado', 'pallets completados') : 'Packing todavía no tiene esos pallets');
   } catch (e) { showToast('No se pudo completar: ' + legible(e)); }
   b.disabled = false; b.textContent = t;
 }

@@ -211,9 +211,9 @@ const TB = [
 /* Un módulo que agrupa a otros lleva al final los permisos de sus submódulos: se abre con cualquiera de ellos, o siempre si aún no tiene */
 const GJR = [
   ['abastecimiento','Abastecimiento y Campo', 'Materia Prima y Metas de abastecimiento', 'abastecimiento_campo.html', ['costeo', 'metas']],
-  ['produccion','Producción',    'Módulo nuevo, todavía sin submódulos',            'produccion.html', []],
+  ['produccion','Producción',    'Packing: cajas empacadas, cámara, trazabilidad y venta nacional', 'produccion.html', ['costeo']],
   ['aseguramiento','Aseguramiento de la Calidad', 'Resultados de Laboratorio, Reclamos - Arribos y Evaluación de Proveedores', 'aseguramiento_calidad.html', ['traza', 'defectos', 'evaluacion']],
-  ['costeo',    'Costeo operativo', 'Producción, clientes, operaciones, precios de venta, tarifas, materiales y rentabilidad', 'costeo_operativo.html'],
+  ['costeo',    'Costeo operativo', 'Clientes, operaciones, precios de venta, tarifas, materiales y rentabilidad', 'costeo_operativo.html'],
   ['crm',       'CRM',           'Clientes, contactos y seguimiento comercial',     'crm.html'],
   ['divisas',   'Divisas',       'Control de tipo de cambio y operaciones',         'control_divisas.html'],
   ['liqui_gjr', 'Liquidaciones', 'Liquidaciones de campaña',                        'liquidaciones_app_v6.html'],
